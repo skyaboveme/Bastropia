@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CollectionEntry } from 'astro:content';
-import { articleAuthor, dailyVideoNode, eventNode, eventOffers, faqPage, guideNode, newsNode, organization } from './schema.ts';
+import { articleAuthor, dailyVideoNode, eventNode, eventOffers, faqPage, graph, guideNode, newsNode, organization, stringify } from './schema.ts';
 
 const start = new Date('2026-11-21T18:00:00-06:00');
 
@@ -132,6 +132,31 @@ test('an updated date and key facts land on the article', () => {
   const image = (node.image as { width: number; height: number }[])[0];
   assert.equal(image.width, 1600);
   assert.equal(image.height, 900);
+});
+
+test('dateModified and a wide photo are omitted until the story actually has them', () => {
+  const story = {
+    id: 'bridge',
+    data: {
+      title: 'Bridge opens',
+      description: 'The bridge opens after repairs.',
+      pubDate: new Date('2026-11-01T08:00:00-06:00'),
+      place: 'Bastrop',
+    },
+  } as CollectionEntry<'news'>;
+  const node = newsNode(story);
+  assert.equal('dateModified' in node, false);
+  assert.equal((node.image as { url: string }[])[0].url, 'https://bastropia.com/brand/og.png');
+  assert.equal((node.image as { width: number }[])[0].width, 1200);
+  const narrow = newsNode(
+    { ...story, data: { ...story.data, image: '/images/news/small.jpg' } },
+    { width: 800, height: 600 },
+  );
+  assert.equal((narrow.image as { url: string }[])[0].url, 'https://bastropia.com/brand/og.png');
+  const parsed = JSON.parse(stringify(graph([node, faqPage('/bastrop-county-facts', [{ q: 'Who is the county seat?', a: 'Bastrop.' }])]))) as {
+    '@graph': { '@type': string }[];
+  };
+  assert.deepEqual(parsed['@graph'].map((item) => item['@type']), ['NewsArticle', 'FAQPage']);
 });
 
 test('stats fill the abstract only when the story has no key facts', () => {

@@ -1,8 +1,10 @@
 import { getCollection } from 'astro:content';
+import { feedTowns } from './storyFeeds';
 import { BCC_ORIGIN, eventHref, listEvents } from './eventSource';
 import { burnBan } from '../data/burnBan';
 import { burnView } from './burnBanView';
 import { businesses } from '../data/businesses';
+import { directoryEntries } from '../data/directory';
 import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, officialTimesCount, officialTimesNote, aggregatorTimesNote } from '../data/churches';
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
 import { facebookPage, siteDescription, siteUrl, youtubeChannel } from '../data/site';
@@ -14,6 +16,8 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/events', label: 'Events', note: 'List and month view. Bastrop County Calendar (https://bastropcountycalendar.com) is the authority for county events. /calendar opens the month view.' },
   { path: '/this-weekend', label: 'This weekend', note: 'Friday, Saturday, and Sunday plans in the same list as the events calendar.' },
   { path: '/news', label: 'News', note: 'Short desk stories with a link to the public source.' },
+  { path: '/news/rss.xml', label: 'Bastropia stories RSS', note: 'Full text of this desk’s own stories, with the lead image. Outside headlines stay on /rss.xml.' },
+  { path: '/bastrop-county-facts', label: 'Bastrop County facts', note: 'Population, towns, county seat, school districts, county offices, burn ban, property tax, and emergency numbers, each with a source.' },
   { path: '/guides', label: 'County guides', note: 'Evergreen guides to moving, parks and the river, burn bans, county government, and Elgin, Smithville, and Paige.' },
   { path: '/development', label: 'Development tracker', note: 'Data centers, annexations, restaurants, industry, expansions, and new retail under watch in Bastrop County' },
   { path: '/eats', label: 'Eats', note: 'Happy hours and specials for today and tomorrow, posted on each restaurant or bar’s own site. Confirm before you go.' },
@@ -59,7 +63,11 @@ function link(path: string) {
 }
 
 export async function llmsIndex() {
-  const guides = (await getCollection('guides')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+  const [guides, news] = await Promise.all([
+    getCollection('guides').then((items) => items.sort((a, b) => a.data.title.localeCompare(b.data.title))),
+    getCollection('news'),
+  ]);
+  const storyFeeds = feedTowns(news.map((story) => story.data.place));
   const lines = [
     '# Bastropia',
     '',
@@ -78,6 +86,10 @@ export async function llmsIndex() {
     '',
     '## Towns',
     ...towns.map((town) => `- [This week in ${town}](${link(`/${town.toLowerCase().replace(/ /g, '-')}`)}): Weather, this week’s listings, school dates, and headlines for ${town}`),
+    '',
+    '## Story feeds',
+    `- [Bastropia stories](${link('/news/rss.xml')}): Full text of this desk’s own stories.`,
+    ...storyFeeds.map((town) => `- [${town.name} stories](${link(`/news/town/${town.slug}/rss.xml`)}): Stories filed under ${town.name}.`),
     '',
     '## Local businesses',
     `- [Directory](${link('/directory')}): browse by category and town. A live listing is at /directory/l/{slug}`,
@@ -225,6 +237,14 @@ export async function llmsFull() {
     lines.push(`Source: ${business.website}`);
     lines.push('');
   }
+
+  lines.push('## Directory', '');
+  for (const entry of directoryEntries) {
+    const where = [entry.town, entry.category].filter(Boolean).join(', ');
+    const phone = entry.phone ? ` ${entry.phone}.` : '';
+    lines.push(`- ${entry.name}${where ? ` (${where})` : ''}.${phone} ${entry.href}`);
+  }
+  lines.push('');
 
   lines.push('## Public notices', '');
   for (const update of updates) {

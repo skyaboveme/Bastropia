@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { countyFactSections, factAnswer } from '../data/countyFacts';
+import { offsiteAttrs } from '../lib/links';
+import { faqPage } from '../lib/schema';
+
+const sections = countyFactSections();
+const description = 'Population, towns, the county seat, school districts, county offices, the burn ban, property tax, and emergency numbers for Bastrop County, Texas.';
+---
+
+<BaseLayout
+  title="Bastrop County facts"
+  description={description}
+  extra={[faqPage('/bastrop-county-facts', sections.map((section) => ({ q: section.question, a: factAnswer(section) })))]}
+>
+  <PageHead
+    kicker="Reference"
+    title="Bastrop County facts"
+    lede="Short answers for Bastrop County, Texas. Each figure or phone number is already published on this site or copied from the official page linked under it."
+  />
+  <div class="wrap prose facts">
+    <p class="cluster">
+      <a class="button button-ghost" href="/new-here">New here</a>
+      <a class="button button-ghost" href="/guides">County guides</a>
+      <a class="button button-ghost" href="/phone-numbers">Phone numbers</a>
+    </p>
+    {sections.map((section) => (
+      <section class="fact" id={section.id}>
+        <h2>{section.question}</h2>
+        {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        <ul class="fact-sources">
+          {section.sources.map((source) => (
+            <li>
+              {source.url.startsWith('/') ? (
+                <a href={source.url}>{source.title}</a>
+              ) : (
+                <a href={source.url} {...offsiteAttrs(source.url)}>{source.title}</a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

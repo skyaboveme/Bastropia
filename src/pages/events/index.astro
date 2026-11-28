@@ -142,7 +142,7 @@ function href(overrides: Record<string, string | null>) {
             schemaEvents.map((event) => ({ name: event.data.title, path: eventHref(event, source) })),
           ),
         ]),
-    ...(source === 'bcc' || filtered || page > 1 ? [] : schemaEvents.map((event) => eventNode(event))),
+    ...(filtered || page > 1 ? [] : schemaEvents.map((event) => eventNode(event, eventHref(event, source)))),
   ]}
 >
   <PageHead

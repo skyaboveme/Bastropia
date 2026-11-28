@@ -175,8 +175,7 @@ export function eventListingNodes(name: string, events: ListedEvent[], source: E
     name,
     events.map((event) => ({ name: event.data.title, path: eventHref(event, source) })),
   );
-  if (source === 'bcc') return [list];
-  return [list, ...events.map((event) => eventNode(event))];
+  return [list, ...events.map((event) => eventNode(event, eventHref(event, source)))];
 }
 
 export function bccSubmitHref(content: string): string {

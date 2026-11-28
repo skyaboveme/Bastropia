@@ -127,6 +127,7 @@ const deskStories = pageHeadlines
   .map((story) => news.find((item) => `/news/${item.id}` === story.href))
   .filter((story) => story !== undefined);
 const leadItem = lead && !lead.external ? news.find((item) => `/news/${item.id}` === lead.href) : undefined;
+const leadSize = leadItem?.data.image ? imageSize(leadItem.data.image) : undefined;
 const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
 const inTown = (event: (typeof events)[number]) => !homeTown || event.data.city === homeTown;
 const todayShown = todayEvents.filter(inTown);
@@ -153,6 +154,7 @@ const weekendDays = weekend
     ...(dailyNode ? [dailyNode] : []),
   ]}
 >
+  {leadItem?.data.image && <link slot="head" rel="preload" as="image" href={leadItem.data.image} fetchpriority="high" />}
   <div class="wrap home-stack">
     <TodayStrip />
     <section class="front" aria-label="Front page">
@@ -165,7 +167,15 @@ const weekendDays = weekend
             </p>
             <h1><a href={lead.href} {...offsiteAttrs(lead.href)}>{lead.title}</a></h1>
             {leadItem?.data.image && (
-              <img class="lead-photo" src={leadItem.data.image} alt={leadItem.data.imageAlt ?? lead.title} width="1200" height="675" />
+              <img
+                class="lead-photo"
+                src={leadItem.data.image}
+                alt={leadItem.data.imageAlt ?? lead.title}
+                width={leadSize?.width ?? 1200}
+                height={leadSize?.height ?? 675}
+                decoding="async"
+                fetchpriority="high"
+              />
             )}
             {lead.summary && <p class="dek">{lead.summary}</p>}
             <p class="more"><a href={lead.href} {...offsiteAttrs(lead.href)}>Read the story</a></p>
