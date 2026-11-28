@@ -352,7 +352,7 @@ export async function updateBusiness(
 export async function setBusinessTier(businessId: string, tier: string) {
   const db = database();
   if (!db || !businessId) return false;
-  const value = tier === 'featured' || tier === 'spotlight' ? tier : '';
+  const value = tier === 'featured' || tier === 'spotlight' || tier === 'charter' ? tier : '';
   try {
     await db.prepare('UPDATE businesses SET tier = ? WHERE id = ?').bind(value, businessId).run();
     return true;

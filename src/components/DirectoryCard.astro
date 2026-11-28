@@ -12,7 +12,7 @@ const slots = card.actions.filter((action) => action.label !== 'More' && action.
 ---
 
 <li
-  class:list={['biz-row', card.badges.includes('Featured') && 'is-featured', card.badges.includes('Partner') && 'is-partner']}
+  class:list={['biz-row', (card.badges.includes('Featured') || card.badges.includes('Charter Member')) && 'is-featured', card.badges.includes('Partner') && 'is-partner']}
   data-dir-ad={card.track ? '' : undefined}
   data-ad-id={card.track || undefined}
   data-ad-placement={card.track ? 'directory-featured' : undefined}
@@ -25,7 +25,7 @@ const slots = card.actions.filter((action) => action.label !== 'More' && action.
       <span class="biz-name">
         {card.name}
         {card.badges.map((badge) => (
-          <span class:list={['badge', badge === 'Featured' && 'badge-featured', badge === 'Spotlight' && 'badge-spotlight', badge === 'Partner' && 'badge-partner']}>{badge}</span>
+          <span class:list={['badge', (badge === 'Featured' || badge === 'Charter Member') && 'badge-featured', badge === 'Spotlight' && 'badge-spotlight', badge === 'Partner' && 'badge-partner']}>{badge}</span>
         ))}
       </span>
       <span class="biz-line">

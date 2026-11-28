@@ -2,6 +2,7 @@ import {
   directoryAdLimits,
   directoryAdSlots,
   directoryFeatured,
+  directoryCharter,
   directoryFounding,
   directoryProducts,
   type DirectoryAdSlot,
@@ -62,7 +63,14 @@ export function directoryInquireHref(productId = '', business = '') {
 
 export function directoryFoundingNote(product: DirectoryProduct) {
   if (product.foundingPrice == null) return '';
-  return `Founding offer: ${money(product.foundingPrice)}/mo for the first ${directoryFounding.slots} businesses, locked ${directoryFounding.months} months.`;
+  return `A la carte founding rate: ${money(product.foundingPrice)}/mo for the first ${directoryFounding.slots} businesses that book this on its own, locked ${directoryFounding.months} months.`;
+}
+
+/** Featured plus Spotlight at the posted monthly rates, for a year. The page, banner, and video are not priced here. */
+export function charterListingsAlone() {
+  const featured = directoryProducts.find((item) => item.id === 'featured')?.price ?? 0;
+  const spotlight = directoryProducts.find((item) => item.id === 'spotlight')?.price ?? 0;
+  return (featured + spotlight) * directoryCharter.months;
 }
 
 /** Stable id for /api/ad-stat. */
@@ -82,7 +90,7 @@ export function listingIsFeatured(
   today = directoryToday(),
   overrides: { match: string; start: string; end: string }[] = directoryFeatured,
 ) {
-  if (entry.tier === 'featured') return true;
+  if (entry.tier === 'featured' || entry.tier === 'charter') return true;
   const slug = entry.href.replace(/^\//, '').toLowerCase();
   const name = entry.name.toLowerCase();
   const id = entry.id.toLowerCase();

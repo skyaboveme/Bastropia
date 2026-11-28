@@ -3,7 +3,9 @@ import test from 'node:test';
 import { directoryFounding, directoryProducts, type DirectoryAdSlot } from '../src/data/directoryAds.ts';
 import { directoryEntries } from '../src/data/directory.ts';
 import {
+  charterListingsAlone,
   composeDirectoryFeed,
+  directoryFoundingNote,
   directoryInquireHref,
   houseDirectoryPromo,
   listingIsFeatured,
@@ -66,6 +68,12 @@ test('directory prices stay in one list', () => {
   assert.equal(price('spotlight')?.price, 99);
   assert.equal(price('spotlight')?.foundingPrice, 69);
   assert.equal(price('partner')?.price, null);
+  assert.equal(price('charter')?.price, 599);
+  assert.equal(price('charter')?.term, 'year');
+  assert.equal(price('charter')?.foundingPrice, null);
+  assert.equal(charterListingsAlone(), 1656);
+  assert.match(directoryFoundingNote(price('featured')!), /A la carte founding rate/);
+  assert.equal(directoryFoundingNote(price('charter')!), '');
   assert.equal(directoryFounding.slots, 25);
   assert.equal(directoryFounding.months, 12);
   assert.match(directoryInquireHref('featured', 'Ada Plumbing'), /product=featured/);
@@ -258,6 +266,18 @@ test('a file match can feature a partner before the D1 column exists', () => {
   const entry = { id: 'partner:StringPrairieHeatingandAir', name: 'String Prairie Heating & Air', href: '/StringPrairieHeatingandAir', tier: '' };
   assert.equal(listingIsFeatured(entry, '2026-11-23'), false);
   assert.equal(listingIsFeatured({ ...entry, tier: 'featured' }, '2026-11-23'), true);
+  assert.equal(listingIsFeatured({ ...entry, tier: 'charter' }, '2026-11-23'), true);
+  const charterCard = toDirectoryCard({
+    id: 'bizcharter',
+    n: 'Ada Plumbing',
+    c: 'Plumber',
+    h: '/ada-plumbing',
+    t: 'Bastrop',
+    p: 'Bastrop',
+    b: 'Charter Member',
+    r: 0,
+  });
+  assert.deepEqual(charterCard.badges, ['Charter Member']);
   assert.equal(
     listingIsFeatured(entry, '2026-11-23', [{ match: 'StringPrairieHeatingandAir', start: '2026-11-01', end: '2026-12-31' }]),
     true,

@@ -253,7 +253,7 @@ export function entryInCountywide(entry: DirectoryEntry) {
 /** Featured, then Spotlight, then partner pages, then everyone else. */
 export function compareDirectory(a: DirectoryEntry, b: DirectoryEntry) {
   const rank = (entry: DirectoryEntry) => {
-    if (entry.tier === 'featured') return 0;
+    if (entry.tier === 'featured' || entry.tier === 'charter') return 0;
     if (entry.tier === 'spotlight') return 1;
     if (entry.source === 'partner') return 2;
     return 3;

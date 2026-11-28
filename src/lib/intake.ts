@@ -184,7 +184,8 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
     const directoryProduct = directoryProductByPlacement(requested);
     const placement = directoryProduct ? null : placementById(requested);
     if (!directoryProduct && !placement) return { ok: false as const, error: 'placement' };
-    const count = Math.min(12, Math.max(1, Number(input.count) || 0));
+    const fixedYear = directoryProduct?.term === 'year';
+    const count = fixedYear ? 1 : Math.min(12, Math.max(1, Number(input.count) || 0));
     if (!count) return { ok: false as const, error: 'count' };
     const start = clean(input.start, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { ok: false as const, error: 'date' };
@@ -192,10 +193,10 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
     const line = clean(input.line, 90);
     const href = httpUrl(clean(input.website, 300));
     if (!business || !line || !href) return { ok: false as const, error: 'details' };
-    const unit = directoryProduct ? 'month' : placement!.unit;
+    const unit = fixedYear ? 'year' : directoryProduct ? 'month' : placement!.unit;
     const unitLabel = count === 1 ? unit : `${unit}s`;
     const rate = directoryProduct ? directoryProduct.price ?? 0 : placement!.rate;
-    total = rate * count;
+    total = fixedYear ? rate : rate * count;
     const placementId = directoryProduct ? directoryProduct.placement : placement!.id;
     const placementName = directoryProduct ? directoryProduct.name : placement!.name;
     Object.assign(fields, {
@@ -204,7 +205,7 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
       count: String(count),
       unit,
       start,
-      until: unit === 'month' ? addMonths(start, count) : addDays(start, count * 7),
+      until: unit === 'year' ? addMonths(start, 12) : unit === 'month' ? addMonths(start, count) : addDays(start, count * 7),
       business,
       line,
       website: href,
@@ -217,9 +218,11 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
       const founding = directoryFoundingNote(directoryProduct);
       if (founding) fields.founding = founding;
     }
-    summary = directoryProduct?.price == null && directoryProduct
-      ? `${directoryProduct.name} quote for ${business}`
-      : `${placementName} for ${count} ${unitLabel}, starting ${start}`;
+    summary = fixedYear
+      ? `${placementName} for ${business}, one payment for the first year, starting ${start}`
+      : directoryProduct?.price == null && directoryProduct
+        ? `${directoryProduct.name} quote for ${business}`
+        : `${placementName} for ${count} ${unitLabel}, starting ${start}`;
   }
 
   if (type === 'upgrade') {
