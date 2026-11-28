@@ -229,9 +229,8 @@ function performerNames(value: string | string[] | undefined) {
   return (Array.isArray(value) ? value : [value]).map((name) => name.trim()).filter(Boolean);
 }
 
-export function eventNode(event: CollectionEntry<'events'>) {
-  const path = `/events/${event.id}`;
-  const page = absolute(path);
+export function eventNode(event: CollectionEntry<'events'>, canonical?: string) {
+  const page = canonical ? (canonical.startsWith('http') ? canonical : absolute(canonical)) : absolute(`/events/${event.id}`);
   const city = event.data.city === 'Countywide' ? 'Bastrop County' : event.data.city;
   const allDay = event.data.schedule === 'all-day';
   const address: Record<string, string> = {
@@ -295,6 +294,21 @@ export function newsImage(path: string, size?: { width: number; height: number }
   };
 }
 
+/** Share image for a story. A photo at least 1200px wide is used. Otherwise the branded card, so none are missing. */
+export const brandedShareImage = '/brand/og.png';
+
+export function articleImage(path?: string, size?: { width: number; height: number }) {
+  const wideEnough = Boolean(path) && (!size?.width || size.width >= 1200);
+  if (path && wideEnough) {
+    return {
+      path,
+      width: size?.width,
+      height: size?.height,
+    };
+  }
+  return { path: brandedShareImage, width: 1200, height: 630 };
+}
+
 function articleAbstract(story: CollectionEntry<'news'>): string {
   const facts = story.data.keyFacts?.map((fact) => fact.trim()).filter(Boolean) ?? [];
   if (facts.length) return facts.join(' ');
@@ -306,8 +320,8 @@ function articleAbstract(story: CollectionEntry<'news'>): string {
 
 export function newsNode(story: CollectionEntry<'news'>, size?: { width: number; height: number }) {
   const path = `/news/${story.id}`;
-  const modified = story.data.updated ?? story.data.pubDate;
   const abstract = articleAbstract(story);
+  const share = articleImage(story.data.image, size);
   return {
     '@type': 'NewsArticle',
     '@id': `${absolute(path)}#article`,
@@ -315,7 +329,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
     description: story.data.description,
     ...(abstract ? { abstract } : {}),
     datePublished: schemaDate(story.data.pubDate),
-    dateModified: schemaDate(modified),
+    ...(story.data.updated ? { dateModified: schemaDate(story.data.updated) } : {}),
     articleSection: story.data.place,
     inLanguage: 'en-US',
     isAccessibleForFree: true,
@@ -324,7 +338,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
       '@id': `${absolute(path)}#webpage`,
       url: absolute(path),
     },
-    ...(story.data.image ? { image: [newsImage(story.data.image, size)] } : {}),
+    image: [newsImage(share.path, share.width && share.height ? { width: share.width, height: share.height } : undefined)],
     dateline: story.data.place,
     author: personNode(storyAuthor(story.id, story.data.author)),
     editor: personNode(authorBySlug(editorSlug)!),
@@ -337,7 +351,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
     },
     speakable: {
       '@type': 'SpeakableSpecification',
-      cssSelector: ['.page-head h1', '.page-head .lede'],
+      cssSelector: ['.page-head h1', '.page-head .lede', '.story-keypoints'],
     },
     ...(story.data.sourceUrl ? { isBasedOn: story.data.sourceUrl } : {}),
   };

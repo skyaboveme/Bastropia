@@ -5,12 +5,14 @@ import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
+import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import { authorBySlug, editorSlug, storyAuthor } from '../../data/authors';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
 import { imageSize } from '../../lib/imageSize';
 import { relatedStories } from '../../lib/relatedStories';
-import { newsNode } from '../../lib/schema';
+import { articleImage, newsNode } from '../../lib/schema';
+import { storyBlurb } from '../../lib/storySummary';
 import { formatLong } from '../../lib/time';
 
 export async function getStaticPaths() {
@@ -34,6 +36,13 @@ const related = relatedStories(
 );
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
 const photo = story.data.image ? imageSize(story.data.image) : undefined;
+const share = articleImage(story.data.image, photo);
+const blurb = storyBlurb({
+  summary: story.data.summary,
+  description: story.data.description,
+  body: story.body,
+  keyFacts: story.data.keyFacts,
+});
 const writer = storyAuthor(story.id, story.data.author);
 const editor = authorBySlug(editorSlug);
 ---
@@ -41,11 +50,11 @@ const editor = authorBySlug(editorSlug);
 <BaseLayout
   title={story.data.title}
   description={story.data.description}
-  image={story.data.image}
-  imageAlt={story.data.imageAlt}
+  image={share.path}
+  imageAlt={story.data.image ? story.data.imageAlt : 'Bastropia'}
   pageType="NewsArticle"
   published={story.data.pubDate}
-  modified={story.data.updated ?? story.data.pubDate}
+  modified={story.data.updated}
   authorPath={`/authors/${writer.slug}`}
   section={story.data.place}
   extra={[newsNode(story, photo)]}
@@ -68,6 +77,7 @@ const editor = authorBySlug(editorSlug);
       </p>
       <p class="lede">{story.data.description}</p>
     </header>
+    <StoryKeyPoints points={blurb.points} text={blurb.text} />
     {story.data.image && (
       <figure class="story-photo story-hero">
         <img
@@ -81,7 +91,7 @@ const editor = authorBySlug(editorSlug);
         {story.data.imageCredit && <figcaption class="photo-credit">{story.data.imageCredit}</figcaption>}
       </figure>
     )}
-    <StoryGlance stats={story.data.stats} keyFacts={story.data.keyFacts} />
+    <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
     <div class="prose story-body">
       <Content />
       {story.data.sourceUrl && (

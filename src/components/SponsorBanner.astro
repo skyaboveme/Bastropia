@@ -35,7 +35,7 @@ const show = banners.length > 0 || house;
             data-ad-id={banner.id}
             hidden={rotating || index !== 0}
           >
-            <img src={banner.src} alt={banner.alt || banner.name} width="1200" height="500" decoding="async" fetchpriority={index === 0 ? 'high' : 'low'} />
+            <img src={banner.src} alt={banner.alt || banner.name} width="1200" height="500" decoding="async" loading="lazy" fetchpriority="low" />
           </a>
         ))
       ) : (

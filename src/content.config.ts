@@ -36,8 +36,10 @@ const news = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
-    /** Set when the story is corrected. dateModified uses this, then pubDate. */
+    /** Set when the story is corrected. dateModified and the visible Updated line use this only. */
     updated: z.coerce.date().optional(),
+    /** Optional key-points paragraph. When omitted, the page uses keyFacts, then description. */
+    summary: z.string().min(1).optional(),
     place: z.string(),
     /**
      * Slug from src/data/authors.ts. Optional.

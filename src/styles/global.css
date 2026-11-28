@@ -1835,3 +1835,38 @@ body.bar-page { --sticky-offset: 60px; }
 @media (min-width: 1100px) {
   .heb-grid { grid-template-columns: 1fr 1fr 1fr; }
 }
+
+.crumbs { padding: 0.85rem 0 0; }
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.crumbs li { display: flex; gap: 0.45rem; align-items: baseline; }
+.crumbs li:not(:last-child)::after { content: "/"; color: var(--ink-soft); }
+.crumbs a { color: var(--river-deep); }
+.story-keypoints {
+  max-width: 42rem;
+  margin: 0.9rem auto 0.2rem;
+  padding: 0.85rem 1rem 0.95rem;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.story-keypoints h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.story-keypoints p,
+.story-keypoints li { margin: 0; }
+.story-keypoints ul { margin: 0; padding-left: 1.15rem; }
+.story-keypoints li + li { margin-top: 0.28rem; }
+.facts .fact { margin-top: 1.6rem; }
+.facts .fact h2 { margin-bottom: 0.35rem; }
+.fact-sources { margin: 0.4rem 0 0; padding-left: 1.15rem; color: var(--ink-soft); font-size: 0.92rem; }

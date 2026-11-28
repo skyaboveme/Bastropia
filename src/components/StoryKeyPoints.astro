@@ -1,0 +1,22 @@
+---
+interface Props {
+  points?: string[];
+  text?: string;
+}
+
+const points = (Astro.props.points ?? []).map((item) => item.trim()).filter(Boolean);
+const text = (Astro.props.text ?? '').replace(/\s+/g, ' ').trim();
+---
+
+{(points.length > 0 || text) && (
+  <aside class="story-keypoints" aria-label="Key points">
+    <h2>Key points</h2>
+    {points.length > 0 ? (
+      <ul>
+        {points.map((point) => <li>{point}</li>)}
+      </ul>
+    ) : (
+      <p>{text}</p>
+    )}
+  </aside>
+)}
