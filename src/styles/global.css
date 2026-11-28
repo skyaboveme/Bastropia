@@ -815,6 +815,7 @@ h1 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); }
 .event-actions { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; padding: 0 0 0.75rem; font-size: 0.92rem; }
 .event-actions a { color: var(--river-deep); font-weight: 650; }
 .badge { display: inline-flex; margin-top: 0.35rem; padding: 0.08rem 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--paper-2); }
+.badge-featured { color: #5c3b00; background: #fff6e0; border: 1px solid #8a5a00; }
 .tier-spotlight { box-shadow: inset 3px 0 0 var(--river); padding-left: 0.7rem; }
 .tier-featured { box-shadow: inset 3px 0 0 var(--sun); padding-left: 0.7rem; }
 .tier-lost-pines { background: var(--pine-deep); color: #f4efe6; padding: 0 0.85rem; border-bottom-color: transparent; }

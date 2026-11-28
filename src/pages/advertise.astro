@@ -5,8 +5,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
-import { directoryFounding, directoryProducts } from '../data/directoryAds';
-import { directoryFoundingNote } from '../lib/directoryAds';
+import { directoryCharter, directoryFounding, directoryProducts } from '../data/directoryAds';
+import { charterListingsAlone, directoryFoundingNote } from '../lib/directoryAds';
 import { money } from '../lib/format';
 import { addDays, eventKey } from '../lib/time';
 
@@ -19,7 +19,14 @@ const offers = Object.fromEntries([
   ...placements.map((item) => [item.id, { rate: item.rate, unit: item.unit, name: item.name, page: item.page, quote: false }]),
   ...directoryProducts
     .filter((item) => item.placement)
-    .map((item) => [item.placement, { rate: item.price ?? 0, unit: 'month', name: item.name, page: 'Directory', quote: item.price == null }]),
+    .map((item) => [item.placement, {
+      rate: item.price ?? 0,
+      unit: item.term === 'year' ? 'year' : 'month',
+      name: item.name,
+      page: 'Directory',
+      quote: item.price == null,
+      fixed: item.term === 'year',
+    }]),
 ]);
 const pageSponsors = placements.filter((item) => item.id !== 'home-banner');
 const siteBanner = placements.find((item) => item.id === 'home-banner') ?? placements[0];
@@ -27,6 +34,10 @@ const initial = directoryPick
   ? { id: directoryPick.placement, rate: directoryPick.price ?? 0, unit: 'month' as const, name: directoryPick.name, page: 'Directory' }
   : placements.find((item) => item.id === selected) ?? siteBanner;
 const defaultRate = initial.rate;
+const fixedYear = directoryPick?.term === 'year';
+const listingsAlone = charterListingsAlone();
+const featuredRate = directoryProducts.find((item) => item.id === 'featured')?.price ?? 0;
+const spotlightRate = directoryProducts.find((item) => item.id === 'spotlight')?.price ?? 0;
 const today = eventKey(new Date());
 const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${start}T12:00:00Z`),
@@ -108,20 +119,35 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
           <h2>Where you can show up</h2>
         </div>
       </div>
-      <p class="ad-book-lede">The directory has Featured listings, a Spotlight tile, and partner pages. A page sponsor is the large banner on one page. The run-of-site banner is the short strip in the body of the section pages. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
+      <p class="ad-book-lede">Charter Member is the year package. Featured and Spotlight can also be booked on their own. A page sponsor is the large banner on one page. The run-of-site banner is the short strip in the body of the section pages. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
       <FormError />
-      <form id="ad-form" class="form" action="/api/intake" method="post">
+      <form id="ad-form" class:list={['form', fixedYear && 'is-year']} action="/api/intake" method="post">
         <input type="hidden" name="type" value="ad" />
         <input type="hidden" name="from" value="/advertise" />
         <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <label class="charter-offer">
+          <input type="radio" name="placement" value="directory-charter" required checked={directoryPick?.id === 'charter'} />
+          <p class="kicker">Headline offer · first {directoryCharter.slots} businesses</p>
+          <h3>Charter Member</h3>
+          <p class="charter-price">{money(directoryCharter.price)} for the first year</p>
+          <p>One payment, {directoryCharter.months} months. Nothing is charged on this form.</p>
+          <ul>
+            <li>Featured listing (normally {money(featuredRate)}/mo)</li>
+            <li>Spotlight tile for their category or town (normally {money(spotlightRate)}/mo)</li>
+            <li>A custom Partner page</li>
+            <li>A spot in the front-page sponsor banner rotation</li>
+            <li>A “Brought to you by [business]” mention in the Bastropia Daily news video</li>
+          </ul>
+          <p class="charter-value">Featured and Spotlight alone are {money(listingsAlone)} a year at the regular rates ({money(featuredRate)} + {money(spotlightRate)} × {directoryCharter.months}). That is over $1,600 in listings alone.</p>
+        </label>
         <fieldset class="ad-offer" id="directory">
-          <legend>Directory</legend>
+          <legend>Directory, a la carte</legend>
           <p>
-            Listings on the business directory. The first {directoryFounding.slots} businesses can lock the founding rate for {directoryFounding.months} months.
+            Book Featured or Spotlight on its own. The first {directoryFounding.slots} of those bookings lock a founding rate for {directoryFounding.months} months: {money(featuredRate)}/mo becomes {money(directoryProducts.find((item) => item.id === 'featured')?.foundingPrice ?? 0)}/mo, and {money(spotlightRate)}/mo becomes {money(directoryProducts.find((item) => item.id === 'spotlight')?.foundingPrice ?? 0)}/mo.
             Nothing is charged on this form. The desk confirms the dates and sends an invoice.
           </p>
           <div class="place-grid ad-places">
-            {directoryProducts.map((product) => product.placement ? (
+            {directoryProducts.map((product) => product.placement && product.id !== 'charter' ? (
               <label class="choice">
                 <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
                 <p class="kicker">{product.price == null ? 'Quote' : `${money(product.price)} / month`}</p>
@@ -235,7 +261,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
           <aside class="ad-summary">
             <p class="kicker" id="ad-summary-page">{initial.page}</p>
             <h3 id="ad-summary-name">{initial.name}</h3>
-            <p class="ad-summary-math" id="ad-summary-math">{money(defaultRate)} × 1 {initial.unit}</p>
+            <p class="ad-summary-math" id="ad-summary-math">{fixedYear ? `${money(defaultRate)} for the first year` : `${money(defaultRate)} × 1 ${initial.unit}`}</p>
             <p class="ad-summary-when" id="ad-summary-when">Starts {startLabel}</p>
             <p class="price-line">Estimated total <strong id="ad-total">{money(defaultRate)}</strong></p>
             <p class="ad-summary-note">We send an invoice after the dates are confirmed. Nothing is charged on this form.</p>
@@ -481,6 +507,27 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   .ad-terms:has(input:user-invalid) { box-shadow: inset 0 0 0 1.5px var(--stop); }
   .ad-summary .button { width: 100%; margin-top: 0.2rem; padding: 0.9rem 1rem; }
   .advertise .disclaimer { margin-top: 1.6rem; }
+  .charter-offer {
+    display: block;
+    margin: 0 0 1.25rem;
+    padding: 1.1rem 1.15rem 1.15rem;
+    border: 2px solid var(--ink);
+    background: var(--paper-2);
+    cursor: pointer;
+  }
+  .charter-offer h3 { margin: 0.15rem 0 0.2rem; font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .charter-price {
+    margin: 0 0 0.35rem;
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--river-deep);
+  }
+  .charter-offer ul { margin: 0.55rem 0; padding-left: 1.15rem; }
+  .charter-offer li + li { margin-top: 0.2rem; }
+  .charter-value { margin: 0.4rem 0 0; color: var(--ink-soft); }
+  .charter-offer:has(input:checked) { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .form.is-year .stepper { display: none; }
   @media (max-width: 900px) {
     .ad-stats,
     .ad-benefit-grid,
@@ -509,17 +556,24 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   const update = () => {
     if (!(form instanceof HTMLFormElement) || !total) return;
     const data = new FormData(form);
-    const offer = offers[String(data.get('placement'))] || { rate: 0, unit: 'month', name: 'Placement', page: '', quote: false };
-    const count = Math.min(12, Math.max(1, Number(data.get('count')) || 1));
-    const unitName = offer.unit === 'weekend' ? 'weekend' : 'month';
+    const offer = offers[String(data.get('placement'))] || { rate: 0, unit: 'month', name: 'Placement', page: '', quote: false, fixed: false };
+    const fixed = Boolean(offer.fixed);
+    form.classList.toggle('is-year', fixed);
+    const countInput = form.querySelector('input[name="count"]');
+    if (fixed && countInput instanceof HTMLInputElement) countInput.value = '1';
+    const count = fixed ? 1 : Math.min(12, Math.max(1, Number(data.get('count')) || 1));
+    const unitName = offer.unit === 'weekend' ? 'weekend' : offer.unit === 'year' ? 'year' : 'month';
     const unitLabel = count === 1 ? unitName : `${unitName}s`;
-    if (span) span.textContent = count === 1 ? unitName[0].toUpperCase() + unitName.slice(1) : unitLabel[0].toUpperCase() + unitLabel.slice(1);
-    if (hint) hint.textContent = offer.unit === 'weekend' ? 'Billed once for each weekend. 1 to 12.' : 'Billed once for each month. 1 to 12.';
+    if (span) span.textContent = fixed ? 'Year' : count === 1 ? unitName[0].toUpperCase() + unitName.slice(1) : unitLabel[0].toUpperCase() + unitLabel.slice(1);
+    if (hint) hint.textContent = fixed ? 'One payment for 12 months. The month counter does not apply.' : offer.unit === 'weekend' ? 'Billed once for each weekend. 1 to 12.' : 'Billed once for each month. 1 to 12.';
     if (nameEl) nameEl.textContent = offer.name;
     if (pageEl) pageEl.textContent = offer.page;
     if (offer.quote) {
       if (mathEl) mathEl.textContent = 'Quoted on request';
       total.textContent = 'Quote';
+    } else if (fixed) {
+      if (mathEl) mathEl.textContent = `${money.format(offer.rate)} for the first year`;
+      total.textContent = money.format(offer.rate);
     } else {
       if (mathEl) mathEl.textContent = `${money.format(offer.rate)} × ${count} ${unitLabel}`;
       total.textContent = money.format(offer.rate * count);
@@ -535,8 +589,8 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     }
     const down = form.querySelector('[data-step="-1"]');
     const up = form.querySelector('[data-step="1"]');
-    if (down instanceof HTMLButtonElement) down.disabled = count <= 1;
-    if (up instanceof HTMLButtonElement) up.disabled = count >= 12;
+    if (down instanceof HTMLButtonElement) down.disabled = fixed || count <= 1;
+    if (up instanceof HTMLButtonElement) up.disabled = fixed || count >= 12;
   };
   form?.addEventListener('input', update);
   form?.addEventListener('change', update);

@@ -43,7 +43,7 @@ const related = (await loadDirectoryEntries())
           <img src={logoSrc(business)} alt="" width="72" height="72" style="width:4.4rem;height:4.4rem;object-fit:cover;border-radius:0.4rem;background:#fff;flex:none;" />
         )}
         <div>
-          <p class="kicker">{business.category} · {business.city}</p>
+          <p class="kicker">{business.category} · {business.city}{business.tier === 'charter' && <span class="badge badge-featured">Charter Member</span>}</p>
           <h1>{business.name}</h1>
         </div>
       </div>

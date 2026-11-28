@@ -56,6 +56,7 @@ const saved = Astro.url.searchParams.get('saved');
                 <option value="" selected={!business.tier}>Free</option>
                 <option value="featured" selected={business.tier === 'featured'}>Featured</option>
                 <option value="spotlight" selected={business.tier === 'spotlight'}>Spotlight badge</option>
+                <option value="charter" selected={business.tier === 'charter'}>Charter Member</option>
               </select>
             </label>
             <label class="field">

@@ -133,7 +133,7 @@ const advertiserById = new Map(
 
 function rankOf(entry: { tier?: string; source?: string; r?: number }) {
   if (typeof entry.r === 'number') return entry.r;
-  if (entry.tier === 'featured') return 0;
+  if (entry.tier === 'featured' || entry.tier === 'charter') return 0;
   if (entry.tier === 'spotlight') return 1;
   if (entry.source === 'partner') return 2;
   return 3;
@@ -151,6 +151,7 @@ export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday())
   const siteIsFacebook = outboundLabel(entry.website) === 'Facebook';
   const website = !siteIsFacebook ? entry.website || '' : '';
   const facebook = entry.facebook || (siteIsFacebook ? entry.website || '' : '');
+  const charter = entry.tier === 'charter';
   const featured = listingIsFeatured(entry, today);
   const partner = entry.source === 'partner';
   const advertiser = advertiserById.get(entry.id);
@@ -170,7 +171,7 @@ export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday())
     maps: entry.mapsUrl || '',
     hr: entry.hours || '',
     r: featured ? 0 : rankOf(entry),
-    b: featured ? 'Featured' : entry.tier === 'spotlight' ? 'Spotlight' : '',
+    b: charter ? 'Charter Member' : featured ? 'Featured' : entry.tier === 'spotlight' ? 'Spotlight' : '',
     k: partner ? 1 : 0,
     su: partner && entry.summary ? clipLine(entry.summary) : '',
     lg: entry.logo || '',
@@ -251,7 +252,7 @@ export function toDirectoryCard(row: DirectoryIndexRow, now = new Date(), queryT
   const served = Boolean(queryTown && town !== queryTown && row.sv?.includes(queryTown));
   const { actions, menu } = cardActions(row);
   const badges: string[] = [];
-  if (row.b === 'Featured' || row.b === 'Spotlight') badges.push(row.b);
+  if (row.b === 'Featured' || row.b === 'Spotlight' || row.b === 'Charter Member') badges.push(row.b);
   if (row.k || row.b === 'Partner' || row.b === 'Partner page') badges.push('Partner');
   return {
     id: row.id,
@@ -260,7 +261,7 @@ export function toDirectoryCard(row: DirectoryIndexRow, now = new Date(), queryT
     external: /^https?:/i.test(row.h),
     badges,
     blurb: row.k && row.su ? row.su : '',
-    track: badges.includes('Featured') ? directoryTrackId(row.id) : '',
+    track: badges.includes('Featured') || badges.includes('Charter Member') ? directoryTrackId(row.id) : '',
     icon: categoryIcon(row.c),
     logo: row.lg || '',
     trade: info.subgroup || info.display || row.c,

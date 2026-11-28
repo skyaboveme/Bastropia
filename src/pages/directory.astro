@@ -69,7 +69,9 @@ const countyFeed = view.matches.length === 0
   : view.countywide.map((card) => ({ kind: 'card' as const, card }));
 const partners = all.filter((entry) => entry.source === 'partner');
 const featuredProduct = directoryProductById('featured');
+const charterProduct = directoryProductById('charter');
 const featuredRate = featuredProduct?.price ? money(featuredProduct.price) : '';
+const charterRate = charterProduct?.price ? money(charterProduct.price) : '';
 
 const title = category && town && town !== 'Countywide'
   ? `${categoryLabel} in ${town}`
@@ -226,6 +228,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
           )}
           <p class="dir-claim">
             Is this your business? <a href={directoryInquireHref('featured')}>Claim it / Get Featured{featuredRate ? ` · ${featuredRate}/mo` : ''}</a>
+            or the <a href={directoryInquireHref('charter')}>Charter Member package{charterRate ? `, ${charterRate} for the first year` : ''}</a>.
           </p>
           <p class="dir-own"><span>Own a business here?</span> <a href="/directory/submit">List it free</a></p>
         </section>

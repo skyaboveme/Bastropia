@@ -110,7 +110,7 @@ function renderCard(card: DirectoryCard) {
   name.textContent = card.name;
   for (const label of card.badges) {
     const badge = document.createElement('span');
-    badge.className = label === 'Featured' ? 'badge badge-featured' : label === 'Spotlight' ? 'badge badge-spotlight' : label === 'Partner' ? 'badge badge-partner' : 'badge';
+    badge.className = label === 'Featured' || label === 'Charter Member' ? 'badge badge-featured' : label === 'Spotlight' ? 'badge badge-spotlight' : label === 'Partner' ? 'badge badge-partner' : 'badge';
     badge.textContent = label;
     name.append(badge);
   }
@@ -143,7 +143,7 @@ function renderCard(card: DirectoryCard) {
     copy.append(blurb);
   }
   hit.append(copy);
-  if (card.badges.includes('Featured')) item.classList.add('is-featured');
+  if (card.badges.includes('Featured') || card.badges.includes('Charter Member')) item.classList.add('is-featured');
   if (card.badges.includes('Partner')) item.classList.add('is-partner');
   if (card.track) {
     item.dataset.dirAd = '';

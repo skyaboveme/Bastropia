@@ -8,21 +8,30 @@
  */
 
 export const directoryFounding = {
-  /** First businesses to book Featured or Spotlight. */
+  /** First businesses to book Featured or Spotlight on their own. */
   slots: 25,
   /** Months the founding rate stays locked. */
   months: 12,
 } as const;
 
+/** One payment for a year. Separate from the a-la-carte founding rates. */
+export const directoryCharter = {
+  slots: 25,
+  months: 12,
+  price: 599,
+} as const;
+
 export type DirectoryProduct = {
-  id: 'free' | 'featured' | 'spotlight' | 'partner';
+  id: 'free' | 'featured' | 'spotlight' | 'partner' | 'charter';
   /** Form value on /advertise. Free listings use /directory/submit instead. */
-  placement: '' | 'directory-featured' | 'directory-spotlight' | 'directory-partner';
+  placement: '' | 'directory-featured' | 'directory-spotlight' | 'directory-partner' | 'directory-charter';
   name: string;
-  /** Dollars per month. Null means the desk quotes it. */
+  /** Dollars. Null means the desk quotes it. Monthly products bill this each month. */
   price: number | null;
-  /** Founding rate for the first directoryFounding.slots bookings. */
+  /** A-la-carte founding rate. Charter does not use this. */
   foundingPrice: number | null;
+  /** month uses the month counter. year is one payment and ignores that counter. */
+  term: 'month' | 'year';
   summary: string;
 };
 
@@ -33,7 +42,17 @@ export const directoryProducts: DirectoryProduct[] = [
     name: 'Free listing',
     price: 0,
     foundingPrice: null,
+    term: 'month',
     summary: 'Name, trade, town, and how to reach you. Reviewed before it is public.',
+  },
+  {
+    id: 'charter',
+    placement: 'directory-charter',
+    name: 'Charter Member',
+    price: directoryCharter.price,
+    foundingPrice: null,
+    term: 'year',
+    summary: 'Featured listing, Spotlight tile, a Partner page, a front-page banner turn, and a mention in the Daily news video. One payment for the first year.',
   },
   {
     id: 'featured',
@@ -41,6 +60,7 @@ export const directoryProducts: DirectoryProduct[] = [
     name: 'Featured',
     price: 39,
     foundingPrice: 25,
+    term: 'month',
     summary: 'Pinned at the top of matching town, category, and search results, with a Featured badge and your logo.',
   },
   {
@@ -49,6 +69,7 @@ export const directoryProducts: DirectoryProduct[] = [
     name: 'Spotlight',
     price: 99,
     foundingPrice: 69,
+    term: 'month',
     summary: 'One sponsor tile above results for a category, a town, or both.',
   },
   {
@@ -57,6 +78,7 @@ export const directoryProducts: DirectoryProduct[] = [
     name: 'Partner page',
     price: null,
     foundingPrice: null,
+    term: 'month',
     summary: 'A custom branded page. Quoted on request.',
   },
 ];
