@@ -21,6 +21,9 @@ export const directoryCharter = {
   price: 599,
 } as const;
 
+/** Stripe Checkout for the Charter Member year. Collects business name, website, and phone. */
+export const charterCheckoutUrl = 'https://buy.stripe.com/aFacN6cY0aEu8aIfoq2B200';
+
 export type DirectoryProduct = {
   id: 'free' | 'featured' | 'spotlight' | 'partner' | 'charter';
   /** Form value on /advertise. Free listings use /directory/submit instead. */

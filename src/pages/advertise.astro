@@ -5,9 +5,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
-import { directoryCharter, directoryFounding, directoryProducts } from '../data/directoryAds';
+import { charterCheckoutUrl, directoryCharter, directoryFounding, directoryProducts } from '../data/directoryAds';
 import { charterListingsAlone, directoryFoundingNote } from '../lib/directoryAds';
 import { money } from '../lib/format';
+import { offsiteAttrs } from '../lib/links';
 import { addDays, eventKey } from '../lib/time';
 
 const selected = Astro.url.searchParams.get('placement');
@@ -125,21 +126,24 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
         <input type="hidden" name="type" value="ad" />
         <input type="hidden" name="from" value="/advertise" />
         <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <label class="charter-offer">
-          <input type="radio" name="placement" value="directory-charter" required checked={directoryPick?.id === 'charter'} />
-          <p class="kicker">Headline offer · first {directoryCharter.slots} businesses</p>
-          <h3>Charter Member</h3>
-          <p class="charter-price">{money(directoryCharter.price)} for the first year</p>
-          <p>One payment, {directoryCharter.months} months. Nothing is charged on this form.</p>
-          <ul>
-            <li>Featured listing (normally {money(featuredRate)}/mo)</li>
-            <li>Spotlight tile for their category or town (normally {money(spotlightRate)}/mo)</li>
-            <li>A custom Partner page</li>
-            <li>A spot in the front-page sponsor banner rotation</li>
-            <li>A “Brought to you by [business]” mention in the Bastropia Daily news video</li>
-          </ul>
-          <p class="charter-value">Featured and Spotlight alone are {money(listingsAlone)} a year at the regular rates ({money(featuredRate)} + {money(spotlightRate)} × {directoryCharter.months}). That is over $1,600 in listings alone.</p>
-        </label>
+        <div class="charter-offer">
+          <label>
+            <input type="radio" name="placement" value="directory-charter" required checked={directoryPick?.id === 'charter'} />
+            <p class="kicker">Headline offer · first {directoryCharter.slots} businesses</p>
+            <h3>Charter Member</h3>
+            <p class="charter-price">{money(directoryCharter.price)} for the first year</p>
+            <p>One payment, {directoryCharter.months} months. Pay now by card, or select this and reserve below to get an invoice. Nothing is charged on this form.</p>
+            <ul>
+              <li>Featured listing (normally {money(featuredRate)}/mo)</li>
+              <li>Spotlight tile for their category or town (normally {money(spotlightRate)}/mo)</li>
+              <li>A custom Partner page</li>
+              <li>A spot in the front-page sponsor banner rotation</li>
+              <li>A “Brought to you by [business]” mention in the Bastropia Daily news video</li>
+            </ul>
+            <p class="charter-value">Featured and Spotlight alone are {money(listingsAlone)} a year at the regular rates ({money(featuredRate)} + {money(spotlightRate)} × {directoryCharter.months}). That is over $1,600 in listings alone.</p>
+          </label>
+          <a class="button charter-pay" href={charterCheckoutUrl} {...offsiteAttrs(charterCheckoutUrl)}>Pay $599 and become a Charter Member</a>
+        </div>
         <fieldset class="ad-offer" id="directory">
           <legend>Directory, a la carte</legend>
           <p>
@@ -513,8 +517,9 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     padding: 1.1rem 1.15rem 1.15rem;
     border: 2px solid var(--ink);
     background: var(--paper-2);
-    cursor: pointer;
   }
+  .charter-offer label { display: block; cursor: pointer; }
+  .charter-pay { margin-top: 0.9rem; }
   .charter-offer h3 { margin: 0.15rem 0 0.2rem; font-size: clamp(1.7rem, 3vw, 2.2rem); }
   .charter-price {
     margin: 0 0 0.35rem;
