@@ -3,20 +3,16 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import FormError from '../components/FormError.astro';
+import CategoryIcon from '../components/CategoryIcon.astro';
 import { type DirectoryEntry } from '../data/directory';
+import { categoryIcon } from '../data/categoryIcons';
 import { directoryTowns } from '../data/taxonomy';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
+import { eatListingImage, isEatPlace } from '../lib/eatsList';
 import { addDays, chicagoParts, labelFromKey } from '../lib/time';
 import { eatDayGroups, eatPlaces as places, offerOnDay as onDay, offerText, type EatPlace as Place, type Offer } from '../data/eatsSpecials';
 import { eatDealList } from '../lib/schema';
-
-const foodCategories = new Set([
-  'Restaurants',
-  'Food Trucks',
-  'Bakeries / Baked Goods',
-  'Coffee / Beverage Shops',
-  'Wineries / Wine Shops / Breweries',
-]);
 
 const countyTowns: readonly string[] = directoryTowns;
 
@@ -33,14 +29,6 @@ function samePlace(a: string, b: string) {
   const left = norm(a);
   const right = norm(b);
   return left === right || left.startsWith(`${right} `) || right.startsWith(`${left} `);
-}
-
-
-function isFood(entry: DirectoryEntry) {
-  if (foodCategories.has(entry.category)) return true;
-  if (entry.category === 'Catering' && /chick-fil-a|southside/i.test(entry.name)) return true;
-  if (entry.source === 'listed' && /restaurant|food|cafe|coffee|bakery|brew|winery|grill|bbq|bar|pizza|kitchen|diner|eatery/i.test(`${entry.category} ${entry.name}`)) return true;
-  return false;
 }
 
 function inCounty(entry: DirectoryEntry) {
@@ -84,7 +72,7 @@ function specialEntry(place: Place): DirectoryEntry {
 
 const seen = new Set<string>();
 const directoryFood = (await loadDirectoryEntries()).filter((entry) => {
-  if (!isFood(entry) || !inCounty(entry)) return false;
+  if (!isEatPlace(entry) || !inCounty(entry)) return false;
   const key = norm(entry.name);
   if (seen.has(key)) return false;
   seen.add(key);
@@ -111,6 +99,8 @@ const rows = directoryFood
     const special = places.find((place) => samePlace(place.name, entry.name));
     return {
       entry,
+      image: eatListingImage(entry),
+      icon: categoryIcon(entry.category),
       town: townLabel(entry),
       today: special?.offers.filter((offer) => onDay(offer, todayKey)) ?? [],
       tomorrow: special?.offers.filter((offer) => onDay(offer, tomorrowKey)) ?? [],
@@ -125,7 +115,6 @@ const rows = directoryFood
   });
 
 const townOptions = [...new Set(directoryFood.map((entry) => townLabel(entry)))].sort((a, b) => a.localeCompare(b));
-
 
 function eatHay(name: string, category: string, townName: string, place: string, offers: Offer[]) {
   return `${name} ${category} ${townName} ${place} ${offers.map(offerText).join(' ')}`.toLowerCase();
@@ -149,15 +138,22 @@ function eatHref(nextTown: string | null) {
 
 <BaseLayout
   title="Eats"
-  description="Happy hours and specials posted by restaurants and bars in Bastrop County, from each place’s own site."
+  description="Happy hours and specials for today and tomorrow in Bastrop County, and the restaurants, cafes, bakeries, and bars from the directory."
   extra={dayBoards.map((board) => eatDealList(`${board.kicker}'s happy hours and specials`, board.groups))}
 >
   <PageHead
     kicker="Specials"
     title="Eats"
-    lede="Happy hours and specials for today and tomorrow are up top. The list below is restaurants, cafes, bakeries, and bars from the directory. Confirm before you go."
+    lede="Happy hours and specials for today and tomorrow are up top. The cards below are restaurants, cafes, bakeries, and bars from the directory. Confirm before you go."
   />
   <div class="wrap">
+    <aside class="eat-invite">
+      <div>
+        <p class="kicker">For restaurants</p>
+        <p>Running a special this week? Send it to the desk. A person reads it before it shows here.</p>
+      </div>
+      <a class="button" href="#add-special">Add your restaurant’s specials</a>
+    </aside>
     {dayBoards.length > 0 && (
       <div class="day-pair">
         {dayBoards.map((board) => (
@@ -206,23 +202,34 @@ function eatHref(nextTown: string | null) {
         ))}
       </div>
     </div>
-    <p class="meta" id="eats-count">{shownCount} {shownCount === 1 ? 'place' : 'places'}. Places with a special today are first. Times are Central.</p>
+    <p class="meta" id="eats-count" aria-live="polite">{shownCount} {shownCount === 1 ? 'place' : 'places'}. Places with a special today are first. Times are Central.</p>
     <p id="eats-empty" hidden={shownCount > 0}>Nothing matches that search.</p>
-    <ul class="eat-list">
-        {rows.map((row) => {
-          const external = row.entry.href.startsWith('http');
-          const hay = eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow]);
-          const matched = !q || hay.includes(q);
-          return (
-            <li class="eat-row" data-q={hay} hidden={!matched}>
-              <span class="eat-mark" aria-hidden="true">{mark(row.entry.name)}</span>
-              <div>
-                <a class="eat-name" href={row.entry.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{row.entry.name}</a>
-                <span class="eat-line">{row.entry.category} · {row.town}</span>
-                {row.entry.place && row.entry.place !== row.town && <span class="eat-line">{row.entry.place}</span>}
+    <ul class="eat-grid">
+      {rows.map((row) => {
+        const external = row.entry.href.startsWith('http');
+        const hay = eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow]);
+        const matched = !q || hay.includes(q);
+        const flag = row.today.length ? 'Today' : row.tomorrow.length ? 'Tomorrow' : '';
+        return (
+          <li class:list={['eat-card', { 'has-today': row.today.length > 0 }]} data-q={hay} hidden={!matched}>
+            <div class:list={['eat-media', row.image ? (row.image.kind === 'photo' ? 'is-photo' : 'is-logo') : 'is-fallback']}>
+              {row.image && (
+                <img src={row.image.src} alt={row.image.alt} width="640" height="360" loading="lazy" decoding="async" />
+              )}
+              <div class="eat-fallback">
+                <span class="eat-initials" aria-hidden="true">{mark(row.entry.name)}</span>
+                <CategoryIcon icon={row.icon} large />
               </div>
+              {flag && <span class="eat-flag">{flag}</span>}
+            </div>
+            <div class="eat-body">
+              <p class="eat-kicker">{row.entry.category} · {row.town}</p>
+              <h3>
+                <a href={row.entry.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{row.entry.name}</a>
+              </h3>
+              {row.entry.place && row.entry.place !== row.town && <p class="eat-where">{row.entry.place}</p>}
               {row.today.length > 0 && (
-                <div class="eat-special">
+                <div class="eat-offer">
                   <p class="kicker">Today</p>
                   {row.today.map((offer) => (
                     <div class="deal-block">
@@ -235,7 +242,7 @@ function eatHref(nextTown: string | null) {
                 </div>
               )}
               {row.tomorrow.length > 0 && (
-                <div class="eat-special">
+                <div class="eat-offer">
                   <p class="kicker">Tomorrow</p>
                   {row.tomorrow.map((offer) => (
                     <div class="deal-block">
@@ -255,22 +262,79 @@ function eatHref(nextTown: string | null) {
                   )}
                 </p>
               )}
-            </li>
-          );
-        })}
-      </ul>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <section class="eat-add" id="add-special">
+      <h2>Add your restaurant’s specials</h2>
+      <p>Name, town, the offer, and how to reach you. The desk keeps it until someone adds it to the page. Nothing here is charged, and the form does not send email.</p>
+      <FormError />
+      <form class="form" action="/api/intake" method="post">
+        <input type="hidden" name="type" value="special" />
+        <input type="hidden" name="from" value="/eats" />
+        <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="fields">
+          <label class="field">
+            <span>Restaurant name</span>
+            <input name="restaurant" required maxlength="120" autocomplete="organization" />
+          </label>
+          <label class="field">
+            <span>Town</span>
+            <select name="town" required>
+              <option value="">Choose a town</option>
+              {directoryTowns.map((item) => <option value={item} selected={town === item}>{item}</option>)}
+              <option value="Bastrop County">Bastrop County</option>
+            </select>
+          </label>
+          <label class="field wide">
+            <span>Special title</span>
+            <input name="title" required maxlength="120" placeholder="Taco Tuesday" />
+          </label>
+          <label class="field wide">
+            <span>Details</span>
+            <textarea name="details" required minlength="3" rows="3" maxlength="800" placeholder="What is included, the price, and any catch."></textarea>
+          </label>
+          <label class="field wide">
+            <span>Days, times, or dates</span>
+            <input name="when" required minlength="3" maxlength="200" placeholder="Tuesdays 11 a.m.–9 p.m., or Nov. 30–Dec. 6" />
+          </label>
+          <label class="field">
+            <span>Your name</span>
+            <input name="contact" required maxlength="80" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Phone</span>
+            <input name="phone" type="tel" required autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" required autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Website, if you have one</span>
+            <input name="website" type="url" placeholder="https://" autocomplete="url" />
+          </label>
+        </div>
+        <button class="button" type="submit">Send the special for review</button>
+      </form>
+    </section>
     <p class="disclaimer">
-      Specials were read from each restaurant’s own site on November 15 and 16, 2026. A row with no deal had none posted. Weekly boards can change. Casa Chapala and Chapala Fiestas & Grill are two different restaurants. Back 9 Bar closed January 20, 2026. Stem & Stone closed in late 2025 and is now Espadas de Brazil. Leo’s Italian Grill in Cedar Creek closed July 8, 2026, and is now Lupita’s Kitchen. Send a correction — <a class="text-link" href="/tips">reader tips</a>.
+      Specials were read from each restaurant’s own site on November 15 and 16, 2026. A card with no deal had none posted. Weekly boards can change. Casa Chapala and Chapala Fiestas & Grill are two different restaurants. Back 9 Bar closed January 20, 2026. Stem & Stone closed in late 2025 and is now Espadas de Brazil. Leo’s Italian Grill in Cedar Creek closed July 8, 2026, and is now Lupita’s Kitchen. Send a correction — <a class="text-link" href="/tips">reader tips</a>.
     </p>
     <script is:inline>
       (function () {
+        if (new URL(location.href).searchParams.get('error') && location.hash !== '#add-special') {
+          location.hash = 'add-special';
+        }
         var input = document.getElementById('q');
         var clearButton = document.querySelector('.looking-clear');
         var count = document.getElementById('eats-count');
         var empty = document.getElementById('eats-empty');
         var boards = Array.prototype.slice.call(document.querySelectorAll('.day-board'));
         if (!input || !count || !empty) return;
-        var rows = Array.prototype.slice.call(document.querySelectorAll('.eat-row'));
+        var rows = Array.prototype.slice.call(document.querySelectorAll('.eat-card'));
         var chips = Array.prototype.slice.call(document.querySelectorAll('.filters a.chip'));
         var hit = function (needle, text) {
           if (!needle) return true;
@@ -315,12 +379,55 @@ function eatHref(nextTown: string | null) {
             apply();
           });
         }
+        document.addEventListener('error', function (event) {
+          var img = event.target;
+          if (!img || !img.closest) return;
+          var media = img.closest('.eat-media');
+          if (!media || img.tagName !== 'IMG') return;
+          media.classList.remove('is-photo', 'is-logo');
+          media.classList.add('is-fallback');
+        }, true);
       })();
     </script>
   </div>
 </BaseLayout>
 
 <style>
+  .eat-invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.2rem;
+    margin: 0 0 1.1rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--pine-deep);
+    color: #f4efe6;
+    border-radius: 1rem;
+  }
+  .eat-invite .kicker { color: var(--sun); margin: 0; }
+  .eat-invite p:last-child { margin: 0.2rem 0 0; max-width: 38rem; }
+  .eat-invite .button { min-height: 44px; }
+  .today-board {
+    margin: 0;
+    padding: 0.95rem 1rem 0.45rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--pine-deep);
+    border-radius: 1rem;
+  }
+  .eat-add {
+    scroll-margin-top: 4.5rem;
+    margin: 0.2rem 0 1.3rem;
+    padding: 1rem 1rem 1.1rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--sun);
+    border-radius: 1rem;
+  }
+  .eat-add h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+  .eat-add > p { margin-top: 0.35rem; max-width: 40rem; }
+  .eat-add .button { min-height: 44px; }
   .board {
     margin: 0.2rem 0 1.2rem;
     padding: 1.1rem 1.1rem 0.95rem;
@@ -384,11 +491,126 @@ function eatHref(nextTown: string | null) {
     cursor: pointer;
   }
   .looking-clear:hover { background: var(--paper-2); }
-  .looking-clear[hidden] { display: none; }
-  .eat-row[hidden],
+  .eat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin: 0.7rem 0 1.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .eat-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid rgba(20, 26, 23, 0.08);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.05);
+  }
+  .eat-card.has-today { box-shadow: inset 0 4px 0 var(--sun), 0 1px 2px rgba(20, 26, 23, 0.05); }
+  .eat-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--pine-deep);
+    color: #f4efe6;
+  }
+  .eat-media.is-logo { background: var(--paper-2); }
+  .eat-media img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    display: block;
+  }
+  .eat-media.is-logo img {
+    object-fit: contain;
+    padding: 0.85rem;
+    background: #fff;
+  }
+  .eat-media.is-photo .eat-fallback,
+  .eat-media.is-logo .eat-fallback { display: none; }
+  .eat-media.is-fallback img { display: none; }
+  .eat-fallback {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .eat-initials {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .eat-fallback :global(.cat-svg) {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .eat-flag {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sun);
+    color: #1a1406;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .eat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.85rem 0.95rem 1rem;
+  }
+  .eat-kicker {
+    margin: 0;
+    color: var(--river-deep);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .eat-body h3 {
+    margin: 0;
+    font-size: 1.28rem;
+    line-height: 1.15;
+  }
+  .eat-body h3 a { color: inherit; text-decoration: none; }
+  .eat-body h3 a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
+  .eat-where { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+  .eat-offer {
+    margin-top: 0.35rem;
+    padding: 0.5rem 0.7rem 0.6rem;
+    background: var(--paper-2);
+    border-left: 3px solid var(--river);
+  }
+  .eat-offer .deal-what { font-size: 1.05rem; }
+  .eat-offer .deal-block + .deal-block { margin-top: 0.55rem; }
+  .eat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+  }
+  .eat-actions a { font-weight: 650; }
+  .looking-clear[hidden],
+  .eat-card[hidden],
   .today-board[hidden],
-  .deal[hidden] { display: none !important; }
+  .deal[hidden],
+  #eats-empty[hidden] { display: none !important; }
+  @media (min-width: 700px) {
+    .eat-grid { grid-template-columns: 1fr 1fr; }
+  }
   @media (max-width: 640px) {
     .board { padding: 0.85rem 0.75rem 0.75rem; }
+    .eat-add, .today-board { padding-left: 0.85rem; padding-right: 0.85rem; }
   }
 </style>

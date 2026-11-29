@@ -264,6 +264,9 @@ const placementName = (id: string) => placements.find((item) => item.id === id)?
                     </div>
                   ))}
                 </dl>
+                {order.type === 'special' && (
+                  <p>Held for review. This special does not go on Eats until you add it yourself.</p>
+                )}
                 {order.type === 'event' && <pre class="markdown">{eventMarkdown(order.fields)}</pre>}
                 {order.type === 'tip' && order.fields.photoKey && (
                   <p><a class="button button-ghost" href={`/api/tip-image/${order.id}`}>Open tip photo</a></p>
