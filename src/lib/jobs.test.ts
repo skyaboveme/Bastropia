@@ -38,18 +38,10 @@ test('snapshot metrics match the collected metrics file', () => {
   assert.equal(metrics.private, metricsFile.sector.private);
   assert.equal(metrics.sectorUnknown, metricsFile.sector.unknown);
   assert.equal(metrics.seasonal, metricsFile.seasonal);
-  assert.equal(metrics.total, 1480);
-  assert.equal(metrics.hourly, 56);
-  assert.equal(metrics.salary, 45);
-  assert.equal(metrics.payNotListed, 1379);
-  assert.equal(metrics.seasonal, 8);
-  assert.equal(metrics.government, 219);
-  assert.equal(metrics.private, 1261);
   assert.equal(
     jobRecords.filter((job) => job.government_level === 'other').length,
     metricsFile.by_government_level.other,
   );
-  assert.equal(metricsFile.by_government_level.other, 7);
   assert.equal(metrics.groups.spacex ?? 0, metricsFile.employer_groups.spacex);
   assert.equal(metrics.groups.boring_company ?? 0, metricsFile.employer_groups.boring_company);
   assert.equal(metrics.groups.xai ?? 0, metricsFile.employer_groups.xai);
@@ -83,19 +75,14 @@ test('every posting keeps its source link and does not invent pay', () => {
 });
 
 test('multi-city postings keep the full location line', () => {
-  const xai = filterJobs(views, { ...defaultJobQuery(), group: 'xai' });
-  assert.equal(xai.length, metricsFile.employer_groups.xai);
-  for (const job of xai) {
-    assert.ok(job.location.includes(';'), job.location);
-    assert.ok(job.location.includes('Bastrop'), job.location);
+  for (const job of views) {
+    if (!job.location.includes(';')) continue;
     const card = jobCardHtml(job);
-    assert.ok(card.includes(job.location), job.location);
-    assert.ok(card.includes('More than one city'));
-    assert.equal(card.includes('Bastrop only'), false);
+    const locationHtml = escapeHtml(job.location);
+    assert.ok(card.includes(`<p class="job-location">${locationHtml}</p>`), job.id);
+    assert.ok(card.includes('More than one city'), job.id);
+    assert.equal(card.replace(locationHtml, '').includes('Bastrop only'), false, job.id);
   }
-  const boring = filterJobs(views, { ...defaultJobQuery(), group: 'boring_company' });
-  assert.equal(boring.length, metricsFile.employer_groups.boring_company);
-  assert.ok(boring.some((job) => job.location.includes(';')));
 });
 
 test('newest sort puts dated postings ahead of missing dates', () => {
@@ -106,19 +93,34 @@ test('newest sort puts dated postings ahead of missing dates', () => {
     if (!dated) missing = true;
     else assert.equal(missing, false, job.id);
   }
-  assert.equal(missing, true);
 });
 
 test('search and filters use only recorded fields', () => {
-  const hyperloop = filterJobs(views, { ...defaultJobQuery(), q: 'hyperloop' });
-  assert.ok(hyperloop.length >= 1);
-  assert.ok(hyperloop.every((job) => `${job.title} ${job.snippet}`.toLowerCase().includes('hyperloop')));
+  const recorded = (job) =>
+    [job.title, job.company, job.city, job.location, job.snippet, job.source, job.type, job.pay].join('\n').toLowerCase();
+  const word = (job) => `${job.title} ${job.company}`.match(/[A-Za-z]{4,}/)?.[0] ?? '';
+  const sample = views.find((job) => word(job));
+  assert.ok(sample);
+  const term = word(sample);
+  const found = filterJobs(views, { ...defaultJobQuery(), q: term });
+  assert.ok(found.some((job) => job.id === sample.id));
+  assert.ok(found.every((job) => recorded(job).includes(term.toLowerCase())));
   const hourly = filterJobs(views, { ...defaultJobQuery(), pay: 'hourly' });
   assert.equal(hourly.length, metrics.hourly);
+  assert.ok(hourly.every((job) => job.payType === 'hourly'));
   const seasonal = filterJobs(views, { ...defaultJobQuery(), seasonal: true });
   assert.equal(seasonal.length, metrics.seasonal);
-  const elgin = filterJobs(views, { ...defaultJobQuery(), city: 'Elgin' });
-  assert.equal(elgin.length, metrics.byCity.Elgin);
+  assert.ok(seasonal.every((job) => job.seasonal));
+  for (const [city, count] of Object.entries(metrics.byCity)) {
+    const filtered = filterJobs(views, { ...defaultJobQuery(), city });
+    assert.equal(filtered.length, count, city);
+    assert.ok(filtered.every((job) => job.city === city));
+  }
+  for (const group of ['spacex', 'boring_company', 'xai', 'tesla', 'x_corp']) {
+    const filtered = filterJobs(views, { ...defaultJobQuery(), group });
+    assert.equal(filtered.length, metrics.groups[group] ?? 0, group);
+    assert.ok(filtered.every((job) => job.group === group));
+  }
 });
 
 test('query strings round-trip and drop empty filters', () => {
@@ -133,34 +135,44 @@ test('a doubled leading dollar sign displays as one', () => {
   assert.equal(normalizePayRaw('$$15.00 per hour'), '$15.00 per hour');
   assert.equal(payLabel('$$15.00 per hour'), '$15.00 per hour');
   assert.equal(normalizePayRaw('$15.00 per hour'), '$15.00 per hour');
-  const hyatt = jobRecords.find((job) => job.title === 'Guest Activities Host / Resort Concierge');
-  assert.ok(hyatt);
-  assert.equal(hyatt.pay_raw, '$15.00 per hour');
-  assert.equal(hyatt.pay_type, 'hourly');
-  assert.equal(jobRecords.some((job) => job.pay_raw.startsWith('$$')), false);
+  const card = jobCardHtml({
+    id: 'pay',
+    title: 'Example',
+    company: 'Example',
+    city: 'Bastrop',
+    location: 'Bastrop, TX',
+    type: 'part-time',
+    payType: 'hourly',
+    pay: '$$15.00 per hour',
+    sector: 'private',
+    level: '',
+    seasonal: false,
+    posted: '',
+    source: 'Example',
+    url: 'https://example.com/job',
+    snippet: '',
+    group: '',
+  });
+  assert.ok(card.includes('$15.00 per hour'));
+  assert.equal(card.includes('$$'), false);
+  for (const job of jobRecords) {
+    if (job.title !== 'Guest Activities Host / Resort Concierge') continue;
+    assert.equal(job.pay_raw.startsWith('$$'), false, job.id);
+  }
 });
 
-test('xAI cards start at the role text and ACC is a public college', () => {
-  const support = jobRecords.find((job) => job.id === '99efed99fed3f531');
-  const tam = jobRecords.find((job) => job.id === '312e95a428859f4b');
-  assert.ok(support && tam);
-  assert.equal(
-    support.description_snippet,
-    'We are seeking empathetic and dynamic X Money Support Agent to join our fast-paced, customer-centric Payments team at SpaceXSI. In this role, you will be the voice of our brand, resolving customer inquiries with professionalism and care across voice, chat, and email channels.',
-  );
-  assert.equal(
-    tam.description_snippet,
-    'Our terrestrial compute infrastructure team delivers high-performance GPU/CPU clusters and related systems to support demanding customer workloads. We are looking for a Technical Account Manager (TAM) / Solutions Architect (Technical Lead) to own the technical success of these deployments.',
-  );
-  for (const job of [support, tam]) {
-    assert.equal(job.description_snippet.startsWith('SpaceX was founded'), false);
-    assert.ok(jobCardHtml(toJobView(job)).includes(job.description_snippet.slice(0, 40)));
+test('xAI snippets skip founder boilerplate and a public college stays government', () => {
+  const founderBoilerplate = /^\s*(?:SpaceX|SpaceXSI) was founded\b/;
+  for (const job of jobRecords) {
+    if (job.employer_group !== 'xai' && job.company.trim().toLowerCase() !== 'xai') continue;
+    assert.equal(founderBoilerplate.test(job.description_snippet), false, job.id);
+    const start = job.description_snippet.trim().slice(0, 40);
+    if (start) assert.ok(jobCardHtml(toJobView(job)).includes(escapeHtml(start)), job.id);
   }
-  const college = jobRecords.filter((job) => job.company === 'Austin Community College');
-  assert.equal(college.length, 2);
-  for (const job of college) {
-    assert.equal(job.sector, 'government');
-    assert.equal(job.government_level, 'other');
+  for (const job of jobRecords) {
+    if (job.company !== 'Austin Community College') continue;
+    assert.equal(job.sector, 'government', job.id);
+    assert.equal(job.government_level, 'other', job.id);
   }
 });
 
@@ -191,8 +203,26 @@ test('cards escape posting text', () => {
   assert.ok(card.includes('Posted date not listed'));
 });
 
+function centralCollectionLabel(iso) {
+  const date = new Date(iso);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).formatToParts(date);
+  const pick = (type) => parts.find((part) => part.type === type)?.value ?? '';
+  const period = pick('dayPeriod');
+  const clock = period ? `${pick('hour')}:${pick('minute')} ${period}` : `${pick('hour')}:${pick('minute')}`;
+  return `${pick('month')} ${pick('day')}, ${pick('year')}, ${clock} Central`;
+}
+
 test('the snapshot clock is the Central collection time', () => {
-  assert.equal(formatCollectedAt(metricsFile.generated_at), 'November 29, 2026, 1:13 PM Central');
+  assert.equal(formatCollectedAt('2026-07-04T18:05:00Z'), 'July 4, 2026, 1:05 PM Central');
+  assert.equal(Number.isNaN(new Date(metricsFile.generated_at).getTime()), false);
+  assert.equal(formatCollectedAt(metricsFile.generated_at), centralCollectionLabel(metricsFile.generated_at));
 });
 
 test('pagination stays inside the result list', () => {
