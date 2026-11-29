@@ -461,6 +461,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   .sections-bar .nav-local-btn { letter-spacing: 0.04em; }
   .nav-search input { width: 5rem; }
 }
+@media (max-width: 980px) {
+  .sections-bar .nav { gap: 0.1rem 0.22rem; }
+}
 .nav-search input:focus { outline: none; border-bottom-color: var(--river-deep); }
 .menu { display: none; background: transparent; border: 1.5px solid var(--ink); padding: 0.4rem 0.7rem; margin: 0.5rem 0; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; }
 
