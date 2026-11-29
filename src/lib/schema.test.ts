@@ -102,6 +102,12 @@ test('a guide byline stays the desk, and a news byline defaults by story type', 
   const named = newsNode({ ...story, data: { ...story.data, author: 'michael-smith' } });
   assert.equal(named.author.name, 'Michael Smith');
 
+  const duke = newsNode({ ...story, data: { ...story.data, author: 'larry-duke' } });
+  assert.equal(duke.author.name, 'Larry Duke');
+  assert.equal(duke.author.url, 'https://bastropia.com/authors/larry-duke');
+  assert.equal(duke.author.jobTitle, 'Reporter');
+  assert.equal(duke.editor.name, 'Michael Smith');
+
   const org = organization();
   assert.equal(org['@type'], 'NewsMediaOrganization');
   assert.equal(org.publishingPrinciples, 'https://bastropia.com/editorial-policy');

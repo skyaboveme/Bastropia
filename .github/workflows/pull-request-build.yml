@@ -51,5 +51,7 @@ jobs:
         run: node --experimental-strip-types --test src/lib/traffic.test.ts
       - name: Jobs board tests
         run: node --experimental-strip-types --test src/lib/jobs.test.ts
+      - name: Author byline tests
+        run: node --experimental-strip-types --test src/data/authors.test.ts
       - name: SEO check
         run: node scripts/seo-check.mjs

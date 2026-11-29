@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { authorBySlug, editorSlug, reporterSlug } from '../data/authors';
+import { authors, authorBySlug, editorSlug, reporterSlug } from '../data/authors';
 import { newsroomEmail } from '../data/site';
 
 const editor = authorBySlug(editorSlug);
 const reporter = authorBySlug(reporterSlug);
+const otherWriters = authors.filter((author) => author.slug !== editorSlug && author.slug !== reporterSlug);
 ---
 
 <BaseLayout
@@ -41,9 +42,14 @@ const reporter = authorBySlug(reporterSlug);
           <a href={`/authors/${reporter.slug}`}>{reporter.name}</a>, reporter. {reporter.name} covers Bastrop County.
         </li>
       )}
+      {otherWriters.map((author) => (
+        <li>
+          <a href={`/authors/${author.slug}`}>{author.name}</a>{author.jobTitle ? `, ${author.jobTitle.toLowerCase()}` : ''}. {author.description}
+        </li>
+      ))}
     </ul>
     <p>
-      The <a href="/staff">masthead</a> is the same two names. <a href="/contact">Contact</a> is how to reach the newsroom: <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>.
+      The <a href="/staff">masthead</a> lists these names. <a href="/contact">Contact</a> is how to reach the newsroom: <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>.
     </p>
     <h2>What is official, and what is not</h2>
     <p>

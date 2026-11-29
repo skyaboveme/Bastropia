@@ -44,6 +44,10 @@ const news = defineCollection({
     /**
      * Slug from src/data/authors.ts. Optional.
      * Omitted (or unknown) on bastropia-daily-* is Michael Smith. Every other story is Ben Caxton.
+     * author: larry-duke is valid for local event stories and government stories
+     * (commissioners court, city council, school board, agendas, elections, taxes, public-body decisions).
+     * Daily stays Michael Smith. Weather, sports, business, crime, and the history feature stay Ben Caxton
+     * unless the story itself is an event or government story.
      * A Reporter package that leaves the field off still builds.
      */
     author: z.string().min(1).optional(),
