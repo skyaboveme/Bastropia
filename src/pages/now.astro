@@ -102,12 +102,21 @@ const cards = [
     detail: county.rain ? `${county.rain.detail}, Bastrop.` : 'The seven-day total did not load.',
     alert: false,
   },
+  {
+    href: '/traffic',
+    kicker: 'Traffic',
+    value: county.traffic?.label ?? '—',
+    detail: county.traffic
+      ? `${county.traffic.detail}. ${county.traffic.title}.`
+      : 'The DriveTexas file did not load. This is not a report that the roads are clear.',
+    alert: Boolean(county.traffic && !quiet(county.traffic.label)),
+  },
 ];
 ---
 
 <BaseLayout
   title="Right now"
-  description="Weather, burn ban, river, air, the lowest gas price, schools, power, Texas beef prices, and the last seven days of rain in Bastrop County."
+  description="Weather, burn ban, river, air, the lowest gas price, schools, power, Texas beef prices, the last seven days of rain, and DriveTexas crashes on SH 71, SH 21, SH 95, and US 290."
 >
   <PageHead
     kicker="County"
@@ -163,7 +172,7 @@ const cards = [
           <p class="kicker">DriveTexas</p>
           <h2>Highways and closures</h2>
         </div>
-        <p class="cluster"><a href="/roads">Highway alerts</a></p>
+        <p class="cluster"><a href="/traffic">Traffic</a> <a href="/roads">Highway alerts</a></p>
       </div>
       <div class="now-grid now-grid-detail">
         {[sh71, us290].flatMap((road) => (road ? [road] : [])).map((road) => (
@@ -207,7 +216,7 @@ const cards = [
       Weather is the forecast for {town}. The river is the USGS gauge at Bastrop and can be provisional.
       Air is a model index, linked to the TCEQ monitor page. Rain is the last seven days at the Bastrop coordinates.
       Beef is the USDA weekly average for medium and large 1 feeder steers sold at Texas auctions. The herd, slaughter, and price page is <a href="/cattle">Beef and cattle</a>.
-      Roads come from the DriveTexas file for this county. Each school line is that district’s homepage today.
+      Roads come from the DriveTexas file for this county. The traffic count is crashes that file lists on SH 71, SH 21, SH 95, and US 290. A work zone is not a crash. Each school line is that district’s homepage today.
       Power is Bluebonnet’s outage count. The county page is the burn-ban order.
     </p>
   </div>
