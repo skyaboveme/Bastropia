@@ -1,14 +1,15 @@
 import { alertTopics } from '../data/alerts';
 import { placementById, tierById, type ListingTierId, type PlacementId } from '../data/commerce';
+import type { Tier } from '../data/taxonomy';
 import { directoryFoundingNote, directoryProductByPlacement } from './directoryAds';
 import { sessionKv } from './sessionKv';
+import { readSpecial } from './specialIntake';
 import { addDays, addMonths } from './time';
-import type { Tier } from '../data/taxonomy';
 
 const sponsorsKey = 'desk:sponsors';
 const upgradesKey = 'desk:upgrades';
 
-export type IntakeType = 'ad' | 'upgrade' | 'event' | 'newsletter' | 'alert' | 'tip' | 'business';
+export type IntakeType = 'ad' | 'upgrade' | 'event' | 'newsletter' | 'alert' | 'tip' | 'business' | 'special';
 
 export type IntakeRecord = {
   id: string;
@@ -146,7 +147,8 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
     type !== 'event' &&
     type !== 'newsletter' &&
     type !== 'alert' &&
-    type !== 'business'
+    type !== 'business' &&
+    type !== 'special'
   ) {
     return { ok: false as const, error: 'form' };
   }
@@ -299,6 +301,13 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
       contact,
     });
     summary = `${business} (${category}) in ${city}`;
+  }
+
+  if (type === 'special') {
+    const read = readSpecial(input);
+    if (!read.ok) return read;
+    Object.assign(fields, read.fields);
+    summary = read.summary;
   }
 
   const record: IntakeRecord = {

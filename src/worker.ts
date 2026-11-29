@@ -203,7 +203,35 @@ export default {
   },
 };
 
+const publicTypes: Record<string, string> = {
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+/**
+ * In dev, the site 404 route matches before the ASSETS fallback, so files in
+ * public/ never leave the worker. Ask the asset binding directly.
+ */
+async function devPublicFile(request: Request, env: Env): Promise<Response | null> {
+  if (!import.meta.env.DEV || request.method !== 'GET') return null;
+  const url = new URL(request.url);
+  const ext = url.pathname.slice(url.pathname.lastIndexOf('.')).toLowerCase();
+  if (!publicTypes[ext] || url.pathname.includes('..')) return null;
+  const assets = (env as { ASSETS?: { fetch(input: Request | string): Promise<Response> } }).ASSETS;
+  if (!assets) return null;
+  const asset = await assets.fetch(request);
+  if (asset.status === 404) return null;
+  return asset;
+}
+
 async function render(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const localFile = await devPublicFile(request, env);
+  if (localFile) return localFile;
   if (request.method === 'GET') {
     const policy = policyFor(request);
     if (policy) return cachedPage(request, env, ctx, policy);

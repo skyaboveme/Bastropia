@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { saveAlertSubscriptions } from '../../lib/alertStore';
 import { formspreeSubject, formspreeIntakeTypes, notifyFormspree } from '../../lib/formspree';
 import { buildRecord, saveIntake, tagAlert } from '../../lib/intake';
+import { sessionKv } from '../../lib/sessionKv';
 
 export const prerender = false;
 
@@ -10,11 +11,12 @@ function bounce(location: string) {
   return new Response(null, { status: 303, headers: { Location: location } });
 }
 
-const origins = new Set(['/', '/advertise', '/upgrade', '/submit', '/alerts', '/directory/submit']);
+const origins = new Set(['/', '/advertise', '/upgrade', '/submit', '/alerts', '/directory/submit', '/eats']);
 
 export const POST: APIRoute = async ({ request }) => {
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 30_000) return bounce('/submit?error=form');
+  const multipart = (request.headers.get('content-type') || '').includes('multipart/form-data');
+  if (length > (multipart ? 4_500_000 : 30_000)) return bounce('/submit?error=form');
   const form = await request.formData();
   const input: Record<string, string> = {};
   for (const [key, value] of form.entries()) {
@@ -25,6 +27,19 @@ export const POST: APIRoute = async ({ request }) => {
   const id = `BAS-${randomBytes(4).toString('hex').toUpperCase()}`;
   const built = buildRecord(input, id);
   if (!built.ok) return bounce(`${from}?error=${built.error}`);
+  const photo = form.get('photo');
+  if (built.record.type === 'special' && photo && typeof photo !== 'string' && 'arrayBuffer' in photo && photo.size > 0) {
+    if (photo.size > 4_000_000 || !/^image\/(jpeg|png|webp)$/.test(photo.type || '')) {
+      return bounce(`${from}?error=photo`);
+    }
+    const kv = sessionKv();
+    if (kv) {
+      const key = `tip:image:${id}`;
+      await kv.put(key, await photo.arrayBuffer());
+      built.record.fields.photoKey = key;
+      built.record.fields.photoType = photo.type;
+    }
+  }
   let saved = false;
   try {
     await saveIntake(built.record);
