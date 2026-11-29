@@ -4,6 +4,8 @@ dist/
 .dev.vars
 # generated types
 .astro/
+# Copied from the newest src/data/gas-prices/YYYY-MM-DD.md when dev or build starts.
+src/generated/
 
 # dependencies
 node_modules/

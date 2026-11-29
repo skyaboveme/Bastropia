@@ -1,0 +1,204 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { resolve } from 'node:path';
+import { pickLatestGasName, readLatestGas } from './gasFile.mjs';
+import { parseGasSnapshot, type GasSnapshot } from './gasPrices.ts';
+
+const dir = resolve('src/data/gas-prices');
+
+function clauses(snapshot: GasSnapshot) {
+  return snapshot.groups.flatMap((group) => group.stations.map((station) => station.clause));
+}
+
+function fileClauses(markdown: string) {
+  const found: string[] = [];
+  for (const chunk of markdown.split(/^## /m).slice(1)) {
+    const [heading, ...rest] = chunk.split('\n');
+    if (/^Metric|^Context|^Page notes/.test(heading)) continue;
+    for (const line of rest) {
+      if (line.startsWith('- ')) found.push(line.slice(2).split(' — ')[0].trim());
+    }
+  }
+  return found;
+}
+
+function station(snapshot: GasSnapshot, clause: string) {
+  const found = snapshot.groups.flatMap((group) => group.stations).find((item) => item.clause === clause);
+  assert.ok(found, clause);
+  return found;
+}
+
+test('the newest dated file wins and junk names do not', () => {
+  assert.equal(
+    pickLatestGasName(['README.md', 'notes.md', '2026-11-28.md', '2026-11-29.md', '2026-13-01.md', '2026-11-31.md']),
+    '2026-11-29',
+  );
+  assert.equal(pickLatestGasName(['README.md']), null);
+});
+
+test('the Nov. 29 snapshot keeps every station and derives the cash low', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-11-29');
+  const snapshot = parseGasSnapshot(markdown, date);
+
+  assert.equal(snapshot.checkedAt, 'Sunday, Nov. 29, 2026, about 2:15 PM CT');
+  assert.deepEqual(
+    snapshot.groups.map((group) => group.title),
+    ['Bastrop', 'Elgin', 'Smithville', 'Rural / in between'],
+  );
+  assert.equal(snapshot.groups[0].href, 'https://www.gasbuddy.com/gasprices/texas/bastrop');
+  assert.equal(snapshot.groups[1].href, 'https://www.gasbuddy.com/gasprices/texas/elgin');
+  assert.equal(snapshot.groups[2].href, 'https://www.gasbuddy.com/gasprices/texas/smithville');
+  assert.equal(snapshot.groups[3].href, '');
+  assert.deepEqual(clauses(snapshot), fileClauses(markdown));
+
+  const card = snapshot.card;
+  assert.ok(card);
+  assert.equal(card.value, '$2.79');
+  assert.equal(card.label, 'Lowest gas');
+  assert.equal(card.detail, 'Cash · Chevron, Elgin');
+  assert.equal(card.href, '/gas');
+  assert.notEqual(card.value, '$2.87');
+  assert.match(card.title, /Checked Sunday, Nov\. 29, 2026, about 2:15 PM CT/);
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Chevron, 1109 US-290 E');
+  assert.equal(snapshot.lowest?.reported, 'about 7:15 AM CT Nov. 29');
+
+  assert.equal(snapshot.lowestUnmarked?.regularText, '$2.87');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  assert.equal(snapshot.lowestUnmarked?.name, 'Exxon');
+  assert.equal(snapshot.lowestUnmarked?.place, 'Elgin');
+  assert.equal(snapshot.lowestUnmarked?.clause, 'Exxon, 300 US-290 E');
+
+  const chestnut = station(snapshot, 'Shell, 902 Chestnut St');
+  assert.equal(chestnut.regularText, '$2.99');
+  assert.equal(chestnut.cash, false);
+  assert.match(chestnut.note, /not labeled cash/);
+
+  const listed = station(snapshot, 'B Fuel, 501 SL-230 W; Texaco, 1501 NE SL-230; Shell, 247 SH-71 E');
+  assert.equal(listed.regular, null);
+  assert.equal(listed.missingText, 'No current price listed');
+  assert.doesNotMatch(listed.missingText, /\$/);
+
+  const other = station(snapshot, 'Other Cedar Creek stations on that page');
+  assert.equal(other.regular, null);
+  assert.equal(other.missingText, 'No current price');
+
+  const rockne = station(snapshot, 'Rockne, Wyldwood, Camp Swift');
+  assert.equal(rockne.regular, null);
+  assert.equal(rockne.missingText, 'No GasBuddy listing found');
+
+  const redRock = station(snapshot, 'Exxon, 1777 FM-20, Red Rock');
+  assert.equal(redRock.regularText, '$2.99');
+  assert.equal(redRock.cash, false);
+  assert.equal(redRock.reported, 'Nov. 28');
+  assert.match(redRock.otherGrades, /midgrade \$3\.69, premium \$4\.09, diesel \$4\.99/);
+
+  const cedarCash = station(snapshot, 'Shell, 1136 SH-21, Cedar Creek');
+  assert.equal(cedarCash.cash, true);
+  assert.equal(cedarCash.place, 'Cedar Creek');
+  assert.equal(cedarCash.regularText, '$3.09');
+
+  for (const item of snapshot.groups.flatMap((group) => group.stations)) {
+    if (item.regular === null) assert.doesNotMatch(item.missingText, /\$/);
+    else assert.match(item.regularText ?? '', /^\$\d+\.\d{2}$/);
+  }
+
+  assert.deepEqual(
+    snapshot.context.map((item) => `${item.label} ${item.price}`),
+    ['AAA Austin–San Marcos regular average $3.00', 'AAA Texas regular $3.05'],
+  );
+  assert.equal(snapshot.context.some((item) => item.price === '$3.033'), false);
+});
+
+test('a cash low stays cash, and a lower unmarked price is not labeled cash', () => {
+  const cashLow = parseGasSnapshot(
+    [
+      'Pulled Monday, Dec. 1, 2026, about 8:00 AM CT from GasBuddy public city and station pages.',
+      '',
+      '## Elgin (https://www.gasbuddy.com/gasprices/texas/elgin)',
+      '- Chevron, 1 Main — $2.50 cash — about 8:00 AM CT Dec. 1',
+      '- Exxon, 2 Main — $2.70 — about 8:00 AM CT Dec. 1',
+    ].join('\n'),
+    '2026-12-01',
+  );
+  assert.equal(cashLow.card?.value, '$2.50');
+  assert.equal(cashLow.card?.detail, 'Cash · Chevron, Elgin');
+  assert.equal(cashLow.lowestUnmarked?.regularText, '$2.70');
+  assert.equal(cashLow.lowestUnmarked?.cash, false);
+
+  const unmarkedLow = parseGasSnapshot(
+    [
+      'Pulled Monday, Dec. 1, 2026, about 8:00 AM CT from GasBuddy public city and station pages.',
+      '',
+      '## Bastrop (https://www.gasbuddy.com/gasprices/texas/bastrop)',
+      '- Shell, 1 Main — $2.40 — about 8:00 AM CT Dec. 1 (station offers a cash discount; this price was not labeled cash)',
+      '- Valero, 2 Main — $2.10 cash — about 8:00 AM CT Dec. 1',
+    ].join('\n'),
+    '2026-12-01',
+  );
+  assert.equal(unmarkedLow.card?.value, '$2.10');
+  assert.equal(unmarkedLow.card?.detail, 'Cash · Valero, Bastrop');
+  const shell = unmarkedLow.groups[0].stations[0];
+  assert.equal(shell.cash, false);
+  assert.match(shell.note, /not labeled cash/);
+
+  const unmarkedWins = parseGasSnapshot(
+    [
+      'Pulled Monday, Dec. 1, 2026, about 8:00 AM CT from GasBuddy.',
+      '',
+      '## Smithville',
+      '- Chevron, 1 Main — $2.90 cash — Nov. 30',
+      '- Exxon, 2 Main — $2.80 — Nov. 30',
+    ].join('\n'),
+    '2026-12-01',
+  );
+  assert.equal(unmarkedWins.card?.value, '$2.80');
+  assert.equal(unmarkedWins.card?.detail, 'Exxon, Smithville');
+  assert.equal(unmarkedWins.card?.detail.includes('Cash'), false);
+});
+
+test('diesel and a missing price never become the regular low', () => {
+  const snapshot = parseGasSnapshot(
+    [
+      'Pulled Monday, Dec. 1, 2026, about 9:00 AM CT from GasBuddy.',
+      '',
+      '## Rural / in between',
+      '- Exxon, 1 FM-20, Red Rock — regular $3.10, midgrade $3.40, premium $3.70, diesel $4.10 — Dec. 1',
+      '- Valero, 2 FM-20, Paige — no current price',
+      '- Suggested trap, 3 FM-20 — $1.00 cash — Dec. 1',
+    ].join('\n'),
+    '2026-12-01',
+  );
+  assert.equal(snapshot.card?.value, '$1.00');
+  assert.equal(snapshot.card?.detail, 'Cash · Suggested trap');
+  const exxon = snapshot.groups[0].stations[0];
+  assert.equal(exxon.regularText, '$3.10');
+  assert.equal(exxon.otherGrades.includes('$4.10'), true);
+  assert.equal(snapshot.groups[0].stations[1].regular, null);
+
+  const metricNoise = parseGasSnapshot(
+    [
+      'Pulled Monday, Dec. 1, 2026, about 9:00 AM CT from GasBuddy.',
+      '',
+      '## Metric (lowest regular)',
+      '- **$1.11 cash** at Nowhere, 1 Main, Elgin, reported Dec. 1.',
+      '- Suggested now-card: value `$9.99`, label `Lowest gas`, detail `Nope`.',
+      '',
+      '## Elgin',
+      '- Chevron, 5 Main — $2.66 — Dec. 1',
+    ].join('\n'),
+    '2026-12-01',
+  );
+  assert.equal(metricNoise.card?.value, '$2.66');
+  assert.equal(metricNoise.card?.detail, 'Chevron, Elgin');
+  assert.equal(metricNoise.groups.length, 1);
+});
+
+test('the committed snapshot is the file the build reads', () => {
+  const { date, markdown } = readLatestGas(dir);
+  const onDisk = readFileSync(resolve(dir, '2026-11-29.md'), 'utf8');
+  assert.equal(date, '2026-11-29');
+  assert.equal(markdown, onDisk);
+});

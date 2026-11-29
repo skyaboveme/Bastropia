@@ -7,6 +7,7 @@ import { burnBan } from '../data/burnBan';
 import { burnView } from '../lib/burnBanView';
 import { getCountyNow } from '../lib/countyNow';
 import { getSchoolDays, schoolSummary } from '../lib/interruptions';
+import { gasSnapshot } from '../lib/gasSnapshot';
 import { offsiteAttrs } from '../lib/links';
 import { readTown, townCookie } from '../lib/townChoice';
 import { getAlerts, getForecast, isTown, weatherLabel } from '../lib/weather';
@@ -62,20 +63,17 @@ const cards = [
     detail: county.air?.detail || 'The air reading did not load.',
     alert: Boolean(county.air && Number(county.air.label) > 100),
   },
-  {
-    href: '/roads',
-    kicker: 'SH 71',
-    value: sh71?.label ?? '—',
-    detail: sh71?.label === 'None listed' ? 'No alert filed.' : sh71?.detail || 'DriveTexas did not load.',
-    alert: Boolean(sh71 && !quiet(sh71.label)),
-  },
-  {
-    href: '/roads',
-    kicker: 'US 290',
-    value: us290?.label ?? '—',
-    detail: us290?.label === 'None listed' ? 'No alert filed.' : us290?.detail || 'DriveTexas did not load.',
-    alert: Boolean(us290 && !quiet(us290.label)),
-  },
+  ...(gasSnapshot.card
+    ? [
+        {
+          href: gasSnapshot.card.href,
+          kicker: gasSnapshot.card.label,
+          value: gasSnapshot.card.value,
+          detail: gasSnapshot.card.detail,
+          alert: false,
+        },
+      ]
+    : []),
   {
     href: '/schools',
     kicker: 'Schools',
@@ -109,7 +107,7 @@ const cards = [
 
 <BaseLayout
   title="Right now"
-  description="Weather, burn ban, river, air, highways, schools, power, Texas beef prices, and the last seven days of rain in Bastrop County."
+  description="Weather, burn ban, river, air, the lowest gas price, schools, power, Texas beef prices, and the last seven days of rain in Bastrop County."
 >
   <PageHead
     kicker="County"

@@ -45,6 +45,8 @@ jobs:
         run: node --experimental-strip-types --test src/lib/hebWeekly.test.ts
       - name: Moon phase tests
         run: node --experimental-strip-types --test src/lib/moon.test.ts
+      - name: Gas price tests
+        run: node --experimental-strip-types --test src/lib/gasPrices.test.ts
       - name: Jobs board tests
         run: node --experimental-strip-types --test src/lib/jobs.test.ts
       - name: SEO check

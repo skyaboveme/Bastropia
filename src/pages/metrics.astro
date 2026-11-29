@@ -8,6 +8,7 @@ import { serviceGroups } from '../data/services';
 import { getCountyNow } from '../lib/countyNow';
 import { getSchoolDays } from '../lib/interruptions';
 import { offsiteAttrs } from '../lib/links';
+import { gasSnapshot } from '../lib/gasSnapshot';
 import { flowLabel, getMetricsExtra } from '../lib/metricsExtra';
 import { getAlerts } from '../lib/weather';
 
@@ -123,7 +124,32 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
           <p class="kicker">Fuel</p>
           <h2>Gas</h2>
         </div>
+        <a href="/gas">County prices</a>
       </div>
+      {gasSnapshot.card && gasSnapshot.lowest ? (
+        <a class="metric-tile metric-fuel-lead" href="/gas">
+          <p class="metric-name"><MetricIcon name="gas" /><span class="kicker">Lowest gas</span></p>
+          <p class="metric-price">
+            <strong>{gasSnapshot.card.value}</strong>
+            {gasSnapshot.lowest.cash && <span class="metric-cash">Cash</span>}
+          </p>
+          <span>
+            {gasSnapshot.lowest.clause}.
+            {gasSnapshot.lowest.reported ? ` Reported ${gasSnapshot.lowest.reported}.` : ''}
+            {gasSnapshot.checkedAt ? ` Checked ${gasSnapshot.checkedAt}.` : ''}
+            {' '}GasBuddy snapshot, not a live price.
+          </span>
+        </a>
+      ) : (
+        <article class="metric-tile metric-fuel-lead">
+          <p class="metric-name"><MetricIcon name="gas" /><span class="kicker">Lowest gas</span></p>
+          <strong class="is-phrase">No current price</strong>
+          <span>
+            The latest snapshot has no regular price.
+            {gasSnapshot.checkedAt ? ` Checked ${gasSnapshot.checkedAt}.` : ''}
+          </span>
+        </article>
+      )}
       <div class="metric-board metric-board-wide">
         <a class="metric-tile" href={extra.gas?.href ?? 'https://www.eia.gov/petroleum/gasdiesel/'} {...offsiteAttrs(extra.gas?.href ?? 'https://www.eia.gov/petroleum/gasdiesel/')}>
           <p class="metric-name"><MetricIcon name="gas" /><span class="kicker">Texas regular</span></p>
@@ -262,7 +288,8 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
     <p class="disclaimer">
       The Colorado River height and the paddling flow are the USGS gauge at Bastrop and can be provisional.
       Lake Bastrop is the LCRA elevation. Sunrise and sunset are Open-Meteo at the Bastrop coordinates.
-      Regular gasoline is the EIA weekly Texas average. Diesel is the EIA weekly on-highway price for the Gulf Coast, the region that includes Texas. Neither is a station price.
+      The lowest county price is the newest GasBuddy snapshot{gasSnapshot.checkedAt ? `, checked ${gasSnapshot.checkedAt}` : ''}. It is not a live feed. A price GasBuddy marked cash is labeled cash here.
+      Regular gasoline under that is the EIA weekly Texas average. Diesel is the EIA weekly on-highway price for the Gulf Coast, the region that includes Texas. Neither EIA figure is a station price.
       Aqua lines are copied from Aqua’s own pages. Trash days are the city route, linked from the phone book checked in early November 2026.
       School lines are each district homepage today. Park lines are the dated notices on the TPWD alert page.
     </p>
@@ -326,6 +353,20 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
   .metric-tile > a, .metric-inline a { color: var(--river-deep); font-weight: 650; }
   .metric-inline { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
   .metric-span { grid-column: 1 / -1; }
+  .metric-fuel-lead { margin-bottom: 0.75rem; }
+  .metric-price { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+  .metric-price strong { line-height: 1; }
+  .metric-cash {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--pine-deep);
+    border: 1px solid var(--pine);
+    padding: 0.18rem 0.4rem;
+  }
   @media (max-width: 800px) {
     .section-head { flex-direction: column; align-items: start; }
     .metric-tile .kicker { font-size: 1.2rem; }

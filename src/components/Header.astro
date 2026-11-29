@@ -10,6 +10,7 @@ import { headerHero, headerNight } from '../lib/headerHero';
 import { moonReading } from '../lib/moon';
 import { eventKey, formatLong, labelFromKey } from '../lib/time';
 import { getForecast, isTown, weatherLabel } from '../lib/weather';
+import { gasSnapshot } from '../lib/gasSnapshot';
 import { readTown, townCookie } from '../lib/townChoice';
 
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
@@ -56,6 +57,7 @@ const localLinks = [
   { href: '/government', label: 'Gov' },
   { href: '/cattle', label: 'Cattle' },
   { href: '/churches', label: 'Churches' },
+  { href: '/gas', label: 'Gas' },
   { href: '/jobs', label: 'Jobs' },
   { href: '/heb-specials', label: 'H-E-B' },
 ];
@@ -221,22 +223,16 @@ const statusText = forecast
             <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5c2.2 0 3.3 1.7 5.5 1.7S12.3 8.5 14.5 8.5 17.8 10.2 20 10.2M3.5 13c2.2 0 3.3 1.7 5.5 1.7S12.3 13 14.5 13s3.3 1.7 5.5 1.7M3.5 17.5c2.2 0 3.3 1.7 5.5 1.7S12.3 17.5 14.5 17.5s3.3 1.7 5.5 1.7"/></svg>
           </a>
         </li>
-        <li>
-          <a class="now-card" href="/roads">
-            <strong class="now-value" data-now="sh71">—</strong>
-            <span class="now-label">SH 71</span>
-            <span class="now-detail" data-now="sh71-detail">Construction</span>
-            <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m12 3.5 8.5 17h-17L12 3.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 10v4.5M12 17.5v.2"/></svg>
-          </a>
-        </li>
-        <li>
-          <a class="now-card" href="/roads">
-            <strong class="now-value" data-now="us290">—</strong>
-            <span class="now-label">US 290</span>
-            <span class="now-detail" data-now="us290-detail">Construction</span>
-            <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m12 3.5 8.5 17h-17L12 3.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 10v4.5M12 17.5v.2"/></svg>
-          </a>
-        </li>
+        {gasSnapshot.card && (
+          <li>
+            <a class="now-card" href={gasSnapshot.card.href} title={gasSnapshot.card.title}>
+              <strong class="now-value">{gasSnapshot.card.value}</strong>
+              <span class="now-label">{gasSnapshot.card.label}</span>
+              <span class="now-detail">{gasSnapshot.card.detail}</span>
+              <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6.5 3.5h8.2V16H6.5zM8.4 6.6h4.2M14.7 8.2h1.7a1.6 1.6 0 0 1 1.6 1.6v3.1M18 13v1.8M6.5 16h8.2M7.6 19.5h6"/></svg>
+            </a>
+          </li>
+        )}
         <li>
           <a class="now-card" href="/schools">
             <strong class="now-value" data-now="schools">—</strong>
@@ -308,18 +304,6 @@ const statusText = forecast
         if (data.rain) {
           set('rain', data.rain.label);
           set('rain-detail', data.rain.detail);
-        }
-        const sh = (data.roads || []).find((road) => road.route === 'SH 71');
-        const us = (data.roads || []).find((road) => road.route === 'US 290');
-        if (sh) {
-          set('sh71', sh.label);
-          set('sh71-detail', sh.label === 'None listed' ? 'No alert filed' : sh.detail);
-          mark('sh71', sh.label);
-        }
-        if (us) {
-          set('us290', us.label);
-          set('us290-detail', us.label === 'None listed' ? 'No alert filed' : us.detail);
-          mark('us290', us.label);
         }
         const fill = (key, line) => {
           if (!line) return;

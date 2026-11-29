@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { gasSnapshot } from '../lib/gasSnapshot';
+import { offsiteAttrs } from '../lib/links';
+
+const gas = gasSnapshot;
+const priced = gas.groups.reduce(
+  (count, group) => count + group.stations.filter((station) => station.regularText).length,
+  0,
+);
+const description = gas.checkedAt
+  ? `Regular unleaded at Bastrop County stations on GasBuddy. Checked ${gas.checkedAt}. A snapshot, not a live price.`
+  : 'Regular unleaded at Bastrop County stations on GasBuddy. A snapshot, not a live price.';
+---
+
+<BaseLayout title="Bastrop County gas prices" description={description}>
+  <PageHead
+    kicker="GasBuddy"
+    title="Bastrop County gas prices"
+    lede={`Regular unleaded at ${priced} stations GasBuddy listed for Bastrop, Elgin, Smithville, and the county in between. A cash price is marked cash. A station with no current price is left without a number. This is a snapshot, not a live feed.`}
+  />
+
+  <div class="wrap gas-page">
+    <p class="gas-checked">
+      <span>Checked at</span>
+      {gas.checkedAt || 'The snapshot did not say when it was pulled.'}
+    </p>
+
+    {gas.card && gas.lowest && (
+      <p class="gas-lead">
+        Lowest regular is <strong>{gas.card.value}</strong>
+        {gas.lowest.cash && <span class="gas-cash">Cash</span>}
+        at {gas.lowest.clause}.
+        {gas.lowest.reported && <> Reported {gas.lowest.reported}.</>}
+      </p>
+    )}
+    {gas.lowestUnmarked && (
+      <p class="meta">
+        Lowest not marked cash: {gas.lowestUnmarked.regularText} at {gas.lowestUnmarked.clause}.
+        {gas.lowestUnmarked.reported && <> Reported {gas.lowestUnmarked.reported}.</>}
+      </p>
+    )}
+    {gas.context.length > 0 && (
+      <p class="gas-context">
+        {gas.context.map((item, index) => (
+          <>
+            {index > 0 ? ' ' : ''}
+            {item.href ? (
+              <a href={item.href} {...offsiteAttrs(item.href)}>{item.label}: {item.price}.</a>
+            ) : (
+              <span>{item.label}: {item.price}.</span>
+            )}
+          </>
+        ))}
+      </p>
+    )}
+
+    {gas.groups.map((group) => (
+      <section class="section">
+        <div class="section-head">
+          <h2>{group.title}</h2>
+          {group.href && <a href={group.href} {...offsiteAttrs(group.href)}>GasBuddy</a>}
+        </div>
+        <div class="gas-grid">
+          {group.stations.map((station) => (
+            <article class:list={['service', 'gas-card', !station.regularText && 'is-missing']}>
+              <h3>
+                {station.href ? (
+                  <a href={station.href} {...offsiteAttrs(station.href)}>{station.clause}</a>
+                ) : (
+                  station.clause
+                )}
+              </h3>
+              {station.regularText ? (
+                <>
+                  <p class="gas-price">
+                    <strong>{station.regularText}</strong>
+                    {station.cash ? <span class="gas-cash">Cash</span> : <span class="gas-grade">Regular</span>}
+                  </p>
+                  {station.otherGrades && <p class="gas-grades">{station.otherGrades}</p>}
+                </>
+              ) : (
+                <p class="gas-missing">{station.missingText}</p>
+              )}
+              {station.reported && <p class="meta">{station.reported}</p>}
+              {station.note && <p class="gas-note">{station.note}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="disclaimer">
+      Prices are the ones on GasBuddy’s public pages at the checked time. Confirm at the station before you buy.
+      <a class="text-link" href="https://www.gasbuddy.com/" {...offsiteAttrs('https://www.gasbuddy.com/')}>GasBuddy</a>.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .gas-page { padding-bottom: 2rem; }
+  .gas-checked { margin: 0.15rem 0 0.85rem; font-size: 1.05rem; }
+  .gas-checked span {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .gas-lead { font-size: 1.05rem; margin: 0 0 0.35rem; }
+  .gas-lead strong {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  .gas-context { margin-top: 0.45rem; }
+  .gas-context a { color: var(--river-deep); font-weight: 650; }
+  .gas-grid { display: grid; gap: 0.7rem; }
+  .gas-card {
+    border-top: 4px solid var(--pine);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .gas-card.is-missing { border-top-color: var(--line); }
+  .gas-card h3 { font-size: 1.2rem; line-height: 1.2; }
+  .gas-card h3 a { text-decoration: none; }
+  .gas-card h3 a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
+  .gas-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+  .gas-price strong {
+    font-family: var(--serif);
+    font-size: 1.85rem;
+    font-weight: 560;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .gas-cash, .gas-grade {
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .gas-cash {
+    color: var(--pine-deep);
+    border: 1px solid var(--pine);
+    padding: 0.18rem 0.38rem;
+  }
+  .gas-grade { color: var(--ink-soft); }
+  .gas-grades, .gas-note { color: var(--ink-soft); font-size: 0.92rem; }
+  .gas-missing { margin-top: 0.35rem; font-weight: 650; }
+  @media (min-width: 800px) {
+    .gas-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>

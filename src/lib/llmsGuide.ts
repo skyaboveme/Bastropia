@@ -9,6 +9,7 @@ import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, official
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
 import { facebookPage, siteDescription, siteUrl, youtubeChannel } from '../data/site';
 import { electionDay, voteIsLive, voteSource } from '../data/vote';
+import { gasSnapshot } from './gasSnapshot';
 import { addDays, chicagoParts, eventKey, formatLong, labelFromKey, whenLabel } from './time';
 
 const pages: { path: string; label: string; note: string }[] = [
@@ -32,8 +33,9 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/events.xml', label: 'Events RSS', note: 'Feed of upcoming listings' },
   { path: '/burn-ban', label: 'Burn ban', note: 'Whether the county lists an outdoor burn ban' },
   { path: '/weather', label: 'Weather', note: 'Forecast, a live radar map of Bastrop County, and National Weather Service alerts.' },
-  { path: '/now', label: 'Right now', note: 'The county numbers from the top of every page: weather, burn ban, river gauge, air, SH 71, US 290, schools, power, the USDA Texas feeder-steer price, and the last seven days of rain. Highway closures are on /roads.' },
-  { path: '/metrics', label: 'County metrics', note: 'Sunrise and sunset, Lake Bastrop elevation, Colorado River gauge height at Bastrop, the same gauge as a paddling flow, school homepages, the EIA Texas weekly regular gasoline average, the EIA Gulf Coast on-highway diesel price, Aqua outages and drought stage, trash routes, Bastrop and Buescher park alerts, and a note that cedar season starts in December. The strip readings stay on /now. Lunch menus are links, not copied numbers.' },
+  { path: '/now', label: 'Right now', note: 'The county numbers from the top of every page: weather, burn ban, river gauge, air, the lowest regular gas price from the latest GasBuddy snapshot, schools, power, the USDA Texas feeder-steer price, and the last seven days of rain. Highway closures and construction stay on /roads.' },
+  { path: '/metrics', label: 'County metrics', note: 'Sunrise and sunset, Lake Bastrop elevation, Colorado River gauge height at Bastrop, the same gauge as a paddling flow, school homepages, the lowest regular price from the latest county GasBuddy snapshot, then the EIA Texas weekly regular gasoline average and the EIA Gulf Coast on-highway diesel price, Aqua outages and drought stage, trash routes, Bastrop and Buescher park alerts, and a note that cedar season starts in December. The strip readings stay on /now. Lunch menus are links, not copied numbers.' },
+  { path: '/gas', label: 'Gas prices', note: 'Regular unleaded from the latest weekday GasBuddy snapshot for Bastrop, Elgin, Smithville, and rural stations. Cash prices are marked cash. A station with no current price is not given a number. Not a live feed.' },
   { path: '/cattle', label: 'Beef and cattle', note: 'Cattle inventory, beef cows, milk cows, calf crop, cattle on feed, slaughter, beef production, census herd size and sales, cash receipts, feeder and fed prices, boxed beef, and retail beef for the United States, Texas, and Bastrop County. Each figure is dated and linked. County inventory is the 2022 Census of Agriculture.' },
   { path: '/government', label: 'Government', note: 'Emergency numbers, services, and public notices' },
   { path: '/phone-numbers', label: 'Phone numbers', note: 'Sheriff, tax office, city hall, water, libraries, trash and recycling day, and school districts, with hours and the date each page was checked' },
@@ -166,7 +168,34 @@ export async function llmsFull() {
     const links = [church.website, church.facebook].filter(Boolean).join(' ');
     lines.push(`- ${church.name} (${[church.city, church.denomination].filter(Boolean).join(', ')})${church.address ? `. ${church.address}` : ''}${church.phone ? `. ${church.phone}` : ''}${links ? `. ${links}` : ''}`);
   }
-  lines.push('');
+  lines.push('', '## Gas prices', '');
+  lines.push(
+    gasSnapshot.checkedAt
+      ? `GasBuddy snapshot checked ${gasSnapshot.checkedAt}. Not a live price. Cash means GasBuddy labeled that price cash.`
+      : 'GasBuddy snapshot. Not a live price. Cash means GasBuddy labeled that price cash.',
+  );
+  if (gasSnapshot.card && gasSnapshot.lowest) {
+    lines.push(
+      `Lowest regular: ${gasSnapshot.card.value}${gasSnapshot.lowest.cash ? ' cash' : ''} at ${gasSnapshot.lowest.clause}.${gasSnapshot.lowest.reported ? ` Reported ${gasSnapshot.lowest.reported}.` : ''}`,
+    );
+  }
+  if (gasSnapshot.lowestUnmarked) {
+    lines.push(
+      `Lowest not marked cash: ${gasSnapshot.lowestUnmarked.regularText} at ${gasSnapshot.lowestUnmarked.clause}.`,
+    );
+  }
+  lines.push(link('/gas'), '');
+  for (const group of gasSnapshot.groups) {
+    lines.push(`### ${group.title}`);
+    for (const station of group.stations) {
+      const price = station.regularText
+        ? `${station.regularText}${station.cash ? ' cash' : ''}${station.otherGrades ? `, ${station.otherGrades}` : ''}`
+        : station.missingText;
+      const when = station.reported ? ` ${station.reported}.` : '';
+      lines.push(`- ${station.clause} — ${price}.${when}`);
+    }
+    lines.push('');
+  }
 
   const todayKey = chicagoParts(new Date()).key;
   const tomorrowKey = addDays(todayKey, 1);
