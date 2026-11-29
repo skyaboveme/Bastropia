@@ -10,6 +10,7 @@ import {
   jobCardHtml,
   jobMetrics,
   jobQueryString,
+  normalizePayRaw,
   paginate,
   parseJobQuery,
   payLabel,
@@ -37,6 +38,18 @@ test('snapshot metrics match the collected metrics file', () => {
   assert.equal(metrics.private, metricsFile.sector.private);
   assert.equal(metrics.sectorUnknown, metricsFile.sector.unknown);
   assert.equal(metrics.seasonal, metricsFile.seasonal);
+  assert.equal(metrics.total, 1480);
+  assert.equal(metrics.hourly, 56);
+  assert.equal(metrics.salary, 45);
+  assert.equal(metrics.payNotListed, 1379);
+  assert.equal(metrics.seasonal, 8);
+  assert.equal(metrics.government, 219);
+  assert.equal(metrics.private, 1261);
+  assert.equal(
+    jobRecords.filter((job) => job.government_level === 'other').length,
+    metricsFile.by_government_level.other,
+  );
+  assert.equal(metricsFile.by_government_level.other, 7);
   assert.equal(metrics.groups.spacex ?? 0, metricsFile.employer_groups.spacex);
   assert.equal(metrics.groups.boring_company ?? 0, metricsFile.employer_groups.boring_company);
   assert.equal(metrics.groups.xai ?? 0, metricsFile.employer_groups.xai);
@@ -58,7 +71,7 @@ test('every posting keeps its source link and does not invent pay', () => {
     assert.ok(payLine, job.id);
     assert.ok(card.includes(`href="${escapeHtml(job.source_url)}"`), job.id);
     assert.ok(card.includes('target="_blank"'), job.id);
-    if (job.pay_raw.trim()) assert.equal(payLine[1], escapeHtml(job.pay_raw.trim()));
+    if (job.pay_raw.trim()) assert.equal(payLine[1], escapeHtml(normalizePayRaw(job.pay_raw).trim()));
     else {
       assert.equal(payLabel(job.pay_raw), 'Pay not listed');
       assert.equal(payLine[1], 'Pay not listed');
@@ -114,6 +127,41 @@ test('query strings round-trip and drop empty filters', () => {
   assert.equal(jobQueryString(defaultJobQuery()), '');
   assert.equal(parseJobQuery(new URLSearchParams('pay=weekly&group=nope&page=0')).pay, '');
   assert.equal(parseJobQuery(new URLSearchParams('page=0')).page, 1);
+});
+
+test('a doubled leading dollar sign displays as one', () => {
+  assert.equal(normalizePayRaw('$$15.00 per hour'), '$15.00 per hour');
+  assert.equal(payLabel('$$15.00 per hour'), '$15.00 per hour');
+  assert.equal(normalizePayRaw('$15.00 per hour'), '$15.00 per hour');
+  const hyatt = jobRecords.find((job) => job.title === 'Guest Activities Host / Resort Concierge');
+  assert.ok(hyatt);
+  assert.equal(hyatt.pay_raw, '$15.00 per hour');
+  assert.equal(hyatt.pay_type, 'hourly');
+  assert.equal(jobRecords.some((job) => job.pay_raw.startsWith('$$')), false);
+});
+
+test('xAI cards start at the role text and ACC is a public college', () => {
+  const support = jobRecords.find((job) => job.id === '99efed99fed3f531');
+  const tam = jobRecords.find((job) => job.id === '312e95a428859f4b');
+  assert.ok(support && tam);
+  assert.equal(
+    support.description_snippet,
+    'We are seeking empathetic and dynamic X Money Support Agent to join our fast-paced, customer-centric Payments team at SpaceXSI. In this role, you will be the voice of our brand, resolving customer inquiries with professionalism and care across voice, chat, and email channels.',
+  );
+  assert.equal(
+    tam.description_snippet,
+    'Our terrestrial compute infrastructure team delivers high-performance GPU/CPU clusters and related systems to support demanding customer workloads. We are looking for a Technical Account Manager (TAM) / Solutions Architect (Technical Lead) to own the technical success of these deployments.',
+  );
+  for (const job of [support, tam]) {
+    assert.equal(job.description_snippet.startsWith('SpaceX was founded'), false);
+    assert.ok(jobCardHtml(toJobView(job)).includes(job.description_snippet.slice(0, 40)));
+  }
+  const college = jobRecords.filter((job) => job.company === 'Austin Community College');
+  assert.equal(college.length, 2);
+  for (const job of college) {
+    assert.equal(job.sector, 'government');
+    assert.equal(job.government_level, 'other');
+  }
 });
 
 test('cards escape posting text', () => {

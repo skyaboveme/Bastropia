@@ -8,8 +8,8 @@
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 217,
-  "private": 1263,
+  "government": 219,
+  "private": 1261,
   "unknown": 0
  },
  "seasonal": 8,
@@ -52,7 +52,7 @@
   "school_district": 178,
   "county": 16,
   "city": 13,
-  "other": 5,
+  "other": 7,
   "state": 3,
   "federal": 2
  },

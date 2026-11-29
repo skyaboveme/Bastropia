@@ -180,7 +180,7 @@ export function toJobView(job: JobRecord): JobView {
     location: job.location_raw,
     type: job.employment_type,
     payType: job.pay_type,
-    pay: job.pay_raw,
+    pay: normalizePayRaw(job.pay_raw),
     sector: job.sector,
     level: job.government_level ?? '',
     seasonal: job.seasonal === true,
@@ -205,7 +205,7 @@ export function normalizeJobView(value: unknown): JobView | null {
     location: text('location'),
     type: text('type'),
     payType: text('payType'),
-    pay: text('pay'),
+    pay: normalizePayRaw(text('pay')),
     sector: text('sector'),
     level: text('level'),
     seasonal: row.seasonal === true,
@@ -306,8 +306,13 @@ export function postedLabel(posted: string): string {
   return formatted ? `Posted ${formatted}` : `Posted ${value}`;
 }
 
+/** A collector glitch can store "$$15.00". The posting's dollar sign is one character. */
+export function normalizePayRaw(pay: string): string {
+  return pay.replace(/^\$\$/, '$');
+}
+
 export function payLabel(pay: string): string {
-  const value = pay.trim();
+  const value = normalizePayRaw(pay).trim();
   return value || 'Pay not listed';
 }
 
