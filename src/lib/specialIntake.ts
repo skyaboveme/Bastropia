@@ -37,7 +37,9 @@ export function readSpecial(input: Record<string, string>) {
   if (!restaurant || !towns.has(town) || !title || details.length < 3 || when.length < 3 || !contact) {
     return { ok: false as const, error: 'details' as const };
   }
+  const email = clean(input.email, 160).toLowerCase();
   const fields: Record<string, string> = { restaurant, town, title, details, when, contact, phone };
+  if (email) fields.email = email;
   if (website) fields.website = website;
   return { ok: true as const, fields, summary: `${title} at ${restaurant} in ${town}` };
 }

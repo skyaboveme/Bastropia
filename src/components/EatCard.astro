@@ -1,0 +1,205 @@
+---
+import CategoryIcon from './CategoryIcon.astro';
+import type { Offer } from '../data/eatsSpecials';
+
+interface Props {
+  name: string;
+  href: string;
+  external: boolean;
+  category: string;
+  town: string;
+  place: string;
+  phone?: string;
+  phoneHref?: string;
+  website?: string | null;
+  icon: string;
+  mark: string;
+  hay: string;
+  matched: boolean;
+  image?: { src: string; alt: string; kind: 'photo' | 'logo'; credit?: string } | null;
+  today: Offer[];
+  tomorrow: Offer[];
+}
+
+const { name, href, external, category, town, place, phone, phoneHref, website, icon, mark, hay, matched, image = null, today, tomorrow } = Astro.props;
+const flag = today.length ? 'Today' : tomorrow.length ? 'Tomorrow' : '';
+---
+
+<li class:list={['eat-card', image ? 'has-image' : 'is-compact', { 'has-today': today.length > 0 }]} data-q={hay} hidden={!matched}>
+  <div class:list={['eat-media', image ? (image.kind === 'photo' ? 'is-photo' : 'is-logo') : 'is-fallback']}>
+    {image && (
+      <img src={image.src} alt={image.alt} width={image.kind === 'photo' ? 960 : 240} height={image.kind === 'photo' ? 540 : 240} loading="lazy" decoding="async" />
+    )}
+    <div class="eat-fallback">
+      <span class="eat-initials" aria-hidden="true">{mark}</span>
+      <CategoryIcon icon={icon} />
+    </div>
+    {image && flag && <span class="eat-flag">{flag}</span>}
+  </div>
+  <div class="eat-body">
+    <p class="eat-kicker">{category} · {town}</p>
+    <h3>
+      <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{name}</a>
+    </h3>
+    {place && place !== town && <p class="eat-where">{place}</p>}
+    {image?.credit && <p class="eat-credit">{image.credit}</p>}
+    {today.length > 0 && (
+      <div class="eat-offer">
+        <p class="kicker">Today</p>
+        {today.map((offer) => (
+          <div class="deal-block">
+            <p class="deal-what">{offer.what}</p>
+            {offer.time && <p class="deal-time">{offer.time}</p>}
+            {offer.discount?.map((line) => <p class="deal-off">{line}</p>)}
+            {offer.note && <p class="deal-note">{offer.note}</p>}
+          </div>
+        ))}
+      </div>
+    )}
+    {tomorrow.length > 0 && (
+      <div class="eat-offer">
+        <p class="kicker">Tomorrow</p>
+        {tomorrow.map((offer) => (
+          <div class="deal-block">
+            <p class="deal-what">{offer.what}</p>
+            {offer.time && <p class="deal-time">{offer.time}</p>}
+            {offer.discount?.map((line) => <p class="deal-off">{line}</p>)}
+            {offer.note && <p class="deal-note">{offer.note}</p>}
+          </div>
+        ))}
+      </div>
+    )}
+    {(phone || website) && (
+      <p class="eat-actions">
+        {phoneHref ? <a href={phoneHref}>{phone}</a> : phone}
+        {website && (
+          <a href={website} target="_blank" rel="noopener noreferrer">Website</a>
+        )}
+      </p>
+    )}
+  </div>
+</li>
+
+<style>
+  .eat-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid rgba(20, 26, 23, 0.08);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.05);
+  }
+  .eat-card.has-today.has-image { box-shadow: inset 0 4px 0 var(--sun), 0 1px 2px rgba(20, 26, 23, 0.05); }
+  .eat-card.is-compact {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 0.7rem;
+  }
+  .eat-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--paper-2);
+    color: var(--pine-deep);
+  }
+  .eat-media.is-photo { background: var(--pine-deep); }
+  .eat-card.is-compact .eat-media {
+    width: 3.25rem;
+    height: 3.25rem;
+    aspect-ratio: auto;
+    flex: none;
+    border-radius: 0.55rem;
+    background: var(--pine-deep);
+    color: #f4efe6;
+  }
+  .eat-media img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    display: block;
+  }
+  .eat-media.is-logo img {
+    object-fit: contain;
+    padding: 0.85rem;
+    background: #fff;
+  }
+  .eat-card.is-compact .eat-media.is-logo img { padding: 0.3rem; }
+  .eat-media.is-photo .eat-fallback,
+  .eat-media.is-logo .eat-fallback { display: none; }
+  .eat-media.is-fallback img { display: none; }
+  .eat-fallback {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .eat-card.has-image .eat-fallback { gap: 0.75rem; }
+  .eat-initials {
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .eat-card.has-image .eat-initials { font-size: 1.7rem; }
+  .eat-fallback :global(.cat-svg) { width: 1.15rem; height: 1.15rem; }
+  .eat-card.has-image .eat-fallback :global(.cat-svg) { width: 2.4rem; height: 2.4rem; }
+  .eat-flag {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sun);
+    color: #1a1406;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .eat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+    padding: 0.85rem 0.95rem 1rem;
+  }
+  .eat-card.is-compact .eat-body { padding: 0; }
+  .eat-kicker {
+    margin: 0;
+    color: var(--river-deep);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .eat-body h3 { margin: 0; font-size: 1.28rem; line-height: 1.15; }
+  .eat-card.is-compact h3 { font-size: 1.15rem; }
+  .eat-body h3 a { color: inherit; text-decoration: none; }
+  .eat-body h3 a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
+  .eat-where, .eat-credit { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+  .eat-credit { font-size: 0.75rem; line-height: 1.35; }
+  .eat-offer {
+    margin-top: 0.35rem;
+    padding: 0.5rem 0.7rem 0.6rem;
+    background: var(--paper-2);
+    border-left: 3px solid var(--river);
+  }
+  .eat-offer .deal-what { font-size: 1.05rem; }
+  .eat-offer .deal-block + .deal-block { margin-top: 0.55rem; }
+  .eat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+  }
+  .eat-card.is-compact .eat-actions { margin-top: 0.25rem; }
+  .eat-actions a { font-weight: 650; }
+  .eat-card[hidden] { display: none !important; }
+</style>

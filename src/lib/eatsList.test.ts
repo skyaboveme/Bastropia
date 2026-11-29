@@ -49,12 +49,14 @@ test('a special is kept for review only when the restaurant, offer, and phone ar
     when: 'Tuesdays, 11 a.m.–9 p.m.',
     contact: 'Maria Lopez',
     phone: '(512) 555-0100',
+    email: 'maria@example.com',
     website: 'https://example.com/specials',
   });
   assert.equal(ok.ok, true);
   if (!ok.ok) return;
   assert.equal(ok.summary, 'Taco Tuesday at Casa Chapala in Bastrop');
   assert.equal(ok.fields.website, 'https://example.com/specials');
+  assert.equal(ok.fields.email, 'maria@example.com');
 
   assert.equal(readSpecial({ phone: '5125550100' }).ok, false);
   assert.deepEqual(
