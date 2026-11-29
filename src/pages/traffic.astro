@@ -1,0 +1,243 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { getCountyNow } from '../lib/countyNow';
+import { offsiteAttrs } from '../lib/links';
+
+const county = await getCountyNow();
+const traffic = county.traffic;
+
+const wazeLive = 'https://www.waze.com/live-map?ll=30.16,-97.37&z=11';
+const googleTraffic = 'https://www.google.com/maps/@30.0753,-97.3313,11z/data=!5m1!1e1';
+/** County OEM links this center. r=t is DriveTexas’s own flag for the traffic overlay. */
+const driveTexas = 'https://drivetexas.org/?ll=-97.3313,30.0753&z=11&r=t';
+const oemPage = 'https://www.bastropcounty.gov/page/em.home';
+const oemFacebook = 'https://www.facebook.com/BastropCountyOEM';
+const sh71Story =
+  'https://communityimpact.com/bastrop-cedar-creek/transportation/road-to-relief-drivers-navigate-construction-along-sh-71-as-txdot-continues-293m-updates/';
+const hwy21Story =
+  'https://communityimpact.com/bastrop-cedar-creek/transportation/check-out-7-transportation-projects-in-bastrop-county/';
+
+const description =
+  'DriveTexas traffic map for Bastrop County, plus crashes or closures filed on SH 71, SH 21, SH 95, and US 290.';
+---
+
+<BaseLayout title="Bastrop County traffic" description={description}>
+  <PageHead
+    kicker="Bastrop County"
+    title="Traffic"
+    lede="The map is DriveTexas, centered on Bastrop County, with the traffic layer on. Crashes below are only the ones DriveTexas has filed on SH 71, SH 21, SH 95, and US 290."
+  />
+
+  <div class="wrap traffic-page">
+    <section class="traffic-hero" aria-label="Live traffic map">
+      <iframe
+        title="DriveTexas map of Bastrop County with the traffic layer on"
+        src={driveTexas}
+        loading="eager"
+        allow="fullscreen"
+        allowfullscreen
+      ></iframe>
+    </section>
+    <p class="traffic-note">
+      This is TxDOT’s DriveTexas map, opened on the Bastrop view the county emergency management page links, with the traffic layer on.
+      Green, yellow, orange, and red speeds are Google’s traffic layer inside that map. They can show a slowdown outside this county, or ahead of what TxDOT has filed.
+      DriveTexas draws its own accident, closure, and construction icons from the TxDOT file.
+      Both can lag. Bastropia does not add pins or speeds of its own.
+      A welcome panel may cover the map the first time. Close it to see the highways.
+      Open the same map on
+      <a href={driveTexas} {...offsiteAttrs(driveTexas)}>DriveTexas</a>.
+      <a href={googleTraffic} {...offsiteAttrs(googleTraffic)}>Google Maps</a>
+      and
+      <a href={wazeLive} {...offsiteAttrs(wazeLive)}>Waze</a>
+      show the same area on their own traffic layers.
+    </p>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">DriveTexas</p>
+          <h2>Crashes on the four highways</h2>
+        </div>
+        <p class="cluster"><a href="/roads">Highway alerts</a></p>
+      </div>
+      {traffic ? (
+        <>
+          <p class="traffic-checked">
+            <span>Checked at</span>
+            {traffic.title}
+          </p>
+          <p class="traffic-count">
+            {traffic.label === 'None reported' ? (
+              <>None reported on SH 71, SH 21, SH 95, or US 290.</>
+            ) : (
+              <>
+                <strong>{traffic.label}</strong>
+                {traffic.crashes.length === 1 ? ' crash filed' : ' crashes filed'}
+                {' '}on {traffic.detail}.
+              </>
+            )}
+          </p>
+          {traffic.crashes.length > 0 && (
+            <div class="traffic-list">
+              {traffic.crashes.map((alert) => (
+                <article class="brief">
+                  <h3>Crash · {alert.route}</h3>
+                  <p>{alert.detail}</p>
+                  {(alert.from || alert.to) && <p class="meta">{alert.from}{alert.to ? ` to ${alert.to}` : ''}</p>}
+                </article>
+              ))}
+            </div>
+          )}
+          <h3 class="traffic-subhead">Closures</h3>
+          {traffic.closures.length > 0 ? (
+            <div class="traffic-list">
+              {traffic.closures.map((alert) => (
+                <article class="brief">
+                  <h3>Closed · {alert.route}</h3>
+                  <p>{alert.detail}</p>
+                  {(alert.from || alert.to) && <p class="meta">{alert.from}{alert.to ? ` to ${alert.to}` : ''}</p>}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p>No closure on those four roads in the same file. A closure here is not counted in the crash number.</p>
+          )}
+          {traffic.other.length > 0 && (
+            <>
+              <h3 class="traffic-subhead">Also filed, not counted as a crash</h3>
+              <div class="traffic-list">
+                {traffic.other.map((alert) => (
+                  <article class="brief">
+                    <h3>{alert.route}</h3>
+                    <p>{alert.detail}</p>
+                    {(alert.from || alert.to) && <p class="meta">{alert.from}{alert.to ? ` to ${alert.to}` : ''}</p>}
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <p>The DriveTexas file did not load. This page is not saying the roads are clear.</p>
+      )}
+      <p>
+        A work zone is not a crash. Construction on SH 71 and US 290, and other work the file lists, stays on
+        <a href="/roads"> highway alerts</a>.
+      </p>
+    </section>
+
+    <section class="section">
+      <p class="kicker">Official</p>
+      <h2>Sources</h2>
+      <div class="traffic-sources">
+        <article>
+          <h3>DriveTexas</h3>
+          <p>
+            TxDOT’s map for closures, construction, crashes, and road conditions on state highways.
+            The Bastrop County view is the one the county emergency management page links.
+            Conditions can change before this page does. Phone for conditions: (800) 452-9292.
+          </p>
+          <p><a href={driveTexas} {...offsiteAttrs(driveTexas)}>Open DriveTexas for Bastrop County</a></p>
+        </article>
+        <article>
+          <h3>Bastrop County Office of Emergency Management</h3>
+          <p>
+            The office posts major closures and hazards during weather or a big incident.
+            Its county page says those emergency posts, with the same warning colors, go on the OEM Facebook page.
+          </p>
+          <p>
+            <a href={oemPage} {...offsiteAttrs(oemPage)}>County emergency management</a>
+            <a href={oemFacebook} {...offsiteAttrs(oemFacebook)}>OEM on Facebook</a>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">Background, not a current incident</p>
+      <h2>What tends to cause slowdowns</h2>
+      <p>
+        These two notes are from Community Impact. They are not a crash, a closure, or a speed Bastropia measured today.
+      </p>
+      <article class="brief">
+        <h3>SH 71</h3>
+        <p>
+          Community Impact reported on May 5, 2026, that traffic backs up along SH 71 near Tucker Hill Lane
+          while crews continue improvements on the corridor between Bastrop and Austin.
+          The story says TxDOT broke ground on October 28, 2025, on a grade-separated overpass and one-way frontage roads
+          at Tucker Hill Lane, with construction scheduled to wrap up in fall 2028.
+        </p>
+        <p class="meta">
+          <a href={sh71Story} {...offsiteAttrs(sh71Story)}>Community Impact, May 5, 2026</a>
+        </p>
+      </article>
+      <article class="brief">
+        <h3>Hwy. 21</h3>
+        <p>
+          Community Impact reported on February 25, 2026, that about 7 miles of Hwy. 21, from County Road to Old Highway 20,
+          are slated for widening by TxDOT. The timeline in that story was schematic design and an environmental study,
+          with preliminary plans for a four-lane divided highway and a grassy median.
+          The story does not say crews were on that stretch yet.
+        </p>
+        <p class="meta">
+          <a href={hwy21Story} {...offsiteAttrs(hwy21Story)}>Community Impact, February 25, 2026</a>
+        </p>
+      </article>
+    </section>
+
+    <p class="disclaimer">
+      The crash count is the Bastrop County DriveTexas file, the same one
+      <a href="/roads">highway alerts</a> reads, limited to SH 71, SH 21, SH 95, and US 290.
+      It is checked when you open this page and can sit for about ten minutes.
+      The speed colors are the traffic layer on that same DriveTexas map. Google Maps and Waze are separate links and can disagree with TxDOT.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .traffic-page { padding-bottom: 2rem; }
+  .traffic-hero {
+    height: min(78vh, 740px);
+    min-height: 520px;
+    margin-top: 0.2rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--pine);
+  }
+  .traffic-hero iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .traffic-note { margin: 0.7rem 0 0; color: var(--ink-soft); }
+  .traffic-note a, .traffic-sources a { color: var(--river-deep); font-weight: 650; }
+  .traffic-checked { margin: 0.15rem 0 0.85rem; font-size: 1.05rem; }
+  .traffic-checked span {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .traffic-count { font-size: 1.05rem; }
+  .traffic-count strong {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  .traffic-subhead { margin: 1.2rem 0 0.4rem; font-size: 1.15rem; }
+  .traffic-list { display: grid; gap: 0.8rem; }
+  .traffic-sources { display: grid; gap: 1rem; }
+  .traffic-sources article { border-top: 4px solid var(--pine); padding-top: 0.7rem; }
+  .traffic-sources h3 { font-size: 1.35rem; margin: 0 0 0.35rem; }
+  .traffic-sources p:last-child { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .brief h3 { font-size: 1.25rem; }
+  @media (max-width: 700px) {
+    .traffic-hero { height: 70vh; min-height: 360px; }
+  }
+  @media (min-width: 800px) {
+    .traffic-sources { grid-template-columns: 1fr 1fr; }
+  }
+</style>

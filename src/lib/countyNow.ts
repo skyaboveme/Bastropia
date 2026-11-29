@@ -1,5 +1,6 @@
 import { getPower, getSchoolDays, schoolSummary } from './interruptions';
 import { TZ } from './time';
+import { trafficCheckedLabel, trafficReport, type TrafficReport } from './traffic';
 
 const headers = { 'user-agent': 'BastropiaBot/1.0 (+https://bastropia.com)', accept: 'application/json' };
 
@@ -36,6 +37,8 @@ export type CountyNow = {
   power: StatusLine | null;
   rain: StatusLine | null;
   beef: BeefQuote | null;
+  /** Crashes on SH 71, SH 21, SH 95, and US 290. Null when the DriveTexas read failed. */
+  traffic: TrafficReport | null;
 };
 
 const cache: { at: number; value: CountyNow } | null = { at: 0, value: emptyNow() };
@@ -53,6 +56,7 @@ function emptyNow(): CountyNow {
     power: null,
     rain: null,
     beef: null,
+    traffic: null,
   };
 }
 
@@ -318,7 +322,7 @@ async function beef(): Promise<BeefQuote | null> {
   return beefFromTokens(await pdfTextRuns(bytes));
 }
 
-async function roads(): Promise<{ watched: CountyNow['roads']; alerts: RoadAlert[] }> {
+async function roads(): Promise<{ watched: CountyNow['roads']; alerts: RoadAlert[]; checked: string }> {
   const request = {
     action: 'table/query',
     query: {
@@ -331,6 +335,7 @@ async function roads(): Promise<{ watched: CountyNow['roads']; alerts: RoadAlert
   };
   const url = `https://dtx-e-cdn.maplarge.com/Api/ProcessDirect?request=${encodeURIComponent(JSON.stringify(request))}`;
   const data = await getJson(url, 7000);
+  const checked = trafficCheckedLabel(new Date());
   const rows = data?.data?.data ?? {};
   const count = rows.RTENM?.length ?? 0;
   const alerts: RoadAlert[] = [];
@@ -351,7 +356,7 @@ async function roads(): Promise<{ watched: CountyNow['roads']; alerts: RoadAlert
       ? { route: route.name, label: hit.delay ? 'Delays' : 'Alert', detail: hit.detail }
       : { route: route.name, label: 'None listed', detail: 'DriveTexas' };
   });
-  return { watched, alerts };
+  return { watched, alerts, checked };
 }
 
 export async function getCountyNow(): Promise<CountyNow> {
@@ -378,6 +383,7 @@ export async function getCountyNow(): Promise<CountyNow> {
     power: powerResult,
     rain: rainResult,
     beef: beefResult,
+    traffic: roadResult ? trafficReport(roadResult.alerts, roadResult.checked) : null,
   };
   // A missed gauge should be tried again soon. A full reading can sit for ten minutes.
   cache.at = value.river ? Date.now() : Date.now() - tenMinutes + 30_000;

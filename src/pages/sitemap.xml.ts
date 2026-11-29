@@ -53,6 +53,7 @@ const hubs: Entry[] = [
   { path: '/schools', priority: '0.8' },
   { path: '/alerts', priority: '0.8' },
   { path: '/roads', priority: '0.8' },
+  { path: '/traffic', priority: '0.8' },
   { path: '/phone-numbers', priority: '0.8' },
   { path: '/burn-ban', priority: '0.8' },
   { path: '/about', priority: '0.6' },

@@ -59,6 +59,7 @@ const localLinks = [
   { href: '/cattle', label: 'Cattle' },
   { href: '/churches', label: 'Churches' },
   { href: '/gas', label: 'Gas' },
+  { href: '/traffic', label: 'Traffic' },
   { href: '/jobs', label: 'Jobs' },
   { href: '/heb-specials', label: 'H-E-B' },
 ];
@@ -266,6 +267,14 @@ const statusText = forecast
             <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2C12 3.2 7.2 9 7.2 12.4a4.8 4.8 0 0 0 9.6 0C16.8 9 12 3.2 12 3.2Z"/></svg>
           </a>
         </li>
+        <li>
+          <a class="now-card" href="/traffic" title="DriveTexas crashes on SH 71, SH 21, SH 95, and US 290">
+            <strong class="now-value" data-now="traffic">—</strong>
+            <span class="now-label">Traffic</span>
+            <span class="now-detail" data-now="traffic-detail">DriveTexas</span>
+            <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 16.2h15M7 16.2 8.6 10.6h6.8L17 16.2"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M8.1 16.2a1.25 1.25 0 1 0 .01 0M15.9 16.2a1.25 1.25 0 1 0 .01 0M9.5 10.6l.6-2.1h3.8l.6 2.1"/></svg>
+          </a>
+        </li>
       </ul>
       <details class="now-chip" hidden>
         <summary>
@@ -320,6 +329,14 @@ const statusText = forecast
           const beefNode = document.querySelector('[data-now="beef"]');
           const beefLink = beefNode && beefNode.closest('a');
           if (beefLink && data.beef.href) beefLink.href = data.beef.href;
+        }
+        if (data.traffic) {
+          set('traffic', data.traffic.label);
+          set('traffic-detail', data.traffic.detail);
+          mark('traffic', data.traffic.label);
+          const trafficNode = document.querySelector('[data-now="traffic"]');
+          const trafficLink = trafficNode && trafficNode.closest('a');
+          if (trafficLink && data.traffic.title) trafficLink.title = data.traffic.title;
         }
         const also = document.querySelector('[data-now="also"]');
         if (also && data.others && data.others.length) {
