@@ -1,0 +1,359 @@
+---
+import { newsletterFormAction } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
+const directory = path === '/directory' || path.startsWith('/directory/');
+const desk = path === '/desk' || path.startsWith('/desk/');
+const business = path === '/business' || path.startsWith('/business/');
+/** The newsletter page is already the signup. Directory and desk stay uninterrupted. */
+const showDialog = !directory && !desk && !business && path !== '/newsletter';
+---
+
+{!directory && !desk && !business && (
+  <>
+    {showDialog && (
+      <dialog
+        class="newsletter-pop"
+        id="newsletter-pop"
+        aria-labelledby="newsletter-pop-title"
+        aria-describedby="newsletter-pop-dek"
+        aria-modal="true"
+      >
+        <button class="newsletter-dismiss" type="button" data-newsletter-pop-dismiss aria-label="Close">×</button>
+        <div data-newsletter-pop-offer>
+          <p class="kicker">Daily</p>
+          <h2 id="newsletter-pop-title" tabindex="-1">Get Bastropia every day</h2>
+          <p class="dek" id="newsletter-pop-dek">
+            A short note for Bastrop County. Free, and you can leave whenever you want.
+          </p>
+          <ul class="newsletter-perks">
+            <li>Local news from the county desk</li>
+            <li>That day’s weather</li>
+            <li>The Bastropia Daily video</li>
+          </ul>
+          <form id="newsletter-pop-form" class="form" data-newsletter-form action={newsletterFormAction} method="post">
+            <label class="field">
+              <span>Email</span>
+              <input
+                name="email_address"
+                type="email"
+                required
+                autocomplete="email"
+                inputmode="email"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="send"
+              />
+            </label>
+            <p class="form-error" data-newsletter-pop-error hidden role="alert"></p>
+            <button class="button" type="submit" data-label="Send me the daily">Send me the daily</button>
+          </form>
+          <button class="newsletter-later" type="button" data-newsletter-pop-dismiss>Not now</button>
+        </div>
+        <iframe class="newsletter-pop-guard" data-newsletter-pop-guard title="Subscription check" hidden></iframe>
+        <div data-newsletter-pop-success hidden>
+          <p class="kicker">Daily</p>
+          <h2 id="newsletter-pop-success-title">You’re on the list</h2>
+          <p class="dek" role="status">Watch for local news, that day’s weather, and the Bastropia Daily video.</p>
+          <button class="button" type="button" data-newsletter-pop-dismiss>Close</button>
+        </div>
+      </dialog>
+    )}
+    <script is:inline>
+      (function () {
+        var storageKey = 'bastropia-newsletter';
+        var sessionKey = 'bastropia-newsletter-pop';
+        var dismissFor = 14 * 24 * 60 * 60 * 1000;
+        var minDelay = 4000;
+        var fallbackDelay = 8000;
+        var scrollDistance = 480;
+        var started = Date.now();
+        var dialog = document.getElementById('newsletter-pop');
+        var form = document.getElementById('newsletter-pop-form');
+        var outcome = '';
+        var opened = false;
+        var guarding = false;
+        var tries = 0;
+        var holdUntil = 0;
+        var sawInstall = false;
+
+        function remember(status) {
+          outcome = status;
+          try {
+            localStorage.setItem(storageKey, JSON.stringify({ status: status, at: Date.now() }));
+          } catch (error) {
+            /* private browsing */
+          }
+        }
+
+        function readChoice() {
+          try {
+            return JSON.parse(localStorage.getItem(storageKey) || 'null');
+          } catch (error) {
+            return null;
+          }
+        }
+
+        function quiet() {
+          var choice = readChoice();
+          if (!choice || !choice.status) return false;
+          if (choice.status === 'subscribed' || choice.status === 'joined') return true;
+          if (choice.status === 'dismissed' && choice.at && Date.now() - choice.at < dismissFor) return true;
+          return false;
+        }
+
+        document.addEventListener(
+          'submit',
+          function (event) {
+            var node = event.target;
+            if (!node || !node.hasAttribute || !node.hasAttribute('data-newsletter-form')) return;
+            if (form && node === form) return;
+            remember('subscribed');
+          },
+          true,
+        );
+
+        if (!dialog || !form) return;
+
+        var title = document.getElementById('newsletter-pop-title');
+        var dek = document.getElementById('newsletter-pop-dek');
+        var offer = dialog.querySelector('[data-newsletter-pop-offer]');
+        var error = dialog.querySelector('[data-newsletter-pop-error]');
+        var guard = dialog.querySelector('[data-newsletter-pop-guard]');
+        var success = dialog.querySelector('[data-newsletter-pop-success]');
+        var submit = form.querySelector('[type="submit"]');
+        var perks = dialog.querySelector('.newsletter-perks');
+
+        function markSession() {
+          try {
+            sessionStorage.setItem(sessionKey, '1');
+          } catch (error) {
+            /* private browsing */
+          }
+        }
+
+        function setPending(on) {
+          if (!submit) return;
+          submit.disabled = on;
+          submit.textContent = on ? 'Sending…' : submit.getAttribute('data-label') || 'Send me the daily';
+        }
+
+        function clearError() {
+          if (!error) return;
+          error.hidden = true;
+          error.textContent = '';
+        }
+
+        function showError(message) {
+          setPending(false);
+          form.dataset.busy = '';
+          if (!error) return;
+          error.textContent = message;
+          error.hidden = false;
+        }
+
+        function showSuccess() {
+          guarding = false;
+          remember('subscribed');
+          markSession();
+          if (offer) offer.hidden = true;
+          if (guard) {
+            guard.hidden = true;
+            guard.removeAttribute('src');
+          }
+          if (success) success.hidden = false;
+          dialog.setAttribute('aria-labelledby', 'newsletter-pop-success-title');
+          dialog.removeAttribute('aria-describedby');
+          var close = success ? success.querySelector('button') : null;
+          if (close) {
+            try {
+              close.focus({ preventScroll: true });
+            } catch (error) {
+              close.focus();
+            }
+          }
+        }
+
+        function showGuard(url) {
+          guarding = true;
+          setPending(false);
+          form.dataset.busy = '';
+          form.hidden = true;
+          if (perks) perks.hidden = true;
+          if (title) title.textContent = 'One more step';
+          if (dek) dek.textContent = 'Complete the check to join the daily list.';
+          if (!guard) {
+            form.hidden = false;
+            if (perks) perks.hidden = false;
+            showError('That didn’t send. Use the form further down the page.');
+            return;
+          }
+          guard.hidden = false;
+          guard.src = url;
+        }
+
+        function closePop() {
+          if (dialog.open) dialog.close();
+        }
+
+        dialog.querySelectorAll('[data-newsletter-pop-dismiss]').forEach(function (button) {
+          button.addEventListener('click', closePop);
+        });
+
+        dialog.addEventListener('click', function (event) {
+          if (event.target === dialog) closePop();
+        });
+
+        dialog.addEventListener('close', function () {
+          markSession();
+          if (outcome === 'subscribed') return;
+          remember('dismissed');
+        });
+
+        if (guard) {
+          var guardLoads = 0;
+          guard.addEventListener('load', function () {
+            if (!guarding || !guard.getAttribute('src')) return;
+            guardLoads += 1;
+            if (guardLoads < 2) return;
+            showSuccess();
+          });
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          if (form.dataset.busy === '1') return;
+          clearError();
+          form.dataset.busy = '1';
+          setPending(true);
+          var body = new FormData(form);
+          fetch(form.action, {
+            method: 'POST',
+            body: body,
+            headers: { Accept: 'application/json' },
+            credentials: 'omit',
+          })
+            .then(function (response) {
+              return response.json().catch(function () {
+                return null;
+              }).then(function (data) {
+                return { ok: response.ok, data: data || {} };
+              });
+            })
+            .then(function (result) {
+              var data = result.data;
+              var consent = data.consent;
+              if (result.ok && consent && consent.enabled && consent.url) {
+                showGuard(consent.url);
+                return;
+              }
+              if (result.ok && data.status === 'success') {
+                showSuccess();
+                return;
+              }
+              if (result.ok && data.status === 'quarantined' && data.url) {
+                showGuard(data.url);
+                return;
+              }
+              showError('That didn’t send. Check the address and try again.');
+            })
+            .catch(function () {
+              showError('That didn’t send. Check the connection and try again.');
+            });
+        });
+
+        function installOpen() {
+          var install = document.getElementById('install-pop');
+          return !!(install && !install.hidden);
+        }
+
+        function inputFocused() {
+          var el = document.activeElement;
+          if (!el || dialog.contains(el)) return false;
+          return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+        }
+
+        function formInView() {
+          var forms = document.querySelectorAll('[data-newsletter-form]');
+          for (var i = 0; i < forms.length; i += 1) {
+            if (forms[i] === form) continue;
+            var rect = forms[i].getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.9 && rect.bottom > 64) return true;
+          }
+          return false;
+        }
+
+        function elapsed() {
+          return Date.now() - started;
+        }
+
+        function schedule(ms) {
+          window.setTimeout(tryOpen, ms);
+        }
+
+        function scrolledEnough() {
+          var y = window.scrollY || document.documentElement.scrollTop || 0;
+          return y >= scrollDistance;
+        }
+
+        function tryOpen() {
+          if (opened || dialog.open || quiet()) return;
+          if (elapsed() > 120000) return;
+          if (elapsed() < minDelay) {
+            schedule(minDelay - elapsed());
+            return;
+          }
+          if (Date.now() < holdUntil) {
+            schedule(holdUntil - Date.now());
+            return;
+          }
+          if (!scrolledEnough() && elapsed() < fallbackDelay) {
+            schedule(Math.min(400, fallbackDelay - elapsed()));
+            return;
+          }
+          if (installOpen()) {
+            sawInstall = true;
+            tries += 1;
+            if (tries > 30) return;
+            schedule(1500);
+            return;
+          }
+          if (sawInstall) {
+            sawInstall = false;
+            holdUntil = Date.now() + 8000;
+            schedule(8000);
+            return;
+          }
+          if (document.querySelector('dialog[open]') || inputFocused() || formInView()) {
+            schedule(1500);
+            return;
+          }
+          opened = true;
+          markSession();
+          dialog.showModal();
+          var heading = document.getElementById('newsletter-pop-title');
+          window.setTimeout(function () {
+            if (!heading) return;
+            try {
+              heading.focus({ preventScroll: true });
+            } catch (error) {
+              heading.focus();
+            }
+          }, 0);
+        }
+
+        if (quiet()) return;
+
+        window.addEventListener(
+          'scroll',
+          function () {
+            if (!opened && scrolledEnough() && elapsed() >= minDelay) tryOpen();
+          },
+          { passive: true },
+        );
+        schedule(minDelay);
+      })();
+    </script>
+  </>
+)}

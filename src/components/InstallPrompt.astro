@@ -83,6 +83,28 @@
       return !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
     }
 
+    /* Same key and quiet window as NewsletterPop. Let that dialog go first. */
+    function newsletterDue() {
+      if (!document.getElementById('newsletter-pop')) return false;
+      try {
+        if (sessionStorage.getItem('bastropia-newsletter-pop') === '1') return false;
+      } catch (error) {
+        /* private browsing */
+      }
+      var dismissFor = 14 * 24 * 60 * 60 * 1000;
+      try {
+        var choice = JSON.parse(localStorage.getItem('bastropia-newsletter') || 'null');
+        if (!choice || !choice.status) return true;
+        if (choice.status === 'subscribed' || choice.status === 'joined') return false;
+        if (choice.status === 'dismissed' && choice.at && Date.now() - choice.at < dismissFor) return false;
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    var newsletterWaits = 0;
+
     function hide() {
       pop.hidden = true;
       document.documentElement.classList.remove('install-open');
@@ -91,7 +113,19 @@
     function show() {
       if (!pop.hidden) return;
       if (!canShow()) return;
-      if (inputFocused()) {
+      try {
+        if (sessionStorage.getItem('bastropia-newsletter-pop') === '1') return;
+      } catch (error) {
+        /* private browsing */
+      }
+      if (newsletterDue()) {
+        newsletterWaits += 1;
+        if (newsletterWaits <= 4) {
+          window.setTimeout(show, 5000);
+          return;
+        }
+      }
+      if (document.querySelector('dialog[open]') || inputFocused()) {
         window.setTimeout(show, 4000);
         return;
       }
@@ -137,7 +171,7 @@
       event.preventDefault();
       deferred = event;
       if (!canShow()) return;
-      window.setTimeout(showNative, 600);
+      window.setTimeout(showNative, newsletterDue() ? 12000 : 600);
     });
 
     window.addEventListener('appinstalled', function () {
@@ -147,7 +181,7 @@
 
     if (!canShow()) return;
 
-    if (isIos()) iosTimer = window.setTimeout(showIos, 2500);
+    if (isIos()) iosTimer = window.setTimeout(showIos, newsletterDue() ? 12000 : 2500);
 
     if (action) {
       action.addEventListener('click', function () {
