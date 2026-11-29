@@ -66,6 +66,7 @@ const hubs: Entry[] = [
   { path: '/directory', priority: '0.7' },
   { path: '/eats', priority: '0.7' },
   { path: '/churches', priority: '0.8' },
+  { path: '/jobs', priority: '0.8' },
   { path: '/directory/submit', priority: '0.6' },
   { path: '/submit', priority: '0.6' },
   { path: '/tips', priority: '0.6' },

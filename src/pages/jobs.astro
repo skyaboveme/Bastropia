@@ -1,0 +1,478 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { jobRecords, jobViews } from '../lib/jobsData';
+import {
+  JOBS_PAGE_DESCRIPTION,
+  JOBS_PAGE_SIZE,
+  defaultJobQuery,
+  employmentOptions,
+  filterJobs,
+  formatCollectedAt,
+  groupChoices,
+  jobCardHtml,
+  jobMetrics,
+  optionCounts,
+  paginate,
+  resultsSummary,
+  sectorOptions,
+  snapshotCollectedAt,
+} from '../lib/jobs';
+
+const views = jobViews();
+const metrics = jobMetrics(jobRecords);
+const updated = formatCollectedAt(snapshotCollectedAt(jobRecords));
+const first = paginate(filterJobs(views, defaultJobQuery()), 1, JOBS_PAGE_SIZE);
+const listHtml = first.items.map((job) => jobCardHtml(job)).join('');
+const summary = resultsSummary(first);
+const cities = optionCounts(views, (job) => job.city);
+const companies = optionCounts(views, (job) => job.company);
+const employment = employmentOptions(views);
+const sectors = sectorOptions(views);
+const groups = groupChoices(views);
+const count = (value: number) => value.toLocaleString('en-US');
+---
+
+<BaseLayout title="Bastrop County jobs" description={JOBS_PAGE_DESCRIPTION}>
+  <script is:inline slot="head">
+    if (location.search && location.search !== '?') document.documentElement.classList.add('jobs-query');
+  </script>
+  <PageHead
+    kicker="Jobs"
+    title="Bastrop County jobs"
+    lede="Each card is a posting that names a Bastrop County location and links to the original. Some postings also name other cities."
+  />
+
+  <div class="wrap jobs-page" data-jobs-page data-jobs-endpoint="/data/jobs.json">
+    <p class="jobs-updated">{updated ? `Updated ${updated}` : 'Updated time not listed'}</p>
+
+    <div class="jobs-metrics" role="group" aria-label="Job totals from this snapshot">
+      <button type="button" class="jobs-stat" data-metric="total" aria-pressed="true">
+        <strong>{count(metrics.total)}</strong>
+        <span>Jobs</span>
+      </button>
+      <button type="button" class="jobs-stat" data-metric="hourly" aria-pressed="false">
+        <strong>{count(metrics.hourly)}</strong>
+        <span>Hourly</span>
+      </button>
+      <button type="button" class="jobs-stat" data-metric="salary" aria-pressed="false">
+        <strong>{count(metrics.salary)}</strong>
+        <span>Salary</span>
+      </button>
+      <button type="button" class="jobs-stat" data-metric="unknown" aria-pressed="false">
+        <strong>{count(metrics.payNotListed)}</strong>
+        <span>Pay not listed</span>
+      </button>
+      <button type="button" class="jobs-stat" data-metric="government" aria-pressed="false">
+        <strong>{count(metrics.government)}</strong>
+        <span>Government</span>
+      </button>
+      <button type="button" class="jobs-stat" data-metric="private" aria-pressed="false">
+        <strong>{count(metrics.private)}</strong>
+        <span>Private</span>
+      </button>
+      <button type="button" class="jobs-stat" data-metric="seasonal" aria-pressed="false">
+        <strong>{count(metrics.seasonal)}</strong>
+        <span>Seasonal</span>
+      </button>
+    </div>
+
+    <div class="jobs-notes">
+      <p>
+        Listings come from employer career pages, county, city, and school district boards, the SpaceX, xAI, and The Boring Company career boards, Hyatt Lost Pines, and LinkedIn public search. Indeed and WorkInTexas could not be collected, so private-employer coverage is partial. Most private postings, and most SpaceX and Boring Company postings, do not list pay.
+      </p>
+      <p>
+        Hourly and salary count only postings that state that pay type. A daily rate, or wording such as “depends on qualifications,” stays under pay not listed, and the card still shows the source text. Where a posting names more than one city, the card shows that full location.
+      </p>
+    </div>
+
+    <form class="jobs-form" data-jobs-form action="/jobs" method="get">
+      <div class="jobs-searchbar" role="search">
+        <label class="sr" for="jobs-q">Search titles, companies, and keywords</label>
+        <input id="jobs-q" name="q" type="search" placeholder="Job title, company, or keyword" autocomplete="off" enterkeyhint="search" maxlength="80" />
+        <button class="button" type="submit">Search</button>
+      </div>
+
+      <div class="jobs-employers">
+        <p class="jobs-filter-label" id="jobs-employer-label">Employers</p>
+        <div class="jobs-chips" role="group" aria-labelledby="jobs-employer-label">
+          <button type="button" class="chip" data-group="" aria-pressed="true">All</button>
+          {groups.map((group) => (
+            <button type="button" class="chip" data-group={group.id} aria-pressed="false">
+              {group.label}
+              <span>{count(group.count)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="jobs-layout">
+        <div class="jobs-filters">
+          <div class="jobs-controls">
+            <label class="jobs-field">
+              <span>City</span>
+              <select name="city" data-filter="city">
+                <option value="">All cities</option>
+                {cities.map((city) => (
+                  <option value={city.value}>{city.value} ({count(city.count)})</option>
+                ))}
+              </select>
+            </label>
+            <label class="jobs-field">
+              <span>Sector</span>
+              <select name="sector" data-filter="sector">
+                <option value="">Government and private</option>
+                {sectors.map((sector) => (
+                  <option value={sector.value}>{sector.label} ({count(sector.count)})</option>
+                ))}
+              </select>
+            </label>
+            <label class="jobs-field">
+              <span>Pay</span>
+              <select name="pay" data-filter="pay">
+                <option value="">Any pay</option>
+                <option value="hourly">Hourly ({count(metrics.hourly)})</option>
+                <option value="salary">Salary ({count(metrics.salary)})</option>
+                <option value="unknown">Pay not listed ({count(metrics.payNotListed)})</option>
+              </select>
+            </label>
+            <label class="jobs-field">
+              <span>Employment</span>
+              <select name="type" data-filter="type">
+                <option value="">Any type</option>
+                {employment.map((item) => (
+                  <option value={item.value}>{item.label} ({count(item.count)})</option>
+                ))}
+              </select>
+            </label>
+            <label class="jobs-field jobs-field-wide">
+              <span>Company</span>
+              <select name="company" data-filter="company">
+                <option value="">All companies</option>
+                {companies.map((company) => (
+                  <option value={company.value}>{company.value} ({count(company.count)})</option>
+                ))}
+              </select>
+            </label>
+            <label class="jobs-check">
+              <input type="checkbox" name="seasonal" value="1" data-filter="seasonal" />
+              <span>Seasonal only</span>
+            </label>
+          </div>
+          <p class="jobs-hint">The city filter is the county place on the posting. The card shows every city the employer wrote, including cities outside the county.</p>
+          <button type="button" class="jobs-clear" data-jobs-clear hidden>Clear filters</button>
+        </div>
+
+        <div id="jobs-results" class="jobs-results">
+          <div class="jobs-results-head">
+            <p class="jobs-count" data-jobs-count aria-live="polite">{summary}</p>
+            <label class="jobs-sort">
+              <span>Sort</span>
+              <select name="sort" data-filter="sort">
+                <option value="newest">Newest</option>
+                <option value="relevance">Relevance</option>
+              </select>
+            </label>
+          </div>
+          <p class="jobs-hint" data-sort-hint hidden>Relevance uses the search words. With an empty search, this list stays newest-first.</p>
+          <p class="jobs-error" data-jobs-error hidden></p>
+          <p class="jobs-loading">Loading the job list…</p>
+          <noscript>
+            <p class="jobs-note">Search, filters, and later pages need JavaScript. The newest {JOBS_PAGE_SIZE} postings are listed below, each linked to the original.</p>
+          </noscript>
+          <div class="jobs-list" data-jobs-list set:html={listHtml} />
+          <nav class="jobs-pager" data-jobs-pager aria-label="Pages" hidden={first.pages < 2}>
+            <button type="button" data-page="prev" disabled>Previous</button>
+            <div class="jobs-pager-nums" data-pager-nums></div>
+            <span data-pager-status>Page {first.page} of {first.pages}</span>
+            <button type="button" data-page="next" disabled>Next</button>
+          </nav>
+        </div>
+      </div>
+    </form>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountJobsBoard } from '../scripts/jobsBoard';
+  mountJobsBoard();
+</script>
+
+<style is:global>
+  .jobs-page { padding-bottom: 2.5rem; }
+  .jobs-updated {
+    margin: 0.15rem 0 0.75rem;
+    font-size: 0.92rem;
+    font-weight: 650;
+    color: var(--river-deep);
+  }
+  .jobs-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .jobs-stat {
+    text-align: left;
+    background: white;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--ink);
+    padding: 0.55rem 0.65rem 0.65rem;
+    cursor: pointer;
+    min-height: 4.5rem;
+  }
+  .jobs-stat strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    font-weight: 580;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .jobs-stat span {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .jobs-stat:hover { background: var(--paper-2); }
+  .jobs-stat[aria-pressed="true"] {
+    background: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: #f4efe6;
+  }
+  .jobs-stat[aria-pressed="true"] span { color: #c9ddd4; }
+  .jobs-notes {
+    display: grid;
+    gap: 0.45rem;
+    max-width: 48rem;
+    margin: 0.85rem 0 0.2rem;
+  }
+  .jobs-notes p,
+  .jobs-note,
+  .jobs-hint {
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--text);
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  .jobs-hint { font-family: var(--sans); font-size: 0.86rem; }
+  .jobs-searchbar {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    background: white;
+    border: 1.5px solid var(--ink);
+    padding: 0.3rem 0.3rem 0.3rem 0.8rem;
+    margin: 0.95rem 0 0.75rem;
+  }
+  .jobs-searchbar:focus-within { box-shadow: inset 0 0 0 1.5px var(--river-deep); }
+  .jobs-searchbar input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0.45rem 0;
+    font-size: 1rem;
+  }
+  .jobs-searchbar input:focus { outline: none; }
+  .jobs-searchbar .button { min-height: 44px; flex: none; }
+  .jobs-page [hidden] { display: none !important; }
+  .jobs-employers { margin-bottom: 0.85rem; }
+  .jobs-filter-label {
+    margin: 0 0 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .jobs-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .jobs-chips .chip {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .jobs-chips .chip span { font-variant-numeric: tabular-nums; font-size: 0.82rem; }
+  .jobs-layout { display: grid; gap: 1rem; }
+  .jobs-controls { display: grid; gap: 0.65rem; }
+  .jobs-field { display: grid; gap: 0.28rem; }
+  .jobs-field span,
+  .jobs-sort span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .jobs-field select,
+  .jobs-sort select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    background: white;
+    padding: 0.4rem 0.55rem;
+  }
+  .jobs-check {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    font-weight: 650;
+  }
+  .jobs-check input { width: 1.1rem; height: 1.1rem; }
+  .jobs-filters .jobs-hint { margin-top: 0.55rem; }
+  .jobs-clear {
+    margin-top: 0.7rem;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .jobs-clear:hover { background: white; }
+  .jobs-results-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: end;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+  }
+  .jobs-count { margin: 0; font-weight: 650; }
+  .jobs-sort { display: grid; gap: 0.25rem; min-width: 9rem; }
+  .jobs-loading,
+  .jobs-error,
+  .jobs-empty { margin: 0 0 0.75rem; font-weight: 650; }
+  .jobs-loading { display: none; }
+  .jobs-error { color: var(--stop); }
+  .jobs-list { display: grid; gap: 0.7rem; }
+  .job-card {
+    display: grid;
+    gap: 0.85rem;
+    background: white;
+    border: 1px solid var(--line);
+    padding: 0.95rem 1rem 1rem;
+  }
+  .job-card h2 { font-size: clamp(1.2rem, 2vw, 1.45rem); }
+  .job-company { font-weight: 650; margin-top: 0.2rem; }
+  .job-location { color: var(--ink-soft); margin-top: 0.12rem; }
+  .job-pay {
+    margin-top: 0.35rem;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 580;
+  }
+  .job-pay.is-unlisted {
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    font-weight: 650;
+    color: var(--ink-soft);
+  }
+  .job-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .job-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.45rem;
+    padding: 0.08rem 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--paper-2);
+  }
+  .job-badge.is-gov { background: var(--pine-deep); color: #f4efe6; }
+  .job-badge.is-seasonal { background: #fff6e0; color: #5c3b00; }
+  .job-badge.is-multi { background: #e7f6fa; color: var(--river-deep); }
+  .job-posted { margin-top: 0.45rem; font-size: 0.92rem; font-weight: 650; }
+  .job-source,
+  .job-snippet {
+    margin-top: 0.2rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+  .job-snippet {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .job-apply { min-height: 44px; width: 100%; }
+  .job-apply.is-missing { width: auto; font-weight: 650; color: var(--ink-soft); }
+  .jobs-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: 0.95rem;
+  }
+  .jobs-pager-nums { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .jobs-pager button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--line);
+    background: white;
+    cursor: pointer;
+  }
+  .jobs-pager button[aria-current="page"] {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+  .jobs-pager button:disabled { opacity: 0.45; cursor: default; }
+  .jobs-page :focus-visible {
+    outline: 2px solid var(--river-deep);
+    outline-offset: 2px;
+  }
+  @media (max-width: 520px) {
+    .jobs-searchbar { flex-wrap: wrap; padding: 0.45rem 0.5rem; }
+    .jobs-searchbar input { flex: 1 1 100%; min-height: 44px; }
+    .jobs-searchbar .button { width: 100%; }
+  }
+  @media (min-width: 640px) {
+    .jobs-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .jobs-controls { grid-template-columns: 1fr 1fr; }
+    .jobs-field-wide,
+    .jobs-check,
+    .jobs-filters .jobs-hint,
+    .jobs-clear { grid-column: 1 / -1; }
+  }
+  @media (min-width: 760px) {
+    .job-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1.15rem;
+      align-items: start;
+    }
+    .job-apply { width: auto; min-width: 9.2rem; }
+    .job-snippet { -webkit-line-clamp: 2; }
+  }
+  @media (min-width: 980px) {
+    .jobs-metrics { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .jobs-layout {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      align-items: start;
+      gap: 1.35rem;
+    }
+    .jobs-controls { grid-template-columns: 1fr; }
+    .jobs-field-wide,
+    .jobs-check,
+    .jobs-filters .jobs-hint,
+    .jobs-clear { grid-column: auto; }
+    .jobs-filters { position: sticky; top: calc(var(--sticky-offset) + 0.35rem); }
+  }
+  html.jobs-query [data-jobs-list] { display: none; }
+  html.jobs-query .jobs-loading { display: block; }
+</style>

@@ -23,6 +23,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/eats', label: 'Eats', note: 'Happy hours and specials for today and tomorrow, posted on each restaurant or bar’s own site. Confirm before you go.' },
   { path: '/heb-specials', label: 'H-E-B Weekly Specials in Bastrop', note: 'This week’s prices from the H-E-B weekly ad for Bastrop H-E-B Plus! store 582 at 104 Hasler Blvd. Bastropia is not affiliated with H-E-B. Confirm the price at the store.' },
   { path: '/churches', label: 'Churches', note: 'Bastrop County church directory. Worship times checked November 22, 2026 are listed first. Congregations with no posted schedule are named at the bottom. Confirm before you go.' },
+  { path: '/jobs', label: 'Jobs', note: 'Bastrop County job postings from employer career pages, county and city boards, school districts, SpaceX, xAI, The Boring Company, Hyatt Lost Pines, and LinkedIn public search. Indeed and WorkInTexas are not included, so private-employer coverage is partial. Pay and posted dates appear only when the posting lists them. Some postings name other cities as well.' },
   { path: '/new-here', label: 'New resident guide', note: 'Utilities, trash day, tax dates, and which commissioner covers your road' },
   { path: '/tips', label: 'Send a tip or photo', note: 'Neighbor tips and photos for the site and the Facebook group' },
   { path: '/newsletter', label: 'Newsletter', note: 'Free weekend email every Thursday at 7 AM, with reasons to subscribe' },
