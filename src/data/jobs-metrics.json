@@ -1,0 +1,186 @@
+{
+ "generated_at": "2026-11-29T13:13:06-06:00",
+ "total_jobs": 1480,
+ "pay": {
+  "hourly": 56,
+  "salary": 45,
+  "unknown": 1379,
+  "daily_rate_not_classified": 1
+ },
+ "sector": {
+  "government": 219,
+  "private": 1261,
+  "unknown": 0
+ },
+ "seasonal": 8,
+ "by_city": {
+  "Bastrop": 1086,
+  "Elgin": 206,
+  "Cedar Creek": 126,
+  "Smithville": 43,
+  "McDade": 8,
+  "Red Rock": 5,
+  "Paige": 4,
+  "Camp Swift": 1,
+  "Rosanky": 1
+ },
+ "by_source": {
+  "LinkedIn (public guest job search)": 646,
+  "SpaceX careers (Greenhouse board)": 538,
+  "Bastrop ISD (SchoolSpring)": 84,
+  "Region 13 ESC Job Board (Elgin ISD feed)": 79,
+  "The Boring Company careers (Gem board)": 49,
+  "Hospitality Online (Hyatt Regency Lost Pines)": 37,
+  "Bastrop County HR (bastropcounty.gov)": 16,
+  "Smithville ISD (SchoolSpring)": 9,
+  "City of Elgin (CivicPlus jobs page)": 7,
+  "McDade ISD (PowerSchool Applicant Tracking)": 6,
+  "City of Bastrop (governmentjobs.com)": 5,
+  "xAI careers (Greenhouse board)": 2,
+  "City of Smithville (CivicPlus jobs page)": 1,
+  "RightJobsNow (mirrors federal announcement WJ-3256402502)": 1
+ },
+ "by_employment_type": {
+  "unknown": 736,
+  "full-time": 702,
+  "part-time": 22,
+  "internship": 8,
+  "seasonal": 7,
+  "temporary": 5
+ },
+ "by_government_level": {
+  "school_district": 178,
+  "county": 16,
+  "city": 13,
+  "other": 7,
+  "state": 3,
+  "federal": 2
+ },
+ "employer_groups": {
+  "boring_company": 49,
+  "spacex": 539,
+  "xai": 2,
+  "tesla": 0,
+  "x_corp": 0,
+  "musk_total": 590
+ },
+ "top_employers": {
+  "SpaceX": 538,
+  "Bastrop ISD": 84,
+  "Elgin ISD": 79,
+  "The Boring Company": 49,
+  "Hyatt Regency Lost Pines Resort and Spa": 37,
+  "Walmart": 23,
+  "H-E-B": 15,
+  "Satori Mortgage (NMLS: 4190)": 15,
+  "Texas Roadhouse": 15,
+  "Texas Original": 13,
+  "Worley": 13,
+  "Pacifico Energy": 12,
+  "Panda Restaurant Group": 12,
+  "The Home Depot": 12,
+  "Positive Behavior Supports Corp.": 11,
+  "Smithville ISD": 9,
+  "H&R Block": 9,
+  "The TJX Companies, Inc.": 9,
+  "Adaptive Home Health": 8,
+  "Agilent Technologies": 8,
+  "Alleguard": 8,
+  "Ascension": 8,
+  "Candor Consulting & Diagnostics": 8,
+  "Chuy's Restaurants": 8,
+  "Dentrust Optimized Care Solutions": 8
+ },
+ "duplicates_merged": 352,
+ "dropped_outside_county": {
+  "count": 3,
+  "reasons": {
+   "work location not in Bastrop County": 3
+  },
+  "examples": [
+   {
+    "title": "Teacher Assistant, Special Education (2026-2027)",
+    "company": "Bastrop ISD",
+    "location_raw": "Camino Real Elementary School – Dale, Texas",
+    "source": "Bastrop ISD (SchoolSpring)",
+    "reason": "work location not in Bastrop County"
+   },
+   {
+    "title": "Teacher, Bilingual (2026-2027)",
+    "company": "Bastrop ISD",
+    "location_raw": "Camino Real Elementary School – Dale, Texas",
+    "source": "Bastrop ISD (SchoolSpring)",
+    "reason": "work location not in Bastrop County"
+   },
+   {
+    "title": "Teacher Assistant, RTI/LPAC Clerk (2026-2027 School Year)",
+    "company": "Bastrop ISD",
+    "location_raw": "Camino Real Elementary School – Dale, Texas",
+    "source": "Bastrop ISD (SchoolSpring)",
+    "reason": "work location not in Bastrop County"
+   }
+  ]
+ },
+ "excluded_other": [
+  {
+   "title": "Contract Specialist (Supervisory Contract Specialist)",
+   "company": "Federal Bureau of Prisons (FCI Bastrop)",
+   "source_url": "https://www.usajobs.gov/job/893151100",
+   "reason": "USAJobs announcement shows closed"
+  },
+  {
+   "title": "Correctional Treatment Specialist (Drug Abuse Treatment Specialist)",
+   "company": "Federal Bureau of Prisons (FCI Bastrop)",
+   "source_url": "https://www.usajobs.gov/job/893070300",
+   "reason": "USAJobs announcement shows closed"
+  },
+  {
+   "title": "Cook Supervisor (Cook Foreman)",
+   "company": "Federal Bureau of Prisons (FCI Bastrop)",
+   "source_url": "https://www.usajobs.gov/job/892223300",
+   "reason": "USAJobs announcement shows closed"
+  },
+  {
+   "title": "Special Investigative Services Technician",
+   "company": "Federal Bureau of Prisons (FCI Bastrop)",
+   "source_url": "https://www.usajobs.gov/job/890836300",
+   "reason": "USAJobs announcement shows closed"
+  },
+  {
+   "title": "Diagnostic Radiologic Technologist",
+   "company": "Federal Bureau of Prisons (FCI Bastrop)",
+   "source_url": "https://www.usajobs.gov/job/891032700",
+   "reason": "USAJobs announcement shows closed"
+  },
+  {
+   "title": "Correctional Officer (Correctional Counselor) / Contract Specialist",
+   "company": "Federal Bureau of Prisons (FCI Bastrop)",
+   "source_url": "https://www.usajobs.gov/job/891558100",
+   "reason": "USAJobs announcement shows closed"
+  },
+  {
+   "title": "Police Officer Bastrop Texas",
+   "company": "UT MD Anderson (Smithville)",
+   "source_url": "https://jobs.mdanderson.org/search/jobdetails/police-officer-bastrop-texas/e3a8f533-2ef4-4d5c-8dcd-6ba5e4c90c18",
+   "reason": "posting page returns 404 (no longer listed)"
+  },
+  {
+   "title": "WOCS Academic Instructor (003C-01)",
+   "company": "Texas Military Department (Camp Swift)",
+   "source_url": "https://tmd.texas.gov/tmd-jobs",
+   "reason": "appeared in a search-index snapshot of the TMD jobs table, but the live table loads by script and could not be verified; not added"
+  },
+  {
+   "title": "Transportation Engineer I or II - Bastrop Area Office",
+   "company": "TxDOT",
+   "source_url": "https://www.glassdoor.com/job-listing/transportation-engineer-i-or-ii-bastrop-area-office-austin-district-txdot-JV_IC1139762_KO0,67_KE68,73.htm?jl=1010315050366",
+   "reason": "seen only via search snippet of Glassdoor (Glassdoor blocks fetch); not verified live; add if LinkedIn/TxDOT careers confirms"
+  },
+  {
+   "title": "Full-Time Firefighter (standing application) / volunteers",
+   "company": "Bastrop County ESD No. 2",
+   "source_url": "https://www.bastropesd2.org/join/",
+   "reason": "standing application page, not a dated job posting"
+  }
+ ]
+}
