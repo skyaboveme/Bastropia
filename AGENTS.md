@@ -10,6 +10,10 @@ Do not deploy from a bot branch or from a copy of the repo that is behind this f
 
 Grokbot may update live information: new events, news, court notes, and Bastropia Social items. Those changes belong in `src/content/` and `public/images/`. Merge that pull request into `main`, then deploy. Do not let a bot branch replace `main`. A bot change that edits the header, homepage, or other shared code waits for review, because deploying that branch would remove pages that exist only on `main`.
 
+## Gas prices
+
+Weekday GasBuddy snapshots live in `src/data/gas-prices/YYYY-MM-DD.md`. The build uses the newest dated file for `/gas`, the Lowest gas card, and the Fuel lead on `/metrics`. Add the next file in that format and rebuild. Do not scrape GasBuddy and do not invent a price. See `src/data/gas-prices/README.md`.
+
 ## Development
 
 When starting the dev server, use background mode:
