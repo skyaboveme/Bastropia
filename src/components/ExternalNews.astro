@@ -1,4 +1,5 @@
 ---
+import ScrollRow from './ScrollRow.astro';
 import type { ExternalStory } from '../lib/externalNews';
 import { newsSources, storyLabel } from '../lib/externalNews';
 import { offsiteAttrs } from '../lib/links';
@@ -10,28 +11,43 @@ interface Props {
   showSummary?: boolean;
   allNews?: boolean;
   heading?: string;
+  /** Horizontal cards. The homepage uses this. Other pages keep the grid. */
+  row?: boolean;
 }
 
-const { items, columns = 4, showSummary = false, allNews = false, heading = 'Around the county' } = Astro.props;
+const { items, columns = 4, showSummary = false, allNews = false, heading = 'Around the county', row = false } = Astro.props;
 const present = newsSources.filter((source) => items.some((item) => item.source.id === source.id));
 ---
 
 {items.length > 0 && (
-  <section class="section" aria-labelledby="ext-heading">
+  <section class:list={['section', row && 'home-block']} aria-labelledby="ext-heading">
     <div class="section-head">
       <h2 id="ext-heading">{heading}</h2>
-      {allNews && <a href="/news">All news</a>}
+      {allNews && <a href="/news">All news <span aria-hidden="true">&gt;</span></a>}
     </div>
-    <div class={`ci-grid ci-${columns}`}>
-      {items.map((item) => (
-        <article class="brief">
-          <p class="kicker">{storyLabel(item)} · {formatMedium(item.published)}</p>
-          <h3><a href={item.link} {...offsiteAttrs(item.link)}>{item.title}</a></h3>
-          {showSummary && item.summary && <p class="meta">{item.summary}</p>}
-          {item.author && <p class="meta byline">By {item.author}</p>}
-        </article>
-      ))}
-    </div>
+    {row ? (
+      <ScrollRow label={heading}>
+        {items.map((item) => (
+          <article class="news-slide">
+            <p class="kicker">{storyLabel(item)} · {formatMedium(item.published)}</p>
+            <h3><a href={item.link} {...offsiteAttrs(item.link)}>{item.title}</a></h3>
+            {showSummary && item.summary && <p class="meta">{item.summary}</p>}
+            {item.author && <p class="meta byline">By {item.author}</p>}
+          </article>
+        ))}
+      </ScrollRow>
+    ) : (
+      <div class={`ci-grid ci-${columns}`}>
+        {items.map((item) => (
+          <article class="brief">
+            <p class="kicker">{storyLabel(item)} · {formatMedium(item.published)}</p>
+            <h3><a href={item.link} {...offsiteAttrs(item.link)}>{item.title}</a></h3>
+            {showSummary && item.summary && <p class="meta">{item.summary}</p>}
+            {item.author && <p class="meta byline">By {item.author}</p>}
+          </article>
+        ))}
+      </div>
+    )}
     <p class="disclaimer">
       Headlines and links from
       {present.map((source, index) => (

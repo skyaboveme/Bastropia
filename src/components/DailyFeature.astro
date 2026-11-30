@@ -8,9 +8,10 @@ interface Props {
   level?: 'h1' | 'h2';
   /** Pass a record already loaded for schema. Omit it and the component reads KV. */
   video?: DailyVideoRecord | null;
+  kicker?: string;
 }
 
-const { level = 'h2' } = Astro.props;
+const { level = 'h2', kicker = 'Latest episode' } = Astro.props;
 const Title = level;
 
 /**
@@ -26,7 +27,7 @@ const episodesHref = `${youtubeChannel}/videos`;
 ---
 
 <section class="daily-feature" aria-labelledby="daily-heading">
-  <p class="kicker">Latest episode</p>
+  <p class="kicker">{kicker}</p>
   <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
   <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
   <div class="daily-player">

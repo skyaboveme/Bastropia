@@ -126,7 +126,7 @@ const statusText = forecast
     <strong>Go Vote.</strong> {voteBanner}
   </a>
 )}
-<header class="site-head">
+<header class:list={['site-head', path === '/' && 'is-home']}>
   <div class="utility">
     <div class="utility-inner">
       <p>{today}</p>
@@ -140,6 +140,7 @@ const statusText = forecast
   </div>
 
   <div class="header-stage">
+    {path !== '/' && (
     <div
       class:list={['header-hero', hero.heroClass]}
       data-header-hero={hero.rest.length > 0 ? 'true' : undefined}
@@ -168,21 +169,62 @@ const statusText = forecast
         />
       ))}
     </div>
+    )}
     <div class="brand-band">
       <div class="brand-row">
-        <a class="brand" href="/">
-          <span class="brand-mark">
+        <a class:list={['brand', path === '/' && 'home-logo-link']} href="/" aria-label={path === '/' ? 'Bastropia' : undefined}>
+          {path === '/' ? (
             <picture>
-              <source srcset="/brand/logo-masthead.webp" type="image/webp" />
-              <img src="/brand/logo-masthead.png" alt="" width="440" height="470" decoding="async" />
+              <source srcset="/brand/logo-on-light.webp" type="image/webp" />
+              <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
             </picture>
-          </span>
-          <span class="brand-name">Bastropia</span>
+          ) : (
+            <>
+              <span class="brand-mark">
+                <picture>
+                  <source srcset="/brand/logo-masthead.webp" type="image/webp" />
+                  <img src="/brand/logo-masthead.png" alt="" width="440" height="470" decoding="async" />
+                </picture>
+              </span>
+              <span class="brand-name">Bastropia</span>
+            </>
+          )}
         </a>
+        {path === '/' && (
+          <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
+            <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        )}
       </div>
+      {path === '/' && (
+        <div id="home-drawer" class="home-drawer">
+          <form class="nav-search" action="/search" method="get" role="search">
+            <label class="sr" for="home-q">Search Bastropia</label>
+            <input id="home-q" name="q" type="search" placeholder="Search" />
+          </form>
+          <nav class="home-drawer-links" aria-label="More">
+            <a href="/new-here">New here</a>
+            <a href="/newsletter">Newsletter</a>
+            <a href="/submit">Add an event</a>
+          </nav>
+          <SocialIcons />
+        </div>
+      )}
     </div>
 
-    <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County">
+    <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County" data-now-board={path === '/' ? '' : undefined}>
+      {path === '/' && (
+        <div class="now-head">
+          <button type="button" class="now-toggle" aria-expanded="false" aria-controls="now-panel">
+            <span class="now-toggle-copy">
+              <span class="now-toggle-title">Right now</span>
+              <span class="now-toggle-sub">Gas, traffic, weather</span>
+            </span>
+            <span class="now-toggle-chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+      )}
+      <div class="now-panel" id={path === '/' ? 'now-panel' : undefined}>
       <ul class="now-grid">
         <li>
           <a class="now-card is-lead" href={`/weather?town=${encodeURIComponent(weatherTown)}`}>
@@ -283,7 +325,34 @@ const statusText = forecast
           <span class="now-chip-chevron" aria-hidden="true"></span>
         </summary>
       </details>
+      </div>
     </section>
+    {path === '/' && (
+      <script is:inline>
+        (function () {
+          var board = document.querySelector('[data-now-board]');
+          var button = board && board.querySelector('.now-toggle');
+          var panel = document.getElementById('now-panel');
+          if (!board || !button || !panel) return;
+          var key = 'bastropia-now-open';
+          var stored = null;
+          try { stored = localStorage.getItem(key); } catch (error) { stored = null; }
+          var desktop = window.matchMedia('(min-width: 800px)').matches;
+          var open = stored === null ? desktop : stored === '1';
+          var set = function (on) {
+            board.classList.toggle('is-open', on);
+            board.classList.toggle('is-collapsed', !on);
+            button.setAttribute('aria-expanded', on ? 'true' : 'false');
+          };
+          set(open);
+          button.addEventListener('click', function () {
+            var on = button.getAttribute('aria-expanded') !== 'true';
+            set(on);
+            try { localStorage.setItem(key, on ? '1' : '0'); } catch (error) { /* private browsing */ }
+          });
+        })();
+      </script>
+    )}
   </div>
   <script is:inline>
     fetch('/api/now')
@@ -347,27 +416,11 @@ const statusText = forecast
       })
       .catch(() => {});
   </script>
-  {path === '/' && (
-    <script is:inline>
-      (function () {
-        var root = document.querySelector('[data-header-hero]');
-        if (!root) return;
-        var slides = root.querySelectorAll('img');
-        if (slides.length < 2) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var index = 0;
-        setInterval(function () {
-          slides[index].classList.remove('is-on');
-          index = (index + 1) % slides.length;
-          slides[index].classList.add('is-on');
-        }, 11000);
-      })();
-    </script>
-  )}
-
   <div class="sections-bar">
     <div class="sections-inner">
-      <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Sections</button>
+      {path !== '/' && (
+        <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Sections</button>
+      )}
       <nav class="quick-links" aria-label="Shortcuts">
         <a href="/news" aria-current={current('/news') ? 'page' : undefined}>News</a>
         <a href="/events" aria-current={current('/events') ? 'page' : undefined}>Events</a>
@@ -422,20 +475,46 @@ const statusText = forecast
     if (element.dataset.expires && chicagoToday >= element.dataset.expires) element.remove();
   });
 
-  const button = document.querySelector('.menu');
+  const button = document.querySelector<HTMLButtonElement>('.menu');
   const nav = document.querySelector('#site-nav');
-  button?.addEventListener('click', () => {
-    const open = nav?.classList.toggle('is-open');
+  const drawer = document.querySelector<HTMLElement>('#home-drawer');
+  button?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const target = button.classList.contains('home-menu') ? drawer : nav;
+    const open = target?.classList.toggle('is-open');
     button.setAttribute('aria-expanded', String(Boolean(open)));
   });
 
   const local = document.querySelector<HTMLElement>('[data-nav-local]');
   const localButton = local?.querySelector<HTMLButtonElement>('.nav-local-btn');
   if (local && localButton) {
+    const menu = local.querySelector<HTMLElement>('.nav-local-menu');
+    const placeLocalMenu = () => {
+      if (!menu || !document.querySelector('.site-head.is-home')) return;
+      if (!local.classList.contains('is-open')) {
+        menu.style.position = '';
+        menu.style.top = '';
+        menu.style.left = '';
+        return;
+      }
+      const rect = localButton.getBoundingClientRect();
+      const left = Math.max(8, Math.min(window.innerWidth - 168, Math.round(rect.left)));
+      menu.style.position = 'fixed';
+      menu.style.top = `${Math.round(rect.bottom + 4)}px`;
+      menu.style.left = `${left}px`;
+      menu.style.zIndex = '70';
+    };
     const setOpen = (on: boolean) => {
+      if (on && menu && document.querySelector('.site-head.is-home')) {
+        menu.style.position = 'fixed';
+      }
       local.classList.toggle('is-open', on);
       localButton.setAttribute('aria-expanded', String(on));
+      placeLocalMenu();
     };
+    document.querySelector('.site-head.is-home .nav')?.addEventListener('scroll', () => {
+      if (local.classList.contains('is-open')) setOpen(false);
+    }, { passive: true });
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let suppressFocus = false;
     if (canHover) {
@@ -465,8 +544,21 @@ const statusText = forecast
         localButton.focus();
         suppressFocus = false;
       }
+      if (event.key === 'Escape' && drawer?.classList.contains('is-open') && button?.classList.contains('home-menu')) {
+        drawer.classList.remove('is-open');
+        button.setAttribute('aria-expanded', 'false');
+        button.focus();
+      }
     });
   }
+  document.addEventListener('click', (event) => {
+    if (!drawer || !button?.classList.contains('home-menu') || !drawer.classList.contains('is-open')) return;
+    const target = event.target;
+    if (target instanceof Node && !drawer.contains(target) && !button.contains(target)) {
+      drawer.classList.remove('is-open');
+      button.setAttribute('aria-expanded', 'false');
+    }
+  });
 </script>
 <script is:inline>
   (function () {
