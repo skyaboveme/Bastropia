@@ -54,14 +54,19 @@ type CachePolicy = {
   key: Request;
 };
 
-function policyFor(request: Request): CachePolicy | null {
+function deployVersion(env: Env) {
+  const id = (env as { CF_VERSION_METADATA?: { id?: string } }).CF_VERSION_METADATA?.id;
+  return typeof id === 'string' ? id : '';
+}
+
+function policyFor(request: Request, version: string): CachePolicy | null {
   if (request.method !== 'GET') return null;
   const url = new URL(request.url);
   const kind = cacheKind(url.pathname);
   if (!kind) return null;
   const varyCookie = kind === 'home' || variesByTown(url.pathname);
   const town = varyCookie ? readTown(cookieValue(request.headers.get('cookie'), townCookie)) : '';
-  const href = kind === 'home' ? homeCacheUrl(request.url, town) : eventCacheUrl(request.url, town);
+  const href = kind === 'home' ? homeCacheUrl(request.url, town, version) : eventCacheUrl(request.url, town, version);
   const fresh = kind === 'home' ? HOME_FRESH_SECONDS : PAGE_FRESH_SECONDS;
   const stale = kind === 'home' ? HOME_STALE_SECONDS : PAGE_STALE_SECONDS;
   return { fresh, stale, varyCookie, key: new Request(href, { method: 'GET' }) };
@@ -139,10 +144,11 @@ const WARM_PATHS = ['/', '/events', '/this-weekend', '/now'];
 
 async function warmCachedPages(env: Env, ctx: ExecutionContext) {
   const origin = `https://${APEX_HOST}`;
+  const version = deployVersion(env);
   for (const path of WARM_PATHS) {
     try {
       const request = new Request(`${origin}${path}`, { method: 'GET' });
-      const policy = policyFor(request);
+      const policy = policyFor(request, version);
       if (!policy) continue;
       await fillCached(request, env, ctx, policy);
     } catch (error) {
@@ -233,7 +239,7 @@ async function render(request: Request, env: Env, ctx: ExecutionContext): Promis
   const localFile = await devPublicFile(request, env);
   if (localFile) return localFile;
   if (request.method === 'GET') {
-    const policy = policyFor(request);
+    const policy = policyFor(request, deployVersion(env));
     if (policy) return cachedPage(request, env, ctx, policy);
   }
 

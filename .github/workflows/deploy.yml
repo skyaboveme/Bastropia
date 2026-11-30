@@ -65,6 +65,7 @@ jobs:
             exit 1
           fi
           npx wrangler deploy
+          node scripts/purge-home-cache.mjs
       - name: Ping IndexNow
         if: success()
         continue-on-error: true
