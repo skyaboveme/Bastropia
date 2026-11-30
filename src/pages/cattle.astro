@@ -20,7 +20,8 @@ const feed = cattle.onFeed.points.at(-1)!;
 const slaughter = cattle.slaughter!;
 const cutout = cattle.prices.cutout!;
 const fed = cattle.prices.fedSteer!;
-const feeder = cattle.prices.texasFeeder!;
+const feeder = cattle.prices.texasFeeder;
+const feederSource = feeder?.sourceUrl || 'https://www.ams.usda.gov/mnreports/ams_1955.pdf';
 const ground = cattle.prices.groundBeef!;
 const retail = cattle.prices.retail!;
 const receipts = cattle.receipts!;
@@ -196,7 +197,9 @@ const faqs = [
   },
   {
     q: 'What do feeder steers sell for in Texas?',
-    a: `For the week of ${formatWeek(feeder.week!)}, USDA reported medium and large 1 steers weighing ${feeder.range.replace('-', '–')} pounds at an average ${formatPrice(feeder.price)} per hundredweight. That class covered ${formatExactHead(feeder.head)} head in the Texas weekly auction summary.`,
+    a: feeder
+      ? `For the week of ${formatWeek(feeder.week || '')}, USDA reported medium and large 1 steers weighing ${feeder.range.replace('-', '–')} pounds at an average ${formatPrice(feeder.price)} per hundredweight. That class covered ${formatExactHead(feeder.head)} head in the Texas weekly auction summary.`
+      : 'The latest Texas weekly auction summary did not include a medium and large 1 steer price this page could read.',
   },
   {
     q: 'How often is this page updated?',
@@ -221,7 +224,7 @@ const dollars = (value: number) => `$${value.toFixed(0)}`;
       url: 'https://bastropia.com/cattle',
       creator: { '@type': 'Organization', name: 'Bastropia', url: 'https://bastropia.com/' },
       temporalCoverage: '2016/2026',
-      isBasedOn: [januaryHref, censusHref, usCensusHref, cattle.onFeed.sourceUrl, slaughter.sourceUrl, cutout.sourceUrl, fed.sourceUrl, feeder.sourceUrl, ground.sourceUrl, receipts.sourceUrl],
+      isBasedOn: [januaryHref, censusHref, usCensusHref, cattle.onFeed.sourceUrl, slaughter.sourceUrl, cutout.sourceUrl, fed.sourceUrl, feederSource, ground.sourceUrl, receipts.sourceUrl],
       variableMeasured: ['Cattle inventory', 'Beef cows', 'Milk cows', 'Calf crop', 'Cattle on feed', 'Commercial cattle slaughter', 'Beef production', 'Cash receipts', 'Feeder steer price', 'Fed steer price', 'Boxed beef cutout'],
     },
   ]}
@@ -275,9 +278,9 @@ const dollars = (value: number) => `$${value.toFixed(0)}`;
           <p class="stat-card-note"><span class="stat-card-context">{formatExactHead(january.tx.beef)} head. {txShareBeef} of U.S. beef cows. Milk cows were {formatExactHead(january.tx.milk)}.</span><a class="stat-card-source" href={januaryHref} {...offsiteAttrs(januaryHref)}>USDA NASS Cattle</a></p>
         </li>
         <li class="stat-card">
-          <p class="stat-card-value">{formatPrice(feeder.price)}</p>
+          <p class="stat-card-value">{feeder ? formatPrice(feeder.price) : '—'}</p>
           <p class="stat-card-label">Feeder steers, per cwt</p>
-          <p class="stat-card-note"><span class="stat-card-context">Week of {formatWeek(feeder.week!)}. Medium and large 1, {feeder.range.replace('-', '–')} lb, {formatExactHead(feeder.head)} head.</span><a class="stat-card-source" href={feeder.sourceUrl} {...offsiteAttrs(feeder.sourceUrl)}>USDA AMS Texas auctions</a></p>
+          <p class="stat-card-note">{feeder ? <span class="stat-card-context">Week of {formatWeek(feeder.week || '')}. Medium and large 1, {feeder.range.replace('-', '–')} lb, {formatExactHead(feeder.head)} head.</span> : <span class="stat-card-context">The latest Texas weekly auction summary did not include this steer class.</span>}<a class="stat-card-source" href={feederSource} {...offsiteAttrs(feederSource)}>USDA AMS Texas auctions</a></p>
         </li>
         <li class="stat-card">
           <p class="stat-card-value">{formatHead(feed.tx)}</p>
@@ -515,7 +518,7 @@ const dollars = (value: number) => `$${value.toFixed(0)}`;
         <h2 id="local-title">Extension and the local show</h2>
       </div>
       <p class="cattle-note">Texas A&M AgriLife Extension in Bastrop County is the local office for agriculture questions, including livestock. The office lists 15 American Legion Drive, Suite 109, Bastrop, phone 512-581-7186, and bastrop-tx@tamu.edu. The <a href="https://bastrop.agrilife.org/bals/" {...offsiteAttrs('https://bastrop.agrilife.org/bals/')}>Bastrop Area Livestock Show</a> is the county youth show, held at the show barn on American Legion Drive. It is not a weekly commercial auction.</p>
-      <p class="cattle-note">Prices on this page for Texas feeder cattle come from the statewide USDA auction summary, not from one barn. A current weekly sale barn inside Bastrop County could not be confirmed from a market site that resolved. <a href="https://bastrop.agrilife.org/" {...offsiteAttrs('https://bastrop.agrilife.org/')}>Bastrop County AgriLife</a> · <a href="https://agrilifeextension.tamu.edu/counties/bastrop-county/" {...offsiteAttrs('https://agrilifeextension.tamu.edu/counties/bastrop-county/')}>AgriLife county page</a> · <a href={feeder.sourceUrl} {...offsiteAttrs(feeder.sourceUrl)}>Texas weekly auction summary</a>.</p>
+      <p class="cattle-note">Prices on this page for Texas feeder cattle come from the statewide USDA auction summary, not from one barn. A current weekly sale barn inside Bastrop County could not be confirmed from a market site that resolved. <a href="https://bastrop.agrilife.org/" {...offsiteAttrs('https://bastrop.agrilife.org/')}>Bastrop County AgriLife</a> · <a href="https://agrilifeextension.tamu.edu/counties/bastrop-county/" {...offsiteAttrs('https://agrilifeextension.tamu.edu/counties/bastrop-county/')}>AgriLife county page</a> · <a href={feederSource} {...offsiteAttrs(feederSource)}>Texas weekly auction summary</a>.</p>
     </section>
 
     <section aria-labelledby="missing-title">
