@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { resolve } from 'node:path';
 import { pickLatestGasName, readLatestGas } from './gasFile.mjs';
@@ -38,9 +38,8 @@ test('the newest dated file wins and junk names do not', () => {
 });
 
 test('the Nov. 29 snapshot keeps every station and derives the cash low', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-11-29');
-  const snapshot = parseGasSnapshot(markdown, date);
+  const markdown = readFileSync(resolve(dir, '2026-11-29.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-11-29');
 
   assert.equal(snapshot.checkedAt, 'Sunday, Nov. 29, 2026, about 2:15 PM CT');
   assert.deepEqual(
@@ -197,8 +196,19 @@ test('diesel and a missing price never become the regular low', () => {
 });
 
 test('the committed snapshot is the file the build reads', () => {
+  const date = pickLatestGasName(readdirSync(dir));
+  assert.ok(date);
+  const latest = readLatestGas(dir);
+  assert.equal(latest.date, date);
+  const onDisk = readFileSync(resolve(dir, `${date}.md`), 'utf8');
+  assert.equal(latest.markdown, onDisk);
+});
+
+test('the Nov. 30 snapshot is the newest file and keeps the cash low', () => {
   const { date, markdown } = readLatestGas(dir);
-  const onDisk = readFileSync(resolve(dir, '2026-11-29.md'), 'utf8');
-  assert.equal(date, '2026-11-29');
-  assert.equal(markdown, onDisk);
+  assert.equal(date, '2026-11-30');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.card?.value, '$2.79');
+  assert.equal(snapshot.card?.detail, 'Cash · Chevron, Elgin');
+  assert.equal(snapshot.checkedAt, 'Monday, Nov. 30, 2026, about 3:47–3:50 AM CT');
 });
