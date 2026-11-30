@@ -114,6 +114,14 @@ test('a guide byline stays the desk, and a news byline defaults by story type', 
   assert.equal(org.correctionsPolicy, 'https://bastropia.com/corrections-policy');
   assert.equal(org.ownershipFundingInfo, 'https://bastropia.com/about');
   assert.equal(org.email, 'news@bastropia.com');
+  assert.deepEqual(org.address, {
+    '@type': 'PostalAddress',
+    streetAddress: '600 1st Ave, Ste 330 PMB 92768',
+    addressLocality: 'Seattle',
+    addressRegion: 'WA',
+    postalCode: '98104-2246',
+    addressCountry: 'US',
+  });
 });
 
 test('an updated date and key facts land on the article', () => {

@@ -52,6 +52,14 @@ export function organization() {
     actionableFeedbackPolicy: absolute('/contact'),
     masthead: absolute('/staff'),
     email: newsroomEmail,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '600 1st Ave, Ste 330 PMB 92768',
+      addressLocality: 'Seattle',
+      addressRegion: 'WA',
+      postalCode: '98104-2246',
+      addressCountry: 'US',
+    },
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'newsroom',

@@ -57,7 +57,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/editorial-policy', label: 'Editorial policy', note: 'Accuracy, independence from owners and advertisers, sourcing, sponsored content, photos, and human review of AI-assisted drafts' },
   { path: '/corrections-policy', label: 'Corrections policy', note: 'How to ask for a correction, how a fix is labeled with a date, and the ban on silent edits of facts' },
   { path: '/corrections', label: 'Corrections', note: 'Short version of the corrections promise. The full rule is /corrections-policy' },
-  { path: '/contact', label: 'Contact', note: 'News tips, corrections, and advertising at news@bastropia.com. No newsroom phone or street address' },
+  { path: '/contact', label: 'Contact', note: 'News tips, corrections, and advertising at news@bastropia.com. No newsroom phone. Mailing address (mail only): 600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246' },
   { path: '/submit', label: 'Add an event', note: 'Add a county event at https://bastropcountycalendar.com/events/submit' },
   { path: '/llms-full.txt', label: 'Full text for models', note: 'Current listings, stories, and notices in one file' },
 ];
