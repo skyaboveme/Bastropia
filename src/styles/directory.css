@@ -18,6 +18,15 @@
 }
 .dir-dock.is-stuck { box-shadow: 0 2px 8px rgba(16, 40, 31, 0.06); }
 .looking { margin: 0; }
+.dir-free-claim { margin: 0.05rem 0 0; font-size: 0.95rem; line-height: 1.3; }
+.dir-free-claim a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 700;
+  color: var(--river-deep);
+}
 .looking-bar {
   display: flex;
   align-items: center;

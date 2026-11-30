@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { placements, type PlacementId } from '../data/commerce';
 import type { DirectoryEntry, DirectoryTier } from '../data/directory';
 import { storeClaim, type ClaimListing, type ClaimPayload } from './directoryClaim';
+import { verifyStoredClaim } from './directoryVerify';
 import { directoryTowns } from '../data/taxonomy';
 import { mapsSearchUrl } from './maps';
 import { eventKey } from './time';
@@ -377,6 +378,13 @@ export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayl
   const db = database();
   if (!db) throw new Error('database unavailable');
   return storeClaim(db, listing, claim, new Date().toISOString(), () => id('clm'));
+}
+
+/** Marks a pending claim verified. Does not call Kit. */
+export async function verifyDirectoryClaim(id: string) {
+  const db = database();
+  if (!db) throw new Error('database unavailable');
+  return verifyStoredClaim(db, id);
 }
 
 export async function claimReceipt(id: string) {
