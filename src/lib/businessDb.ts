@@ -370,35 +370,13 @@ export async function getBusiness(idOrSlug: string) {
 }
 
 /**
- * Stores a pending claim. A normal listing only gets claim columns, or a status='pending'
- * row when it has never been stored. Partners never insert a businesses row.
- * Featured listings are flagged claim_kit='no' and are not created as a new directory row.
- * A later Kit sync must skip partners and Featured. This does not call Kit.
+ * An existing listing only gets claim columns. A name with no businesses row is stored
+ * in directory_claims. This does not insert a businesses row and does not call Kit.
  */
 export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayload) {
   const db = database();
   if (!db) throw new Error('database unavailable');
-  return storeClaim(db, listing, claim, new Date().toISOString(), async (row) => {
-    const inserted = await insertBusiness({
-      name: row.name,
-      slug: row.slug,
-      category: row.category,
-      city: row.city,
-      phone: row.phone,
-      website: row.website,
-      hours: row.hours,
-      email: '',
-      contact: '',
-      status: 'pending',
-      details: row.details,
-    });
-    try {
-      await db.prepare(`UPDATE businesses SET source = 'claim' WHERE id = ? AND (source IS NULL OR source = '')`).bind(inserted.id).run();
-    } catch (error) {
-      if (!missingColumn(error)) throw error;
-    }
-    return { id: inserted.id };
-  }, () => id('clm'));
+  return storeClaim(db, listing, claim, new Date().toISOString(), () => id('clm'));
 }
 
 export async function claimReceipt(id: string) {

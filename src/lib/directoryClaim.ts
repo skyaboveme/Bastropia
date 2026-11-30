@@ -11,9 +11,9 @@ export const claimUpdateSql =
 export const featuredClaimUpdateSql =
   'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_kit = ? WHERE id = ?';
 
-/** Partners and Featured listings with no directory row. kit_ok is fixed at 0. */
+/** A claim that is not written onto a businesses row. kit_ok is 0 for partners and Featured. */
 export const offDirectoryClaimSql =
-  'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)';
+  'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 export type ClaimListingSource = {
   id: string;
@@ -50,20 +50,6 @@ export type ClaimPayload = {
   ownerEmail: string;
   ownerPhone: string;
   notes: string;
-};
-
-export type PendingClaimInsert = {
-  name: string;
-  slug: string;
-  category: string;
-  city: string;
-  phone: string;
-  website: string;
-  hours: string;
-  email: string;
-  contact: string;
-  status: 'pending';
-  details: string;
 };
 
 export type ClaimStatement = {
@@ -184,7 +170,17 @@ export function claimListingFromEntry(entry: ClaimListingSource): ClaimListing {
   };
 }
 
-/** Partners and Featured listings must not be created as a new public directory row, and must not enter Kit. */
+/** Charter uses the Featured treatment. Spotlight stays a normal listing. */
+export function showClaimButton(input: { badges?: string[]; id?: string; tier?: string; source?: string }) {
+  const badges = input.badges ?? [];
+  if (badges.includes('Featured') || badges.includes('Charter Member') || badges.includes('Partner')) return false;
+  if ((input.source || '') === 'partner' || (input.id || '').startsWith('partner:')) return false;
+  const tier = (input.tier || '').toLowerCase();
+  if (tier === 'featured' || tier === 'charter') return false;
+  return true;
+}
+
+/** Partners and Featured listings must not enter Kit. */
 export function claimRoute(listing: { source: string; id: string; tier: string }): 'partner' | 'featured' | 'listed' {
   if (listing.source === 'partner' || listing.id.startsWith('partner:')) return 'partner';
   const tier = listing.tier.toLowerCase();
@@ -276,22 +272,6 @@ function missingStore(error: unknown) {
   return /no such column/i.test(message) || /no such table/i.test(message);
 }
 
-export function pendingClaimRow(listing: ClaimListing): PendingClaimInsert {
-  return {
-    name: listing.name,
-    slug: listing.slug || listing.name,
-    category: listing.category || 'Business',
-    city: listing.town || 'Bastrop County',
-    phone: listing.phone,
-    website: listing.website,
-    hours: listing.hours,
-    email: '',
-    contact: '',
-    status: 'pending',
-    details: 'Pending directory claim. Public listing fields stay unchanged until the claim is verified.',
-  };
-}
-
 async function findClaimRowId(db: ClaimDb, listing: ClaimListing) {
   const keys = [listing.businessId, listing.id, listing.slug].map((item) => item.trim()).filter(Boolean);
   const seen = new Set<string>();
@@ -330,7 +310,7 @@ export async function writeDirectoryClaim(
   listing: ClaimListing,
   claim: ClaimPayload,
   at: string,
-  insert: (row: PendingClaimInsert) => Promise<{ id: string }>,
+  newId: () => string,
 ) {
   try {
     await db
@@ -346,9 +326,7 @@ export async function writeDirectoryClaim(
     await db.prepare(claimUpdateSql).bind(...claimWriteValues(claim, at, existingId)).run();
     return existingId;
   }
-  const created = await insert(pendingClaimRow(listing));
-  await db.prepare(claimUpdateSql).bind(...claimWriteValues(claim, at, created.id)).run();
-  return created.id;
+  return insertOffDirectoryClaim(db, listing, claim, '', 'listed', 1, at, newId());
 }
 
 async function linkedBusinessId(db: ClaimDb, listing: ClaimListing) {
@@ -365,7 +343,8 @@ async function insertOffDirectoryClaim(
   listing: ClaimListing,
   claim: ClaimPayload,
   businessId: string,
-  source: 'partner' | 'featured',
+  source: 'partner' | 'featured' | 'listed',
+  kitOk: 0 | 1,
   at: string,
   id: string,
 ) {
@@ -389,6 +368,7 @@ async function insertOffDirectoryClaim(
       claim.ownerPhone,
       'pending',
       claim.notes,
+      kitOk,
       source,
       at,
     )
@@ -397,22 +377,21 @@ async function insertOffDirectoryClaim(
 }
 
 /**
- * Partners never write a businesses row. Featured listings update an existing row
- * and set claim_kit to no, or go in directory_claims when they have no row.
- * A later Kit sync must skip both. This function does not call Kit.
+ * An existing businesses row only gets claim columns. A name with no row goes to
+ * directory_claims. This never inserts a businesses row and does not call Kit.
+ * Partners and Featured stay kit_ok 0, or claim_kit 'no' on an existing Featured row.
  */
 export async function storeClaim(
   db: ClaimDb,
   listing: ClaimListing,
   claim: ClaimPayload,
   at: string,
-  insertListed: (row: PendingClaimInsert) => Promise<{ id: string }>,
   newId: () => string,
 ) {
   const route = claimRoute(listing);
   if (route === 'partner') {
     const businessId = await linkedBusinessId(db, listing);
-    return insertOffDirectoryClaim(db, listing, claim, businessId, 'partner', at, newId());
+    return insertOffDirectoryClaim(db, listing, claim, businessId, 'partner', 0, at, newId());
   }
   if (route === 'featured') {
     if (listing.businessId) {
@@ -422,7 +401,7 @@ export async function storeClaim(
         return row.id;
       }
     }
-    return insertOffDirectoryClaim(db, listing, claim, '', 'featured', at, newId());
+    return insertOffDirectoryClaim(db, listing, claim, '', 'featured', 0, at, newId());
   }
-  return writeDirectoryClaim(db, listing, claim, at, insertListed);
+  return writeDirectoryClaim(db, listing, claim, at, newId);
 }

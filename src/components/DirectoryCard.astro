@@ -1,6 +1,6 @@
 ---
 import CategoryIcon from './CategoryIcon.astro';
-import { directoryClaimHref } from '../lib/directoryClaim';
+import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
 import type { DirectoryCard } from '../lib/directoryView';
 
 interface Props {
@@ -56,6 +56,6 @@ const slots = card.actions.filter((action) => action.label !== 'More' && action.
         </div>
       </details>
     )}
-    <a class="dir-btn dir-claim" href={directoryClaimHref(card.id)} aria-label={`Claim the listing for ${card.name}`}>Claim this listing</a>
+    {showClaimButton(card) && <a class="dir-btn dir-claim" href={directoryClaimHref(card.id)} aria-label={`Claim the listing for ${card.name}`}>Claim this listing</a>}
   </div>
 </li>

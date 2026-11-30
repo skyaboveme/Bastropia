@@ -5,7 +5,7 @@ import { logoSrc, type Biz, type BizEvent, type BizSpecial } from '../lib/busine
 import { mapsSearchUrl, outboundLabel } from '../lib/maps';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { directoryInquireHref } from '../lib/directoryAds';
-import { directoryClaimHref } from '../lib/directoryClaim';
+import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
 import { directoryLabelInfo } from '../lib/directoryGroups';
 
 interface Props {
@@ -78,7 +78,7 @@ const related = (await loadDirectoryEntries())
       {phoneDigits && <a class="button listing-call" href={`/go/biz/${business.id}?to=phone`}>Call {business.phone}</a>}
       {map && <a class="button button-ghost" href={map} target="_blank" rel="noopener noreferrer">Directions</a>}
       {business.website ? <a class="button button-ghost" href={`/go/biz/${business.id}?to=site`}>{siteLabel}</a> : <button class="button button-ghost listing-share" type="button" id="listing-share">Share</button>}
-      <a class="button button-ghost listing-claim" href={directoryClaimHref(business.id)}>Claim this listing</a>
+      {showClaimButton(business) && <a class="button button-ghost listing-claim" href={directoryClaimHref(business.id)}>Claim this listing</a>}
     </div>
     <dl class="facts">
       {business.address && (

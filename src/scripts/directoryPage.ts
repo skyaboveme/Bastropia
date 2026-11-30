@@ -2,7 +2,7 @@ import { categoryIconSvg } from '../data/categoryIcons.ts';
 import { composeDirectoryFeed, directoryToday, resolveDirectorySpotlight, type DirectoryPromo } from '../lib/directoryAds.ts';
 import { directoryGridGroups, directoryGroupById, directoryGroupList, directoryMoreGroups, subgroupsForGroup } from '../lib/directoryGroups.ts';
 import { directoryMatcher } from '../lib/directoryMatch.ts';
-import { directoryClaimHref } from '../lib/directoryClaim.ts';
+import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim.ts';
 import {
   buildDirectoryView,
   directoryAdContext,
@@ -221,7 +221,7 @@ function renderCard(card: DirectoryCard) {
       actions.append(anchor);
     }
   }
-  actions.append(claimLink(card));
+  if (showClaimButton(card)) actions.append(claimLink(card));
   item.append(hit, actions);
   return item;
 }
