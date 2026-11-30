@@ -23,8 +23,6 @@ export const youtubeChannel = 'https://www.youtube.com/@Bastropia';
 /** Bastropia Daily, the Spotify show. */
 export const spotifyShow = 'https://open.spotify.com/show/2gRH3owTc2uWaZ3oM9zvC6';
 
-export const tiktokProfile = 'https://www.tiktok.com/@bastropia';
-
 export const newsletterFormAction = 'https://app.kit.com/forms/9966284/subscriptions';
 
 /** Formspree inbox for desk forms that are not Kit (events, businesses, ads, upgrades, tips). */
