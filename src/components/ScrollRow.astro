@@ -1,0 +1,62 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+const title = label.trim();
+---
+
+<div class="h-scroll" data-scroll-row>
+  <button type="button" class="h-arrow h-prev" aria-label={`Previous ${title}`} hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="h-track" tabindex="0">
+    <slot />
+  </div>
+  <button type="button" class="h-arrow h-next" aria-label={`Next ${title}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function bindRow(row: HTMLElement) {
+    if (row.dataset.bound === '1') return;
+    row.dataset.bound = '1';
+    const track = row.querySelector<HTMLElement>('.h-track');
+    const prev = row.querySelector<HTMLButtonElement>('.h-prev');
+    const next = row.querySelector<HTMLButtonElement>('.h-next');
+    if (!track || !prev || !next) return;
+
+    const step = () => {
+      const card = track.querySelector<HTMLElement>(':scope > *');
+      const width = card ? card.getBoundingClientRect().width : track.clientWidth * 0.8;
+      return Math.max(120, width + 12);
+    };
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev.hidden = track.scrollLeft <= 2;
+      next.hidden = max <= 2 || track.scrollLeft >= max - 2;
+    };
+
+    const go = (dir: number) => {
+      track.scrollBy({ left: dir * step(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', update, { passive: true });
+    track.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      go(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    update();
+    window.addEventListener('resize', update);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-scroll-row]').forEach(bindRow);
+</script>

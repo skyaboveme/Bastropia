@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { eventHref, eventsSourceMode } from '../lib/eventSource';
+import { offsiteAttrs } from '../lib/links';
+import { stampParts, whenLabel } from '../lib/time';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+
+const { event } = Astro.props;
+const stamp = stampParts(event.data.start);
+const href = eventHref(event, eventsSourceMode());
+const when = whenLabel(event.data.schedule, event.data.start, event.data.end);
+---
+
+<a class="event-slide" href={href} {...offsiteAttrs(href)}>
+  <time class="date-badge" datetime={event.data.start.toISOString()}>
+    <span>{stamp.month}</span>
+    <strong>{stamp.day}</strong>
+  </time>
+  <span class="event-slide-copy">
+    <strong>{event.data.title}</strong>
+    <span>{stamp.weekday} · {when}{event.data.city ? ` · ${event.data.city}` : ''}</span>
+  </span>
+</a>
