@@ -7,6 +7,14 @@ import { submitCategoryOptions } from '../data/directoryCategories.ts';
 export const claimUpdateSql =
   'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ? WHERE id = ?';
 
+/** Same claim columns as a normal claim, plus the not-for-Kit flag. Public listing columns stay out. */
+export const featuredClaimUpdateSql =
+  'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_kit = ? WHERE id = ?';
+
+/** Partners and Featured listings with no directory row. kit_ok is fixed at 0. */
+export const offDirectoryClaimSql =
+  'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)';
+
 export type ClaimListingSource = {
   id: string;
   name: string;
@@ -17,6 +25,7 @@ export type ClaimListingSource = {
   hours?: string;
   href: string;
   source: string;
+  tier?: string;
   partnerSlug?: string;
 };
 
@@ -32,6 +41,8 @@ export type ClaimListing = {
   href: string;
   /** businesses.id when this card is already a D1 row. Empty for partners and chamber-only names. */
   businessId: string;
+  source: string;
+  tier: string;
 };
 
 export type ClaimPayload = {
@@ -137,6 +148,10 @@ export function claimWriteValues(claim: ClaimPayload, at: string, id: string) {
   return [0, at, claim.ownerName, claim.ownerEmail, claim.ownerPhone, 'pending', claim.notes, id] as const;
 }
 
+export function featuredClaimValues(claim: ClaimPayload, at: string, id: string) {
+  return [0, at, claim.ownerName, claim.ownerEmail, claim.ownerPhone, 'pending', claim.notes, 'no', id] as const;
+}
+
 export function claimUpdateColumns(sql = claimUpdateSql) {
   const start = sql.toUpperCase().indexOf(' SET ');
   const end = sql.toUpperCase().indexOf(' WHERE ');
@@ -164,7 +179,17 @@ export function claimListingFromEntry(entry: ClaimListingSource): ClaimListing {
     hours: (entry.hours || '').trim(),
     href: entry.href,
     businessId: entry.source === 'listed' ? entry.id : '',
+    source: entry.source,
+    tier: (entry.tier || '').toLowerCase(),
   };
+}
+
+/** Partners and Featured listings must not be created as a new public directory row, and must not enter Kit. */
+export function claimRoute(listing: { source: string; id: string; tier: string }): 'partner' | 'featured' | 'listed' {
+  if (listing.source === 'partner' || listing.id.startsWith('partner:')) return 'partner';
+  const tier = listing.tier.toLowerCase();
+  if (tier === 'featured' || tier === 'charter') return 'featured';
+  return 'listed';
 }
 
 export function matchClaimListing(entries: ClaimListingSource[], key: string) {
@@ -246,9 +271,9 @@ export async function verifyTurnstile(token: string, secret: string, ip = '', fe
   }
 }
 
-function missingColumn(error: unknown) {
+function missingStore(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
-  return /no such column/i.test(message);
+  return /no such column/i.test(message) || /no such table/i.test(message);
 }
 
 export function pendingClaimRow(listing: ClaimListing): PendingClaimInsert {
@@ -313,7 +338,7 @@ export async function writeDirectoryClaim(
       .bind('')
       .first();
   } catch (error) {
-    if (missingColumn(error)) throw new Error('claim columns missing');
+    if (missingStore(error)) throw new Error('claim columns missing');
     throw error;
   }
   const existingId = await findClaimRowId(db, listing);
@@ -324,4 +349,80 @@ export async function writeDirectoryClaim(
   const created = await insert(pendingClaimRow(listing));
   await db.prepare(claimUpdateSql).bind(...claimWriteValues(claim, at, created.id)).run();
   return created.id;
+}
+
+async function linkedBusinessId(db: ClaimDb, listing: ClaimListing) {
+  const keys = [listing.businessId, listing.slug].map((item) => item.trim()).filter((item) => item && !item.startsWith('partner:'));
+  for (const key of keys) {
+    const row = await db.prepare('SELECT id FROM businesses WHERE id = ? OR lower(slug) = lower(?)').bind(key, key).first<{ id: string }>();
+    if (row?.id) return row.id;
+  }
+  return '';
+}
+
+async function insertOffDirectoryClaim(
+  db: ClaimDb,
+  listing: ClaimListing,
+  claim: ClaimPayload,
+  businessId: string,
+  source: 'partner' | 'featured',
+  at: string,
+  id: string,
+) {
+  try {
+    await db.prepare('SELECT id FROM directory_claims WHERE id = ?').bind('').first();
+  } catch (error) {
+    if (missingStore(error)) throw new Error('claim columns missing');
+    throw error;
+  }
+  await db
+    .prepare(offDirectoryClaimSql)
+    .bind(
+      id,
+      listing.id,
+      businessId,
+      listing.name,
+      listing.town,
+      listing.category,
+      claim.ownerName,
+      claim.ownerEmail,
+      claim.ownerPhone,
+      'pending',
+      claim.notes,
+      source,
+      at,
+    )
+    .run();
+  return id;
+}
+
+/**
+ * Partners never write a businesses row. Featured listings update an existing row
+ * and set claim_kit to no, or go in directory_claims when they have no row.
+ * A later Kit sync must skip both. This function does not call Kit.
+ */
+export async function storeClaim(
+  db: ClaimDb,
+  listing: ClaimListing,
+  claim: ClaimPayload,
+  at: string,
+  insertListed: (row: PendingClaimInsert) => Promise<{ id: string }>,
+  newId: () => string,
+) {
+  const route = claimRoute(listing);
+  if (route === 'partner') {
+    const businessId = await linkedBusinessId(db, listing);
+    return insertOffDirectoryClaim(db, listing, claim, businessId, 'partner', at, newId());
+  }
+  if (route === 'featured') {
+    if (listing.businessId) {
+      const row = await db.prepare('SELECT id FROM businesses WHERE id = ?').bind(listing.businessId).first<{ id: string }>();
+      if (row?.id) {
+        await db.prepare(featuredClaimUpdateSql).bind(...featuredClaimValues(claim, at, row.id)).run();
+        return row.id;
+      }
+    }
+    return insertOffDirectoryClaim(db, listing, claim, '', 'featured', at, newId());
+  }
+  return writeDirectoryClaim(db, listing, claim, at, insertListed);
 }

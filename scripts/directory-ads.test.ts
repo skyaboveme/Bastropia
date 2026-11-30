@@ -148,6 +148,18 @@ test('in-feed follows every ten results and a short list still gets one', () => 
   assert.equal(house.placement, 'directory-infeed');
 });
 
+test('fewer than three results get one placeholder ad', () => {
+  const cards = (count: number) => Array.from({ length: count }, (_, index) => ({ id: String(index), badges: [] as string[] }));
+  for (const count of [1, 2]) {
+    const feed = composeDirectoryFeed(cards(count), {}, '2026-11-23', []);
+    const ads = feed.filter((item) => item.kind === 'ad');
+    assert.equal(ads.length, 1, `${count} results`);
+    assert.equal(feed.filter((item) => item.kind === 'card').length, count);
+  }
+  const three = composeDirectoryFeed(cards(3), {}, '2026-11-23', []);
+  assert.equal(three.filter((item) => item.kind === 'ad').length, 3);
+});
+
 test('unsold ads stay after the third result and a paid spotlight stays above', () => {
   const paid = resolveDirectorySpotlight({ town: 'Elgin', category: 'home-repair' }, '2026-11-23', slots);
   assert.equal(paid?.id, 'spotlight-hvac-elgin');

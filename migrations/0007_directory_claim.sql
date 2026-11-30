@@ -11,3 +11,6 @@ ALTER TABLE businesses ADD COLUMN owner_email TEXT NOT NULL DEFAULT '';
 ALTER TABLE businesses ADD COLUMN owner_phone TEXT NOT NULL DEFAULT '';
 ALTER TABLE businesses ADD COLUMN claim_status TEXT NOT NULL DEFAULT '';
 ALTER TABLE businesses ADD COLUMN claim_notes TEXT NOT NULL DEFAULT '';
+-- 'no' means a later Kit sync must skip this row. Empty means not flagged.
+-- Partners and Featured claims set this. It is not shown on the public listing.
+ALTER TABLE businesses ADD COLUMN claim_kit TEXT NOT NULL DEFAULT '';

@@ -241,6 +241,8 @@ export function composeDirectoryFeed<T extends { badges: string[] }>(
   if (cards.length && !cards.some((card) => card.badges.includes('Featured'))) houses.push(houseDirectoryPromo('featured', ctx));
   const slot = pickDirectorySlot('infeed', ctx, today, slots);
   const infeed = slot ? promoFromSlot(slot) : houseDirectoryPromo('infeed', ctx);
+  const shortList = cards.length > 0 && cards.length < 3;
+  if (shortList && houses.length > 1) houses.length = 1;
   const items: DirectoryFeedItem<T>[] = [];
   let organic = 0;
   let placed = false;
@@ -256,6 +258,8 @@ export function composeDirectoryFeed<T extends { badges: string[] }>(
     if (organic % directoryAdLimits.infeedEvery === 0) items.push({ kind: 'ad', ad: infeed });
   }
   if (organic > 0 && organic < directoryAdLimits.houseAfter) placeHouses();
-  if (organic > 0 && organic < directoryAdLimits.infeedEvery) items.push({ kind: 'ad', ad: infeed });
+  const houseAlready = items.some((item) => item.kind === 'ad' && item.ad.id.startsWith('house-'));
+  const skipHouseInfeed = shortList && houseAlready && infeed.id.startsWith('house-');
+  if (organic > 0 && organic < directoryAdLimits.infeedEvery && !skipHouseInfeed) items.push({ kind: 'ad', ad: infeed });
   return items;
 }

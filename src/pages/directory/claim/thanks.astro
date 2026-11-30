@@ -11,7 +11,7 @@ const description = receipt
   : 'If this was a real directory claim, it is pending review.';
 ---
 
-<BaseLayout title="Claim received" description={description} noindex>
+<BaseLayout title="Claim received" description={description} crumb={receipt?.name || 'Claim received'} noindex stickyBar>
   <PageHead
     kicker="Directory"
     title={receipt ? `Claim received for ${receipt.name}` : 'Claim received'}

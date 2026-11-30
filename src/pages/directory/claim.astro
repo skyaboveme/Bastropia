@@ -19,7 +19,13 @@ const description = listing
   : 'That business is not in the Bastropia directory.';
 ---
 
-<BaseLayout title={listing ? `Claim ${listing.name}` : 'Listing not found'} description={description} noindex>
+<BaseLayout
+  title={listing ? `Claim ${listing.name}` : 'Listing not found'}
+  description={description}
+  crumb={listing?.name || ''}
+  noindex
+  stickyBar
+>
   {listing ? (
     <>
       <PageHead

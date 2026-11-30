@@ -30,6 +30,8 @@ interface Props {
   compactHeader?: boolean;
   /** The shared slim bar (logo, News, Events, Newsletter), visible at once. */
   stickyBar?: boolean;
+  /** Last breadcrumb label when it should differ from the page title. */
+  crumb?: string;
 }
 
 const {
@@ -49,6 +51,7 @@ const {
   alternateFeeds = [],
   compactHeader = false,
   stickyBar = false,
+  crumb = '',
 } = Astro.props;
 const fullTitle = title === siteName ? `${siteName} — Everything happening in Bastrop County` : `${title} · ${siteName}`;
 const requestPath = Astro.url.pathname.length > 1 && Astro.url.pathname.endsWith('/') ? Astro.url.pathname.slice(0, -1) : Astro.url.pathname;
@@ -112,7 +115,7 @@ const sections: Record<string, string> = {
 const parts = requestPath.split('/').filter(Boolean);
 const crumbs: { name: string; path: string }[] = [];
 if (sections[parts[0]]) crumbs.push({ name: sections[parts[0]], path: `/${parts[0]}` });
-if (parts.length > 1) crumbs.push({ name: title, path: requestPath });
+if (parts.length > 1) crumbs.push({ name: crumb || title, path: requestPath });
 const schemaType = pageType === 'NewsArticle' || pageType === 'Article' ? 'WebPage' : pageType;
 const nodes = [
   organization(),

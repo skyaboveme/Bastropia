@@ -3,13 +3,18 @@ import test from 'node:test';
 import {
   claimNotes,
   claimPayload,
+  claimRoute,
   claimUpdateColumns,
   claimUpdateSql,
   claimWriteValues,
   directoryClaimHref,
+  featuredClaimUpdateSql,
+  featuredClaimValues,
   matchClaimListing,
+  offDirectoryClaimSql,
   parseClaimSubmission,
   pendingClaimRow,
+  storeClaim,
   verifyTurnstile,
   writeDirectoryClaim,
   type ClaimDb,
@@ -28,6 +33,8 @@ const listing: ClaimListing = {
   hours: 'Mon–Fri 8–5',
   href: '/ada-plumbing',
   businessId: 'bizabc123',
+  source: 'listed',
+  tier: '',
 };
 
 function form(overrides: Record<string, string> = {}) {
@@ -125,7 +132,10 @@ function fakeDb(existing: { id: string; city: string; claim_status: string } | n
           return row;
         },
         async first<T>() {
-          if (sql.includes('id = ? OR slug = ?') || sql.includes('lower(slug)')) {
+          if (sql.includes('FROM businesses') && sql.includes('WHERE id = ?') && !sql.includes('OR ') && existing) {
+            return { id: existing.id } as T;
+          }
+          if (sql.includes('id = ? OR slug = ?') || sql.includes('lower(slug) = lower')) {
             return (existing ? { id: existing.id } : null) as T;
           }
           return null as T;
@@ -205,4 +215,81 @@ test('a chamber listing with no row inserts a pending claim and does not publish
   assert.equal(updates.length, 1);
   assert.equal(updates[0].values[7], 'biznew');
   assert.equal(updates[0].values[5], 'pending');
+});
+
+const claim: ClaimPayload = {
+  ownerName: 'Ada Owner',
+  ownerEmail: 'ada@shop.example',
+  ownerPhone: '',
+  notes: 'phone: 512-555-0142',
+};
+
+test('a partner claim never inserts a businesses row and is not for Kit', async () => {
+  assert.equal(claimRoute({ ...listing, source: 'partner', id: 'partner:BarronHomes', tier: '' }), 'partner');
+  const { db, calls } = fakeDb(null);
+  let inserted = false;
+  const id = await storeClaim(
+    db,
+    { ...listing, id: 'partner:BarronHomes', slug: 'BarronHomes', businessId: '', source: 'partner', href: '/BarronHomes' },
+    claim,
+    '2026-11-30T00:00:00.000Z',
+    async () => {
+      inserted = true;
+      return { id: 'biz-should-not' };
+    },
+    () => 'clm-partner',
+  );
+  assert.equal(inserted, false);
+  assert.equal(id, 'clm-partner');
+  const writes = calls.filter((call) => call.sql.startsWith('INSERT') || call.sql.startsWith('UPDATE'));
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].sql, offDirectoryClaimSql);
+  assert.equal(writes[0].sql.includes('INSERT INTO businesses'), false);
+  assert.equal(writes[0].values[0], 'clm-partner');
+  assert.equal(writes[0].values[9], 'pending');
+  assert.match(writes[0].sql, /kit_ok, source, created_at\) VALUES \(\?, \?, \?, \?, \?, \?, \?, \?, \?, \?, \?, 0, \?, \?\)/);
+});
+
+test('a featured listing is flagged not for Kit and is not created as a new directory row', async () => {
+  assert.equal(claimRoute({ ...listing, tier: 'featured' }), 'featured');
+  const existing = fakeDb({ id: 'bizabc123', city: 'Elgin', claim_status: '' });
+  let inserted = false;
+  const id = await storeClaim(
+    existing.db,
+    { ...listing, tier: 'featured' },
+    claim,
+    '2026-11-30T00:00:00.000Z',
+    async () => {
+      inserted = true;
+      return { id: 'new' };
+    },
+    () => 'clm-featured',
+  );
+  assert.equal(inserted, false);
+  assert.equal(id, 'bizabc123');
+  const updates = existing.calls.filter((call) => call.sql.startsWith('UPDATE'));
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].sql, featuredClaimUpdateSql);
+  assert.deepEqual(featuredClaimValues(claim, '2026-11-30T00:00:00.000Z', 'bizabc123'), updates[0].values);
+  assert.equal(updates[0].values[0], 0);
+  assert.equal(updates[0].values[5], 'pending');
+  assert.equal(updates[0].values[7], 'no');
+
+  const missing = fakeDb(null);
+  const created = await storeClaim(
+    missing.db,
+    { ...listing, id: 'biz-missing', businessId: '', tier: 'featured', source: 'listed' },
+    claim,
+    '2026-11-30T00:00:00.000Z',
+    async () => {
+      inserted = true;
+      return { id: 'new' };
+    },
+    () => 'clm-off',
+  );
+  assert.equal(created, 'clm-off');
+  assert.equal(inserted, false);
+  const off = missing.calls.filter((call) => call.sql.startsWith('INSERT'));
+  assert.equal(off.length, 1);
+  assert.equal(off[0].sql, offDirectoryClaimSql);
 });

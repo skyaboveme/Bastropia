@@ -54,6 +54,7 @@ const style = [
         {!business.phone && business.bookUrl && business.mapsUrl && (
           <a class="biz-btn biz-btn-line" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">Map</a>
         )}
+        <a class="biz-btn biz-btn-line" href={directoryClaimHref(`partner:${business.slug}`)}>Claim this listing</a>
       </div>
     </div>
     <img class="biz-hero-photo" src={photo(business.hero.src).src} srcset={photo(business.hero.src).srcset} sizes={photo(business.hero.src).sizes} alt={business.hero.alt} width={business.hero.width} height={business.hero.height} decoding="async" fetchpriority="high" style={business.hero.objectPosition ? `object-position: ${business.hero.objectPosition}` : undefined} />
@@ -166,7 +167,7 @@ const style = [
         {business.facebook && <a class="biz-btn biz-btn-line" href={business.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}
       </div>
       <p class="biz-source">This is a Bastropia page. Hours and availability should be confirmed with the business. Details are drawn from <a href={business.website} target="_blank" rel="noopener noreferrer">{business.websiteLabel}</a>.</p>
-      <p class="biz-claim"><a href={directoryClaimHref(`partner:${business.slug}`)}>Claim this listing</a></p>
+      <p class="biz-claim" id="claim-this-listing"><a href={directoryClaimHref(`partner:${business.slug}`)}>Claim this listing</a></p>
     </div>
   </section>
 </article>

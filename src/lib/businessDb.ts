@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { placements, type PlacementId } from '../data/commerce';
 import type { DirectoryEntry, DirectoryTier } from '../data/directory';
-import { writeDirectoryClaim, type ClaimListing, type ClaimPayload } from './directoryClaim';
+import { storeClaim, type ClaimListing, type ClaimPayload } from './directoryClaim';
 import { directoryTowns } from '../data/taxonomy';
 import { mapsSearchUrl } from './maps';
 import { eventKey } from './time';
@@ -370,14 +370,15 @@ export async function getBusiness(idOrSlug: string) {
 }
 
 /**
- * Stores a pending claim. Existing rows only get claim columns.
- * A name with no row gets a status='pending' copy so the public directory is unchanged.
- * Verified claims may later sync to Kit. Partners and Featured listings stay out of that sync.
+ * Stores a pending claim. A normal listing only gets claim columns, or a status='pending'
+ * row when it has never been stored. Partners never insert a businesses row.
+ * Featured listings are flagged claim_kit='no' and are not created as a new directory row.
+ * A later Kit sync must skip partners and Featured. This does not call Kit.
  */
 export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayload) {
   const db = database();
   if (!db) throw new Error('database unavailable');
-  return writeDirectoryClaim(db, listing, claim, new Date().toISOString(), async (row) => {
+  return storeClaim(db, listing, claim, new Date().toISOString(), async (row) => {
     const inserted = await insertBusiness({
       name: row.name,
       slug: row.slug,
@@ -397,7 +398,7 @@ export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayl
       if (!missingColumn(error)) throw error;
     }
     return { id: inserted.id };
-  });
+  }, () => id('clm'));
 }
 
 export async function claimReceipt(id: string) {
@@ -405,12 +406,21 @@ export async function claimReceipt(id: string) {
   const key = id.trim();
   if (!db || !key) return null;
   try {
-    return await db
+    const row = await db
       .prepare(`SELECT name FROM businesses WHERE id = ? AND claim_status = 'pending' AND owner_email <> ''`)
       .bind(key)
       .first<{ name: string }>();
+    if (row?.name) return row;
   } catch (error) {
-    if (missingColumn(error)) return null;
+    if (!missingColumn(error)) throw error;
+  }
+  try {
+    return await db
+      .prepare(`SELECT name FROM directory_claims WHERE id = ? AND claim_status = 'pending' AND owner_email <> ''`)
+      .bind(key)
+      .first<{ name: string }>();
+  } catch (error) {
+    if (missingColumn(error) || /no such table/i.test(error instanceof Error ? error.message : String(error))) return null;
     throw error;
   }
 }
