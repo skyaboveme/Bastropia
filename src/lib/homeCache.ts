@@ -65,15 +65,20 @@ export function cookieValue(header: string | null, name: string) {
   return '';
 }
 
-/** Cache key ignores tracking query params. The town cookie is the only variant. */
-export function homeCacheUrl(origin: string, town: string) {
+/**
+ * Cache key ignores tracking query params. The town cookie is the only
+ * visitor variant. The Worker version is included so a deploy does not
+ * keep serving the previous homepage from caches.default.
+ */
+export function homeCacheUrl(origin: string, town: string, version = '') {
   const url = new URL('/', origin);
   if (town) url.searchParams.set('town', town);
+  if (version) url.searchParams.set('v', version);
   return url.toString();
 }
 
 /** Event-page key. Keeps the filters that change the HTML and drops the rest. */
-export function eventCacheUrl(resource: string, town: string) {
+export function eventCacheUrl(resource: string, town: string, version = '') {
   const url = new URL(resource);
   const path = normalizePath(url.pathname);
   const key = new URL(url.origin);
@@ -85,6 +90,7 @@ export function eventCacheUrl(resource: string, town: string) {
     }
   }
   if (variesByTown(path) && town) key.searchParams.set('town', town);
+  if (version) key.searchParams.set('v', version);
   return key.toString();
 }
 

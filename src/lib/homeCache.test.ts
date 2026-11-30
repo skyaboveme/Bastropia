@@ -29,6 +29,14 @@ test('the cache key keeps the town and drops tracking params', () => {
     homeCacheUrl('https://bastropia.com/', 'Cedar Creek'),
     'https://bastropia.com/?town=Cedar+Creek',
   );
+  assert.equal(
+    homeCacheUrl('https://bastropia.com/?utm=1', '', 'deploy-2'),
+    'https://bastropia.com/?v=deploy-2',
+  );
+  assert.equal(
+    homeCacheUrl('https://bastropia.com/', 'Elgin', 'deploy-2'),
+    'https://bastropia.com/?town=Elgin&v=deploy-2',
+  );
 });
 
 test('a cookie town is read without mixing other cookies', () => {
@@ -62,6 +70,10 @@ test('event pages share the edge cache and keep the filters that change HTML', (
     'https://bastropia.com/now?town=Elgin',
   );
   assert.equal(eventCacheUrl('https://bastropia.com/this-weekend?fbclid=1', 'Elgin'), 'https://bastropia.com/this-weekend');
+  assert.equal(
+    eventCacheUrl('https://bastropia.com/events?when=today', '', 'deploy-2'),
+    'https://bastropia.com/events?when=today&v=deploy-2',
+  );
 });
 
 test('event pages stay fresh for five minutes and then stale', () => {
