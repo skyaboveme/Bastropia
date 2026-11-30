@@ -206,7 +206,7 @@ test('a name with no businesses row is stored only in directory_claims', async (
   assert.equal(writes[0].sql, offDirectoryClaimSql);
   assert.equal(writes[0].sql.includes('INSERT INTO businesses'), false);
   assert.equal(writes[0].values[9], 'pending');
-  assert.equal(writes[0].values[11], 1);
+  assert.equal(writes[0].values[11], 0);
   assert.equal(writes[0].values[12], 'listed');
 });
 

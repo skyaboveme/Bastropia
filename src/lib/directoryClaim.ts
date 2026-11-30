@@ -11,7 +11,7 @@ export const claimUpdateSql =
 export const featuredClaimUpdateSql =
   'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_kit = ? WHERE id = ?';
 
-/** A claim that is not written onto a businesses row. kit_ok is 0 for partners and Featured. */
+/** A claim that is not written onto a businesses row. Every row is kit_ok 0 until a person verifies it. */
 export const offDirectoryClaimSql =
   'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
@@ -326,7 +326,7 @@ export async function writeDirectoryClaim(
     await db.prepare(claimUpdateSql).bind(...claimWriteValues(claim, at, existingId)).run();
     return existingId;
   }
-  return insertOffDirectoryClaim(db, listing, claim, '', 'listed', 1, at, newId());
+  return insertOffDirectoryClaim(db, listing, claim, '', 'listed', at, newId());
 }
 
 async function linkedBusinessId(db: ClaimDb, listing: ClaimListing) {
@@ -344,7 +344,6 @@ async function insertOffDirectoryClaim(
   claim: ClaimPayload,
   businessId: string,
   source: 'partner' | 'featured' | 'listed',
-  kitOk: 0 | 1,
   at: string,
   id: string,
 ) {
@@ -368,7 +367,7 @@ async function insertOffDirectoryClaim(
       claim.ownerPhone,
       'pending',
       claim.notes,
-      kitOk,
+      0,
       source,
       at,
     )
@@ -378,8 +377,9 @@ async function insertOffDirectoryClaim(
 
 /**
  * An existing businesses row only gets claim columns. A name with no row goes to
- * directory_claims. This never inserts a businesses row and does not call Kit.
- * Partners and Featured stay kit_ok 0, or claim_kit 'no' on an existing Featured row.
+ * directory_claims with kit_ok 0. This never inserts a businesses row and does not call Kit.
+ * A later verify step can make a claim eligible for Kit. Partners and Featured also
+ * set claim_kit to 'no' when the claim updates an existing Featured row.
  */
 export async function storeClaim(
   db: ClaimDb,
@@ -391,7 +391,7 @@ export async function storeClaim(
   const route = claimRoute(listing);
   if (route === 'partner') {
     const businessId = await linkedBusinessId(db, listing);
-    return insertOffDirectoryClaim(db, listing, claim, businessId, 'partner', 0, at, newId());
+    return insertOffDirectoryClaim(db, listing, claim, businessId, 'partner', at, newId());
   }
   if (route === 'featured') {
     if (listing.businessId) {
@@ -401,7 +401,7 @@ export async function storeClaim(
         return row.id;
       }
     }
-    return insertOffDirectoryClaim(db, listing, claim, '', 'featured', 0, at, newId());
+    return insertOffDirectoryClaim(db, listing, claim, '', 'featured', at, newId());
   }
   return writeDirectoryClaim(db, listing, claim, at, newId);
 }
