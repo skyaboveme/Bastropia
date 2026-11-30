@@ -1,0 +1,181 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FormError from '../../components/FormError.astro';
+import { categoryFixOptions, matchClaimListing } from '../../lib/directoryClaim';
+import { loadDirectoryEntries } from '../../lib/directoryFeed';
+import { turnstileKeys } from '../../lib/turnstileKeys';
+
+const key = (Astro.url.searchParams.get('id') || '').trim();
+const listing = key ? matchClaimListing(await loadDirectoryEntries(), key) : null;
+if (!listing) Astro.response.status = 404;
+const siteKey = listing ? turnstileKeys().site : '';
+const external = Boolean(listing && /^https?:/i.test(listing.href));
+const categories = listing ? categoryFixOptions(listing.category) : [];
+const description = listing
+  ? `Claim the Bastropia directory listing for ${listing.name}. A person checks it before the public page changes.`
+  : 'That business is not in the Bastropia directory.';
+---
+
+<BaseLayout
+  title={listing ? `Claim ${listing.name}` : 'Listing not found'}
+  description={description}
+  crumb={listing?.name || ''}
+  noindex
+  stickyBar
+>
+  {listing ? (
+    <>
+      <PageHead
+        kicker="Directory"
+        title={`Claim ${listing.name}`}
+        lede="Tell us you represent this business. The public listing stays as it is until a person verifies the claim."
+      />
+      <div class="wrap">
+        <p class="cluster">
+          <a class="button button-ghost" href={listing.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>View the live listing</a>
+          <a class="button button-ghost" href="/directory">Back to the directory</a>
+        </p>
+        <FormError />
+        <form class="form claim-form" action="/api/directory-claim" method="post">
+          <input type="hidden" name="listing_id" value={listing.id} />
+          <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <h2 class="claim-label">This listing</h2>
+          <div class="fields">
+            <label class="field wide">
+              <span>Business name</span>
+              <input value={listing.name} readonly autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Town</span>
+              <input value={listing.town} readonly autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <input value={listing.category} readonly autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input value={listing.phone} readonly autocomplete="off" placeholder="Not listed" />
+            </label>
+            <label class="field">
+              <span>Website</span>
+              <input value={listing.website} readonly autocomplete="off" placeholder="Not listed" />
+            </label>
+            <label class="field wide">
+              <span>Hours</span>
+              <textarea rows="3" readonly autocomplete="off" placeholder="Not listed">{listing.hours}</textarea>
+            </label>
+          </div>
+          <h2 class="claim-label">Your claim</h2>
+          <div class="fields">
+            <label class="field">
+              <span>Your name</span>
+              <input name="owner_name" required autocomplete="name" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Work email</span>
+              <input name="owner_email" type="email" required autocomplete="email" maxlength="160" inputmode="email" />
+            </label>
+            <label class="field wide">
+              <span>Your phone</span>
+              <input name="owner_phone" type="tel" autocomplete="tel" maxlength="30" />
+            </label>
+          </div>
+          <h2 class="claim-label">Corrections, if something listed is wrong</h2>
+          <div class="fields">
+            <label class="field">
+              <span>Phone</span>
+              <input name="fix_phone" type="tel" maxlength="30" />
+            </label>
+            <label class="field">
+              <span>Website</span>
+              <input name="fix_website" type="text" inputmode="url" maxlength="300" placeholder="https://" />
+            </label>
+            <label class="field wide">
+              <span>Hours</span>
+              <input name="fix_hours" maxlength="400" placeholder="Mon–Fri 8–5" />
+            </label>
+            <label class="field wide">
+              <span>Category</span>
+              <select name="fix_category">
+                <option value="">Leave as listed</option>
+                {categories.map((category) => <option value={category}>{category}</option>)}
+              </select>
+            </label>
+          </div>
+          <label class="claim-check">
+            <input type="checkbox" name="represent" value="yes" required />
+            <span>I represent this business</span>
+          </label>
+          <p class="meta">Bastropia will email you about this listing. You can unsubscribe anytime.</p>
+          {siteKey ? (
+            <>
+              <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+              <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
+            </>
+          ) : (
+            <p class="meta">The human check on this form is not live yet, so a claim cannot be saved.</p>
+          )}
+          <button class="button" type="submit">Submit this claim</button>
+        </form>
+      </div>
+    </>
+  ) : (
+    <>
+      <PageHead
+        kicker="Directory"
+        title="That listing is not in the directory"
+        lede="The link needs a business that is on the directory. Search for it and use Claim this listing on the card."
+      />
+      <div class="wrap">
+        <p class="cluster"><a class="button" href="/directory">Back to the directory</a></p>
+      </div>
+    </>
+  )}
+</BaseLayout>
+
+<style>
+  .cluster .button,
+  .claim-form button.button,
+  .claim-form .field input,
+  .claim-form .field select,
+  .claim-form .field textarea,
+  .claim-check {
+    min-height: 44px;
+  }
+  .claim-form .field input,
+  .claim-form .field select,
+  .claim-form .field textarea {
+    font-size: 16px;
+  }
+  .claim-form .field textarea { min-height: 5.5rem; }
+  .claim-form input[readonly],
+  .claim-form textarea[readonly] {
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+  .claim-form button.button { width: 100%; }
+  .claim-label {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 1.1rem 0 0.35rem;
+  }
+  .claim-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 650;
+  }
+  .claim-check input {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+  }
+  .cf-turnstile { max-width: 100%; }
+</style>

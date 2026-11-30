@@ -5,6 +5,7 @@ import { logoSrc, type Biz, type BizEvent, type BizSpecial } from '../lib/busine
 import { mapsSearchUrl, outboundLabel } from '../lib/maps';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { directoryInquireHref } from '../lib/directoryAds';
+import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
 import { directoryLabelInfo } from '../lib/directoryGroups';
 
 interface Props {
@@ -77,6 +78,7 @@ const related = (await loadDirectoryEntries())
       {phoneDigits && <a class="button listing-call" href={`/go/biz/${business.id}?to=phone`}>Call {business.phone}</a>}
       {map && <a class="button button-ghost" href={map} target="_blank" rel="noopener noreferrer">Directions</a>}
       {business.website ? <a class="button button-ghost" href={`/go/biz/${business.id}?to=site`}>{siteLabel}</a> : <button class="button button-ghost listing-share" type="button" id="listing-share">Share</button>}
+      {showClaimButton(business) && <a class="button button-ghost listing-claim" href={directoryClaimHref(business.id)}>Claim this listing</a>}
     </div>
     <dl class="facts">
       {business.address && (
@@ -128,8 +130,7 @@ const related = (await loadDirectoryEntries())
         </ul>
       </section>
     )}
-    <p class="listing-own">Is this your business? <a href={directoryInquireHref('featured', business.name)}>Claim it / Get Featured</a></p>
-    <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('partner', business.name)}>A partner page</a> is quoted on request.</p>
+    <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', business.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', business.name)}>a partner page</a> is quoted on request.</p>
   </article>
   <div class="listing-sticky" data-listing-sticky hidden>
     {phoneDigits && <a class="button" href={`/go/biz/${business.id}?to=phone`}>Call</a>}
@@ -177,10 +178,11 @@ const related = (await loadDirectoryEntries())
   .listing-page h1 { font-size: clamp(1.7rem, 4vw, 2.1rem); line-height: 1.05; margin: 0; }
   .listing-hours { margin: 0.35rem 0 0; font-weight: 650; }
   .listing-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.8rem; }
-  .listing-actions .listing-call { grid-column: 1 / -1; }
+  .listing-actions .listing-call,
+  .listing-actions .listing-claim { grid-column: 1 / -1; }
   .listing-actions .button { min-height: 52px; }
   .listing-actions button.listing-share { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .listing-page .facts a, .listing-own a, .listing-upsell a {
+  .listing-page .facts a, .listing-upsell a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -189,8 +191,8 @@ const related = (await loadDirectoryEntries())
   .listing-related { list-style: none; margin: 0.4rem 0 0; padding: 0; }
   .listing-related li { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--line); }
   .listing-related a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; font-family: var(--serif); font-weight: 600; }
-  .listing-own, .listing-upsell { margin-top: 1rem; }
-  .listing-own a, .listing-upsell a { color: var(--river-deep); font-weight: 700; }
+  .listing-upsell { margin-top: 1rem; }
+  .listing-upsell a { color: var(--river-deep); font-weight: 700; }
   .listing-sticky {
     position: fixed;
     left: 0;

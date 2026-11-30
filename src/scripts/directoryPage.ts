@@ -2,6 +2,7 @@ import { categoryIconSvg } from '../data/categoryIcons.ts';
 import { composeDirectoryFeed, directoryToday, resolveDirectorySpotlight, type DirectoryPromo } from '../lib/directoryAds.ts';
 import { directoryGridGroups, directoryGroupById, directoryGroupList, directoryMoreGroups, subgroupsForGroup } from '../lib/directoryGroups.ts';
 import { directoryMatcher } from '../lib/directoryMatch.ts';
+import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim.ts';
 import {
   buildDirectoryView,
   directoryAdContext,
@@ -72,6 +73,15 @@ function icon(key: string) {
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = categoryIconSvg[key] || categoryIconSvg.store;
   return span;
+}
+
+function claimLink(card: DirectoryCard) {
+  const anchor = document.createElement('a');
+  anchor.className = 'dir-btn dir-claim';
+  anchor.href = directoryClaimHref(card.id);
+  anchor.textContent = 'Claim this listing';
+  anchor.setAttribute('aria-label', `Claim the listing for ${card.name}`);
+  return anchor;
 }
 
 function linkAction(card: DirectoryCard, kind: string) {
@@ -211,6 +221,7 @@ function renderCard(card: DirectoryCard) {
       actions.append(anchor);
     }
   }
+  if (showClaimButton(card)) actions.append(claimLink(card));
   item.append(hit, actions);
   return item;
 }

@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { placements, type PlacementId } from '../data/commerce';
 import type { DirectoryEntry, DirectoryTier } from '../data/directory';
+import { storeClaim, type ClaimListing, type ClaimPayload } from './directoryClaim';
 import { directoryTowns } from '../data/taxonomy';
 import { mapsSearchUrl } from './maps';
 import { eventKey } from './time';
@@ -366,6 +367,40 @@ export async function getBusiness(idOrSlug: string) {
   const db = database();
   if (!db) return null;
   return db.prepare('SELECT * FROM businesses WHERE id = ? OR slug = ?').bind(idOrSlug, idOrSlug).first<Biz>();
+}
+
+/**
+ * An existing listing only gets claim columns. A name with no businesses row is stored
+ * in directory_claims with kit_ok 0. This does not insert a businesses row and does not call Kit.
+ */
+export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayload) {
+  const db = database();
+  if (!db) throw new Error('database unavailable');
+  return storeClaim(db, listing, claim, new Date().toISOString(), () => id('clm'));
+}
+
+export async function claimReceipt(id: string) {
+  const db = database();
+  const key = id.trim();
+  if (!db || !key) return null;
+  try {
+    const row = await db
+      .prepare(`SELECT name FROM businesses WHERE id = ? AND claim_status = 'pending' AND owner_email <> ''`)
+      .bind(key)
+      .first<{ name: string }>();
+    if (row?.name) return row;
+  } catch (error) {
+    if (!missingColumn(error)) throw error;
+  }
+  try {
+    return await db
+      .prepare(`SELECT name FROM directory_claims WHERE id = ? AND claim_status = 'pending' AND owner_email <> ''`)
+      .bind(key)
+      .first<{ name: string }>();
+  } catch (error) {
+    if (missingColumn(error) || /no such table/i.test(error instanceof Error ? error.message : String(error))) return null;
+    throw error;
+  }
 }
 
 export async function listBusinesses() {

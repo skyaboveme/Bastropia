@@ -316,6 +316,7 @@
   cursor: pointer;
 }
 .dir-btn.is-call { background: var(--sun); box-shadow: none; color: #1a1406; }
+.biz-actions .dir-claim { grid-column: 1 / -1; white-space: nowrap; }
 .biz-more { position: relative; }
 .biz-more summary { list-style: none; }
 .biz-more summary::-webkit-details-marker { display: none; }
