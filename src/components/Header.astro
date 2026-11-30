@@ -140,7 +140,6 @@ const statusText = forecast
   </div>
 
   <div class="header-stage">
-    {path !== '/' && (
     <div
       class:list={['header-hero', hero.heroClass]}
       data-header-hero={hero.rest.length > 0 ? 'true' : undefined}
@@ -169,7 +168,6 @@ const statusText = forecast
         />
       ))}
     </div>
-    )}
     <div class="brand-band">
       <div class="brand-row">
         <a class:list={['brand', path === '/' && 'home-logo-link']} href="/" aria-label={path === '/' ? 'Bastropia' : undefined}>
@@ -416,6 +414,23 @@ const statusText = forecast
       })
       .catch(() => {});
   </script>
+  {path === '/' && (
+    <script is:inline>
+      (function () {
+        var root = document.querySelector('[data-header-hero]');
+        if (!root) return;
+        var slides = root.querySelectorAll('img');
+        if (slides.length < 2) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var index = 0;
+        setInterval(function () {
+          slides[index].classList.remove('is-on');
+          index = (index + 1) % slides.length;
+          slides[index].classList.add('is-on');
+        }, 11000);
+      })();
+    </script>
+  )}
   <div class="sections-bar">
     <div class="sections-inner">
       {path !== '/' && (
