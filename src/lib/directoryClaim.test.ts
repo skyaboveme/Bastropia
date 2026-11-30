@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { bearerMatches, DIRECTORY_CLAIMED_TAG_ID, kitFieldsToCreate, kitUnknownFields, syncVerifiedClaimToKit } from './claimKit.ts';
 import {
   claimNotes,
   claimPayload,
@@ -10,6 +11,7 @@ import {
   directoryClaimHref,
   featuredClaimUpdateSql,
   featuredClaimValues,
+  indexRowClaimable,
   matchClaimListing,
   offDirectoryClaimSql,
   parseClaimSubmission,
@@ -20,7 +22,16 @@ import {
   type ClaimDb,
   type ClaimListing,
   type ClaimPayload,
+  type ClaimStatement,
 } from './directoryClaim.ts';
+import {
+  claimKitDecision,
+  claimOwnerFirstName,
+  verifyBusinessSql,
+  verifyOffDirectorySql,
+  verifyStoredClaim,
+} from './directoryVerify.ts';
+import { claimResultRows } from '../scripts/claimSearch.ts';
 
 const listing: ClaimListing = {
   id: 'bizabc123',
@@ -275,3 +286,172 @@ test('a featured listing is flagged not for Kit and is not created as a new dire
   assert.equal(off.length, 1);
   assert.equal(off[0].sql, offDirectoryClaimSql);
 });
+
+test('an index row uses the same claim rule as a directory card', () => {
+  assert.equal(indexRowClaimable({ id: 'bizabc', b: '' }), true);
+  assert.equal(indexRowClaimable({ id: 'bizabc', b: 'Spotlight' }), true);
+  assert.equal(indexRowClaimable({ id: 'bizabc', b: 'Featured' }), false);
+  assert.equal(indexRowClaimable({ id: 'bizabc', b: 'Charter Member' }), false);
+  assert.equal(indexRowClaimable({ id: 'partner:BarronHomes', b: '', k: 1 }), false);
+});
+
+test('the claim search uses the directory matcher and stays empty until there is a query', () => {
+  const rows = [
+    { id: 'bizabc', n: 'Ada Plumbing', c: 'Plumbing', t: 'Elgin' },
+    { id: 'bizfeat', n: 'Ada Plumbing Featured', c: 'Plumbing', t: 'Elgin', b: 'Featured' },
+    { id: 'partner:BarronHomes', n: 'Barron Homes', c: 'Custom home builder', t: 'Bastrop', k: 1 },
+  ];
+  assert.deepEqual(claimResultRows(rows, ''), { rows: [], total: 0 });
+  const found = claimResultRows(rows, 'ada plumbing');
+  assert.equal(found.total >= 2, true);
+  assert.equal(found.rows.some((row) => row.id === 'bizabc'), true);
+  assert.equal(found.rows.some((row) => row.id === 'bizfeat'), true);
+  assert.equal(indexRowClaimable(found.rows.find((row) => row.id === 'bizfeat') || { id: 'bizfeat', b: 'Featured' }), false);
+});
+
+test('Kit is skipped for kit_ok 0 and claim_kit no, and the first name is the first word', () => {
+  assert.equal(claimKitDecision({ claimKit: '' }), 'sync');
+  assert.equal(claimKitDecision({ claimKit: 'no' }), 'skip');
+  assert.equal(claimKitDecision({ claimKit: 'NO' }), 'skip');
+  assert.equal(claimKitDecision({ kitOk: 0 }), 'skip');
+  assert.equal(claimKitDecision({ kitOk: '0' }), 'skip');
+  assert.equal(claimKitDecision({ kitOk: 1 }), 'sync');
+  assert.equal(claimKitDecision({}), 'sync');
+  assert.equal(claimOwnerFirstName('Ada Owner'), 'Ada');
+  assert.equal(claimOwnerFirstName('  Mary-Jane Smith '), 'Mary-Jane');
+});
+
+test('verify sets claimed and claim_status and does not rewrite the public listing', async () => {
+  assert.equal(verifyBusinessSql.includes('phone'), false);
+  assert.equal(verifyBusinessSql.includes('website'), false);
+  assert.equal(verifyBusinessSql.includes('hours'), false);
+  assert.equal(verifyBusinessSql.includes('category'), false);
+  assert.equal(verifyBusinessSql.includes('claim_kit'), false);
+  assert.equal(verifyOffDirectorySql.includes('kit_ok'), false);
+  const { db, calls } = verifyDb({
+    businesses: [{ id: 'bizabc123', name: 'Ada Plumbing', slug: 'ada-plumbing', city: 'Elgin', category: 'Plumbing', owner_name: 'Ada Owner', owner_email: 'ada@shop.example', claim_kit: '' }],
+  });
+  const verified = await verifyStoredClaim(db, 'bizabc123');
+  assert.equal(verified && verified !== 'columns' && verified.kit, 'sync');
+  assert.equal(verified && verified !== 'columns' && verified.claimed, 1);
+  assert.equal(verified && verified !== 'columns' && verified.listingUrl, 'https://bastropia.com/ada-plumbing');
+  assert.equal(verified && verified !== 'columns' && verified.claimUrl, 'https://bastropia.com/directory/claim?id=bizabc123');
+  const updates = calls.filter((call) => call.sql.startsWith('UPDATE'));
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].sql, verifyBusinessSql);
+
+  const featured = verifyDb({
+    businesses: [{ id: 'bizabc123', name: 'Ada Plumbing', slug: 'ada-plumbing', city: 'Elgin', category: 'Plumbing', owner_name: 'Ada Owner', owner_email: 'ada@shop.example', claim_kit: 'no' }],
+  });
+  const skipped = await verifyStoredClaim(featured.db, 'bizabc123');
+  assert.equal(skipped && skipped !== 'columns' && skipped.kit, 'skip');
+  assert.equal(skipped && skipped !== 'columns' && skipped.claimed, 1);
+});
+
+test('an off-directory claim is verified without a claimed flag and stays out of Kit while kit_ok is 0', async () => {
+  const { db, calls } = verifyDb({
+    claims: [{ id: 'clm-off', listing_id: 'chamber:ada', business_id: '', name: 'Ada Plumbing', town: 'Elgin', category: 'Plumbing', owner_name: 'Ada Owner', owner_email: 'ada@shop.example', kit_ok: 0 }],
+  });
+  const verified = await verifyStoredClaim(db, 'clm-off');
+  assert.equal(verified && verified !== 'columns' && verified.store, 'directory_claims');
+  assert.equal(verified && verified !== 'columns' && verified.claimed, 0);
+  assert.equal(verified && verified !== 'columns' && verified.kit, 'skip');
+  const updates = calls.filter((call) => call.sql.startsWith('UPDATE'));
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].sql, verifyOffDirectorySql);
+  assert.equal(calls.some((call) => call.sql.startsWith('UPDATE businesses')), false);
+  assert.equal(await verifyStoredClaim(db, 'missing'), null);
+});
+
+test('the desk bearer token has to match the whole secret', () => {
+  assert.equal(bearerMatches('Bearer desk-key', 'desk-key'), true);
+  assert.equal(bearerMatches('Bearer desk-key', 'other-key'), false);
+  assert.equal(bearerMatches('Bearer desk-key', ''), false);
+  assert.equal(bearerMatches(null, 'desk-key'), false);
+});
+
+test('Kit warnings name the missing custom field keys', () => {
+  assert.deepEqual(kitUnknownFields({ warnings: ['Unknown custom field key: town'] }, ['town', 'category']), ['town']);
+  assert.deepEqual(kitUnknownFields({ subscriber: { id: 1 } }, ['town']), []);
+  assert.deepEqual(kitFieldsToCreate({ errors: ['Email address is invalid'] }, ['town'], 422), []);
+  assert.deepEqual(kitFieldsToCreate({ errors: ['Unknown custom field: town'] }, ['town', 'category'], 422), ['town']);
+});
+
+test('a verified claim upserts the owner and tags directory-claimed, and a Kit failure does not throw', async () => {
+  const calls: { url: string; body: string; key: string }[] = [];
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const url = String(input);
+    const headers = new Headers(init?.headers);
+    calls.push({ url, body: String(init?.body || ''), key: headers.get('X-Kit-Api-Key') || '' });
+    if (url.endsWith('/subscribers') && calls.filter((call) => call.url.endsWith('/subscribers')).length === 1) {
+      return new Response(JSON.stringify({ subscriber: { id: 41, fields: {} }, warnings: ['Unknown custom field key: town'] }), { status: 201 });
+    }
+    if (url.endsWith('/custom_fields')) return new Response(JSON.stringify({ custom_field: { key: 'town', label: 'town' } }), { status: 201 });
+    if (url.endsWith('/subscribers')) return new Response(JSON.stringify({ subscriber: { id: 41, fields: { town: 'Elgin' } } }), { status: 200 });
+    if (url === `https://api.kit.com/v4/tags/${DIRECTORY_CLAIMED_TAG_ID}/subscribers/41`) {
+      return new Response(JSON.stringify({ subscriber: { id: 41 } }), { status: 201 });
+    }
+    return new Response('no', { status: 404 });
+  };
+  const result = await syncVerifiedClaimToKit(
+    {
+      email: 'ada@shop.example',
+      firstName: 'Ada',
+      fields: { business_name: 'Ada Plumbing', listing_url: 'https://bastropia.com/ada-plumbing', claim_url: 'https://bastropia.com/directory/claim?id=bizabc123', town: 'Elgin', category: 'Plumbing' },
+    },
+    'test-kit-key',
+    fetchImpl,
+  );
+  assert.equal(result, 'ok');
+  assert.equal(calls[0].key, 'test-kit-key');
+  assert.equal(calls.some((call) => call.url.includes(String(DIRECTORY_CLAIMED_TAG_ID))), true);
+  const subscriber = JSON.parse(calls[0].body) as { email_address: string; first_name: string; fields: { town: string } };
+  assert.equal(subscriber.email_address, 'ada@shop.example');
+  assert.equal(subscriber.first_name, 'Ada');
+  assert.equal(subscriber.fields.town, 'Elgin');
+  assert.equal(JSON.parse(calls.find((call) => call.url.endsWith('/custom_fields'))?.body || '{}').label, 'town');
+  assert.equal(calls.some((call) => /\/forms|\/sequences|\/automations|2992974|2353482/.test(call.url)), false);
+  const failed = await syncVerifiedClaimToKit(
+    { email: 'ada@shop.example', firstName: 'Ada', fields: { town: 'Elgin' } },
+    'test-kit-key',
+    async () => new Response('no', { status: 500 }),
+  );
+  assert.equal(failed, 'failed');
+});
+
+function verifyDb(seed: { businesses?: Record<string, string | number>[]; claims?: Record<string, string | number>[] }) {
+  const calls: { sql: string; values: unknown[] }[] = [];
+  const businesses = (seed.businesses || []).map((row) => ({ ...row }));
+  const claims = (seed.claims || []).map((row) => ({ ...row }));
+  const statement = (sql: string): ClaimStatement => {
+    let values: unknown[] = [];
+    const api: ClaimStatement = {
+      bind(...next: unknown[]) {
+        values = next;
+        return api;
+      },
+      async first<T>() {
+        calls.push({ sql, values });
+        if (/FROM businesses/i.test(sql)) {
+          const row = businesses.find((item) => item.id === values[0]);
+          return (row || null) as T;
+        }
+        if (/FROM directory_claims/i.test(sql)) {
+          const row = claims.find((item) => item.id === values[0]);
+          return (row || null) as T;
+        }
+        return null as T;
+      },
+      async all() {
+        return { results: [] };
+      },
+      async run() {
+        calls.push({ sql, values });
+        return {};
+      },
+    };
+    return api;
+  };
+  const db: ClaimDb = { prepare: statement };
+  return { db, calls };
+}

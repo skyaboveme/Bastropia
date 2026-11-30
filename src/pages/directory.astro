@@ -161,6 +161,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
               {sort ? <input type="hidden" name="sort" value={sort} /> : null}
             </div>
           </form>
+          <p class="dir-free-claim">Own a business? <a href="/claim">Claim your free listing</a></p>
           <div class="dir-filters" aria-label="Active filters">
             <span class:list={['dir-chip', town && 'is-on']} data-chip-wrap="town">
               <button type="button" data-chip="town" data-sheet-open>

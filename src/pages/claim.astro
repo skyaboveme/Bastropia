@@ -1,0 +1,142 @@
+---
+import '../styles/directory.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { directoryFounding, directoryProducts } from '../data/directoryAds';
+import { money } from '../lib/format';
+
+const featured = directoryProducts.find((item) => item.id === 'featured');
+const featuredPrice = money(featured?.price ?? 39);
+const foundingPrice = money(featured?.foundingPrice ?? 25);
+const title = 'Claim your free Bastropia listing';
+const description =
+  'Claim the free Bastropia listing for your Bastrop County business. Fix your hours, phone, website, and category after we verify the claim.';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/claim" stickyBar>
+  <article class="claim-land">
+    <header class="claim-hero">
+      <p class="kicker">Directory</p>
+      <h1>Claim your free Bastropia listing.</h1>
+    </header>
+    <ol class="claim-benefits">
+      <li>Fix your hours, phone, website and category.</li>
+      <li>Neighbors find you on their phones by town or category.</li>
+      <li>It sits on the same site as the Bastropia Daily, news, events and jobs.</li>
+    </ol>
+    <form id="claim-search" class="looking" role="search" action="/claim" method="get">
+      <label class="sr" for="claim-q">Find your business</label>
+      <div class="looking-bar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="claim-q"
+          type="search"
+          name="q"
+          placeholder="Your business name"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+      </div>
+    </form>
+    <p id="claim-status" class="sr" aria-live="polite"></p>
+    <ul id="claim-results" class="claim-results"></ul>
+    <p id="claim-more" class="claim-more" hidden>Showing the first matches. Keep typing to narrow the list.</p>
+    <p id="claim-miss" class="claim-miss" hidden>Nothing matches that name. <a href="/directory/submit">Add the business</a>.</p>
+    <noscript>
+      <p class="claim-miss">Search needs JavaScript. You can also look through the <a href="/directory">directory</a>.</p>
+    </noscript>
+    <section class="claim-faq" aria-labelledby="claim-faq-title">
+      <h2 id="claim-faq-title">Good to know</h2>
+      <h3>Is it free?</h3>
+      <p>Yes. Claiming the listing is free.</p>
+      <h3>When do changes go live?</h3>
+      <p>We verify the claim before changes go live. The public listing stays as it is until then.</p>
+      <h3>What about Featured?</h3>
+      <p>
+        Featured is optional at {featuredPrice}/mo, with a founding price of {foundingPrice}/mo for the first {directoryFounding.slots}.
+        <a href="/advertise?product=featured#directory">See Featured</a>.
+      </p>
+    </section>
+  </article>
+  <script>
+    import { bootClaimSearch } from '../scripts/claimSearch.ts';
+    bootClaimSearch();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .claim-land {
+    width: min(40rem, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.35rem 0 2rem;
+  }
+  .claim-hero { margin: 0 0 0.9rem; }
+  .claim-hero h1 {
+    margin: 0.15rem 0 0;
+    font-size: clamp(1.7rem, 8vw, 2.35rem);
+    line-height: 1.05;
+  }
+  .claim-benefits {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    counter-reset: claim;
+  }
+  .claim-benefits li {
+    counter-increment: claim;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0.7rem 0.8rem 0.7rem 2.4rem;
+    position: relative;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+  .claim-benefits li::before {
+    content: counter(claim);
+    position: absolute;
+    left: 0.7rem;
+    top: 0.7rem;
+    font-weight: 700;
+    color: var(--river-deep);
+  }
+  .claim-results { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+  .claim-results li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .claim-results strong { font-size: 1.05rem; line-height: 1.25; }
+  .claim-town { color: var(--ink-soft); font-size: 0.92rem; }
+  .claim-results .button { width: 100%; margin-top: 0.4rem; min-height: 44px; }
+  .claim-managed {
+    margin: 0.35rem 0 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .claim-miss, .claim-more { margin: 0.7rem 0 0; font-size: 0.98rem; line-height: 1.4; }
+  .claim-miss a, .claim-faq a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+  }
+  .claim-faq { margin-top: 1.5rem; }
+  .claim-faq h2 { margin: 0 0 0.2rem; font-size: 1.25rem; }
+  .claim-faq h3 { margin: 0.85rem 0 0.15rem; font-size: 1rem; }
+  .claim-faq p { margin: 0; }
+  @media (max-width: 389px) {
+    .claim-land { width: min(40rem, calc(100% - 1.5rem)); }
+  }
+</style>

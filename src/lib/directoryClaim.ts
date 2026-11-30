@@ -180,6 +180,16 @@ export function showClaimButton(input: { badges?: string[]; id?: string; tier?: 
   return true;
 }
 
+/** Same claim rule, read from a /directory/index.json row. */
+export function indexRowClaimable(row: { id?: string; b?: string; k?: number }) {
+  const badges: string[] = [];
+  if (row.b === 'Featured' || row.b === 'Charter Member' || row.b === 'Spotlight') badges.push(row.b);
+  if (row.k || row.b === 'Partner' || row.b === 'Partner page') badges.push('Partner');
+  const tier = row.b === 'Featured' ? 'featured' : row.b === 'Charter Member' ? 'charter' : row.b === 'Spotlight' ? 'spotlight' : '';
+  const partner = Boolean(row.k) || (row.id || '').startsWith('partner:');
+  return showClaimButton({ id: row.id, badges, tier, source: partner ? 'partner' : 'listed' });
+}
+
 /** Partners and Featured listings must not enter Kit. */
 export function claimRoute(listing: { source: string; id: string; tier: string }): 'partner' | 'featured' | 'listed' {
   if (listing.source === 'partner' || listing.id.startsWith('partner:')) return 'partner';
