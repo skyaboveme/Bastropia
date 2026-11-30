@@ -24,6 +24,7 @@ const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
     title="Bastrop on video"
     lede="Local channels are first, with the newest video from each one. Tours of town are below."
   />
+  <p class="wrap videos-spotify"><a href="/spotify">Bastropia Daily is also on Spotify</a></p>
   <div class="wrap">
     <DailyFeature level="h2" video={dailyVideo} />
     <CountyFeeds />
@@ -33,3 +34,8 @@ const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
     <VideoSection heading="Now playing" />
   </div>
 </BaseLayout>
+
+<style>
+  .videos-spotify { margin: -0.15rem auto 0.85rem; }
+  .videos-spotify a { font-weight: 650; }
+</style>

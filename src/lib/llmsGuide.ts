@@ -7,7 +7,7 @@ import { businesses } from '../data/businesses';
 import { directoryEntries } from '../data/directory';
 import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, officialTimesCount, officialTimesNote, aggregatorTimesNote } from '../data/churches';
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
-import { facebookPage, siteDescription, siteUrl, youtubeChannel } from '../data/site';
+import { facebookPage, siteDescription, siteUrl, spotifyShow, youtubeChannel } from '../data/site';
 import { electionDay, voteIsLive, voteSource } from '../data/vote';
 import { gasSnapshot } from './gasSnapshot';
 import { addDays, chicagoParts, eventKey, formatLong, labelFromKey, whenLabel } from './time';
@@ -42,6 +42,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/schools', label: 'School status', note: 'Closed, delayed, or a normal day for Bastrop ISD, Elgin ISD, Smithville ISD, and McDade ISD' },
   { path: '/alerts', label: 'Text alerts', note: 'A text when the burn ban, school status, power, SH 71, US 290, county roads, or a named road changes. Each item is its own list.' },
   { path: '/videos', label: 'Videos', note: 'County live and recorded sources, plus videos about Bastrop from other channels' },
+  { path: '/spotify', label: 'Spotify', note: 'Bastropia Daily, the video show on Spotify. Episodes are read from the public podcast feed, newest first.' },
   { path: '/go-vote', label: 'Go Vote', note: 'Election Day is over. This address redirects to /results' },
   { path: '/election-night', label: 'Election night', note: 'Redirects to /results' },
   { path: '/results', label: 'Election results', note: 'Unofficial November 3, 2026 race-by-race totals from https://results.enr.clarityelections.com/TX/Bastrop/, Associated Press calls, vote centers, and the elections office central-count camera' },
@@ -105,6 +106,7 @@ export async function llmsIndex() {
     `- [Bastropia Facebook page](${facebookPage}): The public page`,
     `- [Facebook group](https://www.facebook.com/groups/bastropia): The community conversation, off this site`,
     `- [YouTube](${youtubeChannel}): County video`,
+    `- [Spotify](${spotifyShow}): Bastropia Daily, the video show`,
   ];
   return `${lines.join('\n')}\n`;
 }

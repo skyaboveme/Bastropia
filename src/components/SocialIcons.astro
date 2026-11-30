@@ -1,5 +1,6 @@
 ---
-import { facebookGroup, facebookGroupReason, youtubeChannel } from '../data/site';
+import SpotifyMark from './SpotifyMark.astro';
+import { facebookGroup, facebookGroupReason, spotifyShow, youtubeChannel } from '../data/site';
 import { offsiteAttrs } from '../lib/links';
 
 interface Props {
@@ -37,5 +38,14 @@ const { class: className } = Astro.props;
         d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6a3 3 0 0 0-2.1 2.1A31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8ZM9.8 15.5v-7L16.2 12l-6.4 3.5Z"
       />
     </svg>
+  </a>
+  <a
+    class="social-icon"
+    href={spotifyShow}
+    aria-label="Bastropia on Spotify"
+    title="Bastropia Daily on Spotify"
+    {...offsiteAttrs(spotifyShow)}
+  >
+    <SpotifyMark />
   </a>
 </nav>

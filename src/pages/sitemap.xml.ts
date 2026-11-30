@@ -39,6 +39,7 @@ const hubs: Entry[] = [
   { path: '/scores', priority: '0.8' },
   { path: '/results', priority: '0.8' },
   { path: '/videos', priority: '0.8' },
+  { path: '/spotify', priority: '0.7' },
   { path: '/weather', priority: '0.8' },
   { path: '/now', priority: '0.8' },
   { path: '/metrics', priority: '0.8' },

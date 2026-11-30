@@ -1,0 +1,114 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import SpotifyWatch from '../components/SpotifyWatch.astro';
+import {
+  loadSpotifyShow,
+  metaDescription,
+  spotifySeriesNode,
+  SPOTIFY_ABOUT,
+  SPOTIFY_EMBED_URL,
+  SPOTIFY_RSS_URL,
+  SPOTIFY_SHOW_URL,
+} from '../lib/spotifyShow';
+
+const show = await loadSpotifyShow();
+const lede = show?.description || SPOTIFY_ABOUT;
+const description = metaDescription(lede);
+const series = show ? spotifySeriesNode(show) : undefined;
+---
+
+<BaseLayout
+  title="Bastropia Daily"
+  description={description}
+  extra={series ? [series] : []}
+  alternateFeeds={[{ title: 'Bastropia Daily', href: SPOTIFY_RSS_URL }]}
+>
+  <PageHead kicker="Spotify" title="Bastropia Daily" lede={lede} />
+  <div class="wrap spotify-page">
+    <div class="spotify-actions">
+      <SpotifyWatch href={SPOTIFY_SHOW_URL} />
+      <a class="spotify-more" href="/videos">YouTube videos</a>
+    </div>
+    <div class="spotify-player">
+      <iframe
+        src={SPOTIFY_EMBED_URL}
+        title="Bastropia Daily on Spotify"
+        loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+    {show?.episodes.length ? (
+      <section class="spotify-episodes" aria-labelledby="spotify-episodes-heading">
+        <h2 id="spotify-episodes-heading">Episodes</h2>
+        <p class="spotify-note">Newest first, from the public Bastropia podcast feed.</p>
+        <ol>
+          {show.episodes.map((episode) => (
+            <li>
+              <article>
+                <h3>{episode.title}</h3>
+                <p class="spotify-meta">
+                  {[episode.dateLabel ? `Published ${episode.dateLabel}` : '', episode.duration].filter(Boolean).join(' · ')}
+                </p>
+                {episode.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                <SpotifyWatch href={episode.href} ariaLabel={`Watch ${episode.title} on Spotify`} />
+              </article>
+            </li>
+          ))}
+        </ol>
+        {show.truncated && <p class="spotify-note">Older episodes stay on Spotify.</p>}
+      </section>
+    ) : (
+      <p class="spotify-note">
+        The public episode feed did not load. The player above is the Spotify show, and Watch on Spotify opens it there.
+      </p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .spotify-player {
+    position: relative;
+    width: min(100%, 720px);
+    margin-top: 0.9rem;
+    aspect-ratio: 16 / 9;
+    background: var(--pine-deep);
+    overflow: hidden;
+  }
+  .spotify-player iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .spotify-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+  }
+  .spotify-actions :global(.spotify-watch) { margin-top: 0.15rem; }
+  .spotify-more {
+    margin-top: 0.15rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .spotify-episodes { margin-top: 1.5rem; }
+  .spotify-episodes h2 { font-size: clamp(1.55rem, 2.3vw, 2rem); }
+  .spotify-episodes ol { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+  .spotify-episodes article {
+    padding: 1rem 0 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .spotify-episodes h3 { font-size: 1.35rem; line-height: 1.15; max-width: 40rem; }
+  .spotify-meta { color: var(--ink-soft); font-size: 0.9rem; margin-top: 0.3rem; }
+  .spotify-episodes article p { max-width: 42rem; margin-top: 0.55rem; }
+  .spotify-note { color: var(--ink-soft); max-width: 42rem; margin-top: 0.45rem; }
+</style>

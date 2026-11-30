@@ -1,0 +1,47 @@
+---
+import SpotifyMark from './SpotifyMark.astro';
+import { offsiteAttrs } from '../lib/links';
+
+interface Props {
+  href: string;
+  label?: string;
+  ariaLabel?: string;
+}
+
+const { href, label = 'Watch on Spotify', ariaLabel = label } = Astro.props;
+---
+
+<a class="spotify-watch" href={href} aria-label={ariaLabel} {...offsiteAttrs(href)}>
+  <SpotifyMark />
+  <span>{label}</span>
+</a>
+
+<style>
+  .spotify-watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.68rem 1rem;
+    background: #1db954;
+    color: #191414;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .spotify-watch:hover {
+    background: #1ed760;
+    color: #191414;
+    text-decoration: none;
+  }
+  .spotify-watch :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    display: block;
+    flex: none;
+  }
+</style>
