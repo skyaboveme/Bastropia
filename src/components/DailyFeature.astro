@@ -1,5 +1,5 @@
 ---
-import { tiktokProfile, youtubeChannel } from '../data/site';
+import { youtubeChannel } from '../data/site';
 import { currentDailyVideo, playlistEmbed, videoEmbed, type DailyVideoRecord } from '../lib/dailyVideo';
 import { offsiteAttrs } from '../lib/links';
 
@@ -57,7 +57,6 @@ const episodesHref = `${youtubeChannel}/videos`;
   </script>
   <div class="daily-actions">
     <a class="button" href={subscribeHref} {...offsiteAttrs(subscribeHref)}>Subscribe on YouTube</a>
-    <a class="button" href={tiktokProfile} {...offsiteAttrs(tiktokProfile)}>Follow on TikTok</a>
     <a class="daily-more" href={episodesHref} {...offsiteAttrs(episodesHref)}>More episodes</a>
   </div>
   <p class="daily-note">AI-generated anchor and narration. Photos credited on screen.</p>
