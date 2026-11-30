@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { placements, type PlacementId } from '../data/commerce';
 import type { DirectoryEntry, DirectoryTier } from '../data/directory';
+import { writeDirectoryClaim, type ClaimListing, type ClaimPayload } from './directoryClaim';
 import { directoryTowns } from '../data/taxonomy';
 import { mapsSearchUrl } from './maps';
 import { eventKey } from './time';
@@ -366,6 +367,52 @@ export async function getBusiness(idOrSlug: string) {
   const db = database();
   if (!db) return null;
   return db.prepare('SELECT * FROM businesses WHERE id = ? OR slug = ?').bind(idOrSlug, idOrSlug).first<Biz>();
+}
+
+/**
+ * Stores a pending claim. Existing rows only get claim columns.
+ * A name with no row gets a status='pending' copy so the public directory is unchanged.
+ * Verified claims may later sync to Kit. Partners and Featured listings stay out of that sync.
+ */
+export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayload) {
+  const db = database();
+  if (!db) throw new Error('database unavailable');
+  return writeDirectoryClaim(db, listing, claim, new Date().toISOString(), async (row) => {
+    const inserted = await insertBusiness({
+      name: row.name,
+      slug: row.slug,
+      category: row.category,
+      city: row.city,
+      phone: row.phone,
+      website: row.website,
+      hours: row.hours,
+      email: '',
+      contact: '',
+      status: 'pending',
+      details: row.details,
+    });
+    try {
+      await db.prepare(`UPDATE businesses SET source = 'claim' WHERE id = ? AND (source IS NULL OR source = '')`).bind(inserted.id).run();
+    } catch (error) {
+      if (!missingColumn(error)) throw error;
+    }
+    return { id: inserted.id };
+  });
+}
+
+export async function claimReceipt(id: string) {
+  const db = database();
+  const key = id.trim();
+  if (!db || !key) return null;
+  try {
+    return await db
+      .prepare(`SELECT name FROM businesses WHERE id = ? AND claim_status = 'pending' AND owner_email <> ''`)
+      .bind(key)
+      .first<{ name: string }>();
+  } catch (error) {
+    if (missingColumn(error)) return null;
+    throw error;
+  }
 }
 
 export async function listBusinesses() {

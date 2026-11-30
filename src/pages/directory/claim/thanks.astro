@@ -1,0 +1,32 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { claimReceipt } from '../../../lib/businessDb';
+
+const receipt = await claimReceipt(Astro.url.searchParams.get('id') || '');
+const description = receipt
+  ? `Your claim for ${receipt.name} is pending. The public listing stays as it is until it is verified.`
+  : 'If this was a real directory claim, it is pending review.';
+---
+
+<BaseLayout title="Claim received" description={description} noindex>
+  <PageHead
+    kicker="Directory"
+    title={receipt ? `Claim received for ${receipt.name}` : 'Claim received'}
+    lede={receipt
+      ? 'Your claim is pending. Nothing on the public listing changes until a person verifies it. Bastropia will email you about this listing. You can unsubscribe anytime.'
+      : 'If this was a real claim, it is pending review. Nothing on the public listing changes until a person verifies it.'}
+  />
+  <div class="wrap">
+    <p class="cluster">
+      {receipt && <a class="button button-ghost" href={`/directory?q=${encodeURIComponent(receipt.name)}`}>Find {receipt.name}</a>}
+      <a class="button" href="/directory">Back to the directory</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .cluster .button { min-height: 44px; }
+</style>

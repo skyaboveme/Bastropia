@@ -1,5 +1,6 @@
 ---
 import CategoryIcon from './CategoryIcon.astro';
+import { directoryClaimHref } from '../lib/directoryClaim';
 import type { DirectoryCard } from '../lib/directoryView';
 
 interface Props {
@@ -37,25 +38,24 @@ const slots = card.actions.filter((action) => action.label !== 'More' && action.
       {card.blurb && <span class="biz-blurb">{card.blurb}</span>}
     </span>
   </a>
-  {slots.length > 0 && (
-    <div class="biz-actions">
-      {slots.map((action) => (
-        <a class:list={['dir-btn', action.variant === 'call' && 'is-call']} href={action.href} aria-label={action.aria} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener noreferrer' : undefined}>{action.label}</a>
-      ))}
-      {more && card.menu.length > 0 && (
-        <details class="biz-more">
-          <summary aria-label={more.aria}>···</summary>
-          <div class="biz-menu">
-            {card.menu.map((action) => (
-              action.kind === 'share' ? (
-                <button type="button" class="dir-btn" aria-label={action.aria} data-share={card.href} data-share-name={card.name}>Share</button>
-              ) : (
-                <a class="dir-btn" href={action.href} aria-label={action.aria} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener noreferrer' : undefined}>{action.label}</a>
-              )
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
-  )}
+  <div class="biz-actions">
+    {slots.map((action) => (
+      <a class:list={['dir-btn', action.variant === 'call' && 'is-call']} href={action.href} aria-label={action.aria} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener noreferrer' : undefined}>{action.label}</a>
+    ))}
+    {more && card.menu.length > 0 && (
+      <details class="biz-more">
+        <summary aria-label={more.aria}>···</summary>
+        <div class="biz-menu">
+          {card.menu.map((action) => (
+            action.kind === 'share' ? (
+              <button type="button" class="dir-btn" aria-label={action.aria} data-share={card.href} data-share-name={card.name}>Share</button>
+            ) : (
+              <a class="dir-btn" href={action.href} aria-label={action.aria} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener noreferrer' : undefined}>{action.label}</a>
+            )
+          ))}
+        </div>
+      </details>
+    )}
+    <a class="dir-btn dir-claim" href={directoryClaimHref(card.id)} aria-label={`Claim the listing for ${card.name}`}>Claim this listing</a>
+  </div>
 </li>

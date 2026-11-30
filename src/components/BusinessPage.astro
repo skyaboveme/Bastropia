@@ -1,5 +1,6 @@
 ---
 import type { Business } from '../data/businesses';
+import { directoryClaimHref } from '../lib/directoryClaim';
 
 interface Props {
   business: Business;
@@ -165,6 +166,7 @@ const style = [
         {business.facebook && <a class="biz-btn biz-btn-line" href={business.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}
       </div>
       <p class="biz-source">This is a Bastropia page. Hours and availability should be confirmed with the business. Details are drawn from <a href={business.website} target="_blank" rel="noopener noreferrer">{business.websiteLabel}</a>.</p>
+      <p class="biz-claim"><a href={directoryClaimHref(`partner:${business.slug}`)}>Claim this listing</a></p>
     </div>
   </section>
 </article>
@@ -437,6 +439,19 @@ const style = [
     font-size: 0.95rem;
   }
   .biz-source a { color: #fff; }
+  .biz-claim { margin: 0.8rem 0 0; }
+  .biz-claim a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 1rem;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+  }
 
   @media (max-width: 900px) {
     .biz-hero, .biz-split, .biz-services, .biz-steps, .biz-quotes { grid-template-columns: 1fr; }
