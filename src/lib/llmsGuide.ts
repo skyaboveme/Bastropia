@@ -27,6 +27,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/jobs', label: 'Jobs', note: 'Bastrop County job postings from employer career pages, county and city boards, school districts, SpaceX, xAI, The Boring Company, Hyatt Lost Pines, and LinkedIn public search. Indeed and WorkInTexas are not included, so private-employer coverage is partial. Pay and posted dates appear only when the posting lists them. Some postings name other cities as well.' },
   { path: '/new-here', label: 'New resident guide', note: 'Utilities, trash day, tax dates, and which commissioner covers your road' },
   { path: '/tips', label: 'Send a tip or photo', note: 'Neighbor tips and photos for the site and the Facebook group' },
+  { path: '/press-release', label: 'Submit a press release', note: 'Organizations can send a release for Bastrop, Elgin, Smithville, and rural Bastrop County. The newsroom reviews it. It is not published automatically.' },
   { path: '/newsletter', label: 'Newsletter', note: 'Free weekend email every Thursday at 7 AM, with reasons to subscribe' },
   { path: '/groups', label: 'Social', note: 'Latest public posts from the Bastropia Facebook page, then the directory of county groups and pages. /social opens this page' },
   { path: '/rss.xml', label: 'County RSS', note: 'Bastrop County news from this desk, county papers, and Austin newsrooms that name the county' },

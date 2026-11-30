@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+---
+
+<BaseLayout
+  title="Press release received"
+  description="A press release sent from this form is reviewed by a person. It is not published automatically."
+  noindex
+>
+  <PageHead
+    kicker="Newsroom"
+    title="Press release received"
+    lede="If you just sent a release, it reached the desk. A person will read it. Nothing is published automatically."
+  />
+  <div class="wrap">
+    <p class="cluster">
+      <a class="button" href="/news">Back to the news</a>
+      <a class="button button-ghost" href="/press-release">Submit another</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .cluster .button { min-height: 44px; }
+</style>

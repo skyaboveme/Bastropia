@@ -1,0 +1,89 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import FormError from '../components/FormError.astro';
+import { turnstileKeys } from '../lib/turnstileKeys';
+import { releaseMax } from '../lib/pressRelease';
+
+const siteKey = turnstileKeys().site;
+const description =
+  'Submit a press release to Bastropia. The newsroom covers Bastrop County and reviews every release before it is published.';
+---
+
+<BaseLayout title="Submit a press release" description={description}>
+  <PageHead
+    kicker="Newsroom"
+    title="Submit a press release"
+    lede="Bastropia covers Bastrop County: Bastrop, Elgin, Smithville, and the rural areas. The newsroom reviews every release. Nothing is published automatically."
+  />
+  <div class="wrap">
+    <FormError />
+    <form class="form press-form" action="/api/press-release" method="post">
+      <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="fields">
+        <label class="field">
+          <span>Your name</span>
+          <input name="name" required autocomplete="name" maxlength="80" />
+        </label>
+        <label class="field">
+          <span>Organization</span>
+          <input name="organization" required maxlength="120" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" required autocomplete="email" maxlength="160" inputmode="email" />
+        </label>
+        <label class="field">
+          <span>Phone</span>
+          <input name="phone" type="tel" autocomplete="tel" maxlength="30" />
+          <span class="meta">Optional.</span>
+        </label>
+        <label class="field wide">
+          <span>Headline</span>
+          <input name="headline" required maxlength="160" />
+        </label>
+        <label class="field wide">
+          <span>Release date or embargo</span>
+          <input name="embargo" maxlength="120" placeholder="December 2, 2026, or embargoed until 6 AM" />
+          <span class="meta">Optional.</span>
+        </label>
+        <label class="field wide">
+          <span>Release</span>
+          <textarea name="body" required rows="14" minlength="40" maxlength={releaseMax} placeholder="Paste the release. No attachments."></textarea>
+          <span class="meta">{releaseMax.toLocaleString('en-US')} characters at most. No file uploads.</span>
+        </label>
+        <label class="field wide">
+          <span>Link to the release or photos</span>
+          <input name="link" type="url" inputmode="url" maxlength="300" placeholder="https://" />
+          <span class="meta">Optional.</span>
+        </label>
+      </div>
+      {siteKey ? (
+        <>
+          <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+          <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
+        </>
+      ) : (
+        <p class="meta">The human check on this form is not live yet, so a release cannot be sent.</p>
+      )}
+      <button class="button" type="submit">Send the release</button>
+    </form>
+    <p class="disclaimer">
+      A person reads every release. Sending one does not put it on the site. Do not send emergencies here. Call 911.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .press-form button.button,
+  .press-form .field input,
+  .press-form .field textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .press-form .field textarea { min-height: 16rem; }
+  .press-form button.button { width: 100%; }
+  .cf-turnstile { max-width: 100%; }
+</style>

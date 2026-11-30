@@ -34,6 +34,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  "send_email": [
+    {
+      "name": "PRESS_EMAIL",
+      "destination_address": "howdy@bastropia.com"
+    }
+  ],
   "routes": [
     { "pattern": "bastropia.com", "custom_domain": true },
     { "pattern": "www.bastropia.com", "custom_domain": true }
