@@ -73,6 +73,7 @@ const hubs: Entry[] = [
   { path: '/directory/submit', priority: '0.6' },
   { path: '/submit', priority: '0.6' },
   { path: '/tips', priority: '0.6' },
+  { path: '/press-release', priority: '0.6' },
   { path: '/upgrade', priority: '0.6' },
   { path: '/bastrop', priority: '0.8' },
   { path: '/elgin', priority: '0.8' },

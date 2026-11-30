@@ -37,6 +37,8 @@ jobs:
         run: npm run build
       - name: Directory tests
         run: node --experimental-strip-types --test scripts/directory-ads.test.ts scripts/directory-match.test.ts src/lib/directoryClaim.test.ts
+      - name: Press release tests
+        run: node --experimental-strip-types --test src/lib/pressRelease.test.ts
       - name: Eats tests
         run: node --experimental-strip-types --test src/lib/eatsList.test.ts
       - name: HTTPS redirect tests
