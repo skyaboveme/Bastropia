@@ -14,6 +14,7 @@ pubDate: 2026-11-22T06:00:00-06:00
 # updated: 2026-11-23T09:00:00-06:00 # set when a fact is corrected. The page shows Updated.
 place: Bastrop County
 author: ben-caxton # optional. Omit it and bastropia-daily-* is Michael Smith; every other story is Ben Caxton.
+# author: larry-duke is valid for local event stories and government stories (commissioners court, city council, school board, agendas, elections, taxes, public-body decisions). Daily stays Michael Smith. Weather, sports, business, crime, and the history feature stay Ben Caxton unless the story itself is an event or government story.
 keyFacts:
   - "One sentence a reader can use without the rest of the story."
 stats:
