@@ -145,7 +145,7 @@ const robots = noindex
     <meta name="geo.placename" content="Bastrop County" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={themeColor} />
-    {!compactHeader && !stickyBar && requestPath !== '/' && <link rel="preload" as="image" href={hero.visible.src} fetchpriority="high" />}
+    {!compactHeader && !stickyBar && <link rel="preload" as="image" href={hero.visible.src} fetchpriority="high" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
