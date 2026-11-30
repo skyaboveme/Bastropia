@@ -210,19 +210,7 @@ const statusText = forecast
       )}
     </div>
 
-    <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County" data-now-board={path === '/' ? '' : undefined}>
-      {path === '/' && (
-        <div class="now-head">
-          <button type="button" class="now-toggle" aria-expanded="false" aria-controls="now-panel">
-            <span class="now-toggle-copy">
-              <span class="now-toggle-title">Right now</span>
-              <span class="now-toggle-sub">Gas, traffic, weather</span>
-            </span>
-            <span class="now-toggle-chevron" aria-hidden="true"></span>
-          </button>
-        </div>
-      )}
-      <div class="now-panel" id={path === '/' ? 'now-panel' : undefined}>
+    <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County">
       <ul class="now-grid">
         <li>
           <a class="now-card is-lead" href={`/weather?town=${encodeURIComponent(weatherTown)}`}>
@@ -323,34 +311,7 @@ const statusText = forecast
           <span class="now-chip-chevron" aria-hidden="true"></span>
         </summary>
       </details>
-      </div>
     </section>
-    {path === '/' && (
-      <script is:inline>
-        (function () {
-          var board = document.querySelector('[data-now-board]');
-          var button = board && board.querySelector('.now-toggle');
-          var panel = document.getElementById('now-panel');
-          if (!board || !button || !panel) return;
-          var key = 'bastropia-now-open';
-          var stored = null;
-          try { stored = localStorage.getItem(key); } catch (error) { stored = null; }
-          var desktop = window.matchMedia('(min-width: 800px)').matches;
-          var open = stored === null ? desktop : stored === '1';
-          var set = function (on) {
-            board.classList.toggle('is-open', on);
-            board.classList.toggle('is-collapsed', !on);
-            button.setAttribute('aria-expanded', on ? 'true' : 'false');
-          };
-          set(open);
-          button.addEventListener('click', function () {
-            var on = button.getAttribute('aria-expanded') !== 'true';
-            set(on);
-            try { localStorage.setItem(key, on ? '1' : '0'); } catch (error) { /* private browsing */ }
-          });
-        })();
-      </script>
-    )}
   </div>
   <script is:inline>
     fetch('/api/now')
