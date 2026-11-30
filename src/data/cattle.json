@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T14:42:06.637Z",
+  "generatedAt": "2026-11-30T14:42:17.034Z",
   "census": {
     "inventoryDate": "2022-12-31",
     "priorInventoryDate": "2017-12-31",
@@ -629,9 +629,9 @@
     "cutout": {
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2453.pdf",
       "latest": {
-        "date": "2026-11-20",
-        "choice": 352.84,
-        "select": 342.92
+        "date": "2026-11-27",
+        "choice": 357.23,
+        "select": 347.07
       },
       "monthly": [
         {
@@ -750,9 +750,9 @@
           "select": 351.98
         },
         {
-          "date": "2026-11-20",
-          "choice": 352.84,
-          "select": 342.92
+          "date": "2026-11-27",
+          "choice": 357.23,
+          "select": 347.07
         }
       ]
     },
@@ -760,10 +760,10 @@
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2477.pdf",
       "basis": "Live FOB, steers, over 80% Choice",
       "latest": {
-        "date": "2026-11-16",
-        "price": 214.27,
-        "head": 12571,
-        "weight": 1633
+        "date": "2026-11-23",
+        "price": 218.49,
+        "head": 30916,
+        "weight": 1630
       },
       "monthly": [
         {
@@ -905,21 +905,14 @@
           "weight": 1592
         },
         {
-          "date": "2026-11-16",
-          "price": 214.27,
-          "head": 12571,
-          "weight": 1633
+          "date": "2026-11-23",
+          "price": 218.49,
+          "head": 30916,
+          "weight": 1630
         }
       ]
     },
-    "texasFeeder": {
-      "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_1955.pdf",
-      "basis": "Medium and large 1 steers, per cwt",
-      "price": 423.19,
-      "head": 98,
-      "range": "500-545",
-      "week": "2026-11-15/2026-11-21"
-    },
+    "texasFeeder": null,
     "groundBeef": {
       "seriesId": "APU0000703112",
       "sourceUrl": "https://data.bls.gov/timeseries/APU0000703112",
@@ -1544,5 +1537,8 @@
       }
     ]
   },
-  "gaps": []
+  "gaps": [
+    "Texas weekly cattle auction summary did not load (403 https://www.ams.usda.gov/mnreports/ams_1955.pdf).",
+    "Texas weekly feeder steer price did not parse."
+  ]
 }
