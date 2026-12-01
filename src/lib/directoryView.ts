@@ -6,6 +6,7 @@ import { directoryToday, directoryTrackId, listingIsFeatured, pickDirectorySlot,
 import { outboundLabel } from './maps.ts';
 import { directoryLabelInfo, categoryMatchesGroup, groupShort, subgroupsForGroup, directoryGridGroups, directoryMoreGroups } from './directoryGroups.ts';
 import { directoryOpenPill } from './directoryHours.ts';
+import { fillDirectoryFields, mapsRatingLabel } from './directoryMaps.ts';
 import { directoryTownCenter, nearestPlace } from './directoryPlaces.ts';
 import {
   compareDirectoryAz,
@@ -42,6 +43,14 @@ export type DirectoryIndexRow = MatchRow & {
   /** Inclusive contract dates. Blank means the pin stays on. */
   ds?: string;
   de?: string;
+  /** Google Maps rating, review count, and place link. */
+  rt?: number;
+  rv?: number;
+  ru?: string;
+  /** Weekly hours JSON when the directory has no hours text. */
+  wh?: string;
+  /** Set when the card photo is a Maps image. */
+  pc?: string;
 };
 
 export type CardAction = {
@@ -72,6 +81,10 @@ export type DirectoryCard = {
   phone: string;
   actions: CardAction[];
   menu: CardAction[];
+  ratingLabel: string;
+  ratingUrl: string;
+  hoursWeek: string;
+  photoCredit: string;
 };
 
 export type DirectoryQueryState = {
@@ -148,9 +161,11 @@ function clipLine(value: string, max = 90) {
 }
 
 export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday()): DirectoryIndexRow {
+  const fill = fillDirectoryFields(entry);
   const siteIsFacebook = outboundLabel(entry.website) === 'Facebook';
-  const website = !siteIsFacebook ? entry.website || '' : '';
-  const facebook = entry.facebook || (siteIsFacebook ? entry.website || '' : '');
+  const existingSite = (entry.website || '').trim();
+  const website = existingSite ? (siteIsFacebook ? '' : existingSite) : fill.website;
+  const facebook = entry.facebook || (siteIsFacebook ? existingSite : '');
   const charter = entry.tier === 'charter';
   const featured = listingIsFeatured(entry, today);
   const partner = entry.source === 'partner';
@@ -162,10 +177,10 @@ export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday())
     n: entry.name,
     c: entry.category,
     t: entry.town || '',
-    p: entry.place || '',
+    p: fill.place,
     h: entry.href,
-    ph: entry.phone || '',
-    pt: entry.phoneHref || '',
+    ph: fill.phone,
+    pt: fill.phoneHref,
     w: website,
     fb: facebook,
     maps: entry.mapsUrl || '',
@@ -174,7 +189,12 @@ export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday())
     b: charter ? 'Charter Member' : featured ? 'Featured' : entry.tier === 'spotlight' ? 'Spotlight' : '',
     k: partner ? 1 : 0,
     su: partner && entry.summary ? clipLine(entry.summary) : '',
-    lg: entry.logo || '',
+    lg: fill.logo,
+    rt: fill.rating ?? undefined,
+    rv: fill.reviewCount ?? undefined,
+    ru: fill.ratingUrl,
+    wh: fill.hoursWeek ? JSON.stringify(fill.hoursWeek) : '',
+    pc: fill.photoCredit,
     sv: advertiser?.sv.length ? advertiser.sv : undefined,
     kw: advertiser?.kw.length ? advertiser.kw : undefined,
     cc: advertiser?.cc.length ? advertiser.cc : undefined,
@@ -272,6 +292,10 @@ export function toDirectoryCard(row: DirectoryIndexRow, now = new Date(), queryT
     phone: row.ph || '',
     actions,
     menu,
+    ratingLabel: mapsRatingLabel(row.rt, row.rv),
+    ratingUrl: row.ru || '',
+    hoursWeek: row.wh || '',
+    photoCredit: row.pc || '',
   };
 }
 
@@ -553,6 +577,11 @@ export function indexPayload(rows: DirectoryIndexRow[]) {
     if (row.de) next.de = row.de;
     if (typeof row.lat === 'number') next.lat = row.lat;
     if (typeof row.lng === 'number') next.lng = row.lng;
+    if (typeof row.rt === 'number') next.rt = row.rt;
+    if (typeof row.rv === 'number') next.rv = row.rv;
+    if (row.ru) next.ru = row.ru;
+    if (row.wh) next.wh = row.wh;
+    if (row.pc) next.pc = row.pc;
     return next;
   });
 }

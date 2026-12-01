@@ -7,6 +7,8 @@ import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { directoryInquireHref } from '../lib/directoryAds';
 import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
 import { directoryLabelInfo } from '../lib/directoryGroups';
+import { DIRECTORY_MAPS_NOTE, directoryMapFor, mapsRatingLabel, mapsSchemaExtras } from '../lib/directoryMaps';
+import MapsHours from './MapsHours.astro';
 
 interface Props {
   business: Biz;
@@ -15,11 +17,23 @@ interface Props {
 }
 
 const { business, specials = [], events = [] } = Astro.props;
-const phoneDigits = business.phone.replace(/\D/g, '');
+const maps = directoryMapFor({ name: business.name, town: business.city, href: `/${business.slug}` });
+const phone = business.phone.trim() || maps?.phone || '';
+const phoneFromMaps = !business.phone.trim() && Boolean(phone);
+const website = business.website.trim() || (maps?.website || '');
+const websiteFromMaps = !business.website.trim() && Boolean(website);
+const address = business.address.trim() || (maps?.address || '');
+const hoursWeek = business.hours.trim() ? null : maps?.hours || null;
+const photoFromMaps = !business.logo_type && Boolean(maps?.photo);
+const ratingLabel = mapsRatingLabel(maps?.rating, maps?.reviewCount);
+const ratingUrl = ratingLabel && maps?.mapsUrl ? maps.mapsUrl : '';
+const showMapsNote = Boolean(photoFromMaps || ratingLabel || hoursWeek || phoneFromMaps || websiteFromMaps || (!business.address.trim() && address));
+const phoneDigits = phone.replace(/\D/g, '');
+const tel = phoneDigits.length === 10 ? `tel:+1${phoneDigits}` : phoneDigits.length === 11 && phoneDigits.startsWith('1') ? `tel:+${phoneDigits}` : phoneDigits ? `tel:${phoneDigits}` : '';
 const upcoming = events.filter((item) => item.starts >= new Date().toISOString().slice(0, 10));
-const description = listingSummary(business);
-const map = mapsSearchUrl(business.address);
-const siteLabel = outboundLabel(business.website);
+const description = listingSummary({ ...business, phone, address, website });
+const map = mapsSearchUrl(address) || (address && maps?.mapsUrl ? maps.mapsUrl : '');
+const siteLabel = outboundLabel(website);
 const info = directoryLabelInfo(business.category);
 const publicGroup = { slug: info.group, label: info.display || business.category };
 const verifiedLabel = (() => {
@@ -35,13 +49,16 @@ const related = (await loadDirectoryEntries())
   .slice(0, 5);
 ---
 
-<BaseLayout title={business.name} description={description} extra={[directoryBusiness(business)]} stickyBar>
+<BaseLayout title={business.name} description={description} extra={[directoryBusiness({ ...business, phone, website, address }, mapsSchemaExtras(maps, Boolean(business.hours.trim())))]} stickyBar>
   <article class="wrap listing-page">
     <header class="page-head listing-head">
       <p class="listing-back"><a id="listing-back" href={`/directory?category=${encodeURIComponent(publicGroup.slug)}${business.city ? `&town=${encodeURIComponent(business.city)}` : ''}`}>‹ {publicGroup.label}{business.city ? ` in ${business.city}` : ''}</a></p>
       <div style="display:flex;gap:0.9rem;align-items:center;">
         {business.logo_type && (
           <img src={logoSrc(business)} alt="" width="72" height="72" style="width:4.4rem;height:4.4rem;object-fit:cover;border-radius:0.4rem;background:#fff;flex:none;" />
+        )}
+        {photoFromMaps && maps?.photo && (
+          <img src={maps.photo} alt="" width="72" height="72" style="width:4.4rem;height:4.4rem;object-fit:cover;border-radius:0.4rem;background:#fff;flex:none;" />
         )}
         <div>
           <p class="kicker">{business.category} · {business.city}{business.tier === 'charter' && <span class="badge badge-featured">Charter Member</span>}</p>
@@ -75,22 +92,34 @@ const related = (await loadDirectoryEntries())
       </section>
     )}
     <div class="listing-actions">
-      {phoneDigits && <a class="button listing-call" href={`/go/biz/${business.id}?to=phone`}>Call {business.phone}</a>}
+      {phoneDigits && (phoneFromMaps ? <a class="button listing-call" href={tel}>Call {phone}</a> : <a class="button listing-call" href={`/go/biz/${business.id}?to=phone`}>Call {phone}</a>)}
       {map && <a class="button button-ghost" href={map} target="_blank" rel="noopener noreferrer">Directions</a>}
-      {business.website ? <a class="button button-ghost" href={`/go/biz/${business.id}?to=site`}>{siteLabel}</a> : <button class="button button-ghost listing-share" type="button" id="listing-share">Share</button>}
+      {website ? (websiteFromMaps ? <a class="button button-ghost" href={website} target="_blank" rel="noopener noreferrer">{siteLabel}</a> : <a class="button button-ghost" href={`/go/biz/${business.id}?to=site`}>{siteLabel}</a>) : <button class="button button-ghost listing-share" type="button" id="listing-share">Share</button>}
       {showClaimButton(business) && <a class="button button-ghost listing-claim" href={directoryClaimHref(business.id)}>Claim this listing</a>}
     </div>
     <dl class="facts">
-      {business.address && (
+      {address && (
         <div>
           <dt>Address</dt>
-          <dd>{business.address}{map && <> · <a href={map} target="_blank" rel="noopener noreferrer">Map</a></>}</dd>
+          <dd>{address}{map && <> · <a href={map} target="_blank" rel="noopener noreferrer">Map</a></>}</dd>
         </div>
       )}
-      <div><dt>Hours</dt><dd>{business.hours || <>Not listed yet · <a href="/directory/submit">Know them? Tell us</a></>}</dd></div>
+      <div>
+        <dt>Hours</dt>
+        <dd>
+          {business.hours || (hoursWeek?.length ? <MapsHours hours={hoursWeek} /> : <>Not listed yet · <a href="/directory/submit">Know them? Tell us</a></>)}
+        </dd>
+      </div>
+      {(ratingLabel && ratingUrl) && (
+        <div>
+          <dt>Google rating</dt>
+          <dd><a href={ratingUrl} target="_blank" rel="noopener noreferrer">{ratingLabel}</a></dd>
+        </div>
+      )}
+      {photoFromMaps && <div><dt>Photo</dt><dd>Photo: Google Maps</dd></div>}
       {verifiedLabel && <div><dt>Checked</dt><dd>Verified {verifiedLabel}</dd></div>}
-      {business.phone && <div><dt>Phone</dt><dd><a href={`/go/biz/${business.id}?to=phone`}>{business.phone}</a></dd></div>}
-      {business.website && <div><dt>{siteLabel}</dt><dd><a href={`/go/biz/${business.id}?to=site`}>{business.website.replace(/^https?:\/\//, '')}</a></dd></div>}
+      {phone && <div><dt>Phone</dt><dd>{phoneFromMaps ? <a href={tel}>{phone}</a> : <a href={`/go/biz/${business.id}?to=phone`}>{phone}</a>}</dd></div>}
+      {website && <div><dt>{siteLabel}</dt><dd>{websiteFromMaps ? <a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//, '')}</a> : <a href={`/go/biz/${business.id}?to=site`}>{website.replace(/^https?:\/\//, '')}</a>}</dd></div>}
       {business.areas && <div><dt>Also serves</dt><dd>{business.areas}</dd></div>}
     </dl>
     {specials.length > 0 && (
@@ -130,10 +159,15 @@ const related = (await loadDirectoryEntries())
         </ul>
       </section>
     )}
+    {showMapsNote && <p class="listing-maps-note">{DIRECTORY_MAPS_NOTE}</p>}
     <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', business.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', business.name)}>a partner page</a> is quoted on request.</p>
   </article>
+  <script>
+    import { paintMapsHours } from '../scripts/paintMapsHours.ts';
+    paintMapsHours(document);
+  </script>
   <div class="listing-sticky" data-listing-sticky hidden>
-    {phoneDigits && <a class="button" href={`/go/biz/${business.id}?to=phone`}>Call</a>}
+    {phoneDigits && <a class="button" href={phoneFromMaps ? tel : `/go/biz/${business.id}?to=phone`}>Call</a>}
     {map && <a class="button button-ghost" href={map} target="_blank" rel="noopener noreferrer">Directions</a>}
   </div>
   <script is:inline>
@@ -192,6 +226,7 @@ const related = (await loadDirectoryEntries())
   .listing-related li { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--line); }
   .listing-related a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; font-family: var(--serif); font-weight: 600; }
   .listing-upsell { margin-top: 1rem; }
+  .listing-maps-note { margin: 0.8rem 0 0; color: var(--ink-soft); font-size: 0.875rem; }
   .listing-upsell a { color: var(--river-deep); font-weight: 700; }
   .listing-sticky {
     position: fixed;

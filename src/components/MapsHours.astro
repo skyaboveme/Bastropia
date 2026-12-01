@@ -1,0 +1,49 @@
+---
+interface Props {
+  ratingLabel?: string;
+  ratingUrl?: string;
+  hours?: { day: string; hours: string }[] | null;
+  photoCredit?: string;
+}
+
+const { ratingLabel = '', ratingUrl = '', hours = null, photoCredit = '' } = Astro.props;
+const week = hours?.length ? hours : [];
+---
+
+{(photoCredit || (ratingLabel && ratingUrl) || week.length > 0) && (
+  <div class="biz-maps">
+    {photoCredit && <p class="biz-credit">{photoCredit}</p>}
+    {ratingLabel && ratingUrl && (
+      <p class="biz-rating">
+        <a href={ratingUrl} target="_blank" rel="noopener noreferrer">{ratingLabel}</a>
+      </p>
+    )}
+    {week.length > 0 && (
+      <div class="biz-hours" data-hours={JSON.stringify(week)}>
+        <p data-today-hours hidden></p>
+        <details>
+          <summary>Weekly hours</summary>
+          <ul>
+            {week.map((day) => (
+              <li><span>{day.day}</span> {day.hours}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    )}
+  </div>
+)}
+
+<style is:global>
+  .biz-maps { margin: 0.35rem 0 0.15rem; display: grid; gap: 0.15rem; }
+  .biz-credit { margin: 0; color: var(--ink-soft); font-size: 0.75rem; line-height: 1.35; }
+  .biz-rating { margin: 0; font-size: 0.875rem; font-weight: 650; }
+  .biz-rating a { color: inherit; text-decoration: none; }
+  .biz-rating a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
+  .biz-hours { margin: 0; color: var(--ink-soft); font-size: 0.86rem; }
+  .biz-hours p { margin: 0; }
+  .biz-hours summary { cursor: pointer; color: var(--pine); font-weight: 650; }
+  .biz-hours ul { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
+  .biz-hours li span { display: inline-block; min-width: 6.2rem; color: var(--ink); font-weight: 650; }
+  .biz-maps-note { margin: 0.35rem 0 0; color: var(--ink-soft); font-size: 0.875rem; }
+</style>

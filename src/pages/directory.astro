@@ -235,6 +235,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
 
         <section class="dir-results" id="directory-results" aria-label="Businesses">
           <h2 id="directory-heading">{filtered ? view.heading : 'All businesses'}</h2>
+          <p class="dir-maps-note">Hours, ratings and some photos from Google Maps, updated Dec 1, 2026.</p>
           <p id="directory-count" class="sr" aria-live="polite">{view.live}</p>
           <p id="directory-range" class="dir-range" hidden={!view.range}>{view.range}</p>
           <div id="directory-spotlight">

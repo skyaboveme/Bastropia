@@ -12,6 +12,7 @@ import {
   type DirectoryIndexRow,
   type DirectoryQueryState,
 } from '../lib/directoryView.ts';
+import { paintMapsHours } from './paintMapsHours.ts';
 
 const RECENT_KEY = 'bastropia-directory-recent';
 const TOWNS = ['Bastrop', 'Elgin', 'Smithville', 'Cedar Creek', 'Paige', 'McDade', 'Red Rock', 'Rosanky', 'Dale', 'Wyldwood', 'Camp Swift'];
@@ -64,6 +65,11 @@ function hydrate(raw: Partial<DirectoryIndexRow>): DirectoryIndexRow {
     cc: raw.cc,
     ds: raw.ds,
     de: raw.de,
+    rt: typeof raw.rt === 'number' ? raw.rt : undefined,
+    rv: typeof raw.rv === 'number' ? raw.rv : undefined,
+    ru: raw.ru || '',
+    wh: raw.wh || '',
+    pc: raw.pc || '',
   };
 }
 
@@ -87,6 +93,61 @@ function claimLink(card: DirectoryCard) {
 function linkAction(card: DirectoryCard, kind: string) {
   const item = [...card.actions, ...card.menu].find((action) => action.kind === kind);
   return item;
+}
+
+function appendMaps(item: HTMLElement, card: DirectoryCard) {
+  if (!card.photoCredit && !(card.ratingLabel && card.ratingUrl) && !card.hoursWeek) return;
+  const block = document.createElement('div');
+  block.className = 'biz-maps';
+  if (card.photoCredit) {
+    const credit = document.createElement('p');
+    credit.className = 'biz-credit';
+    credit.textContent = card.photoCredit;
+    block.append(credit);
+  }
+  if (card.ratingLabel && card.ratingUrl) {
+    const rating = document.createElement('p');
+    rating.className = 'biz-rating';
+    const link = document.createElement('a');
+    link.href = card.ratingUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = card.ratingLabel;
+    rating.append(link);
+    block.append(rating);
+  }
+  if (card.hoursWeek) {
+    let week: { day: string; hours: string }[] = [];
+    try {
+      const parsed = JSON.parse(card.hoursWeek);
+      if (Array.isArray(parsed)) week = parsed;
+    } catch {
+      week = [];
+    }
+    if (week.length) {
+      const hours = document.createElement('div');
+      hours.className = 'biz-hours';
+      hours.setAttribute('data-hours', card.hoursWeek);
+      const today = document.createElement('p');
+      today.setAttribute('data-today-hours', '');
+      today.hidden = true;
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Weekly hours';
+      const list = document.createElement('ul');
+      for (const day of week) {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = day.day;
+        li.append(name, document.createTextNode(` ${day.hours}`));
+        list.append(li);
+      }
+      details.append(summary, list);
+      hours.append(today, details);
+      block.append(hours);
+    }
+  }
+  item.append(block);
 }
 
 function renderCard(card: DirectoryCard) {
@@ -153,6 +214,7 @@ function renderCard(card: DirectoryCard) {
     copy.append(blurb);
   }
   hit.append(copy);
+  appendMaps(item, card);
   if (card.badges.includes('Featured') || card.badges.includes('Charter Member')) item.classList.add('is-featured');
   if (card.badges.includes('Partner')) item.classList.add('is-partner');
   if (card.track) {
@@ -365,6 +427,7 @@ export function bootDirectory() {
   const sheet = document.getElementById('directory-sheet') as HTMLDialogElement | null;
   const dock = document.getElementById('directory-dock');
   if (!root || !input || !listHost || !heading || !count) return;
+  paintMapsHours(root);
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let rows: DirectoryIndexRow[] = [];
@@ -566,6 +629,7 @@ export function bootDirectory() {
         }
       }
     }
+    paintMapsHours(root || document);
     if (more) {
       const hidden = view.matches.length >= view.total;
       more.hidden = hidden;
