@@ -1,7 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { authorBySlug, editorSlug, storyAuthor } from '../data/authors.ts';
 import { offerText } from '../data/eatsSpecials.ts';
-import { facebookGroup, facebookPage, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
+import { facebookGroup, facebookPage, instagramProfile, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
 import { videoEmbed } from './dailyVideoFeed.ts';
 import { phoneLinks, type Church } from '../data/churches.ts';
 import { mapsSearchUrl } from './maps.ts';
@@ -71,7 +71,7 @@ export function organization() {
       '@type': 'AdministrativeArea',
       name: 'Bastrop County, Texas',
     },
-    sameAs: [facebookPage, facebookGroup, youtubeChannel, spotifyShow],
+    sameAs: [facebookPage, facebookGroup, youtubeChannel, spotifyShow, instagramProfile],
     knowsAbout: [
       'Bastrop County events',
       'Bastrop Texas',

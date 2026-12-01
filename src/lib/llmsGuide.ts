@@ -7,7 +7,7 @@ import { businesses } from '../data/businesses';
 import { directoryEntries } from '../data/directory';
 import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, officialTimesCount, officialTimesNote, aggregatorTimesNote } from '../data/churches';
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
-import { facebookPage, siteDescription, siteUrl, spotifyShow, youtubeChannel } from '../data/site';
+import { facebookPage, instagramProfile, siteDescription, siteUrl, spotifyShow, youtubeChannel } from '../data/site';
 import { electionDay, voteIsLive, voteSource } from '../data/vote';
 import { gasSnapshot } from './gasSnapshot';
 import { addDays, chicagoParts, eventKey, formatLong, labelFromKey, whenLabel } from './time';
@@ -108,6 +108,7 @@ export async function llmsIndex() {
     `- [Facebook group](https://www.facebook.com/groups/bastropia): The community conversation, off this site`,
     `- [YouTube](${youtubeChannel}): County video`,
     `- [Spotify](${spotifyShow}): Bastropia Daily, the video show`,
+    `- [Instagram](${instagramProfile}): Photos from the county`,
   ];
   return `${lines.join('\n')}\n`;
 }

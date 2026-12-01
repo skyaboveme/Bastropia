@@ -150,6 +150,23 @@ const statusText = forecast
       </div>
     </div>
     <div id="home-drawer" class="home-drawer">
+      <nav class="drawer-sections" aria-label="Sections">
+        {voteLive && (
+          <a class="nav-vote" href={voteLink.href} data-expires={voteLiveUntil} aria-current={current(voteLink.href) ? 'page' : undefined}>{voteLink.label}</a>
+        )}
+        {beforeLocal.map((link) => (
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+        <details class="drawer-local">
+          <summary>Local</summary>
+          {localLinks.map((link) => (
+            <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+          ))}
+        </details>
+        {afterLocal.map((link) => (
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+      </nav>
       <p class="topbar-drawer-date">{today}</p>
       <form class="nav-search" action="/search" method="get" role="search">
         <label class="sr" for="home-q">Search Bastropia</label>
@@ -196,10 +213,15 @@ const statusText = forecast
       <div class="brand-row">
         <a class:list={['brand', path === '/' && 'home-logo-link']} href="/" aria-label={path === '/' ? 'Bastropia' : undefined}>
           {path === '/' ? (
-            <picture>
-              <source srcset="/brand/logo-on-light.webp" type="image/webp" />
-              <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
-            </picture>
+            <>
+              <span class="brand-mark">
+                <picture>
+                  <source srcset="/brand/logo-on-light.webp" type="image/webp" />
+                  <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
+                </picture>
+              </span>
+              <span class="brand-name">Bastropia</span>
+            </>
           ) : (
             <>
               <span class="brand-mark">
@@ -464,6 +486,12 @@ const statusText = forecast
       const target = button.classList.contains('home-menu') ? drawer : nav;
       const open = target?.classList.toggle('is-open');
       button.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+  });
+  drawer?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      drawer.classList.remove('is-open');
+      homeMenu?.setAttribute('aria-expanded', 'false');
     });
   });
 
