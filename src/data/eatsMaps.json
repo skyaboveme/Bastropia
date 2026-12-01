@@ -1,0 +1,3045 @@
+[
+  {
+    "slug": "bastrop-beer-company",
+    "name": "Bastrop Beer Company",
+    "town": "Bastrop",
+    "rating": 4.7,
+    "reviewCount": 262,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "2 to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "2 to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "2 to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "12 PM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "12 PM to 12 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bastrop%20Beer%20Company&query_place_id=ChIJA7eaWEOaRIYRgMFk_oAYCJM",
+    "photo": null
+  },
+  {
+    "slug": "piney-creek-chop-house",
+    "name": "Piney Creek Chop House",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 530,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "5 to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "5 to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "5 to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "5 to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "5 to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "5 to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Piney%20Creek%20Chop%20House&query_place_id=ChIJTRSurkSaRIYRyF8y2Rf5tW8",
+    "photo": null
+  },
+  {
+    "slug": "602Brewing",
+    "name": "602 Brewing Company",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 790,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "3 to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=602%20Brewing%20Company&query_place_id=ChIJkXGesUSaRIYRYuTWrq7szQ0",
+    "photo": null
+  },
+  {
+    "slug": "bastrop-cafe",
+    "name": "Bastrop Cafe",
+    "town": "Bastrop",
+    "rating": 4.7,
+    "reviewCount": 127,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6:30 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6:30 AM to 5 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6:30 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6:30 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6:30 AM to 5 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "7 AM to 2 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "7 AM to 2 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bastrop%20Cafe&query_place_id=ChIJCfTqcPSbRIYRzOE9xIZaVkI",
+    "photo": null
+  },
+  {
+    "slug": "chestnut-grove-food-truck-court",
+    "name": "Chestnut Grove Food Truck Court",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 14,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6:30 AM to 6 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6:30 AM to 6 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6:30 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6:30 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6:30 AM to 8 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 8 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chestnut%20Grove%20Food%20Truck%20Court&query_place_id=ChIJ1zk6JAmbRIYRdduhJFqpGVE",
+    "photo": null
+  },
+  {
+    "slug": "chick-fil-a",
+    "name": "Chick-Fil-A",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 2702,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6:30 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6:30 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6:30 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6:30 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6:30 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6:30 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chick-fil-A&query_place_id=ChIJTZ2Ah4qZRIYR_02JkPy7xGo",
+    "photo": null
+  },
+  {
+    "slug": "espadas-de-brazil",
+    "name": "Espadas de Brazil",
+    "town": "Bastrop",
+    "rating": 4.6,
+    "reviewCount": 406,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "5 to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 2:30 PM, 5 to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 2:30 PM, 5 to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 2:30 PM, 5 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 2:30 PM, 5 to 9:30 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Espadas%20De%20Brazil%20Bar%20%26%20Brazilian%20Steakhouse&query_place_id=ChIJJ-pDAnm1RIYRaZVwaH7spOg",
+    "photo": null
+  },
+  {
+    "slug": "first-watch",
+    "name": "First Watch",
+    "town": "Bastrop",
+    "rating": 4.8,
+    "reviewCount": 1228,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "7 AM to 2:30 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "7 AM to 2:30 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "7 AM to 2:30 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "7 AM to 2:30 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "7 AM to 2:30 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "7 AM to 2:30 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "7 AM to 2:30 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=First%20Watch&query_place_id=ChIJEfxN5babRIYRBNS-djtym4U",
+    "photo": null
+  },
+  {
+    "slug": "gracie-s",
+    "name": "Gracie's",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 1841,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 10:30 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 10:30 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 4 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Grace%20Miller%2C%20%22Gracie's%22&query_place_id=ChIJSbpPtESaRIYRh9a8eI4q1rs",
+    "photo": null
+  },
+  {
+    "slug": "jeremiahs-italian-ice-bastrop",
+    "name": "Jeremiahs Italian Ice, Bastrop",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 81,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "12 to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "12 to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "12 to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "12 to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "12 to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "12 to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jeremiah's%20Italian%20Ice&query_place_id=ChIJNet06VObRIYRsOwQCvuP0D4",
+    "photo": null
+  },
+  {
+    "slug": "lily-grace-catering-and-event-services",
+    "name": "Lily Grace Catering & Event Services",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 24,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 12 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lily%20Grace%20Catering%20%26%20Event%20Services&query_place_id=ChIJgwD7WckPtU8RnY-o75YLEK8",
+    "photo": null
+  },
+  {
+    "slug": "maxine-s-cafe-and-bakery",
+    "name": "Maxine's Cafe & Bakery",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 2870,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "7 AM to 3 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "7 AM to 3 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "7 AM to 3 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "7 AM to 3 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "7 AM to 3 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "7 AM to 3 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "7 AM to 3 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Maxine's%20Cafe%20%26%20Bakery&query_place_id=ChIJk45lt0SaRIYRAKgja4t1vDs",
+    "photo": null
+  },
+  {
+    "slug": "old-town-restaurant-and-bar",
+    "name": "Old Town Restaurant & Bar",
+    "town": "Bastrop",
+    "rating": 4.2,
+    "reviewCount": 980,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 1 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 12 AM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Old%20Town%20Restaurant%20and%20Bar&query_place_id=ChIJ-5HjrkSaRIYRzzPIPhsw3Zg",
+    "photo": null
+  },
+  {
+    "slug": "plutos-wine-bar",
+    "name": "Plutos Wine Bar",
+    "town": "Bastrop",
+    "rating": 5,
+    "reviewCount": 62,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "5 to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Thursday",
+        "hours": "5 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "3 to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Pluto%E2%80%99s%20Wine%20Bar&query_place_id=ChIJO9yzVCubRIYRdRkzj6-XpgQ",
+    "photo": null
+  },
+  {
+    "slug": "primebite",
+    "name": "PrimeBite",
+    "town": "Bastrop",
+    "rating": 5,
+    "reviewCount": 49,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 7 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 7 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=PrimeBite&query_place_id=ChIJUStdHQCbRIYRhUa7dTZ1Jog",
+    "photo": null
+  },
+  {
+    "slug": "roadhouse-bastrop",
+    "name": "Roadhouse-Bastrop",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 3622,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10:30 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10:30 AM to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10:30 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10:30 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10:30 AM to 8 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10:30 AM to 8 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10:30 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Roadhouse%20Bastrop&query_place_id=ChIJBXwKie6aRIYRRkDdiuypmNk",
+    "photo": null
+  },
+  {
+    "slug": "roadhouse-paige",
+    "name": "Roadhouse-Paige",
+    "town": "Paige",
+    "rating": 4.5,
+    "reviewCount": 1389,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Roadhouse%20Paige&query_place_id=ChIJC9H0v7yJRIYRfdgHjenOsqs",
+    "photo": null
+  },
+  {
+    "slug": "sage-well-cafe",
+    "name": "Sage Well Cafe",
+    "town": "Bastrop",
+    "rating": 4.7,
+    "reviewCount": 195,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "9 AM to 6 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "9 AM to 6 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "9 AM to 6 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "9 AM to 6 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "9 AM to 6 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "9 AM to 6 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 AM to 6 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sage%20Well%20Cafe%20%2B%20Herb%20House&query_place_id=ChIJa2LGhwqZRIYRW86XofTZgDA",
+    "photo": null
+  },
+  {
+    "slug": "southside-market-elgin",
+    "name": "Southside Market & Barbeque - Bastrop",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 2132,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Southside%20Market%20%26%20BBQ%20-%20Bastrop&query_place_id=ChIJzwMkliSaRIYRXgmD3Zp4jEA",
+    "photo": null
+  },
+  {
+    "slug": "storehouse-market-eatery",
+    "name": "Storehouse Market + Eatery",
+    "town": "Bastrop",
+    "rating": 4.6,
+    "reviewCount": 349,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 3 PM, 5 to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 3 PM, 5 to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 3 PM, 5 to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 3 PM, 5 to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 3 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Store%20House%20Market%20%26%20Eatery&query_place_id=ChIJ__9QyESaRIYRM0zJeyyGzzw",
+    "photo": null
+  },
+  {
+    "slug": "the-farmhouse-kitchen",
+    "name": "The Farmhouse Kitchen",
+    "town": "Paige",
+    "rating": 4.7,
+    "reviewCount": 364,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Farmhouse%20Kitchen&query_place_id=ChIJNwXhqgSJRIYRjsUd3wZd4fY",
+    "photo": null
+  },
+  {
+    "slug": "twin-liquors-18",
+    "name": "Twin Liquors 18",
+    "town": "Bastrop",
+    "rating": 3.9,
+    "reviewCount": 47,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Twin%20Liquors&query_place_id=ChIJZe_loQ-YRIYRcKPajCTzlPY",
+    "photo": null
+  },
+  {
+    "slug": "whataburger",
+    "name": "Whataburger",
+    "town": "Bastrop",
+    "rating": 3.9,
+    "reviewCount": 1819,
+    "hours": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Whataburger&query_place_id=ChIJ0dAxa-WaRIYRZWm-oG9Zm3I",
+    "photo": null
+  },
+  {
+    "slug": "casa-chapala-mexican-dining",
+    "name": "Casa Chapala Mexican Dining",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 1873,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "9 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Casa%20Chapala%20Bastrop%20Tx&query_place_id=ChIJz4efK9-bRIYRjzJOVBDdXG8",
+    "photo": "casa-chapala-mexican-dining.webp"
+  },
+  {
+    "slug": "chilis-grill-and-bar",
+    "name": "Chili's Grill & Bar",
+    "town": "Bastrop",
+    "rating": 4.1,
+    "reviewCount": 2523,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10:45 AM to 11 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10:45 AM to 11 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10:45 AM to 11 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10:45 AM to 11 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10:45 AM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10:45 AM to 12 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10:45 AM to 11 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chili's%20Grill%20%26%20Bar&query_place_id=ChIJdV2WdJWZRIYRMyV5D2GbqQ0",
+    "photo": "chilis-grill-and-bar.webp"
+  },
+  {
+    "slug": "lightnin-bar",
+    "name": "Lightnin\u2019 Bar",
+    "town": "Elgin",
+    "rating": 4.8,
+    "reviewCount": 89,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "2 PM to 12 AM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "2 PM to 12 AM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "2 PM to 12 AM"
+      },
+      {
+        "day": "Friday",
+        "hours": "2 PM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "2 PM to 1 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "2 to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lightnin'%20Bar&query_place_id=ChIJ6a70iZLrRIYR_IsyS-GzC6A",
+    "photo": "lightnin-bar.webp"
+  },
+  {
+    "slug": "anita-s-mexican-restaurant",
+    "name": "Anita's Mexican Restaurant",
+    "town": "Bastrop",
+    "rating": 4.3,
+    "reviewCount": 708,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 2 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Anita's%20Mexican%20Restaurant&query_place_id=ChIJq3LOWEOaRIYRmFCRSSF8J1I",
+    "photo": "anita-s-mexican-restaurant.webp"
+  },
+  {
+    "slug": "bassano-italian-restaurant-and-pizzeria",
+    "name": "Bassano Italian Restaurant & Pizzeria",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 1552,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Bassano%20Del%20Grappa%20Italian%20Restaurant%20%26%20Pizzeria&query_place_id=ChIJqxRDON6aRIYRUq6Dso_HYLg",
+    "photo": "bassano-italian-restaurant-and-pizzeria.webp"
+  },
+  {
+    "slug": "billy-s-pit-bbq",
+    "name": "Billy's Pit BBQ",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 749,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 7 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 7 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 7 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 7 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 7 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 6 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Billy's%20Pit%20BBQ&query_place_id=ChIJ73cdm0iaRIYRUA1kQV43vN0",
+    "photo": "billy-s-pit-bbq.webp"
+  },
+  {
+    "slug": "c-and-s-cigar-lounge",
+    "name": "C&S Cigar Lounge",
+    "town": "Bastrop",
+    "rating": 5,
+    "reviewCount": 138,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 to 5 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=C%26S%20Cigar%20Lounge&query_place_id=ChIJA1XyXVmbRIYRv6BcEDTLDio",
+    "photo": "c-and-s-cigar-lounge.webp"
+  },
+  {
+    "slug": "chapala-fiestas-and-grill",
+    "name": "Chapala Fiestas & Grill",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 225,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "9 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chapala%20Fiestas%20%26%20Grill&query_place_id=ChIJm9iOgN-ZRIYRk7dSlT2xVtM",
+    "photo": "chapala-fiestas-and-grill.webp"
+  },
+  {
+    "slug": "chemn-cafe",
+    "name": "Chemn Cafe",
+    "town": "Elgin",
+    "rating": 4.8,
+    "reviewCount": 317,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "8 AM to 4 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 4 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 4 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 4 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 4 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 4 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 1 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chemn%20Cafe%2C%20a%20coffee%20shop&query_place_id=ChIJrenacgPrRIYRx5ixq-HkSXg",
+    "photo": "chemn-cafe.webp"
+  },
+  {
+    "slug": "chicken-express-of-bastrop",
+    "name": "Chicken Express of Bastrop",
+    "town": "Bastrop",
+    "rating": 4.1,
+    "reviewCount": 1180,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10:30 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10:30 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10:30 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10:30 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10:30 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10:30 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10:30 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chicken%20Express&query_place_id=ChIJN9m28zmaRIYRXYXF7pdGC7A",
+    "photo": "chicken-express-of-bastrop.webp"
+  },
+  {
+    "slug": "chuy-s",
+    "name": "Chuy's",
+    "town": "Bastrop",
+    "rating": 4,
+    "reviewCount": 261,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chuy's&query_place_id=ChIJL8NTBGmZRIYR0ldPaytOn_4",
+    "photo": "chuy-s.webp"
+  },
+  {
+    "slug": "copper-shot-distillery-inc",
+    "name": "Copper Shot Distillery, Inc",
+    "town": "Bastrop",
+    "rating": 4.8,
+    "reviewCount": 465,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "2 to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "2 to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "2 to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "2 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "1 to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "1 to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 to 5 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Copper%20Shot%20Distillery&query_place_id=ChIJWbo_hUSaRIYREFdFOSdlqSQ",
+    "photo": "copper-shot-distillery-inc.webp"
+  },
+  {
+    "slug": "costa-azul-mariscos-y-micheladas",
+    "name": "Costa Azul Mariscos y Micheladas",
+    "town": "Bastrop",
+    "rating": 4.1,
+    "reviewCount": 429,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Costa%20Azul%20Mariscos%20%26%20Micheladas&query_place_id=ChIJazzv6babRIYR0f0K5uC-UI0",
+    "photo": "costa-azul-mariscos-y-micheladas.webp"
+  },
+  {
+    "slug": "dairy-queen",
+    "name": "Dairy Queen",
+    "town": "Bastrop",
+    "rating": 3.7,
+    "reviewCount": 884,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dairy%20Queen&query_place_id=ChIJE9tFhEiaRIYRrZkXOJJSqN8",
+    "photo": "dairy-queen.webp"
+  },
+  {
+    "slug": "domino-s-pizza",
+    "name": "Domino's Pizza",
+    "town": "Elgin",
+    "rating": 3.8,
+    "reviewCount": 267,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 12 AM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 12 AM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 12 AM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 12 AM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 1 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 1 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 12 AM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Domino's%20Pizza&query_place_id=ChIJ_UAx7xnrRIYR8TckfhCPTP0",
+    "photo": "domino-s-pizza.webp"
+  },
+  {
+    "slug": "el-maguey-restaurant",
+    "name": "El Maguey Restaurant",
+    "town": "Elgin",
+    "rating": 4.1,
+    "reviewCount": 324,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 3 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=El%20Maguey%20Restaurant&query_place_id=ChIJx82TtWvrRIYRcjwFRTb3Vgc",
+    "photo": "el-maguey-restaurant.webp"
+  },
+  {
+    "slug": "el-mexicano-grill",
+    "name": "El Mexicano Grill",
+    "town": "Smithville",
+    "rating": 4.3,
+    "reviewCount": 708,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "6 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=El%20Mexicano%20Grill&query_place_id=ChIJ3b516T-ARIYRgkTVRBTpDFk",
+    "photo": "el-mexicano-grill.webp"
+  },
+  {
+    "slug": "faire-la-nouba",
+    "name": "Faire La Nouba",
+    "town": "Smithville",
+    "rating": 4.9,
+    "reviewCount": 14,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 7 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 7 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 7 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 7 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 3 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Faire%20la%20Nouba&query_place_id=ChIJ2U_I1_SBRIYRzoiNt_kTjoc",
+    "photo": "faire-la-nouba.webp"
+  },
+  {
+    "slug": "film-alley-bastrop",
+    "name": "Film Alley Bastrop",
+    "town": "Bastrop",
+    "rating": 4.2,
+    "reviewCount": 2268,
+    "hours": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Film%20Alley%20Bastrop&query_place_id=ChIJ5ecmuFiaRIYRuO05DM8dYK0",
+    "photo": "film-alley-bastrop.webp"
+  },
+  {
+    "slug": "firewild-events-catering",
+    "name": "Firewild Events + Catering",
+    "town": "Elgin",
+    "rating": 4.7,
+    "reviewCount": 51,
+    "hours": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Firewild%20On%20Main&query_place_id=ChIJK5McM_DrRIYRoDLOhGiRe-s",
+    "photo": "firewild-events-catering.webp"
+  },
+  {
+    "slug": "frontier-cellars",
+    "name": "Frontier Cellars",
+    "town": "Smithville",
+    "rating": 5,
+    "reviewCount": 8,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 6 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 6 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 6 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Frontier%20Cellars&query_place_id=ChIJC0zEKu-BRIYRD4ABdgZrDUQ",
+    "photo": "frontier-cellars.webp"
+  },
+  {
+    "slug": "guadalajara-restaurant",
+    "name": "Guadalajara Restaurant",
+    "town": "Bastrop",
+    "rating": 4.3,
+    "reviewCount": 1605,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Guadalajara%20Mexican%20Restaurant&query_place_id=ChIJZfOouDmaRIYR-xKhayMtmNE",
+    "photo": "guadalajara-restaurant.webp"
+  },
+  {
+    "slug": "rj-and-rj-llc-dba-huebels",
+    "name": "Huebel's Bier Garden",
+    "town": "Smithville",
+    "rating": 4.3,
+    "reviewCount": 108,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "3 PM to 12 AM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "3 PM to 12 AM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "3 PM to 12 AM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "3 PM to 12 AM"
+      },
+      {
+        "day": "Friday",
+        "hours": "3 PM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "3 PM to 12 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "3 PM to 12 AM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Huebel's%20Bier%20Garden&query_place_id=ChIJQ3KfW56BRIYRtP4Qhr0yl7Y",
+    "photo": "rj-and-rj-llc-dba-huebels.webp"
+  },
+  {
+    "slug": "jalisco-mexican-restaurant",
+    "name": "Jalisco Mexican Restaurant",
+    "town": "Elgin",
+    "rating": 4,
+    "reviewCount": 1144,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "6 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jalisco%20Mexican%20Restaurant&query_place_id=ChIJbQ4_JOPqRIYRhtAyCf8mfbg",
+    "photo": "jalisco-mexican-restaurant.webp"
+  },
+  {
+    "slug": "john-chabot-the-caterer",
+    "name": "John Chabot \"The Caterer\"",
+    "town": "Smithville",
+    "rating": 5,
+    "reviewCount": 1,
+    "hours": null,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Catering%20By%20Chabot&query_place_id=ChIJcXplzqCBRIYRO80tdnt0X1I",
+    "photo": "john-chabot-the-caterer.webp"
+  },
+  {
+    "slug": "kinney-restaurant-management-inc",
+    "name": "Kinney Restaurant Management Inc.",
+    "town": "Bastrop",
+    "rating": 3.6,
+    "reviewCount": 2301,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Friday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Saturday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Open 24 hours"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=McDonald's&query_place_id=ChIJG-bhmN2aRIYRWNukW2r9xBY",
+    "photo": "kinney-restaurant-management-inc.webp"
+  },
+  {
+    "slug": "kona-ice-of-bastrop-county",
+    "name": "KONA Ice of Bastrop County",
+    "town": "Cedar Creek",
+    "rating": 4.5,
+    "reviewCount": 8,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 5 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kona%20Ice%20of%20Bastrop%20County&query_place_id=ChIJ2ex4oXSjRIYR-DMaOxfyCF8",
+    "photo": "kona-ice-of-bastrop-county.webp"
+  },
+  {
+    "slug": "las-cocinas-mexican-grill",
+    "name": "Las Cocinas Mexican Grill",
+    "town": "Bastrop",
+    "rating": 4.6,
+    "reviewCount": 872,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Las%20Cocinas%20Mexican%20Restaurant&query_place_id=ChIJmSCc_Y-QRIYRMSvluNop6w8",
+    "photo": "las-cocinas-mexican-grill.webp"
+  },
+  {
+    "slug": "little-beijing-chinese-restaurant",
+    "name": "Little Beijing Chinese Restaurant",
+    "town": "Elgin",
+    "rating": 4.3,
+    "reviewCount": 600,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Little%20Beijing%20Restaurant&query_place_id=ChIJRQru1A_HRIYRuXOaddp63bI",
+    "photo": "little-beijing-chinese-restaurant.webp"
+  },
+  {
+    "slug": "longhorn-steakhouse",
+    "name": "Longhorn Steakhouse",
+    "town": "Bastrop",
+    "rating": 4.1,
+    "reviewCount": 327,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=LongHorn%20Steakhouse&query_place_id=ChIJ97YVXQCbRIYRImSYcvEjawo",
+    "photo": "longhorn-steakhouse.webp"
+  },
+  {
+    "slug": "mcdonalds-bastrop",
+    "name": "McDonald's (Bastrop)",
+    "town": "Bastrop",
+    "rating": 3.6,
+    "reviewCount": 2301,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Friday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Saturday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Open 24 hours"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=McDonald's&query_place_id=ChIJG-bhmN2aRIYRWNukW2r9xBY",
+    "photo": "mcdonalds-bastrop.webp"
+  },
+  {
+    "slug": "mcdonalds",
+    "name": "McDonalds",
+    "town": "Elgin",
+    "rating": 3.5,
+    "reviewCount": 2004,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Friday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Saturday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Open 24 hours"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=McDonald's&query_place_id=ChIJl2jIskDrRIYRFXD7rWSWjz0",
+    "photo": "mcdonalds.webp"
+  },
+  {
+    "slug": "meyer-s-elgin-smokehouse",
+    "name": "Meyer's Elgin Smokehouse",
+    "town": "Elgin",
+    "rating": 4.3,
+    "reviewCount": 3065,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 8 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Meyer's%20Elgin%20Smokehouse&query_place_id=ChIJ04SrBRrrRIYRfJ1QrhLmjRM",
+    "photo": "meyer-s-elgin-smokehouse.webp"
+  },
+  {
+    "slug": "mr-brew-coffee",
+    "name": "Mr. Brew Coffee",
+    "town": "Bastrop",
+    "rating": 4.6,
+    "reviewCount": 21,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6 AM to 7 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6 AM to 7 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6 AM to 7 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6 AM to 7 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6 AM to 7 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6 AM to 7 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "6 AM to 7 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Mr.%20Brew%20Coffee&query_place_id=ChIJsw7ltBKbRIYRWbsEiq8Oko0",
+    "photo": "mr-brew-coffee.webp"
+  },
+  {
+    "slug": "napolis-italian-bistro-ii",
+    "name": "Napolis Italian Bistro II",
+    "town": "Elgin",
+    "rating": 4.6,
+    "reviewCount": 176,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=NAPOLIS%20ITALIAN%20BISTRO&query_place_id=ChIJxbjyNADrRIYRAAt9548cwF8",
+    "photo": "napolis-italian-bistro-ii.webp"
+  },
+  {
+    "slug": "neighbor-s-kitchen-and-yard-and-iron-bridge-brew",
+    "name": "Neighbor's Kitchen and Yard & Iron Bridge Brewery",
+    "town": "Bastrop",
+    "rating": 4.5,
+    "reviewCount": 3207,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Neighbor's%20Kitchen%20%26%20Yard&query_place_id=ChIJa6juoUSaRIYRi4J0EKMAvrU",
+    "photo": "neighbor-s-kitchen-and-yard-and-iron-bridge-brew.webp"
+  },
+  {
+    "slug": "numero-28-bastrop",
+    "name": "Numero 28 Bastrop",
+    "town": "Bastrop",
+    "rating": 4.8,
+    "reviewCount": 359,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "4:30 to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "4:30 to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "4:30 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "4:30 to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Numero%2028%20Bastrop&query_place_id=ChIJM9jzZwCbRIYRRzNUcl1j0Fc",
+    "photo": "numero-28-bastrop.webp"
+  },
+  {
+    "slug": "nwp-denny-s-diner-bastrop",
+    "name": "NWP - Denny's Diner Bastrop",
+    "town": "Bastrop",
+    "rating": 4,
+    "reviewCount": 3050,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Friday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Saturday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Open 24 hours"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Denny's%20Restaurant&query_place_id=ChIJ___P_UeaRIYRkmD2vmLep48",
+    "photo": "nwp-denny-s-diner-bastrop.webp"
+  },
+  {
+    "slug": "phoenix-kingdom",
+    "name": "Phoenix Kingdom",
+    "town": "Elgin",
+    "rating": 5,
+    "reviewCount": 5,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 5 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Phoenix%20Kingdom&query_place_id=ChIJq6recmvrRIYRe31nGP-Th-U",
+    "photo": null
+  },
+  {
+    "slug": "pizza-hut",
+    "name": "Pizza Hut",
+    "town": "Elgin",
+    "rating": 3.6,
+    "reviewCount": 324,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 12 AM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 12 AM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Pizza%20Hut&query_place_id=ChIJ1V2OOUfrRIYRYBNpE_SwoB8",
+    "photo": "pizza-hut.webp"
+  },
+  {
+    "slug": "quinto-patio",
+    "name": "Quinto Patio",
+    "town": "Smithville",
+    "rating": 4.5,
+    "reviewCount": 109,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 2 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Quinto%20Patio&query_place_id=ChIJ5xOpbkGBRIYRMEumJNTjdWg",
+    "photo": "quinto-patio.webp"
+  },
+  {
+    "slug": "rising-sun-vineyard",
+    "name": "Rising Sun Vineyard",
+    "town": "McDade",
+    "rating": 4.9,
+    "reviewCount": 172,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Thursday",
+        "hours": "4 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "4 to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 6 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rising%20Sun%20Vineyard&query_place_id=ChIJZ91Z_TiNRIYRoNfPwDXetaM",
+    "photo": "rising-sun-vineyard.webp"
+  },
+  {
+    "slug": "schlotzsky-s-cinnabon-of-bastrop",
+    "name": "Schlotzsky's / Cinnabon of Bastrop",
+    "town": "Bastrop",
+    "rating": 4.1,
+    "reviewCount": 1385,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Schlotzsky's%20Deli&query_place_id=ChIJWdz2yjmaRIYRbO7sV0-wq4Y",
+    "photo": "schlotzsky-s-cinnabon-of-bastrop.webp"
+  },
+  {
+    "slug": "scooter-s-coffee",
+    "name": "Scooter's Coffee",
+    "town": "Bastrop",
+    "rating": 4.4,
+    "reviewCount": 38,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "5 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "5 AM to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "5 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "5 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "5 AM to 8 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6 AM to 8 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "6 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Scooter's%20Coffee&query_place_id=ChIJPTogGz-ZRIYR1w5VpnQ_6qo",
+    "photo": null
+  },
+  {
+    "slug": "simply-sweet-cupcakes",
+    "name": "Simply Sweet Cupcakes",
+    "town": "Bastrop",
+    "rating": 4.8,
+    "reviewCount": 167,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Simply%20Sweet%20Cupcakes&query_place_id=ChIJHQ4XX0OaRIYRm7A-v6KCzfw",
+    "photo": "simply-sweet-cupcakes.webp"
+  },
+  {
+    "slug": "smithville-brewing-company",
+    "name": "Smithville Brewing Company",
+    "town": "Smithville",
+    "rating": 4.8,
+    "reviewCount": 145,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "4 to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "4 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "4 to 10 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "2 to 10 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "1 to 7 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Smithville%20Brewing%20Company&query_place_id=ChIJr1hDeWyBRIYRn2eoTiYrvCc",
+    "photo": "smithville-brewing-company.webp"
+  },
+  {
+    "slug": "smithville-food-lockers",
+    "name": "Smithville Food Lockers",
+    "town": "Smithville",
+    "rating": 4.5,
+    "reviewCount": 72,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 5 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 12 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Smithville%20Food%20Lockers&query_place_id=ChIJ3TINAnaBRIYRTENpL_V0LqI",
+    "photo": "smithville-food-lockers.webp"
+  },
+  {
+    "slug": "southside-market-and-bbq",
+    "name": "Southside Market & BBQ",
+    "town": "Elgin",
+    "rating": 4.5,
+    "reviewCount": 4372,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "9 AM to 8 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "9 AM to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "9 AM to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "9 AM to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "9 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "9 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "9 AM to 8 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Southside%20Market%20%26%20Barbeque&query_place_id=ChIJZRfrSBrrRIYRQumVVruHm_A",
+    "photo": "southside-market-and-bbq.webp"
+  },
+  {
+    "slug": "subway",
+    "name": "Subway",
+    "town": "Smithville",
+    "rating": 4.1,
+    "reviewCount": 282,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Subway&query_place_id=ChIJP-EuSlOARIYRsSAyKs0WLm0",
+    "photo": "subway.webp"
+  },
+  {
+    "slug": "sunny-hill-juice",
+    "name": "Sunny Hill Juice",
+    "town": "Bastrop",
+    "rating": 4.9,
+    "reviewCount": 25,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "8:30 AM to 2:30 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "8:30 AM to 2:30 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "8:30 AM to 2:30 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "8:30 AM to 2:30 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8:30 AM to 2:30 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Closed"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sunny%20Hill%20Juice%20Bar&query_place_id=ChIJg9v2YoKbRIYRLXF8-cW0Jlw",
+    "photo": "sunny-hill-juice.webp"
+  },
+  {
+    "slug": "texas-grill",
+    "name": "Texas Grill",
+    "town": "Bastrop",
+    "rating": 4.2,
+    "reviewCount": 1062,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "6 AM to 2 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "6 AM to 2 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "6 AM to 2 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6 AM to 2 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6 AM to 2 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6 AM to 2 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "6 AM to 2 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Texas%20Grill%20Restaurant&query_place_id=ChIJqecbcVCaRIYRSBURJ8TXlOs",
+    "photo": "texas-grill.webp"
+  },
+  {
+    "slug": "texas-roadhouse",
+    "name": "Texas Roadhouse",
+    "town": "Bastrop",
+    "rating": 4,
+    "reviewCount": 151,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "4 to 10 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "4 to 10 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "4 to 10 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "4 to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "4 to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 10 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Texas%20Roadhouse&query_place_id=ChIJDSo9ndeZRIYR4_1Sdf9Joic",
+    "photo": "texas-roadhouse.webp"
+  },
+  {
+    "slug": "the-owl",
+    "name": "The Owl",
+    "town": "Elgin",
+    "rating": 4.7,
+    "reviewCount": 107,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 to 5 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=The%20Owl%20Wine%20Bar%20%26%20Home%20Goods%20Store&query_place_id=ChIJjWQufWvrRIYRBfGUYh3OyLE",
+    "photo": "the-owl.webp"
+  },
+  {
+    "slug": "tropical-smoothie-cafe",
+    "name": "Tropical Smoothie Cafe",
+    "town": "Bastrop",
+    "rating": 4.6,
+    "reviewCount": 42,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "7 AM to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "8 AM to 9 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Tropical%20Smoothie%20Cafe&query_place_id=ChIJ6cbIJDCZRIYRPr6aY-WSzSI",
+    "photo": "tropical-smoothie-cafe.webp"
+  },
+  {
+    "slug": "uncle-pockos-llc",
+    "name": "Uncle Pockos, LLC",
+    "town": "Elgin",
+    "rating": 5,
+    "reviewCount": 31,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "7 AM to 1:30 PM, 4:30 to 8 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "7 AM to 1:30 PM, 4:30 to 8 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "7 AM to 1:30 PM, 4:30 to 8 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "7 AM to 1:30 PM, 4:30 to 8 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "8 AM to 3 PM, 5 to 8 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 4 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Uncle%20Pocko's%20Kitchen%20and%20Smoke&query_place_id=ChIJkzpWgMSTRIYRphAaOGsxZCI",
+    "photo": "uncle-pockos-llc.webp"
+  },
+  {
+    "slug": "valentina-s",
+    "name": "Valentina's",
+    "town": "Elgin",
+    "rating": 5,
+    "reviewCount": 5,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Thursday",
+        "hours": "6 to 10 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "6 to 11 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "6 to 11 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "6 to 10:30 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Valentina's&query_place_id=ChIJW6fVN5vrRIYRGCwzx9KFq8Q",
+    "photo": "valentina-s.webp"
+  },
+  {
+    "slug": "whataburger-ncg-enterprises-lp",
+    "name": "Whataburger (Elgin)",
+    "town": "Elgin",
+    "rating": 3.7,
+    "reviewCount": 765,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Thursday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Friday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Saturday",
+        "hours": "Open 24 hours"
+      },
+      {
+        "day": "Sunday",
+        "hours": "Open 24 hours"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Whataburger&query_place_id=ChIJu3w1mIHrRIYRu_Y9zBFtSDo",
+    "photo": "whataburger-ncg-enterprises-lp.webp"
+  },
+  {
+    "slug": "yegua-creek-brewery-and-kitchen",
+    "name": "Yegua Creek Brewery and Kitchen",
+    "town": "McDade",
+    "rating": 4.9,
+    "reviewCount": 32,
+    "hours": [
+      {
+        "day": "Monday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Thursday",
+        "hours": "4 to 9 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "4 to 9 PM"
+      },
+      {
+        "day": "Saturday",
+        "hours": "11 AM to 9 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "11 AM to 6 PM"
+      }
+    ],
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Yegua%20Creek%20Brewery%20%26%20Restaurant&query_place_id=ChIJPTEu9wqNRIYRVQK18iCaiX8",
+    "photo": "yegua-creek-brewery-and-kitchen.webp"
+  }
+]

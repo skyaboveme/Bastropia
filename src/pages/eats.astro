@@ -10,6 +10,7 @@ import { categoryIcon } from '../data/categoryIcons';
 import { directoryTowns } from '../data/taxonomy';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { eatListingImage, isEatPlace } from '../lib/eatsList';
+import { eatsMapFor } from '../lib/eatsMaps';
 import { addDays, chicagoParts, labelFromKey } from '../lib/time';
 import { eatDayGroups, eatPlaces as places, offerOnDay as onDay, offerText, type EatPlace as Place, type Offer } from '../data/eatsSpecials';
 import { eatDealList } from '../lib/schema';
@@ -97,11 +98,23 @@ const dayBoards = [
 const rows = directoryFood
   .map((entry) => {
     const special = places.find((place) => samePlace(place.name, entry.name));
+    const townName = townLabel(entry);
+    const maps = eatsMapFor(entry.name, townName);
+    const existing = eatListingImage(entry);
+    const image = existing || (maps?.photo
+      ? {
+          src: `/images/eats/maps/${maps.photo}`,
+          alt: `${entry.name}. Photo: Google Maps`,
+          kind: 'photo' as const,
+          credit: 'Photo: Google Maps',
+        }
+      : null);
     return {
       entry,
-      image: eatListingImage(entry),
+      image,
+      maps,
       icon: categoryIcon(entry.category),
-      town: townLabel(entry),
+      town: townName,
       today: special?.offers.filter((offer) => onDay(offer, todayKey)) ?? [],
       tomorrow: special?.offers.filter((offer) => onDay(offer, tomorrowKey)) ?? [],
     };
@@ -224,6 +237,7 @@ function eatHref(nextTown: string | null) {
             hay={eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow])}
             matched={!q || eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow]).includes(q)}
             image={row.image}
+            maps={row.maps}
             today={row.today}
             tomorrow={row.tomorrow}
           />
@@ -249,12 +263,14 @@ function eatHref(nextTown: string | null) {
             hay={eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow])}
             matched={!q || eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow]).includes(q)}
             image={row.image}
+            maps={row.maps}
             today={row.today}
             tomorrow={row.tomorrow}
           />
         ))}
       </ul>
     </section>
+    <p class="meta">Ratings and hours from Google Maps, updated Dec 1, 2026.</p>
     <section class="eat-add" id="add-special">
       <h2>Add your restaurant’s specials</h2>
       <p>Name, town, the offer, and how to reach you. A person at Bastropia reviews it before it appears on this page.</p>
@@ -374,6 +390,22 @@ function eatHref(nextTown: string | null) {
             apply();
           });
         }
+        var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var todayName = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'long' }).format(new Date());
+        if (weekdays.indexOf(todayName) === -1) todayName = '';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-hours]'), function (node) {
+          var week;
+          try { week = JSON.parse(node.getAttribute('data-hours') || '[]'); } catch (error) { return; }
+          var row = null;
+          for (var i = 0; i < week.length; i += 1) {
+            if (week[i].day === todayName) row = week[i];
+          }
+          var out = node.querySelector('[data-today-hours]');
+          if (!row || !out || !row.hours) return;
+          var text = String(row.hours).replace(/\s+/g, ' ').trim();
+          out.textContent = /closed/i.test(text) ? 'Closed today' : 'Open today ' + text.replace(/ to /gi, '–');
+          out.hidden = false;
+        });
         document.addEventListener('error', function (event) {
           var img = event.target;
           if (!img || !img.closest) return;
