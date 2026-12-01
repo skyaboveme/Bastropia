@@ -204,11 +204,19 @@ test('the committed snapshot is the file the build reads', () => {
   assert.equal(latest.markdown, onDisk);
 });
 
-test('the Nov. 30 snapshot is the newest file and keeps the cash low', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-11-30');
-  const snapshot = parseGasSnapshot(markdown, date);
+test('the Nov. 30 snapshot keeps the cash low', () => {
+  const markdown = readFileSync(resolve(dir, '2026-11-30.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-11-30');
   assert.equal(snapshot.card?.value, '$2.79');
   assert.equal(snapshot.card?.detail, 'Cash · Chevron, Elgin');
   assert.equal(snapshot.checkedAt, 'Monday, Nov. 30, 2026, about 3:47–3:50 AM CT');
+});
+
+test('the Dec. 1 snapshot is the newest file and keeps the cash low', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-01');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.card?.value, '$2.69');
+  assert.equal(snapshot.card?.detail, 'Cash · Exxon, Cedar Creek');
+  assert.equal(snapshot.checkedAt, 'Tuesday, Dec. 1, 2026, about 3:47–3:50 AM CT');
 });
