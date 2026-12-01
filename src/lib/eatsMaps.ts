@@ -22,14 +22,25 @@ function nameKeys(name: string) {
   return [...new Set([full, bare].filter(Boolean))];
 }
 
-/** Maps record for a directory card. Town breaks a tie. Unmatched cards get nothing. */
-export function eatsMapFor(name: string, town: string | null): EatsMap | null {
+function hrefSlug(href: string | undefined) {
+  if (!href) return '';
+  const path = href.split('?')[0].replace(/\/+$/, '');
+  const slug = path.split('/').pop() || '';
+  return slug.toLowerCase();
+}
+
+/** Maps record for a directory card. Name and town first, then the listing slug. */
+export function eatsMapFor(name: string, town: string | null, href?: string): EatsMap | null {
   const want = new Set(nameKeys(name));
   let hits = rows.filter((row) => nameKeys(row.name).some((key) => want.has(key)));
   if (town) {
     const townKey = directoryNameKey(town);
     const inTown = hits.filter((row) => directoryNameKey(row.town) === townKey);
     if (inTown.length) hits = inTown;
+  }
+  if (!hits.length && href) {
+    const slug = hrefSlug(href);
+    hits = rows.filter((row) => row.slug.toLowerCase() === slug);
   }
   if (hits.length <= 1) return hits[0] ?? null;
   const exact = hits.filter((row) => directoryNameKey(row.name) === directoryNameKey(name));

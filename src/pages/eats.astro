@@ -5,7 +5,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import EatCard from '../components/EatCard.astro';
-import { type DirectoryEntry } from '../data/directory';
+import { directoryNameKey, type DirectoryEntry } from '../data/directory';
+import liveGap from '../data/eatsLiveGap.json' with { type: 'json' };
 import { categoryIcon } from '../data/categoryIcons';
 import { directoryTowns } from '../data/taxonomy';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
@@ -85,6 +86,27 @@ for (const place of places) {
   directoryFood.push(specialEntry(place));
 }
 
+// Production D1 listings that are not in the chamber snapshot. Skip a name the feed already has.
+const present = new Set(directoryFood.map((entry) => directoryNameKey(entry.name)));
+for (const card of liveGap) {
+  if (present.has(directoryNameKey(card.name))) continue;
+  present.add(directoryNameKey(card.name));
+  const digits = (card.phone || '').replace(/\D/g, '');
+  directoryFood.push({
+    id: `live:${card.href.replace(/^\//, '')}`,
+    name: card.name,
+    category: card.category,
+    place: card.place,
+    town: card.town,
+    phone: card.phone || undefined,
+    phoneHref: digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 ? `tel:+${digits}` : undefined,
+    website: card.website,
+    href: card.href,
+    summary: '',
+    source: 'listed',
+  });
+}
+
 const todayKey = chicagoParts(new Date()).key;
 const tomorrowKey = addDays(todayKey, 1);
 const town = Astro.url.searchParams.get('town');
@@ -99,7 +121,7 @@ const rows = directoryFood
   .map((entry) => {
     const special = places.find((place) => samePlace(place.name, entry.name));
     const townName = townLabel(entry);
-    const maps = eatsMapFor(entry.name, townName);
+    const maps = eatsMapFor(entry.name, townName, entry.href);
     const existing = eatListingImage(entry);
     const image = existing || (maps?.photo
       ? {
