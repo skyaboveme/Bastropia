@@ -127,46 +127,44 @@ const statusText = forecast
   </a>
 )}
 <header class:list={['site-head', path === '/' && 'is-home']}>
-  <div class="utility">
-    <div class="utility-inner">
-      <p>{today}</p>
-      <div class="utility-links">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <a class="topbar-logo" href="/" aria-label="Bastropia">
+          <picture>
+            <source srcset="/brand/logo-on-light.webp" type="image/webp" />
+            <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
+          </picture>
+        </a>
+        <p class="topbar-date">{today}</p>
+      </div>
+      <div class="topbar-right">
         <SocialIcons />
+        <nav class="topbar-links" aria-label="More">
+          <a href="/new-here">New here</a>
+          <a href="/newsletter">Newsletter</a>
+          <a href="/submit">Add an event</a>
+        </nav>
+        <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
+          <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+    <div id="home-drawer" class="home-drawer">
+      <p class="topbar-drawer-date">{today}</p>
+      <form class="nav-search" action="/search" method="get" role="search">
+        <label class="sr" for="home-q">Search Bastropia</label>
+        <input id="home-q" name="q" type="search" placeholder="Search" />
+      </form>
+      <nav class="home-drawer-links" aria-label="More">
         <a href="/new-here">New here</a>
         <a href="/newsletter">Newsletter</a>
         <a href="/submit">Add an event</a>
-      </div>
+      </nav>
     </div>
   </div>
 
   <div class="header-stage">
-    {path === '/' && (
-      <div class="home-topbar">
-        <div class="home-topbar-row">
-          <a class="home-topbar-logo" href="/" aria-label="Bastropia">
-            <picture>
-              <source srcset="/brand/logo-on-light.webp" type="image/webp" />
-              <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
-            </picture>
-          </a>
-          <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
-            <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
-          </button>
-        </div>
-        <div id="home-drawer" class="home-drawer">
-          <form class="nav-search" action="/search" method="get" role="search">
-            <label class="sr" for="home-q">Search Bastropia</label>
-            <input id="home-q" name="q" type="search" placeholder="Search" />
-          </form>
-          <nav class="home-drawer-links" aria-label="More">
-            <a href="/new-here">New here</a>
-            <a href="/newsletter">Newsletter</a>
-            <a href="/submit">Add an event</a>
-          </nav>
-          <SocialIcons />
-        </div>
-      </div>
-    )}
     <div
       class:list={['header-hero', hero.heroClass]}
       data-header-hero={hero.rest.length > 0 ? 'true' : undefined}
@@ -459,14 +457,16 @@ const statusText = forecast
     if (element.dataset.expires && chicagoToday >= element.dataset.expires) element.remove();
   });
 
-  const button = document.querySelector<HTMLButtonElement>('.menu');
   const nav = document.querySelector('#site-nav');
   const drawer = document.querySelector<HTMLElement>('#home-drawer');
-  button?.addEventListener('click', (event) => {
-    event.stopPropagation();
-    const target = button.classList.contains('home-menu') ? drawer : nav;
-    const open = target?.classList.toggle('is-open');
-    button.setAttribute('aria-expanded', String(Boolean(open)));
+  const homeMenu = document.querySelector<HTMLButtonElement>('.home-menu');
+  document.querySelectorAll<HTMLButtonElement>('.menu').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const target = button.classList.contains('home-menu') ? drawer : nav;
+      const open = target?.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', String(Boolean(open)));
+    });
   });
 
   const local = document.querySelector<HTMLElement>('[data-nav-local]');
@@ -528,19 +528,19 @@ const statusText = forecast
         localButton.focus();
         suppressFocus = false;
       }
-      if (event.key === 'Escape' && drawer?.classList.contains('is-open') && button?.classList.contains('home-menu')) {
+      if (event.key === 'Escape' && drawer?.classList.contains('is-open') && homeMenu) {
         drawer.classList.remove('is-open');
-        button.setAttribute('aria-expanded', 'false');
-        button.focus();
+        homeMenu.setAttribute('aria-expanded', 'false');
+        homeMenu.focus();
       }
     });
   }
   document.addEventListener('click', (event) => {
-    if (!drawer || !button?.classList.contains('home-menu') || !drawer.classList.contains('is-open')) return;
+    if (!drawer || !homeMenu || !drawer.classList.contains('is-open')) return;
     const target = event.target;
-    if (target instanceof Node && !drawer.contains(target) && !button.contains(target)) {
+    if (target instanceof Node && !drawer.contains(target) && !homeMenu.contains(target)) {
       drawer.classList.remove('is-open');
-      button.setAttribute('aria-expanded', 'false');
+      homeMenu.setAttribute('aria-expanded', 'false');
     }
   });
 </script>
