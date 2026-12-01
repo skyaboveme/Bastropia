@@ -2409,17 +2409,36 @@ body:has(.home-stack) .site-footer { border-top: 0; }
   min-height: var(--home-photo);
 }
 .site-head.is-home .home-logo-link {
-  padding: 0.25rem 0.65rem 0.4rem;
-  background: rgba(255, 255, 255, 0.92);
-  border-radius: 18px;
-  box-shadow: 0 8px 22px rgba(8, 16, 14, 0.18);
-  color: var(--pine-deep);
+  flex-direction: row;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
 }
-.site-head.is-home .home-logo-link img {
-  height: 4.7rem;
-  width: auto;
-  display: block;
-  filter: none;
+.site-head.is-home .home-logo-link .brand-mark {
+  width: 5.5rem;
+  height: 4.35rem;
+}
+.site-head.is-home .home-logo-link .brand-mark img {
+  width: 5.5rem;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+  object-position: top center;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+}
+.site-head.is-home .home-logo-link .brand-name {
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  font-weight: 680;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 760px) {
+  .site-head.is-home .home-logo-link .brand-mark { width: 3.6rem; height: 2.85rem; }
+  .site-head.is-home .home-logo-link .brand-mark img { width: 3.6rem; }
 }
 .home-burger { display: grid; gap: 5px; }
 .home-burger span { display: block; width: 18px; height: 2px; border-radius: 1px; background: currentColor; }
