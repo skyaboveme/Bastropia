@@ -1,11 +1,17 @@
 ---
 import type { Business } from '../data/businesses';
+import MapsHours from './MapsHours.astro';
+import { DIRECTORY_MAPS_NOTE, directoryMapFor, mapsRatingLabel } from '../lib/directoryMaps';
 
 interface Props {
   business: Business;
 }
 
 const { business } = Astro.props;
+const maps = directoryMapFor({ name: business.name, town: business.address.locality, href: `/${business.slug}` });
+const hoursWeek = business.hours?.trim() ? null : maps?.hours || null;
+const ratingLabel = mapsRatingLabel(maps?.rating, maps?.reviewCount);
+const ratingUrl = ratingLabel && maps?.mapsUrl ? maps.mapsUrl : '';
 
 function photo(src: string) {
   if (/-480\.webp$/i.test(src)) {
@@ -154,7 +160,9 @@ const style = [
     <div class="wrap">
       <h2>Contact {business.name}</h2>
       {business.phone && <p class="biz-contact-phone"><a href={business.phoneHref}>{business.phone}</a></p>}
-      <p>{business.hours}</p>
+      {ratingLabel && ratingUrl && <p class="biz-rating"><a href={ratingUrl} target="_blank" rel="noopener noreferrer">{ratingLabel}</a></p>}
+      {hoursWeek?.length ? <MapsHours hours={hoursWeek} /> : <p>{business.hours}</p>}
+      {(ratingLabel || hoursWeek?.length) && <p class="biz-maps-note">{DIRECTORY_MAPS_NOTE}</p>}
       <p>{business.place}</p>
       <div class="biz-actions">
         {business.phone && <a class="biz-btn" href={business.phoneHref}>Call</a>}
@@ -168,6 +176,10 @@ const style = [
     </div>
   </section>
 </article>
+<script>
+  import { paintMapsHours } from '../scripts/paintMapsHours.ts';
+  paintMapsHours(document);
+</script>
 <div class="listing-sticky" data-listing-sticky hidden>
   {business.phoneHref && <a class="button" href={business.phoneHref}>Call</a>}
   {business.mapsUrl && <a class="button button-ghost" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>}

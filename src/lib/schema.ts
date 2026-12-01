@@ -437,7 +437,7 @@ export function directoryBusiness(business: {
   areas: string;
   hours: string;
   daily_special: string;
-}) {
+}, mapsExtra: Record<string, unknown> = {}) {
   const path = `/${business.slug}`;
   const digits = business.phone.replace(/\D/g, '');
   const telephone = digits.length === 10 ? `+1${digits}` : digits.length === 11 ? `+${digits}` : '';
@@ -453,7 +453,8 @@ export function directoryBusiness(business: {
     ...(telephone ? { telephone } : {}),
     ...(business.website ? { sameAs: [business.website] } : {}),
     ...(map ? { hasMap: map } : {}),
-    ...(hours ? { openingHours: hours } : {}),
+    ...(hours ? { openingHours: hours } : mapsExtra.openingHours ? { openingHours: mapsExtra.openingHours } : {}),
+    ...(mapsExtra.aggregateRating ? { aggregateRating: mapsExtra.aggregateRating } : {}),
     address: {
       '@type': 'PostalAddress',
       ...(business.address ? { streetAddress: business.address } : {}),
@@ -534,7 +535,8 @@ export function localBusiness(business: {
   address: { locality: string; region: string; postalCode?: string };
   geo?: { latitude: number; longitude: number };
   openingHours?: { days: string[]; opens: string; closes: string };
-}) {
+  hours?: string;
+}, mapsExtra: Record<string, unknown> = {}) {
   const path = `/${business.slug}`;
   return {
     '@type': business.schemaType,
@@ -565,7 +567,10 @@ export function localBusiness(business: {
             closes: business.openingHours.closes,
           },
         }
-      : {}),
+      : mapsExtra.openingHours
+        ? { openingHours: mapsExtra.openingHours }
+        : {}),
+    ...(mapsExtra.aggregateRating ? { aggregateRating: mapsExtra.aggregateRating } : {}),
     sameAs: [business.website, ...business.sameAs.filter((url) => url !== business.website)],
   };
 }

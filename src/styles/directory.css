@@ -294,6 +294,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.dir-maps-note { margin: 0.2rem 0 0.75rem; color: var(--ink-soft); font-size: 0.875rem; }
 .biz-line, .biz-addr { font-size: 0.875rem; line-height: 1.25; }
 .biz-line, .biz-soft { color: var(--ink-soft); }
 .biz-addr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

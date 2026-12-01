@@ -1,6 +1,7 @@
 ---
 import type { Business } from '../data/businesses';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { directoryMapFor, mapsSchemaExtras } from '../lib/directoryMaps';
 import { localBusiness } from '../lib/schema';
 import BusinessPage from './BusinessPage.astro';
 
@@ -9,6 +10,10 @@ interface Props {
 }
 
 const { business } = Astro.props;
+const mapsExtra = mapsSchemaExtras(
+  directoryMapFor({ name: business.name, town: business.address.locality, href: `/${business.slug}` }),
+  Boolean(business.openingHours || business.hours?.trim()),
+);
 ---
 
 <BaseLayout
@@ -17,7 +22,7 @@ const { business } = Astro.props;
   image={business.shareImage}
   imageAlt={business.shareAlt}
   canonicalPath={`/${business.slug}`}
-  extra={[localBusiness(business)]}
+  extra={[localBusiness(business, mapsExtra)]}
   stickyBar
 >
   {business.fontHref && <link slot="head" rel="stylesheet" href={business.fontHref} />}

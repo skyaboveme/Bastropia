@@ -1,5 +1,6 @@
 ---
 import CategoryIcon from './CategoryIcon.astro';
+import MapsHours from './MapsHours.astro';
 import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
 import type { DirectoryCard } from '../lib/directoryView';
 
@@ -10,6 +11,15 @@ interface Props {
 const { card } = Astro.props;
 const more = card.actions.find((action) => action.label === 'More');
 const slots = card.actions.filter((action) => action.label !== 'More' && action.kind !== 'share');
+const week = (() => {
+  if (!card.hoursWeek) return [];
+  try {
+    const parsed = JSON.parse(card.hoursWeek) as { day: string; hours: string }[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+})();
 ---
 
 <li
@@ -38,6 +48,7 @@ const slots = card.actions.filter((action) => action.label !== 'More' && action.
       {card.blurb && <span class="biz-blurb">{card.blurb}</span>}
     </span>
   </a>
+  <MapsHours ratingLabel={card.ratingLabel} ratingUrl={card.ratingUrl} hours={week} photoCredit={card.photoCredit} />
   <div class="biz-actions">
     {slots.map((action) => (
       <a class:list={['dir-btn', action.variant === 'call' && 'is-call']} href={action.href} aria-label={action.aria} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener noreferrer' : undefined}>{action.label}</a>
