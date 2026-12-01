@@ -140,6 +140,33 @@ const statusText = forecast
   </div>
 
   <div class="header-stage">
+    {path === '/' && (
+      <div class="home-topbar">
+        <div class="home-topbar-row">
+          <a class="home-topbar-logo" href="/" aria-label="Bastropia">
+            <picture>
+              <source srcset="/brand/logo-on-light.webp" type="image/webp" />
+              <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
+            </picture>
+          </a>
+          <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
+            <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+        <div id="home-drawer" class="home-drawer">
+          <form class="nav-search" action="/search" method="get" role="search">
+            <label class="sr" for="home-q">Search Bastropia</label>
+            <input id="home-q" name="q" type="search" placeholder="Search" />
+          </form>
+          <nav class="home-drawer-links" aria-label="More">
+            <a href="/new-here">New here</a>
+            <a href="/newsletter">Newsletter</a>
+            <a href="/submit">Add an event</a>
+          </nav>
+          <SocialIcons />
+        </div>
+      </div>
+    )}
     <div
       class:list={['header-hero', hero.heroClass]}
       data-header-hero={hero.rest.length > 0 ? 'true' : undefined}
@@ -188,26 +215,7 @@ const statusText = forecast
             </>
           )}
         </a>
-        {path === '/' && (
-          <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
-            <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
-          </button>
-        )}
       </div>
-      {path === '/' && (
-        <div id="home-drawer" class="home-drawer">
-          <form class="nav-search" action="/search" method="get" role="search">
-            <label class="sr" for="home-q">Search Bastropia</label>
-            <input id="home-q" name="q" type="search" placeholder="Search" />
-          </form>
-          <nav class="home-drawer-links" aria-label="More">
-            <a href="/new-here">New here</a>
-            <a href="/newsletter">Newsletter</a>
-            <a href="/submit">Add an event</a>
-          </nav>
-          <SocialIcons />
-        </div>
-      )}
     </div>
 
     <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County">
