@@ -2014,6 +2014,7 @@ body:has(.home-stack) .site-footer { border-top: 0; }
 .follow-actions a {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: 2.6rem;
   padding: 0 0.8rem;
   border-radius: 999px;
@@ -2022,6 +2023,7 @@ body:has(.home-stack) .site-footer { border-top: 0; }
   font-weight: 650;
   text-decoration: none;
 }
+.follow-actions a svg { width: 1.05rem; height: 1.05rem; flex: none; display: block; }
 .follow-actions a:last-child { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 .home-feature-row .heb-rotator,
 .home-feature-row .heb-empty {
