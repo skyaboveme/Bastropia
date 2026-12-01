@@ -1,6 +1,7 @@
 ---
 import CategoryIcon from './CategoryIcon.astro';
 import type { Offer } from '../data/eatsSpecials';
+import type { EatsMap } from '../lib/eatsMaps';
 
 interface Props {
   name: string;
@@ -17,11 +18,15 @@ interface Props {
   hay: string;
   matched: boolean;
   image?: { src: string; alt: string; kind: 'photo' | 'logo'; credit?: string } | null;
+  maps?: EatsMap | null;
   today: Offer[];
   tomorrow: Offer[];
 }
 
-const { name, href, external, category, town, place, phone, phoneHref, website, icon, mark, hay, matched, image = null, today, tomorrow } = Astro.props;
+const { name, href, external, category, town, place, phone, phoneHref, website, icon, mark, hay, matched, image = null, maps = null, today, tomorrow } = Astro.props;
+const rating = maps && maps.rating != null && maps.mapsUrl
+  ? `${maps.rating.toFixed(1)} (${(maps.reviewCount ?? 0).toLocaleString('en-US')})`
+  : '';
 const flag = today.length ? 'Today' : tomorrow.length ? 'Tomorrow' : '';
 ---
 
@@ -43,6 +48,24 @@ const flag = today.length ? 'Today' : tomorrow.length ? 'Tomorrow' : '';
     </h3>
     {place && place !== town && <p class="eat-where">{place}</p>}
     {image?.credit && <p class="eat-credit">{image.credit}</p>}
+    {rating && (
+      <p class="eat-rating">
+        <a href={maps!.mapsUrl} target="_blank" rel="noopener noreferrer">★ {rating}</a>
+      </p>
+    )}
+    {maps?.hours?.length ? (
+      <div class="eat-hours" data-hours={JSON.stringify(maps.hours)}>
+        <p data-today-hours hidden></p>
+        <details>
+          <summary>Weekly hours</summary>
+          <ul>
+            {maps.hours.map((day) => (
+              <li><span>{day.day}</span> {day.hours}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    ) : null}
     {today.length > 0 && (
       <div class="eat-offer">
         <p class="kicker">Today</p>
@@ -184,6 +207,14 @@ const flag = today.length ? 'Today' : tomorrow.length ? 'Tomorrow' : '';
   .eat-body h3 a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
   .eat-where, .eat-credit { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
   .eat-credit { font-size: 0.75rem; line-height: 1.35; }
+  .eat-rating { margin: 0; font-size: 0.92rem; font-weight: 650; }
+  .eat-rating a { color: inherit; text-decoration: none; }
+  .eat-rating a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
+  .eat-hours { margin: 0; color: var(--ink-soft); font-size: 0.86rem; }
+  .eat-hours p { margin: 0; }
+  .eat-hours summary { cursor: pointer; color: var(--pine); font-weight: 650; }
+  .eat-hours ul { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
+  .eat-hours li span { display: inline-block; min-width: 6.2rem; color: var(--ink); font-weight: 650; }
   .eat-offer {
     margin-top: 0.35rem;
     padding: 0.5rem 0.7rem 0.6rem;

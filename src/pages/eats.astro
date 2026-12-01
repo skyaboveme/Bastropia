@@ -5,11 +5,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import EatCard from '../components/EatCard.astro';
-import { type DirectoryEntry } from '../data/directory';
+import { directoryNameKey, type DirectoryEntry } from '../data/directory';
+import liveGap from '../data/eatsLiveGap.json' with { type: 'json' };
 import { categoryIcon } from '../data/categoryIcons';
 import { directoryTowns } from '../data/taxonomy';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { eatListingImage, isEatPlace } from '../lib/eatsList';
+import { eatsMapFor } from '../lib/eatsMaps';
 import { addDays, chicagoParts, labelFromKey } from '../lib/time';
 import { eatDayGroups, eatPlaces as places, offerOnDay as onDay, offerText, type EatPlace as Place, type Offer } from '../data/eatsSpecials';
 import { eatDealList } from '../lib/schema';
@@ -84,6 +86,27 @@ for (const place of places) {
   directoryFood.push(specialEntry(place));
 }
 
+// Production D1 listings that are not in the chamber snapshot. Skip a name the feed already has.
+const present = new Set(directoryFood.map((entry) => directoryNameKey(entry.name)));
+for (const card of liveGap) {
+  if (present.has(directoryNameKey(card.name))) continue;
+  present.add(directoryNameKey(card.name));
+  const digits = (card.phone || '').replace(/\D/g, '');
+  directoryFood.push({
+    id: `live:${card.href.replace(/^\//, '')}`,
+    name: card.name,
+    category: card.category,
+    place: card.place,
+    town: card.town,
+    phone: card.phone || undefined,
+    phoneHref: digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 ? `tel:+${digits}` : undefined,
+    website: card.website,
+    href: card.href,
+    summary: '',
+    source: 'listed',
+  });
+}
+
 const todayKey = chicagoParts(new Date()).key;
 const tomorrowKey = addDays(todayKey, 1);
 const town = Astro.url.searchParams.get('town');
@@ -97,11 +120,23 @@ const dayBoards = [
 const rows = directoryFood
   .map((entry) => {
     const special = places.find((place) => samePlace(place.name, entry.name));
+    const townName = townLabel(entry);
+    const maps = eatsMapFor(entry.name, townName, entry.href);
+    const existing = eatListingImage(entry);
+    const image = existing || (maps?.photo
+      ? {
+          src: `/images/eats/maps/${maps.photo}`,
+          alt: `${entry.name}. Photo: Google Maps`,
+          kind: 'photo' as const,
+          credit: 'Photo: Google Maps',
+        }
+      : null);
     return {
       entry,
-      image: eatListingImage(entry),
+      image,
+      maps,
       icon: categoryIcon(entry.category),
-      town: townLabel(entry),
+      town: townName,
       today: special?.offers.filter((offer) => onDay(offer, todayKey)) ?? [],
       tomorrow: special?.offers.filter((offer) => onDay(offer, tomorrowKey)) ?? [],
     };
@@ -224,6 +259,7 @@ function eatHref(nextTown: string | null) {
             hay={eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow])}
             matched={!q || eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow]).includes(q)}
             image={row.image}
+            maps={row.maps}
             today={row.today}
             tomorrow={row.tomorrow}
           />
@@ -249,12 +285,14 @@ function eatHref(nextTown: string | null) {
             hay={eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow])}
             matched={!q || eatHay(row.entry.name, row.entry.category, row.town, row.entry.place, [...row.today, ...row.tomorrow]).includes(q)}
             image={row.image}
+            maps={row.maps}
             today={row.today}
             tomorrow={row.tomorrow}
           />
         ))}
       </ul>
     </section>
+    <p class="meta">Ratings and hours from Google Maps, updated Dec 1, 2026.</p>
     <section class="eat-add" id="add-special">
       <h2>Add your restaurant’s specials</h2>
       <p>Name, town, the offer, and how to reach you. A person at Bastropia reviews it before it appears on this page.</p>
@@ -374,6 +412,22 @@ function eatHref(nextTown: string | null) {
             apply();
           });
         }
+        var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var todayName = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'long' }).format(new Date());
+        if (weekdays.indexOf(todayName) === -1) todayName = '';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-hours]'), function (node) {
+          var week;
+          try { week = JSON.parse(node.getAttribute('data-hours') || '[]'); } catch (error) { return; }
+          var row = null;
+          for (var i = 0; i < week.length; i += 1) {
+            if (week[i].day === todayName) row = week[i];
+          }
+          var out = node.querySelector('[data-today-hours]');
+          if (!row || !out || !row.hours) return;
+          var text = String(row.hours).replace(/\s+/g, ' ').trim();
+          out.textContent = /closed/i.test(text) ? 'Closed today' : 'Open today ' + text.replace(/ to /gi, '–');
+          out.hidden = false;
+        });
         document.addEventListener('error', function (event) {
           var img = event.target;
           if (!img || !img.closest) return;
