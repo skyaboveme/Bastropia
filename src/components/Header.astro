@@ -237,28 +237,14 @@ const statusText = forecast
     </div>
     <div class="brand-band">
       <div class="brand-row">
-        <a class:list={['brand', path === '/' && 'home-logo-link']} href="/" aria-label={path === '/' ? 'Bastropia' : undefined}>
-          {path === '/' ? (
-            <>
-              <span class="brand-mark">
-                <picture>
-                  <source srcset="/brand/logo-on-light.webp" type="image/webp" />
-                  <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
-                </picture>
-              </span>
-              <span class="brand-name">Bastropia</span>
-            </>
-          ) : (
-            <>
-              <span class="brand-mark">
-                <picture>
-                  <source srcset="/brand/logo-masthead.webp" type="image/webp" />
-                  <img src="/brand/logo-masthead.png" alt="" width="440" height="470" decoding="async" />
-                </picture>
-              </span>
-              <span class="brand-name">Bastropia</span>
-            </>
-          )}
+        <a class="brand home-logo-link" href="/" aria-label="Bastropia">
+          <span class="brand-mark">
+            <picture>
+              <source srcset="/brand/logo-on-light.webp" type="image/webp" />
+              <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
+            </picture>
+          </span>
+          <span class="brand-name">Bastropia</span>
         </a>
       </div>
     </div>
@@ -428,23 +414,21 @@ const statusText = forecast
       })
       .catch(() => {});
   </script>
-  {path === '/' && (
-    <script is:inline>
-      (function () {
-        var root = document.querySelector('[data-header-hero]');
-        if (!root) return;
-        var slides = root.querySelectorAll('img');
-        if (slides.length < 2) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var index = 0;
-        setInterval(function () {
-          slides[index].classList.remove('is-on');
-          index = (index + 1) % slides.length;
-          slides[index].classList.add('is-on');
-        }, 11000);
-      })();
-    </script>
-  )}
+  <script is:inline>
+    (function () {
+      var root = document.querySelector('[data-header-hero]');
+      if (!root) return;
+      var slides = root.querySelectorAll('img');
+      if (slides.length < 2) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var index = 0;
+      setInterval(function () {
+        slides[index].classList.remove('is-on');
+        index = (index + 1) % slides.length;
+        slides[index].classList.add('is-on');
+      }, 11000);
+    })();
+  </script>
   <div class="sections-bar">
     <div class="sections-inner">
       {path !== '/' && (
@@ -526,7 +510,7 @@ const statusText = forecast
   if (local && localButton) {
     const menu = local.querySelector<HTMLElement>('.nav-local-menu');
     const placeLocalMenu = () => {
-      if (!menu || !document.querySelector('.site-head.is-home')) return;
+      if (!menu || !document.querySelector('.site-head')) return;
       if (!local.classList.contains('is-open')) {
         menu.style.position = '';
         menu.style.top = '';
@@ -541,14 +525,14 @@ const statusText = forecast
       menu.style.zIndex = '70';
     };
     const setOpen = (on: boolean) => {
-      if (on && menu && document.querySelector('.site-head.is-home')) {
+      if (on && menu && document.querySelector('.site-head')) {
         menu.style.position = 'fixed';
       }
       local.classList.toggle('is-open', on);
       localButton.setAttribute('aria-expanded', String(on));
       placeLocalMenu();
     };
-    document.querySelector('.site-head.is-home .nav')?.addEventListener('scroll', () => {
+    document.querySelector('.site-head .nav')?.addEventListener('scroll', () => {
       if (local.classList.contains('is-open')) setOpen(false);
     }, { passive: true });
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
