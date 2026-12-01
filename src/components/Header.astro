@@ -126,8 +126,7 @@ const statusText = forecast
     <strong>Go Vote.</strong> {voteBanner}
   </a>
 )}
-<header class:list={['site-head', path === '/' && 'is-home']}>
-  <div class="topbar">
+<div class="topbar">
     <div class="topbar-row">
       <div class="topbar-left">
         <a class="topbar-logo" href="/" aria-label="Bastropia">
@@ -162,8 +161,8 @@ const statusText = forecast
         <a href="/submit">Add an event</a>
       </nav>
     </div>
-  </div>
-
+</div>
+<header class:list={['site-head', path === '/' && 'is-home']}>
   <div class="header-stage">
     <div
       class:list={['header-hero', hero.heroClass]}
@@ -416,7 +415,6 @@ const statusText = forecast
     </div>
   </div>
 </header>
-<SlimBar newsCurrent={current('/news')} eventsCurrent={current('/events')} newsletterCurrent={current('/newsletter')} />
   </>
 )}
 <script>
@@ -543,23 +541,4 @@ const statusText = forecast
       homeMenu.setAttribute('aria-expanded', 'false');
     }
   });
-</script>
-<script is:inline>
-  (function () {
-    var bar = document.querySelector('[data-slim-bar]');
-    var head = document.querySelector('.site-head');
-    if (!bar || !head || !('IntersectionObserver' in window)) return;
-    var observer = new IntersectionObserver(function (entries) {
-      var on = !entries[0].isIntersecting;
-      bar.classList.toggle('is-on', on);
-      if (on) {
-        bar.removeAttribute('inert');
-        bar.removeAttribute('aria-hidden');
-      } else {
-        bar.setAttribute('inert', '');
-        bar.setAttribute('aria-hidden', 'true');
-      }
-    });
-    observer.observe(head);
-  })();
 </script>

@@ -18,8 +18,8 @@ try {
 }
 ---
 
-{slides.length > 0 && (
-  <section class="heb-rotator" data-heb-rotator aria-roledescription="carousel" aria-label="H-E-B weekly specials">
+{slides.length > 0 ? (
+  <section class="feature-card heb-rotator" data-heb-rotator aria-roledescription="carousel" aria-label="H-E-B weekly specials">
     <a class="heb-rotator-card" href="/heb-specials">
       <span class="heb-rotator-stack">
         {slides.map((item, index) => (
@@ -104,5 +104,11 @@ try {
         start();
       })();
     </script>
+  </section>
+) : (
+  <section class="feature-card heb-empty">
+    <h2>H-E-B Weekly Specials</h2>
+    <p>This week's deals are not loaded right now.</p>
+    <a href="/heb-specials">See the specials <span aria-hidden="true">&gt;</span></a>
   </section>
 )}
