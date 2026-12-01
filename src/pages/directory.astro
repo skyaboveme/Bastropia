@@ -112,6 +112,10 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
     data-page={String(page)}
     data-count={String(rows.length)}
   >
+    <header class="dir-intro">
+      <h1>Find a local business</h1>
+      <p>{rows.length} businesses across Bastrop County</p>
+    </header>
     <div class="dir-layout">
       <aside class="dir-side" aria-label="Filters">
         <h2>Town</h2>
@@ -181,11 +185,6 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
           </div>
           <div id="directory-recent" class="dir-recent" hidden></div>
         </div>
-
-        <header class="dir-intro">
-          <h1>Find a local business</h1>
-          <p>{rows.length} businesses across Bastrop County</p>
-        </header>
 
         <section class="dir-browse" aria-label="Browse">
           <div class="dir-towns" role="radiogroup" aria-label="Town">

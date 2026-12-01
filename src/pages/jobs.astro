@@ -214,8 +214,9 @@ const count = (value: number) => value.toLocaleString('en-US');
   .jobs-stat {
     text-align: left;
     background: white;
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--ink);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
     padding: 0.55rem 0.65rem 0.65rem;
     cursor: pointer;
     min-height: 4.5rem;
@@ -265,7 +266,9 @@ const count = (value: number) => value.toLocaleString('en-US');
     gap: 0.45rem;
     align-items: center;
     background: white;
-    border: 1.5px solid var(--ink);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
     padding: 0.3rem 0.3rem 0.3rem 0.8rem;
     margin: 0.95rem 0 0.75rem;
   }
@@ -356,7 +359,9 @@ const count = (value: number) => value.toLocaleString('en-US');
     display: grid;
     gap: 0.85rem;
     background: white;
-    border: 1px solid var(--line);
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
     padding: 0.95rem 1rem 1rem;
   }
   .job-card h2 { font-size: clamp(1.2rem, 2vw, 1.45rem); }
