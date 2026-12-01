@@ -2,7 +2,8 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { loadDirectoryEntries } from '../../lib/directoryFeed.ts';
-import { entryToIndexRow, indexPayload } from '../../lib/directoryView.ts';
+import { indexPayload } from '../../lib/directoryView.ts';
+import { entryToIndexRow } from '../../lib/directoryIndex.ts';
 
 export const GET: APIRoute = async ({ request }) => {
   const rows = indexPayload((await loadDirectoryEntries()).map(entryToIndexRow));

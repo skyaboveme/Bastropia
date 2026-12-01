@@ -4,6 +4,7 @@ import { authors } from '../data/authors';
 import { businesses } from '../data/businesses';
 import { siteUrl } from '../data/site';
 import { listLiveBusinesses } from '../lib/businessDb';
+import { additionMapForSlug, directoryAdditionEntries, isClosedDirectorySlug } from '../lib/directoryFollow';
 import { listEvents } from '../lib/eventSource';
 
 export const prerender = false;
@@ -108,7 +109,12 @@ export const GET: APIRoute = async () => {
     ...hubs,
     ...businesses.map((business) => ({ path: `/${business.slug}`, priority: '0.6' })),
     ...authors.map((author) => ({ path: `/authors/${author.slug}`, priority: '0.4' })),
-    ...listed.map((business) => ({ path: `/${business.slug}`, priority: '0.6' })),
+    ...listed.filter((business) => !isClosedDirectorySlug(business.slug)).map((business) => ({ path: `/${business.slug}`, priority: '0.6' })),
+    ...directoryAdditionEntries().map((entry) => ({
+      path: entry.href,
+      priority: '0.6',
+      image: additionMapForSlug(entry.href.replace(/^\//, ''))?.photo || undefined,
+    })),
     ...(source === 'bcc'
       ? []
       : events.map((event) => ({

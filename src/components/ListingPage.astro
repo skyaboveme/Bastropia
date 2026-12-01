@@ -8,6 +8,7 @@ import { directoryInquireHref } from '../lib/directoryAds';
 import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
 import { directoryLabelInfo } from '../lib/directoryGroups';
 import { DIRECTORY_MAPS_NOTE, directoryMapFor, mapsRatingLabel, mapsSchemaExtras } from '../lib/directoryMaps';
+import { googlePhoneForSlug } from '../lib/directoryFollow';
 import MapsHours from './MapsHours.astro';
 
 interface Props {
@@ -18,8 +19,9 @@ interface Props {
 
 const { business, specials = [], events = [] } = Astro.props;
 const maps = directoryMapFor({ name: business.name, town: business.city, href: `/${business.slug}` });
-const phone = business.phone.trim() || maps?.phone || '';
-const phoneFromMaps = !business.phone.trim() && Boolean(phone);
+const phoneOverride = googlePhoneForSlug(business.slug);
+const phone = phoneOverride || business.phone.trim() || maps?.phone || '';
+const phoneFromMaps = Boolean(phoneOverride) || (!business.phone.trim() && Boolean(phone));
 const website = business.website.trim() || (maps?.website || '');
 const websiteFromMaps = !business.website.trim() && Boolean(website);
 const address = business.address.trim() || (maps?.address || '');

@@ -21,15 +21,20 @@ import { activeUpgrades, resolveTier } from '../lib/intake';
 import { feedTowns } from '../lib/storyFeeds';
 import EventCredit from '../components/EventCredit.astro';
 import ListingPage from '../components/ListingPage.astro';
+import AddedListing from '../components/AddedListing.astro';
 import { bumpStat, getBusiness, listBizEvents, listingIsPublic, listSpecials } from '../lib/businessDb';
+import { additionBySlug, isClosedDirectorySlug } from '../lib/directoryFollow';
 
-const town = townBySlug(Astro.params.town ?? '');
-const listing = town ? null : await getBusiness(Astro.params.town ?? '');
+const slug = Astro.params.town ?? '';
+const town = townBySlug(slug);
+if (!town && isClosedDirectorySlug(slug)) return Astro.redirect('/directory', 301);
+const added = town ? null : additionBySlug(slug);
+const listing = town || added ? null : await getBusiness(slug);
 const liveListing = listing && listingIsPublic(listing) ? listing : null;
 if (liveListing) await bumpStat(liveListing.id, 'views');
 const listingSpecials = liveListing ? await listSpecials(liveListing.id) : [];
 const listingEvents = liveListing ? await listBizEvents(liveListing.id) : [];
-if (!town && !liveListing) Astro.response.status = 404;
+if (!town && !liveListing && !added) Astro.response.status = 404;
 
 const now = new Date();
 const today = eventKey(now);
@@ -83,6 +88,8 @@ const townFeed =
 
 {liveListing ? (
   <ListingPage business={liveListing} specials={listingSpecials} events={listingEvents} />
+) : added ? (
+  <AddedListing slug={added.slug} />
 ) : !town ? (
   <BaseLayout title="Page not found" description="That page is not on the Bastropia desk." noindex>
     <PageHead kicker="404" title="Nothing is filed there" lede="The town pages are Bastrop, Elgin, Smithville, Cedar Creek, McDade, and Paige." />

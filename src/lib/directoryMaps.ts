@@ -1,5 +1,6 @@
 import maps from '../data/directoryMaps.json' with { type: 'json' };
 import { directoryNameKey } from '../data/directory.ts';
+import { additionMapForSlug, googlePhoneForSlug } from './directoryFollow.ts';
 
 export type DirectoryMapHours = { day: string; hours: string };
 
@@ -43,6 +44,8 @@ function telHref(phone: string) {
 /** High and medium matches only. The JSON already drops low, none, and possible hits. */
 export function directoryMapFor(input: { name: string; town?: string | null; href?: string }): DirectoryMap | null {
   const slug = hrefSlug(input.href);
+  const added = additionMapForSlug(slug);
+  if (added) return added;
   if (slug) {
     const bySlug = rows.filter((row) => row.slug.toLowerCase() === slug);
     if (bySlug.length === 1) return bySlug[0];
@@ -99,11 +102,12 @@ export function fillDirectoryFields(entry: {
   const website = (entry.website || '').trim();
   const hours = (entry.hours || '').trim();
   const logo = (entry.logo || '').trim();
-  const filledPhone = phone || (rec?.phone || '').trim();
+  const override = googlePhoneForSlug(hrefSlug(entry.href) || rec?.slug);
+  const filledPhone = override || phone || (rec?.phone || '').trim();
   const showHours = !hours && !!rec?.hours?.length;
   return {
     phone: filledPhone,
-    phoneHref: phone ? entry.phoneHref || telHref(phone) : telHref(filledPhone),
+    phoneHref: override || !phone ? telHref(filledPhone) : entry.phoneHref || telHref(phone),
     place: place || (rec?.address || '').trim(),
     website: website ? '' : (rec?.website || '').trim(),
     logo: logo || rec?.photo || '',
