@@ -44,32 +44,37 @@ const voteBanner =
 const hero = headerHero(path, { night: headerNight(now), scene: forecast?.scene });
 const moon = moonReading(now);
 const beforeLocal = [
-  { href: '/', label: 'Front page' },
-  { href: '/weather', label: 'Weather' },
-  { href: '/scores', label: 'Scores' },
-  { href: '/news', label: 'News' },
-  { href: '/guides', label: 'Guides' },
-  { href: '/events', label: 'Events' },
-  { href: '/this-weekend', label: 'WeekEnd' },
-  { href: '/videos', label: 'Videos' },
-  { href: '/jobs', label: 'Jobs' },
+  { href: '/', label: 'Front page', text: 'Today’s story, weather, and what is on', icon: 'M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z' },
+  { href: '/weather', label: 'Weather', text: 'Bastrop County forecast and alerts', icon: 'M12 4.5V3m0 18v-1.5M4.5 12H3m18 0h-1.5M6.4 6.4 5.3 5.3m13.4 13.4-1.1-1.1m0-11.3 1.1-1.1M6.4 17.6 5.3 18.7M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z' },
+  { href: '/scores', label: 'Scores', text: 'Friday night scores for county schools', icon: 'M5 6h14v4a7 7 0 0 1-14 0V6Zm0 0c0 2-1.2 3-2.5 3M19 6c0 2 1.2 3 2.5 3M8 20h8m-4-3v3' },
+  { href: '/news', label: 'News', text: 'Short briefings from the county desk', icon: 'M5 5.5h11a3 3 0 0 1 3 3V19H8a3 3 0 0 0-3 3V5.5Zm0 0A2.5 2.5 0 0 0 7.5 8H16M8.5 12h7M8.5 15.5h5' },
+  { href: '/guides', label: 'Guides', text: 'Practical answers for living here', icon: 'M6 5.5h5.2A2.8 2.8 0 0 1 14 8.3V19a2.2 2.2 0 0 0-2.2-2.2H6V5.5Zm12 0h-5.2A2.8 2.8 0 0 0 10 8.3V19a2.2 2.2 0 0 1 2.2-2.2H18V5.5Z' },
+  { href: '/events', label: 'Events', text: 'The calendar of what is happening', icon: 'M6 5.5h12A1.5 1.5 0 0 1 19.5 7v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7A1.5 1.5 0 0 1 6 5.5ZM4.5 9.5h15M8 4v3m8-3v3' },
+  { href: '/this-weekend', label: 'WeekEnd', text: 'Friday through Sunday in the county', icon: 'M7 4.5v3m10-3v3M5.5 8h13A1.5 1.5 0 0 1 20 9.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V9.5A1.5 1.5 0 0 1 5.5 8Zm2.2 5.2 1.6 1.6 3.2-3.4' },
+  { href: '/videos', label: 'Videos', text: 'Newest videos from local channels', icon: 'M5 7.5h9.5A1.5 1.5 0 0 1 16 9v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V9A1.5 1.5 0 0 1 5 7.5Zm11 2.2 4-2.2v9l-4-2.2v-4.6Z' },
+  { href: '/jobs', label: 'Jobs', text: 'Hiring now in Bastrop County', icon: 'M8.5 8V6.8A1.8 1.8 0 0 1 10.3 5h3.4A1.8 1.8 0 0 1 15.5 6.8V8M4.5 8h15v9.5A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5V8Zm0 4.5h15' },
 ];
 const localLinks = [
-  { href: '/government', label: 'Gov' },
-  { href: '/cattle', label: 'Cattle' },
-  { href: '/churches', label: 'Churches' },
-  { href: '/gas', label: 'Gas' },
-  { href: '/traffic', label: 'Traffic' },
-  { href: '/jobs', label: 'Jobs' },
-  { href: '/heb-specials', label: 'H-E-B' },
+  { href: '/government', label: 'Gov', text: 'Offices, numbers, and public notices', icon: 'M4 20h16M6 20V10m4 10V10m4 10V10m4 10V10M4 10l8-5.5L20 10' },
+  { href: '/cattle', label: 'Cattle', text: 'Beef counts and prices, here and beyond', icon: 'M5 14c0-3 2-6 5-6h4c3 0 5 3 5 6v2H5v-2Zm2.5-6 1.2-2.2M16.5 8l-1.2-2.2M9 14.5h.1M15 14.5h.1M9 17.5c1 .7 5 .7 6 0' },
+  { href: '/churches', label: 'Churches', text: 'Worship times, grouped by town', icon: 'M12 4v16M8 8h8M7 20h10M9.5 20v-4.2A2.5 2.5 0 0 1 12 13.3a2.5 2.5 0 0 1 2.5 2.5V20' },
+  { href: '/gas', label: 'Gas', text: 'Regular prices at county stations', icon: 'M7 4.5h6.5A1.5 1.5 0 0 1 15 6v12.5H6.5V6A1.5 1.5 0 0 1 8 4.5H7Zm8 4.5h1.8a1.2 1.2 0 0 1 1.2 1.2V15a1.5 1.5 0 1 0 3 0v-3.2L18.8 9' },
+  { href: '/traffic', label: 'Traffic', text: 'DriveTexas map and highway crashes', icon: 'M4 16.5h16M6.5 16.5l1.2-4.2A2 2 0 0 1 9.6 11h4.8a2 2 0 0 1 1.9 1.3l1.2 4.2M7.5 16.5v1.2M16.5 16.5v1.2M8 14h.1M16 14h.1' },
+  { href: '/jobs', label: 'Jobs', text: 'Hiring now in Bastrop County', icon: 'M8.5 8V6.8A1.8 1.8 0 0 1 10.3 5h3.4A1.8 1.8 0 0 1 15.5 6.8V8M4.5 8h15v9.5A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5V8Zm0 4.5h15' },
+  { href: '/heb-specials', label: 'H-E-B', text: 'This week’s ad at the Bastrop store', icon: 'M6 8h12l-1 11H7L6 8Zm3 0V6.8A3 3 0 0 1 12 3.8 3 3 0 0 1 15 6.8V8' },
 ];
 const afterLocal = [
-  { href: '/groups', label: 'Social' },
-  { href: '/directory', label: 'Directory' },
-  { href: '/eats', label: 'Eats' },
-  { href: '/advertise', label: 'Advertise' },
+  { href: '/groups', label: 'Social', text: 'Public posts from county pages', icon: 'M8 11.5a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM16.2 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM3.8 18.2c.4-2.2 2.1-3.4 4.2-3.4s3.8 1.2 4.2 3.4M13 14.9c1.6-.2 3.1.4 3.8 2.3' },
+  { href: '/directory', label: 'Directory', text: 'Businesses by town and trade', icon: 'M5 6.5h14M5 12h14M5 17.5h9' },
+  { href: '/eats', label: 'Eats', text: 'Restaurants and daily specials', icon: 'M8 4.5v7a2 2 0 0 0 4 0v-7M10 4.5V20M16 4.5c1.4 1.6 2 3.2 2 5.2 0 1.6-.7 2.8-2 3.5V20' },
+  { href: '/advertise', label: 'Advertise', text: 'Reach Bastrop County readers', icon: 'M5 10.5v3l9 4.2V6.3L5 10.5Zm9 1.2a2.4 2.4 0 0 1 0 2.6M6.5 14.2 7.4 18h2.2' },
 ];
-const voteLink = { href: '/go-vote', label: 'Go Vote' };
+const moreLinks = [
+  { href: '/new-here', label: 'New here' },
+  { href: '/newsletter', label: 'Newsletter' },
+  { href: '/submit', label: 'Add an event' },
+];
+const voteLink = { href: '/go-vote', label: 'Go Vote', text: 'Polling places, hours, and the ballot' };
 
 function current(href: string) {
   if (href === '/') return path === '/';
@@ -150,33 +155,54 @@ const statusText = forecast
       </div>
     </div>
     <div id="home-drawer" class="home-drawer">
-      <nav class="drawer-sections" aria-label="Sections">
-        {voteLive && (
-          <a class="nav-vote" href={voteLink.href} data-expires={voteLiveUntil} aria-current={current(voteLink.href) ? 'page' : undefined}>{voteLink.label}</a>
-        )}
-        {beforeLocal.map((link) => (
-          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
-        ))}
-        <details class="drawer-local">
-          <summary>Local</summary>
-          {localLinks.map((link) => (
+      <div class="home-drawer-inner">
+        <form class="nav-search" action="/search" method="get" role="search">
+          <label class="sr" for="home-q">Search Bastropia</label>
+          <input id="home-q" name="q" type="search" placeholder="Search Bastropia" />
+        </form>
+        <p class="topbar-drawer-date">{today}</p>
+        <nav class="drawer-sections" aria-label="Sections">
+          {voteLive && (
+            <a class="drawer-card drawer-card-vote" href={voteLink.href} data-expires={voteLiveUntil} aria-current={current(voteLink.href) ? 'page' : undefined}>
+              <span class="drawer-card-title">{voteLink.label}</span>
+              <span class="drawer-card-text">{voteLink.text}</span>
+            </a>
+          )}
+          <div class="drawer-grid">
+            {beforeLocal.map((link) => (
+              <a class="drawer-card" href={link.href} aria-current={current(link.href) ? 'page' : undefined}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
+                <span class="drawer-card-title">{link.label}</span>
+                <span class="drawer-card-text">{link.text}</span>
+              </a>
+            ))}
+          </div>
+          <h2 class="drawer-local-heading">Local</h2>
+          <div class="drawer-grid drawer-grid-local">
+            {localLinks.map((link) => (
+              <a class="drawer-card" href={link.href} aria-current={current(link.href) ? 'page' : undefined}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
+                <span class="drawer-card-title">{link.label}</span>
+                <span class="drawer-card-text">{link.text}</span>
+              </a>
+            ))}
+          </div>
+          <div class="drawer-grid">
+            {afterLocal.map((link) => (
+              <a class="drawer-card" href={link.href} aria-current={current(link.href) ? 'page' : undefined}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
+                <span class="drawer-card-title">{link.label}</span>
+                <span class="drawer-card-text">{link.text}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+        <nav class="home-drawer-links" aria-label="More">
+          {moreLinks.map((link) => (
             <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
           ))}
-        </details>
-        {afterLocal.map((link) => (
-          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
-        ))}
-      </nav>
-      <p class="topbar-drawer-date">{today}</p>
-      <form class="nav-search" action="/search" method="get" role="search">
-        <label class="sr" for="home-q">Search Bastropia</label>
-        <input id="home-q" name="q" type="search" placeholder="Search" />
-      </form>
-      <nav class="home-drawer-links" aria-label="More">
-        <a href="/new-here">New here</a>
-        <a href="/newsletter">Newsletter</a>
-        <a href="/submit">Add an event</a>
-      </nav>
+        </nav>
+      </div>
     </div>
 </div>
 <header class:list={['site-head', path === '/' && 'is-home']}>
