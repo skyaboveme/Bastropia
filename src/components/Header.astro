@@ -150,6 +150,23 @@ const statusText = forecast
       </div>
     </div>
     <div id="home-drawer" class="home-drawer">
+      <nav class="drawer-sections" aria-label="Sections">
+        {voteLive && (
+          <a class="nav-vote" href={voteLink.href} data-expires={voteLiveUntil} aria-current={current(voteLink.href) ? 'page' : undefined}>{voteLink.label}</a>
+        )}
+        {beforeLocal.map((link) => (
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+        <details class="drawer-local">
+          <summary>Local</summary>
+          {localLinks.map((link) => (
+            <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+          ))}
+        </details>
+        {afterLocal.map((link) => (
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+      </nav>
       <p class="topbar-drawer-date">{today}</p>
       <form class="nav-search" action="/search" method="get" role="search">
         <label class="sr" for="home-q">Search Bastropia</label>
@@ -464,6 +481,12 @@ const statusText = forecast
       const target = button.classList.contains('home-menu') ? drawer : nav;
       const open = target?.classList.toggle('is-open');
       button.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+  });
+  drawer?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      drawer.classList.remove('is-open');
+      homeMenu?.setAttribute('aria-expanded', 'false');
     });
   });
 
