@@ -2622,13 +2622,27 @@ body:has(.home-stack) .site-footer { border-top: 0; }
 .site-head .now-moon-name { display: none; }
 .site-head .brand-band,
 .site-head .sections-bar { width: 100%; }
-.site-head.is-home .now-board {
+.site-head .now-board {
   order: 3;
   align-self: center;
   width: min(var(--wrap), calc(100% - 1.25rem));
   margin: 0.15rem 0 0.7rem;
 }
-.site-head:not(.is-home) .now-board { display: none; }
+body { --metrics: 11rem; }
+.site-head.is-home ~ main { --metrics: 0rem; }
+@media (max-width: 760px) {
+  body { --metrics: 5rem; }
+  .site-head:not(.is-home) .now-grid {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0.1rem;
+  }
+  .site-head:not(.is-home) .now-grid::-webkit-scrollbar { display: none; }
+  .site-head:not(.is-home) .now-grid > li { flex: 0 0 9.5rem; scroll-snap-align: start; }
+}
 .site-head:not(.is-home) .brand-band { min-height: var(--home-photo); justify-content: flex-start; }
 .site-head:not(.is-home) .brand-row {
   min-height: 6.4rem;
@@ -2675,7 +2689,7 @@ main > .wrap > .page-head,
 .dir > .dir-intro {
   position: relative;
   z-index: 3;
-  margin-top: -12.2rem;
+  margin-top: calc(-12.2rem - var(--metrics, 0rem));
   min-height: 0;
   margin-bottom: 0.35rem;
   text-align: center;
@@ -2684,7 +2698,7 @@ main > .wrap > .page-head,
 main > .crumbs + .page-head,
 main > .crumbs + article > .page-head,
 main > .crumbs + .wrap > .page-head {
-  margin-top: -13.8rem;
+  margin-top: calc(-13.8rem - var(--metrics, 0rem));
 }
 .site-head:not(.is-home) { --home-photo: 18.5rem; }
 .site-head:not(.is-home) .sections-bar { position: relative; z-index: 6; background: #fff; }
@@ -2717,7 +2731,7 @@ main > .crumbs + .wrap > .page-head {
 .dir-intro p {
   width: min(40rem, 100%);
   margin-inline: auto;
-  margin-top: 8.8rem;
+  margin-top: calc(8.8rem + var(--metrics, 0rem));
   padding: 0.75rem 1rem;
   background: #fff;
   border-radius: 16px;
@@ -2728,7 +2742,7 @@ main > .crumbs + .wrap > .page-head {
   color: var(--ink);
   text-shadow: none;
 }
-.story-top .story-byline { margin-top: 6.6rem; }
+.story-top .story-byline { margin-top: calc(6.6rem + var(--metrics, 0rem)); }
 .story .story-top h1 { font-size: clamp(1.55rem, 3vw, 2.35rem); }
 @media (max-width: 760px) {
   .story .story-top h1,
@@ -2737,15 +2751,15 @@ main > .crumbs + .wrap > .page-head {
   main > .page-head,
   main > article > .page-head,
   main > .wrap > .page-head,
-  .dir > .dir-intro { margin-top: -14.4rem; }
+  .dir > .dir-intro { margin-top: calc(-14.4rem - var(--metrics, 0rem)); }
   main > .crumbs + .page-head,
   main > .crumbs + article > .page-head,
-  main > .crumbs + .wrap > .page-head { margin-top: -15.8rem; }
+  main > .crumbs + .wrap > .page-head { margin-top: calc(-15.8rem - var(--metrics, 0rem)); }
   .page-head .lede,
-  .dir-intro p { margin-top: 11.6rem; }
+  .dir-intro p { margin-top: calc(11.6rem + var(--metrics, 0rem)); }
   main > .crumbs + .page-head .lede,
-  main > .crumbs + .wrap > .page-head .lede { margin-top: 13.4rem; }
-  .story-top .story-byline { margin-top: 10.8rem; }
+  main > .crumbs + .wrap > .page-head .lede { margin-top: calc(13.4rem + var(--metrics, 0rem)); }
+  .story-top .story-byline { margin-top: calc(10.8rem + var(--metrics, 0rem)); }
 }
 .story-top .story-byline a { color: var(--river-deep); }
 .story-top .lede { margin-top: 0.75rem; }
