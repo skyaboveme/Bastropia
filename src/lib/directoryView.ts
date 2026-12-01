@@ -1,13 +1,10 @@
-import type { DirectoryEntry } from '../data/directory.ts';
 import advertiserFile from '../data/advertiserKeywords.json' with { type: 'json' };
 import { categoryIcon } from '../data/categoryIcons.ts';
 import { directoryAdLimits, directoryAdSlots, type DirectoryAdSlot } from '../data/directoryAds.ts';
-import { directoryToday, directoryTrackId, listingIsFeatured, pickDirectorySlot, pinDirectoryFeatured, rotateFair, type DirectoryAdContext } from './directoryAds.ts';
-import { outboundLabel } from './maps.ts';
+import { directoryToday, directoryTrackId, pickDirectorySlot, pinDirectoryFeatured, rotateFair, type DirectoryAdContext } from './directoryAds.ts';
 import { directoryLabelInfo, categoryMatchesGroup, groupShort, subgroupsForGroup, directoryGridGroups, directoryMoreGroups } from './directoryGroups.ts';
 import { directoryOpenPill } from './directoryHours.ts';
-import { fillDirectoryFields, mapsRatingLabel } from './directoryMaps.ts';
-import { directoryTownCenter, nearestPlace } from './directoryPlaces.ts';
+import { nearestPlace } from './directoryPlaces.ts';
 import {
   compareDirectoryAz,
   directoryMatcher,
@@ -144,65 +141,14 @@ const advertiserById = new Map(
   ]),
 );
 
-function rankOf(entry: { tier?: string; source?: string; r?: number }) {
-  if (typeof entry.r === 'number') return entry.r;
-  if (entry.tier === 'featured' || entry.tier === 'charter') return 0;
-  if (entry.tier === 'spotlight') return 1;
-  if (entry.source === 'partner') return 2;
-  return 3;
+export function directoryAdvertiser(id: string) {
+  return advertiserById.get(id);
 }
 
-function clipLine(value: string, max = 90) {
-  const text = value.replace(/\s+/g, ' ').trim();
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max - 1);
-  const word = cut.replace(/\s+\S*$/, '');
-  return `${word || cut}…`;
-}
-
-export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday()): DirectoryIndexRow {
-  const fill = fillDirectoryFields(entry);
-  const siteIsFacebook = outboundLabel(entry.website) === 'Facebook';
-  const existingSite = (entry.website || '').trim();
-  const website = existingSite ? (siteIsFacebook ? '' : existingSite) : fill.website;
-  const facebook = entry.facebook || (siteIsFacebook ? existingSite : '');
-  const charter = entry.tier === 'charter';
-  const featured = listingIsFeatured(entry, today);
-  const partner = entry.source === 'partner';
-  const advertiser = advertiserById.get(entry.id);
-  const exact = typeof entry.lat === 'number' && typeof entry.lng === 'number' ? { lat: entry.lat, lng: entry.lng } : null;
-  const center = exact || directoryTownCenter(entry.town || '');
-  return {
-    id: entry.id,
-    n: entry.name,
-    c: entry.category,
-    t: entry.town || '',
-    p: fill.place,
-    h: entry.href,
-    ph: fill.phone,
-    pt: fill.phoneHref,
-    w: website,
-    fb: facebook,
-    maps: entry.mapsUrl || '',
-    hr: entry.hours || '',
-    r: featured ? 0 : rankOf(entry),
-    b: charter ? 'Charter Member' : featured ? 'Featured' : entry.tier === 'spotlight' ? 'Spotlight' : '',
-    k: partner ? 1 : 0,
-    su: partner && entry.summary ? clipLine(entry.summary) : '',
-    lg: fill.logo,
-    rt: fill.rating ?? undefined,
-    rv: fill.reviewCount ?? undefined,
-    ru: fill.ratingUrl,
-    wh: fill.hoursWeek ? JSON.stringify(fill.hoursWeek) : '',
-    pc: fill.photoCredit,
-    sv: advertiser?.sv.length ? advertiser.sv : undefined,
-    kw: advertiser?.kw.length ? advertiser.kw : undefined,
-    cc: advertiser?.cc.length ? advertiser.cc : undefined,
-    ds: advertiser?.ds || undefined,
-    de: advertiser?.de || undefined,
-    lat: center?.lat,
-    lng: center?.lng,
-  };
+function mapsRatingText(rating?: number, reviewCount?: number) {
+  if (rating == null) return '';
+  const count = reviewCount == null ? '' : ` (${reviewCount.toLocaleString('en-US')})`;
+  return `★ ${rating}${count}`;
 }
 
 function addressLine(row: DirectoryIndexRow) {
@@ -292,7 +238,7 @@ export function toDirectoryCard(row: DirectoryIndexRow, now = new Date(), queryT
     phone: row.ph || '',
     actions,
     menu,
-    ratingLabel: mapsRatingLabel(row.rt, row.rv),
+    ratingLabel: mapsRatingText(row.rt, row.rv),
     ratingUrl: row.ru || '',
     hoursWeek: row.wh || '',
     photoCredit: row.pc || '',

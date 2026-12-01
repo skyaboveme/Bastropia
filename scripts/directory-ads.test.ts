@@ -15,7 +15,8 @@ import {
   resolveDirectorySpotlight,
   rotateFair,
 } from '../src/lib/directoryAds.ts';
-import { directoryAdContext, directoryAdvertiserPins, entryToIndexRow, filterDirectoryRows, toDirectoryCard } from '../src/lib/directoryView.ts';
+import { directoryAdContext, directoryAdvertiserPins, filterDirectoryRows, toDirectoryCard } from '../src/lib/directoryView.ts';
+import { entryToIndexRow } from '../src/lib/directoryIndex.ts';
 
 const slots: DirectoryAdSlot[] = [
   {

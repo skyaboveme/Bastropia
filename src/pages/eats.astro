@@ -10,6 +10,7 @@ import liveGap from '../data/eatsLiveGap.json' with { type: 'json' };
 import { categoryIcon } from '../data/categoryIcons';
 import { directoryTowns } from '../data/taxonomy';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
+import { isClosedDirectoryEntry } from '../lib/directoryFollow';
 import { eatListingImage, isEatPlace } from '../lib/eatsList';
 import { eatsMapFor } from '../lib/eatsMaps';
 import { addDays, chicagoParts, labelFromKey } from '../lib/time';
@@ -74,6 +75,7 @@ function specialEntry(place: Place): DirectoryEntry {
 
 const seen = new Set<string>();
 const directoryFood = (await loadDirectoryEntries()).filter((entry) => {
+  if (isClosedDirectoryEntry(entry)) return false;
   if (!isEatPlace(entry) || !inCounty(entry)) return false;
   const key = norm(entry.name);
   if (seen.has(key)) return false;
@@ -89,6 +91,7 @@ for (const place of places) {
 // Production D1 listings that are not in the chamber snapshot. Skip a name the feed already has.
 const present = new Set(directoryFood.map((entry) => directoryNameKey(entry.name)));
 for (const card of liveGap) {
+  if (isClosedDirectoryEntry(card)) continue;
   if (present.has(directoryNameKey(card.name))) continue;
   present.add(directoryNameKey(card.name));
   const digits = (card.phone || '').replace(/\D/g, '');
@@ -141,6 +144,7 @@ const rows = directoryFood
       tomorrow: special?.offers.filter((offer) => onDay(offer, tomorrowKey)) ?? [],
     };
   })
+  .filter((row) => !isClosedDirectoryEntry(row.entry))
   .filter((row) => !town || row.town === town)
   .sort((a, b) => {
     const rank = (row: { today: Offer[] }) => (row.today.length ? 0 : 1);

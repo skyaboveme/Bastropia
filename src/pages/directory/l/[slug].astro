@@ -2,8 +2,13 @@
 export const prerender = false;
 
 import { getBusiness, listingIsPublic } from '../../../lib/businessDb';
+import { additionBySlug, isClosedDirectorySlug } from '../../../lib/directoryFollow';
 
-const business = await getBusiness(Astro.params.slug ?? '');
+const slug = Astro.params.slug ?? '';
+if (isClosedDirectorySlug(slug)) return Astro.redirect('/directory', 301);
+const added = additionBySlug(slug);
+if (added) return Astro.redirect(`/${added.slug}`, 301);
+const business = await getBusiness(slug);
 if (!business || !listingIsPublic(business)) return Astro.redirect('/directory');
 return Astro.redirect(`/${business.slug}`, 301);
 ---
