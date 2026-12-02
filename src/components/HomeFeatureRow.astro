@@ -2,6 +2,8 @@
 import HebDealRotator from './HebDealRotator.astro';
 import ScrollRow from './ScrollRow.astro';
 import { facebookGroup, instagramProfile, spotifyShow, youtubeChannel } from '../data/site';
+import { money } from '../lib/format';
+import { loadHomes } from '../lib/homesLoad';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import type { SchoolScore } from '../lib/fridayScores';
 import { offsiteAttrs } from '../lib/links';
@@ -18,6 +20,7 @@ const { events, scores } = Astro.props;
 const weekend = events.slice(0, 3);
 const finals = scores.filter((score) => score.last).slice(0, 3);
 const source = eventsSourceMode();
+const homes = loadHomes();
 const justOpened = loadJustOpened();
 const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
@@ -70,6 +73,15 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
         <p class="feature-empty">Nothing is listed for this weekend yet. <a href="/this-weekend">See Friday to Sunday <span aria-hidden="true">&gt;</span></a></p>
       )}
     </section>
+    <a class="feature-card homes-card" href="/homes">
+      <div class="feature-card-head">
+        <h2>Homes this week</h2>
+        <span>Homes <span aria-hidden="true">&gt;</span></span>
+      </div>
+      <p class="homes-card-price">{homes.medianListPriceResidential == null ? '—' : money(homes.medianListPriceResidential)}</p>
+      <p>Median list price</p>
+      <p class="meta">{homes.newListings} new listings</p>
+    </a>
     <section class="feature-card">
       <div class="feature-card-head">
         <h2>Just opened</h2>
