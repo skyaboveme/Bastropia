@@ -1,0 +1,185 @@
+---
+import { vapidPublicKey } from '../data/push';
+---
+
+<aside class="push-card" id="push-card" data-vapid={vapidPublicKey} hidden>
+  <button class="push-dismiss" type="button" data-push-dismiss aria-label="Dismiss">×</button>
+  <p class="kicker">Alerts</p>
+  <h2 id="push-card-title">Get Bastropia alerts</h2>
+  <p data-push-copy>A note when a new story or Bastropia Daily goes up.</p>
+  <p class="push-ios" data-push-ios hidden>On iPhone and iPad, alerts work after you add Bastropia to your Home Screen. In Safari, tap Share, then Add to Home Screen, and open that icon.</p>
+  <button class="button" type="button" data-push-allow>Allow</button>
+  <p class="push-status" data-push-status hidden></p>
+</aside>
+
+<script is:inline>
+  (function () {
+    var card = document.getElementById('push-card');
+    if (!card) return;
+    var storageKey = 'bastropia-push';
+    var viewsKey = 'bastropia-push-views';
+    var quietMs = 30 * 24 * 60 * 60 * 1000;
+    var allow = card.querySelector('[data-push-allow]');
+    var hint = card.querySelector('[data-push-ios]');
+    var status = card.querySelector('[data-push-status]');
+    var vapid = card.getAttribute('data-vapid') || '';
+
+    function read() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || 'null');
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function remember(next) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ status: next, at: Date.now() }));
+      } catch (error) {
+        /* private browsing */
+      }
+    }
+
+    function isIos() {
+      var ua = navigator.userAgent || '';
+      if (/iphone|ipad|ipod/i.test(ua)) return true;
+      return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    }
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    }
+
+    function pushSupported() {
+      return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+    }
+
+    var iosHint = isIos() && !isStandalone();
+    var supported = pushSupported();
+    if (!supported && !iosHint) return;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+
+    document.querySelectorAll('[data-push-open]').forEach(function (button) {
+      button.hidden = false;
+    });
+
+    function setStatus(text) {
+      if (!status) return;
+      status.hidden = !text;
+      status.textContent = text || '';
+    }
+
+    function show(force) {
+      var choice = read();
+      if (!force) {
+        if (choice && choice.status === 'subscribed') return;
+        if (choice && choice.status === 'denied') return;
+        if (choice && choice.status === 'dismissed' && choice.at && Date.now() - choice.at < quietMs) return;
+        if (document.querySelector('dialog[open]')) {
+          window.setTimeout(function () { show(false); }, 4000);
+          return;
+        }
+      }
+      if (iosHint) {
+        if (allow) allow.hidden = true;
+        if (hint) hint.hidden = false;
+      } else if (choice && choice.status === 'denied') {
+        if (allow) allow.hidden = true;
+        setStatus('Alerts are blocked in this browser. Allow them in the site settings.');
+      } else if (Notification.permission === 'denied') {
+        if (allow) allow.hidden = true;
+        setStatus('Alerts are blocked in this browser. Allow them in the site settings.');
+      }
+      card.hidden = false;
+    }
+
+    function hide() {
+      card.hidden = true;
+    }
+
+    card.querySelectorAll('[data-push-dismiss]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        remember('dismissed');
+        hide();
+      });
+    });
+
+    document.querySelectorAll('[data-push-open]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        show(true);
+      });
+    });
+
+    function urlBase64ToUint8Array(value) {
+      var padding = '='.repeat((4 - (value.length % 4)) % 4);
+      var base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+      var raw = atob(base64);
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    if (allow) {
+      allow.addEventListener('click', function () {
+        if (!supported || !vapid) return;
+        allow.disabled = true;
+        Notification.requestPermission().then(function (permission) {
+          if (permission !== 'granted') {
+            remember(permission === 'denied' ? 'denied' : 'dismissed');
+            allow.hidden = true;
+            setStatus(permission === 'denied' ? 'Alerts are blocked in this browser. Allow them in the site settings.' : 'Alerts stay off until you allow them.');
+            allow.disabled = false;
+            return;
+          }
+          return navigator.serviceWorker.register('/sw.js').then(function () {
+            return navigator.serviceWorker.ready;
+          }).then(function (registration) {
+            return registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapid),
+            });
+          }).then(function (subscription) {
+            return fetch('/api/push/subscribe', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify(subscription),
+            });
+          }).then(function (response) {
+            if (!response.ok) throw new Error('subscribe');
+            remember('subscribed');
+            setStatus('Alerts are on.');
+            if (allow) allow.hidden = true;
+            window.setTimeout(hide, 1600);
+          }).catch(function () {
+            allow.disabled = false;
+            setStatus('Alerts could not be turned on. Try again in a moment.');
+          });
+        }).catch(function () {
+          allow.disabled = false;
+        });
+      });
+    }
+
+    var views = 1;
+    try {
+      views = Number(localStorage.getItem(viewsKey) || '0') + 1;
+      localStorage.setItem(viewsKey, String(views));
+    } catch (error) {
+      views = 1;
+    }
+    if (views >= 2) window.setTimeout(function () { show(false); }, 1200);
+
+    var scrolled = false;
+    window.addEventListener('scroll', function () {
+      if (scrolled || card.hidden === false) return;
+      var depth = window.scrollY || document.documentElement.scrollTop || 0;
+      var height = document.documentElement.scrollHeight || 1;
+      if (depth < 480 && depth / height < 0.25) return;
+      scrolled = true;
+      show(false);
+    }, { passive: true });
+  })();
+</script>

@@ -1,3 +1,4 @@
+import { publishStoredPush } from './pushNotify';
 import { sessionKv, type SessionKv } from './sessionKv';
 import {
   fetchNewestFullEdition,
@@ -53,6 +54,18 @@ export async function refreshDailyVideo(): Promise<DailyVideoRecord | null> {
         await kv.put(STORAGE_KEY, JSON.stringify(record));
       } catch (error) {
         console.error('daily video store failed', error);
+      }
+    }
+    if (previous && previous.videoId !== record.videoId) {
+      try {
+        await publishStoredPush({
+          id: `daily:${record.videoId}`,
+          title: 'Bastropia Daily',
+          body: record.title,
+          url: '/',
+        });
+      } catch (error) {
+        console.error('daily video push failed', error);
       }
     }
     return record;

@@ -1235,6 +1235,50 @@ pre.markdown { white-space: pre-wrap; background: var(--pine-deep); color: #f4ef
 .site-footer p { margin-top: 0.3rem; }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--river-deep); text-decoration: underline; }
+.push-footer[hidden] { display: none !important; }
+.push-footer {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.push-footer:hover { color: var(--river-deep); text-decoration: underline; }
+.slim-footer .push-footer { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding: 0 0.35rem; }
+.push-card {
+  position: fixed;
+  z-index: 35;
+  left: 0.8rem;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(16, 24, 20, 0.12);
+  padding: 0.95rem 1rem 1.05rem;
+}
+.push-card[hidden] { display: none !important; }
+.push-dismiss {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.push-card h2 { font-size: 1.45rem; margin: 0.15rem 2rem 0 0; }
+.push-card p { margin: 0.4rem 0 0; color: var(--ink-soft); }
+.push-card .button { margin-top: 0.85rem; min-height: 48px; }
+.push-ios { margin-top: 0.45rem; }
+.push-status { font-weight: 650; color: var(--ink); }
 .site-footer .legal { color: var(--ink-soft); margin-top: 0.6rem; }
 .fine { grid-column: 1 / -1; color: var(--ink-soft); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .event-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.9rem; margin: 0.9rem 0 0.2rem; color: var(--ink-soft); }
