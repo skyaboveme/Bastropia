@@ -270,9 +270,12 @@ const robots = noindex
             })
             .then(function (result) {
               if (!result.ok || !result.data.ok) {
-                fail(result.data && result.data.error === 'email'
+                var kind = result.data && result.data.error;
+                fail(kind === 'email'
                   ? 'Check the address and try again.'
-                  : 'That didn’t send. Check the address and try again.');
+                  : kind === 'config'
+                    ? 'Signup is unavailable right now. Try again in a little while.'
+                    : 'That didn’t send. Try again in a moment.');
                 return;
               }
               try {
