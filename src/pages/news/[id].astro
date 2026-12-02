@@ -32,6 +32,8 @@ const related = relatedStories(
     place: item.data.place,
     pubDate: item.data.pubDate,
     tags: item.data.tags,
+    image: item.data.image,
+    imageAlt: item.data.imageAlt,
   })),
 );
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
