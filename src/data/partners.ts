@@ -12,8 +12,8 @@
  *    a town, or another partner.
  * 4. Optional specials go in `src/data/listingSpecials.ts` under the vanity slug.
  *
- * `draft: true` keeps a page off the directory, the sitemap, and search.
- * /anitas is the demo template. It is not a real listing.
+ * `draft: true` is a template only. It is not a page in production.
+ * The demo is Example Cafe at /example-partner, and only `astro dev` renders it.
  */
 
 import { businesses, type Business, type BusinessImage } from './businesses.ts';
@@ -142,50 +142,44 @@ export const publishedPartners: PartnerPageData[] = partnerRoutes.map((route) =>
  */
 export const demoPartner: PartnerPageData = {
   draft: true,
-  vanity: 'anitas',
+  vanity: 'example-partner',
   legacySlug: '',
-  name: 'Demo Partner Template',
-  category: 'Restaurant',
+  name: 'Example Cafe',
+  category: 'Cafe',
   town: 'Bastrop',
-  summary: 'Template only. This page is not a published business.',
+  summary: 'Fictional template. Example Cafe is not a real business and this page is not published.',
   about: 'Replace this paragraph with the story from the business’s own site. Do not invent a history.',
   phone: '(512) 555-0100',
   tel: 'tel:+15125550100',
   email: 'hello@example.com',
   website: 'https://example.com',
-  address: '100 Main Street, Bastrop, TX 78602',
+  address: '100 Example Street, Bastrop, TX 78602',
   mapsUrl: '',
   hours: 'Template hours. Replace with the hours the business publishes.',
   accent: '#9f1239',
   hero: {
-    src: '/images/eats/maps/anita-s-mexican-restaurant.webp',
-    alt: 'Demo photo for the partner page template. Not a published listing.',
-    width: 800,
-    height: 600,
+    src: '/images/header/default.webp',
+    alt: 'Example Cafe template photo. This is not a real business.',
+    width: 1024,
+    height: 576,
   },
   gallery: [
     {
-      src: '/images/eats/maps/anita-s-mexican-restaurant.webp',
-      alt: 'Demo gallery photo. Not a published listing.',
-      width: 800,
-      height: 600,
+      src: '/images/header/default.webp',
+      alt: 'Example Cafe template gallery photo. This is not a real business.',
+      width: 1024,
+      height: 576,
     },
     {
-      src: '/images/eats/maps/bassano-italian-restaurant-and-pizzeria.webp',
-      alt: 'Second demo gallery photo. Not a published listing.',
-      width: 800,
-      height: 600,
-    },
-    {
-      src: '/images/eats/maps/casa-chapala-mexican-dining.webp',
-      alt: 'Third demo gallery photo. Not a published listing.',
-      width: 800,
-      height: 600,
+      src: '/images/header/bastrop-main.webp',
+      alt: 'Second Example Cafe template photo. This is not a real business.',
+      width: 1024,
+      height: 576,
     },
   ],
   servicesTitle: 'Menu highlights',
   services: [
-    { title: 'Replace this list', items: ['A dish the business actually serves', 'Another item from their menu'] },
+    { title: 'Replace this list', items: ['An item the business actually sells', 'Another item from their menu'] },
   ],
   ownerNote: 'Optional note from the owner, only if they wrote it.',
   quotes: [{ quote: 'Replace this with a quote the business supplied. Do not invent a review.', name: 'Name they gave' }],
@@ -193,14 +187,10 @@ export const demoPartner: PartnerPageData = {
   cta: { label: 'Get a quote', href: 'https://example.com' },
   specials: [
     {
-      title: 'Demo special',
+      title: 'Example special',
       description: 'Replace with a special the business asked to post.',
       price: '$0',
       validThrough: '2026-12-31',
-      image: {
-        src: '/images/eats/maps/anita-s-mexican-restaurant.webp',
-        alt: 'Demo special photo. Not a published listing.',
-      },
     },
   ],
 };
@@ -210,7 +200,9 @@ const allPartners = [...publishedPartners, demoPartner];
 export function partnerByVanity(slug: string | undefined) {
   if (!slug) return undefined;
   const key = slug.toLowerCase();
-  return allPartners.find((partner) => partner.vanity.toLowerCase() === key);
+  const found = allPartners.find((partner) => partner.vanity.toLowerCase() === key);
+  if (!found || (found.draft && import.meta.env.PROD)) return undefined;
+  return found;
 }
 
 export function vanityForLegacy(legacySlug: string | undefined) {

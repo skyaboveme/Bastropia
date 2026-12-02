@@ -33,7 +33,7 @@ Partner pages are the paid branded pages. Published ones live at a short address
 3. Optional specials go in `src/data/listingSpecials.ts` under that vanity slug (`title`, `description`, optional `price`, `validThrough`, and `image`).
 4. `npm run build` checks the vanity against existing pages and fails if it collides.
 
-`/anitas` is a demo template with `draft: true`. It is not in the directory or the sitemap.
+`example-partner` is a fictional Example Cafe template with `draft: true`. Production builds do not serve it. `astro dev` renders it at `/example-partner`.
 
 ## Publish a listing
 
