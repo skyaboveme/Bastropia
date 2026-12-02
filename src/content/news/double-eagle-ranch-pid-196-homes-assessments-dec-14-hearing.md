@@ -1,6 +1,19 @@
 ---
 title: "Buyers of 196 new Double Eagle Ranch homes would pay a yearly assessment for roads and a bridge. A hearing is Dec. 14"
-description: "Bastrop County has scheduled a Dec. 14 public hearing on assessments for the last phase of the Double Eagle Ranch public improvement district. The Texas Dispatch estimates the charge at about $2,984 a year per home."
+description: "Bastrop County sets a Dec. 14 hearing on assessments for 196 Riverbend at Double Eagle lots: max $33,091.84 each, about $2,984 a year per home (est.)."
+seoTitle: "Double Eagle Ranch PID hearing Dec. 14: assessment per home"
+answer: "Bastrop County has scheduled a public hearing for Monday, Dec. 14, 2026, on assessments for the last phase of the Double Eagle Ranch public improvement district. Each of the 196 lots at Riverbend at Double Eagle would carry a maximum assessment of $33,091.84, which The Texas Dispatch estimates at about $2,984 a year per home on top of property taxes. The figures are preliminary."
+faqs:
+  - q: "When is the Double Eagle Ranch PID hearing?"
+    a: "Monday, Dec. 14, 2026. The county's Nov. 23 agenda called a public hearing on assessments for Improvement Area 3. At the hearing the court must hear objections and may change any parcel's assessment."
+  - q: "How much would Double Eagle Ranch buyers pay each year?"
+    a: "The Texas Dispatch estimates about $2,984 a year per home, on top of property taxes, based on an estimated $380,500 home value. The offering document says the figures are preliminary."
+  - q: "What is a public improvement district?"
+    a: "A PID lets the county borrow money for a subdivision's public improvements, such as roads. The debt is repaid through assessments on the lots that benefit."
+  - q: "Do county taxpayers back the Double Eagle Ranch bonds?"
+    a: "No. The offering document says the bonds are payable solely from the assessments, so the county's general taxpayers would not back them."
+  - q: "How can I speak at the Dec. 14 hearing?"
+    a: "Commissioners Court meets at 804 Pecan St. in Bastrop. Fill out the county's Public Participation Form and give it to the County Clerk before the item comes up."
 pubDate: 2026-11-24T06:20:00-06:00
 place: Bastrop County
 keyFacts:

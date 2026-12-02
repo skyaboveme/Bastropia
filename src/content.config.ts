@@ -35,6 +35,19 @@ const news = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** Document title when it should differ from the story name. */
+    seoTitle: z.string().min(1).optional(),
+    /** Direct answer shown as the story lede. The description stays the meta. */
+    answer: z.string().min(1).optional(),
+    faqs: z
+      .array(
+        z.object({
+          q: z.string().min(1),
+          a: z.string().min(1),
+        }),
+      )
+      .max(8)
+      .optional(),
     pubDate: z.coerce.date(),
     /** Set when the story is corrected. dateModified and the visible Updated line use this only. */
     updated: z.coerce.date().optional(),

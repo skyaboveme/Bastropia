@@ -1,6 +1,17 @@
 ---
 title: "Elgin council's Dec. 1 agenda: a $3.1 million land deal, a 30-job business park sale and more water plant work"
 description: "Elgin City Council meets Tuesday, Dec. 1, at 6:30 p.m. It will weigh buying two properties from the city's economic development corporation, a business park sale and an $817,000 water plant change order."
+faqs:
+  - q: "What was on Elgin City Council's Dec. 1 agenda?"
+    a: "Buying two EDC properties for $3,110,000, a business park sale to Ember STIC LLC, an $817,000 water plant change order, and a $14,000 park fee waiver request."
+  - q: "How much would Elgin pay the EDC for two properties?"
+    a: "The council was asked to buy 412 Depot Street and a North Avenue A tract for $3,110,000 in cash, with closing set for Oct. 31, 2027."
+  - q: "How many jobs would the Elgin Business Park III sale bring?"
+    a: "About 30 full-time jobs, according to the packet. Ember STIC LLC would buy about 5.88 acres for $1,024,531.20 for a pipe spool fabrication shop, warehouse and design office."
+  - q: "What is the Elgin water treatment plant change order?"
+    a: "Change order No. 1 adds $817,000 in work and 96 days to the schedule, bringing the contract total to $6,292,107, per the packet."
+  - q: "How do I speak at an Elgin City Council meeting?"
+    a: "Fill out a public comment form and give it to the City Secretary before the meeting starts. Comments are in person and limited to three minutes. Emailed comments go to council members but are not read aloud."
 pubDate: 2026-11-24T06:10:00-06:00
 place: Elgin
 keyFacts:

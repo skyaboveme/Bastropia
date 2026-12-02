@@ -17,6 +17,12 @@ export type EventQuery = {
 const classTitle =
   /yoga|tai chi|fitness|zumba|kickball|stretch|slow flow|fit and strong|core body|mind.?body|restorative|pilates|meditation|strength and condition|workout/;
 
+/** Sunday worship stays on the churches page, not in the weekend grid. */
+export function isWorshipListing(event: ListedEvent) {
+  const title = event.data.title.toLowerCase();
+  return /\b(worship service|sunday worship|church service|morning worship|holy mass|sunday mass)\b/.test(title);
+}
+
 /** Recurring indoor rec-center classes that bury one-off events if left in the main list. */
 export function isClassListing(event: ListedEvent) {
   const venue = event.data.venue.toLowerCase();

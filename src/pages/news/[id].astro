@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
@@ -11,7 +12,7 @@ import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
 import { imageSize } from '../../lib/imageSize';
 import { relatedStories } from '../../lib/relatedStories';
-import { articleImage, newsNode } from '../../lib/schema';
+import { articleImage, faqPage, newsNode } from '../../lib/schema';
 import { storyBlurb } from '../../lib/storySummary';
 import { formatLong } from '../../lib/time';
 
@@ -39,20 +40,21 @@ const related = relatedStories(
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
 const photo = story.data.image ? imageSize(story.data.image) : undefined;
 const share = articleImage(story.data.image, photo);
+const lede = (story.data.answer || story.data.description || '').trim();
+const faqs = story.data.faqs ?? [];
 const blurb = storyBlurb({
   summary: story.data.summary,
-  description: story.data.description,
+  description: story.data.answer ? undefined : story.data.description,
   body: story.body,
   keyFacts: story.data.keyFacts,
 });
 const writer = storyAuthor(story.id, story.data.author);
 const editor = authorBySlug(editorSlug);
-const lede = story.data.description?.trim() ?? '';
 const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede);
 ---
 
 <BaseLayout
-  title={story.data.title}
+  title={story.data.seoTitle || story.data.title}
   description={story.data.description}
   image={share.path}
   imageAlt={story.data.image ? story.data.imageAlt : 'Bastropia'}
@@ -61,7 +63,7 @@ const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede)
   modified={story.data.updated}
   authorPath={`/authors/${writer.slug}`}
   section={story.data.place}
-  extra={[newsNode(story, photo)]}
+  extra={[newsNode(story, photo), ...(faqs.length ? [faqPage(`/news/${story.id}`, faqs)] : [])]}
 >
   <article class="wrap story">
     <h1 class="story-name">{story.data.title}</h1>
@@ -102,6 +104,7 @@ const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede)
         )}
       </p>
     </footer>
+    <FaqList faqs={faqs} />
     <MoreFromBastrop stories={related} events={upcoming} />
     <NewsletterSignup />
   </article>

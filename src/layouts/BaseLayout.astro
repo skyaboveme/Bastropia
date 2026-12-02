@@ -129,7 +129,7 @@ const schemaType = pageType === 'NewsArticle' || pageType === 'Article' ? 'WebPa
 const nodes = [
   organization(),
   website(),
-  webPage({ path, name: title, description, type: schemaType, image: sharePath }),
+  webPage({ path, name: title, description, type: schemaType, image: sharePath, dateModified: modified?.toISOString() }),
   ...(crumbs.length ? [breadcrumb(crumbs)] : []),
   ...extra,
 ];

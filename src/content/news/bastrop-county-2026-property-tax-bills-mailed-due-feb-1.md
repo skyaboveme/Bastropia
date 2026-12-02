@@ -1,6 +1,19 @@
 ---
 title: "Bastrop County's 2026 property tax bills are in the mail. Here's when they're due and how to pay"
-description: "The county tax office began mailing about 75,660 property tax bills this week. Payments are due by Feb. 1, 2027, and a new website lets owners pay several accounts at once."
+description: "Bastrop County mailed about 75,660 tax bills the week of Nov. 23. Pay by Feb. 1, 2027 with no penalty. A new site pays several accounts at once."
+seoTitle: "Bastrop County property tax bills 2026: due Feb. 1, how to pay"
+answer: "Bastrop County's 2026 property tax bills can be paid without penalty or interest until Feb. 1, 2027. The tax office began mailing about 75,660 tax records the week of Nov. 23. Owners can pay online at bastrop.propertytaxpayments.net, where several accounts can go in one checkout, or in person at any of the county's four tax offices."
+faqs:
+  - q: "When are Bastrop County property taxes due for 2026?"
+    a: "Feb. 1, 2027. Taxes paid by then carry no penalties or interest. The tax office began mailing about 75,660 tax records the week of Nov. 23."
+  - q: "How do I pay my Bastrop County property taxes online?"
+    a: "Use the tax office's new site, bastrop.propertytaxpayments.net. Owners can pay several accounts in one checkout, save accounts with a login, and print receipts."
+  - q: "Can I pay my Bastrop County property taxes in person?"
+    a: "Yes, at any of the county's four tax offices."
+  - q: "Why did Bastrop County tax bills come later this year?"
+    a: "Tax Assessor-Collector Ellen Owens said her office waited for Bastrop ISD's Nov. 3 tax rate election, because the result decided the district's rate. Voters turned down Proposition A."
+  - q: "Who do I call if my tax bill looks wrong?"
+    a: "The tax office: taxoffice@co.bastrop.tx.us or 512-581-7161. Call before the deadline rather than after."
 pubDate: 2026-11-24T06:00:00-06:00
 lead: true
 place: Bastrop County

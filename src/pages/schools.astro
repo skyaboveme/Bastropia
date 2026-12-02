@@ -2,22 +2,25 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
 import { getSchoolDays } from '../lib/interruptions';
+import { schoolCopy } from '../lib/pageAnswers';
+import { faqPage } from '../lib/schema';
 
-const days = await getSchoolDays();
+const now = new Date();
+const days = await getSchoolDays(now);
+const copy = schoolCopy(days, now);
 ---
 
-<BaseLayout
-  title="School status"
-  description="Whether Bastrop ISD, Elgin ISD, Smithville ISD, and McDade ISD have posted a closing or a delay today."
->
+<BaseLayout title={copy.title} description={copy.description} modified={now} extra={[faqPage('/schools', copy.faqs)]}>
   <PageHead
     kicker="Today"
-    title="School status"
-    lede="Closed, delayed, or a normal day. Each line is what that district’s homepage is posting right now."
+    title={copy.title}
+    lede="Each line is what that district’s homepage is posting. A failed check is not a normal day."
   />
   <div class="wrap">
+    <p class="story-lede">{copy.answer}</p>
     <div class="score-grid">
       {days.map((day) => (
         <article class="score-card">
@@ -31,8 +34,10 @@ const days = await getSchoolDays();
         </article>
       ))}
     </div>
+    <FaqList faqs={copy.faqs} />
     <p class="disclaimer">
       A normal day means the homepage has no closing or delay dated today. A holiday later in the week stays on the district calendar.
+      If a homepage does not load and there is no earlier reading, this page does not call that a normal day.
       Call the campus if a child is already on the way.
     </p>
   </div>

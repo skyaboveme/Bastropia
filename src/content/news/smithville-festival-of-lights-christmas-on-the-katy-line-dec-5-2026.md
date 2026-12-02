@@ -1,6 +1,19 @@
 ---
 title: "Smithville's 35th Festival of Lights brings trolley rides, a chili cook-off and a lighted parade Dec. 5"
-description: "Smithville's Festival of Lights, themed Christmas on the Katy Line, fills the MKT Depot and Railroad Park area on Saturday, Dec. 5, with activities from 10 a.m. to 4 p.m. and a lighted Christmas parade at 6:30 p.m. on Main Street."
+description: "Smithville's 35th Festival of Lights is Saturday, Dec. 5: activities 10 a.m.-4 p.m. at the MKT Depot, lighted parade 6:30 p.m. on Main Street."
+seoTitle: "Smithville Festival of Lights Dec. 5: schedule, parade time"
+answer: "Smithville's 35th annual Festival of Lights, themed Christmas on the Katy Line, is Saturday, Dec. 5, 2026. Activities run 10 a.m. to 4 p.m. around the MKT Depot and Railroad Park, 102 NE First St., and a lighted Christmas parade starts at 6:30 p.m. on Main Street, from First to Seventh streets. Community Impact describes the day as free."
+faqs:
+  - q: "What time is the Smithville Festival of Lights?"
+    a: "Activities run 10 a.m. to 4 p.m. at the MKT Depot and Railroad Park, 102 NE First St. The lighted Christmas parade starts at 6:30 p.m. on Main Street."
+  - q: "Where is the Smithville lighted Christmas parade?"
+    a: "On Main Street, from First to Seventh streets, starting at 6:30 p.m. Saturday, Dec. 5."
+  - q: "Is the Smithville Festival of Lights free?"
+    a: "Community Impact describes the day as free and family-friendly, and says chili cook-off tastings are free."
+  - q: "What is there to do at the Smithville Festival of Lights?"
+    a: "Ann Powell Express trolley rides, Santa on the depot porch, a chili cook-off, a Christmas car showcase, outdoor and indoor holiday shopping, and a railroad-themed kids' zone."
+  - q: "Is anything else happening in the county that night?"
+    a: "Elgin holds its own lighted parade that evening, listed for 6 p.m. downtown. Smithville updates are posted at katylinechristmas.com."
 pubDate: 2026-12-01T05:50:00-06:00
 place: Smithville
 author: larry-duke
