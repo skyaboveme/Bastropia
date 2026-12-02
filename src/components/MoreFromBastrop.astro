@@ -40,7 +40,7 @@ const { stories, events } = Astro.props;
                   />
                 )}
                 <div class="more-story-copy">
-                  <p class="kicker"><PlaceName name={item.place} /> · {formatMedium(item.pubDate)}</p>
+                  <p class="kicker"><PlaceName name={item.place} plain /> · {formatMedium(item.pubDate)}</p>
                   <h4>{item.title}</h4>
                   {item.description && <p class="dek">{item.description}</p>}
                 </div>

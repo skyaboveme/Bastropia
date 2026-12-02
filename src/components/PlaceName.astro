@@ -3,10 +3,12 @@ import { townByName } from '../data/towns';
 
 interface Props {
   name: string;
+  /** Text only. Use this inside a card that is already one link. */
+  plain?: boolean;
 }
 
-const { name } = Astro.props;
+const { name, plain = false } = Astro.props;
 const town = townByName(name);
 ---
 
-{town ? <a href={`/${town.slug}`}>{name}</a> : name}
+{town && !plain ? <a href={`/${town.slug}`}>{name}</a> : name}
