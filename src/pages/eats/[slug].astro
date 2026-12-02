@@ -1,0 +1,96 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import DirectoryDetail from '../../components/DirectoryDetail.astro';
+import { directoryBusiness } from '../../lib/schema';
+import { mapsSchemaExtras, DIRECTORY_MAPS_NOTE } from '../../lib/directoryMaps';
+import { eatsMapBySlug } from '../../lib/eatsMaps';
+import { isClosedDirectorySlug } from '../../lib/directoryFollow';
+import { directoryInquireHref } from '../../lib/directoryAds';
+import { directoryLabelInfo } from '../../lib/directoryGroups';
+import { specialsForSlug } from '../../data/listingSpecials';
+import { eatsViewBySlug } from '../../lib/listingView';
+
+const slug = Astro.params.slug ?? '';
+if (isClosedDirectorySlug(slug)) return Astro.redirect('/eats', 301);
+const view = await eatsViewBySlug(slug);
+if (!view) Astro.response.status = 404;
+const posted = view ? specialsForSlug(view.slug) : null;
+const info = view ? directoryLabelInfo(view.category) : null;
+const map = eatsMapBySlug(slug);
+const schema = view
+  ? directoryBusiness(
+      {
+        slug: view.slug,
+        name: view.name,
+        category: view.category,
+        details: `${view.name} in ${view.town || 'Bastrop County'}.`,
+        phone: view.phone,
+        website: view.website,
+        address: view.address,
+        city: view.town,
+        areas: view.town,
+        hours: view.hoursText,
+        daily_special: '',
+      },
+      mapsSchemaExtras(
+        map
+          ? {
+              slug: map.slug,
+              name: map.name,
+              town: map.town,
+              mapsUrl: map.mapsUrl,
+              rating: map.rating,
+              reviewCount: map.reviewCount,
+              hours: map.hours,
+              phone: view.phone || null,
+              address: view.address || null,
+              website: view.website || null,
+              photo: view.photo || null,
+            }
+          : null,
+        Boolean(view.hoursText),
+      ),
+    )
+  : null;
+---
+
+{view && info && schema ? (
+  <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} stickyBar canonicalPath={`/eats/${view.slug}`} trail={[{ name: 'Eats', path: '/eats' }, { name: view.name, path: `/eats/${view.slug}` }]}>
+    <DirectoryDetail
+      headerLabel="Eats"
+      name={view.name}
+      category={view.category}
+      town={view.town}
+      backHref="/eats"
+      backLabel="Eats"
+      phone={view.phone}
+      tel={view.tel}
+      website={view.website}
+      address={view.address}
+      photo={view.photo}
+      photoCredit={view.photoCredit}
+      ratingLabel={view.ratingLabel}
+      ratingUrl={view.ratingUrl}
+      hoursText={view.hoursText}
+      hoursWeek={view.hoursWeek}
+      mapsNote={view.ratingLabel || view.hoursWeek || view.photo ? DIRECTORY_MAPS_NOTE : ''}
+      featured={posted?.featured}
+      specials={posted?.specials}
+      featuredHref={directoryInquireHref('featured', view.name)}
+    >
+      <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', view.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', view.name)}>a partner page</a> is quoted on request.</p>
+    </DirectoryDetail>
+  </BaseLayout>
+) : (
+  <BaseLayout title="Page not found" description="That restaurant is not on the Eats page." noindex>
+    <PageHead kicker="Eats" title="That place is not on the desk" lede="Browse the restaurants, cafes, and bars." />
+  </BaseLayout>
+)}
+
+<style>
+  .listing-upsell { margin-top: 1rem; }
+  .listing-upsell a { color: var(--river-deep); font-weight: 700; }
+</style>

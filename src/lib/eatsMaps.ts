@@ -29,6 +29,12 @@ function hrefSlug(href: string | undefined) {
   return slug.toLowerCase();
 }
 
+export function eatsMapBySlug(slug: string | undefined): EatsMap | null {
+  if (!slug) return null;
+  const key = slug.toLowerCase();
+  return rows.find((row) => row.slug.toLowerCase() === key) ?? null;
+}
+
 /** Maps record for a directory card. Name and town first, then the listing slug. */
 export function eatsMapFor(name: string, town: string | null, href?: string): EatsMap | null {
   const want = new Set(nameKeys(name));

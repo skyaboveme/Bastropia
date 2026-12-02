@@ -32,6 +32,8 @@ interface Props {
   stickyBar?: boolean;
   /** Last breadcrumb label when it should differ from the page title. */
   crumb?: string;
+  /** Breadcrumb trail after the site name. Replaces the path-based crumbs. */
+  trail?: { name: string; path: string }[];
 }
 
 const {
@@ -52,6 +54,7 @@ const {
   compactHeader = false,
   stickyBar = false,
   crumb = '',
+  trail = [],
 } = Astro.props;
 const fullTitle = title === siteName ? `${siteName} — Everything happening in Bastrop County` : `${title} · ${siteName}`;
 const requestPath = Astro.url.pathname.length > 1 && Astro.url.pathname.endsWith('/') ? Astro.url.pathname.slice(0, -1) : Astro.url.pathname;
@@ -113,9 +116,10 @@ const sections: Record<string, string> = {
   'bastrop-county-facts': 'Bastrop County facts',
 };
 const parts = requestPath.split('/').filter(Boolean);
-const crumbs: { name: string; path: string }[] = [];
-if (sections[parts[0]]) crumbs.push({ name: sections[parts[0]], path: `/${parts[0]}` });
-if (parts.length > 1) crumbs.push({ name: crumb || title, path: requestPath });
+const autoCrumbs: { name: string; path: string }[] = [];
+if (sections[parts[0]]) autoCrumbs.push({ name: sections[parts[0]], path: `/${parts[0]}` });
+if (parts.length > 1) autoCrumbs.push({ name: crumb || title, path: requestPath });
+const crumbs = trail.length ? trail : autoCrumbs;
 const schemaType = pageType === 'NewsArticle' || pageType === 'Article' ? 'WebPage' : pageType;
 const nodes = [
   organization(),

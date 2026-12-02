@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import MapsHours from './MapsHours.astro';
 import { directoryBusiness } from '../lib/schema';
-import { mapsSearchUrl, outboundLabel } from '../lib/maps';
 import { DIRECTORY_MAPS_NOTE, mapsRatingLabel, mapsSchemaExtras } from '../lib/directoryMaps';
 import { additionBySlug, additionMapForSlug } from '../lib/directoryFollow';
 import { directoryLabelInfo } from '../lib/directoryGroups';
+import { directoryInquireHref } from '../lib/directoryAds';
+import { specialsForSlug } from '../data/listingSpecials';
+import DirectoryDetail from './DirectoryDetail.astro';
 
 interface Props {
   slug: string;
@@ -19,11 +20,10 @@ const digits = phone.replace(/\D/g, '');
 const tel = digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 && digits.startsWith('1') ? `tel:+${digits}` : digits ? `tel:${digits}` : '';
 const website = row.website || '';
 const address = row.address || '';
-const map = row.mapsUrl || mapsSearchUrl(address);
-const siteLabel = outboundLabel(website);
 const ratingLabel = mapsRatingLabel(row.rating, row.reviewCount);
 const info = directoryLabelInfo(row.category);
 const description = row.description || `${row.category} in ${row.town}.`;
+const posted = specialsForSlug(row.slug);
 const schema = directoryBusiness(
   {
     slug: row.slug,
@@ -42,62 +42,32 @@ const schema = directoryBusiness(
 );
 ---
 
-<BaseLayout title={row.name} description={description} extra={[schema]} stickyBar>
-  <article class="wrap listing-page">
-    <header class="page-head listing-head">
-      <p class="listing-back"><a href={`/directory?category=${encodeURIComponent(info.group)}${row.town ? `&town=${encodeURIComponent(row.town)}` : ''}`}>‹ {info.display || row.category}{row.town ? ` in ${row.town}` : ''}</a></p>
-      <div style="display:flex;gap:0.9rem;align-items:center;">
-        {row.photo && <img src={row.photo} alt="" width="72" height="72" style="width:4.4rem;height:4.4rem;object-fit:cover;border-radius:0.4rem;background:#fff;flex:none;" />}
-        <div>
-          <p class="kicker">{row.category} · {row.town}</p>
-          <h1>{row.name}</h1>
-        </div>
-      </div>
-      {description && <p class="lede">{description}</p>}
-    </header>
-    <div class="listing-actions">
-      {tel && <a class="button listing-call" href={tel}>Call {phone}</a>}
-      {map && <a class="button button-ghost" href={map} target="_blank" rel="noopener noreferrer">Directions</a>}
-      {website && <a class="button button-ghost" href={website} target="_blank" rel="noopener noreferrer">{siteLabel}</a>}
-    </div>
-    <dl class="facts">
-      {address && (
-        <div>
-          <dt>Address</dt>
-          <dd>{address}{map && <> · <a href={map} target="_blank" rel="noopener noreferrer">Map</a></>}</dd>
-        </div>
-      )}
-      <div>
-        <dt>Hours</dt>
-        <dd>{row.hours?.length ? <MapsHours hours={row.hours} /> : 'Not listed yet'}</dd>
-      </div>
-      {ratingLabel && row.mapsUrl && (
-        <div>
-          <dt>Google rating</dt>
-          <dd><a href={row.mapsUrl} target="_blank" rel="noopener noreferrer">{ratingLabel}</a></dd>
-        </div>
-      )}
-      {row.photo && <div><dt>Photo</dt><dd>Photo: Google Maps</dd></div>}
-      {phone && <div><dt>Phone</dt><dd><a href={tel}>{phone}</a></dd></div>}
-      {website && <div><dt>{siteLabel}</dt><dd><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//, '')}</a></dd></div>}
-    </dl>
-    <p class="listing-maps-note">{DIRECTORY_MAPS_NOTE}</p>
-  </article>
-  <script>
-    import { paintMapsHours } from '../scripts/paintMapsHours.ts';
-    paintMapsHours(document);
-  </script>
+<BaseLayout title={row.name} description={description} extra={[schema]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: row.name, path: `/${row.slug}` }]}>
+  <DirectoryDetail
+    name={row.name}
+    category={row.category}
+    town={row.town}
+    backHref={`/directory?category=${encodeURIComponent(info.group)}${row.town ? `&town=${encodeURIComponent(row.town)}` : ''}`}
+    backLabel={`${info.display || row.category}${row.town ? ` in ${row.town}` : ''}`}
+    phone={phone}
+    tel={tel}
+    website={website}
+    address={address}
+    photo={row.photo || ''}
+    photoCredit={row.photo ? 'Photo: Google Maps' : ''}
+    ratingLabel={ratingLabel}
+    ratingUrl={ratingLabel && row.mapsUrl ? row.mapsUrl : ''}
+    hoursWeek={row.hours}
+    mapsNote={DIRECTORY_MAPS_NOTE}
+    featured={posted.featured}
+    specials={posted.specials}
+    featuredHref={directoryInquireHref('featured', row.name)}
+  >
+    <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', row.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', row.name)}>a partner page</a> is quoted on request.</p>
+  </DirectoryDetail>
 </BaseLayout>
 
 <style>
-  .listing-page { padding-top: 0; }
-  .listing-head { padding: 0; margin: 0; border: 0; width: auto; }
-  .listing-head .kicker { margin: 0; line-height: 1.1; }
-  .listing-back { margin: 0; }
-  .listing-back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--river-deep); font-weight: 700; text-decoration: none; }
-  .listing-page h1 { font-size: clamp(1.7rem, 4vw, 2.1rem); line-height: 1.05; margin: 0; }
-  .listing-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.8rem; }
-  .listing-actions .listing-call { grid-column: 1 / -1; }
-  .listing-actions .button { min-height: 52px; }
-  .listing-maps-note { margin: 0.8rem 0 0; color: var(--ink-soft); font-size: 0.875rem; }
+  .listing-upsell { margin-top: 1rem; }
+  .listing-upsell a { color: var(--river-deep); font-weight: 700; }
 </style>

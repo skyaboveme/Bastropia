@@ -250,8 +250,8 @@ function eatHref(nextTown: string | null) {
         {pictured.map((row) => (
           <EatCard
             name={row.entry.name}
-            href={row.entry.href}
-            external={row.entry.href.startsWith('http')}
+            href={row.maps?.slug ? `/eats/${row.maps.slug}` : row.entry.href}
+            external={row.maps?.slug ? false : row.entry.href.startsWith('http')}
             category={row.entry.category}
             town={row.town}
             place={row.entry.place}
@@ -276,8 +276,8 @@ function eatHref(nextTown: string | null) {
         {plain.map((row) => (
           <EatCard
             name={row.entry.name}
-            href={row.entry.href}
-            external={row.entry.href.startsWith('http')}
+            href={row.maps?.slug ? `/eats/${row.maps.slug}` : row.entry.href}
+            external={row.maps?.slug ? false : row.entry.href.startsWith('http')}
             category={row.entry.category}
             town={row.town}
             place={row.entry.place}
