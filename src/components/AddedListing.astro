@@ -44,6 +44,7 @@ const schema = directoryBusiness(
 
 <BaseLayout title={row.name} description={description} extra={[schema]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: row.name, path: `/${row.slug}` }]}>
   <DirectoryDetail
+    slug={row.slug}
     name={row.name}
     category={row.category}
     town={row.town}

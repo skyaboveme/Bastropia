@@ -1,6 +1,7 @@
 ---
 import MapsHours from './MapsHours.astro';
 import type { ListingSpecial } from '../data/listingSpecials';
+import { directoryClaimHref } from '../lib/directoryClaim';
 
 interface HoursDay {
   day: string;
@@ -33,6 +34,7 @@ interface Props {
   specials?: ListingSpecial[];
   featuredHref?: string;
   claimHref?: string;
+  slug?: string;
 }
 
 const {
@@ -59,9 +61,10 @@ const {
   mapsNote = '',
   featured = false,
   specials = [],
-  featuredHref = '/advertise#directory',
   claimHref = '',
+  slug = '',
 } = Astro.props;
+const claimLink = claimHref || (slug ? directoryClaimHref(slug) : '');
 
 function domainOf(value: string) {
   try {
@@ -220,9 +223,13 @@ const showSpecials = featured || specials.length > 0;
         )}
       </section>
     ) : (
-      <section class="listing-specials is-placeholder">
-        <h2>Specials</h2>
-        <p>Featured businesses can post their specials here. <a href={featuredHref}>Get Featured</a></p>
+      <section class="listing-promo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 1.6 3.5 3.8.4-2.8 2.6.8 3.8L12 12.1 8.6 13.9l.8-3.8L6.6 7.5l3.8-.4z"/></svg>
+        <div>
+          <h2>List your specials here</h2>
+          <p>Featured businesses can post weekly specials, deals, and events right on this page.</p>
+          {claimLink && <a class="button" href={claimLink}>Claim your listing</a>}
+        </div>
       </section>
     )}
   </section>
@@ -326,9 +333,9 @@ const showSpecials = featured || specials.length > 0;
     font-size: 1.15rem;
     gap: 0.55rem;
   }
-  .listing-cta svg, .fact-card svg {
-    width: 1.25rem;
-    height: 1.25rem;
+  .listing-cta svg, .fact-card svg, .listing-promo svg {
+    width: 1.8rem;
+    height: 1.8rem;
     flex: none;
     fill: none;
     stroke: currentColor;
@@ -403,9 +410,26 @@ const showSpecials = featured || specials.length > 0;
     background: #fff8e8;
     border-top: 4px solid var(--sun);
   }
-  .listing-specials.is-placeholder { padding: 0.7rem 0.9rem; }
-  .listing-specials.is-placeholder h2 { font-size: 1rem; }
-  .listing-specials.is-placeholder p { color: var(--ink-soft); font-size: 0.92rem; }
+  .listing-promo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: start;
+    margin-top: 0.85rem;
+    padding: 1rem 1.05rem 1.1rem;
+    border-radius: 18px;
+    background: #fff8e8;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--sun);
+    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.06);
+  }
+  .listing-promo svg {
+    color: var(--sun-deep);
+    margin-top: 0.15rem;
+  }
+  .listing-promo h2 { font-size: clamp(1.35rem, 2.5vw, 1.7rem); margin: 0; }
+  .listing-promo p { margin: 0.35rem 0 0; color: var(--ink); }
+  .listing-promo .button { margin-top: 0.75rem; min-height: 3rem; padding-inline: 1.1rem; }
   .listing-specials a { color: var(--river-deep); font-weight: 700; }
   .listing-specials ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
   .listing-specials li strong { font-family: var(--serif); font-size: 1.15rem; }

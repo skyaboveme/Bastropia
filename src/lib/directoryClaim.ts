@@ -1,4 +1,6 @@
 import { submitCategoryOptions } from '../data/directoryCategories.ts';
+import { directoryMapFor } from './directoryMaps.ts';
+import { eatsMapFor } from './eatsMaps.ts';
 
 /**
  * Pending claim only. claimed stays 0 until a person verifies it.
@@ -211,6 +213,13 @@ export function matchClaimListing(entries: ClaimListingSource[], key: string) {
     if (href === byHref || href === needle) return claimListingFromEntry(entry);
     const slug = pathSlug(entry.href).toLowerCase();
     if (slug && slug === needle) return claimListingFromEntry(entry);
+  }
+  for (const entry of entries) {
+    if (!entry.id || !entry.name) continue;
+    const mapped = directoryMapFor({ name: entry.name, town: entry.town, href: entry.href });
+    if (mapped?.slug.toLowerCase() === needle) return claimListingFromEntry(entry);
+    const eat = eatsMapFor(entry.name, entry.town, entry.href);
+    if (eat?.slug.toLowerCase() === needle) return claimListingFromEntry(entry);
   }
   return null;
 }

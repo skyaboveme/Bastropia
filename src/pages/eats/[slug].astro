@@ -61,6 +61,7 @@ const schema = view
   <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} stickyBar canonicalPath={`/eats/${view.slug}`} trail={[{ name: 'Eats', path: '/eats' }, { name: view.name, path: `/eats/${view.slug}` }]}>
     <DirectoryDetail
       headerLabel="Eats"
+      slug={view.slug}
       name={view.name}
       category={view.category}
       town={view.town}
