@@ -181,9 +181,12 @@ export async function llmsFull() {
       ? `GasBuddy snapshot checked ${gasSnapshot.checkedAt}. Not a live price. Cash means GasBuddy labeled that price cash.`
       : 'GasBuddy snapshot. Not a live price. Cash means GasBuddy labeled that price cash.',
   );
-  if (gasSnapshot.card && gasSnapshot.lowest) {
+  const fuel = gasSnapshot.lowestUnmarked && gasSnapshot.card?.value === gasSnapshot.lowestUnmarked.regularText
+    ? gasSnapshot.lowestUnmarked
+    : gasSnapshot.lowest;
+  if (gasSnapshot.card && fuel) {
     lines.push(
-      `Lowest regular: ${gasSnapshot.card.value}${gasSnapshot.lowest.cash ? ' cash' : ''} at ${gasSnapshot.lowest.clause}.${gasSnapshot.lowest.reported ? ` Reported ${gasSnapshot.lowest.reported}.` : ''}`,
+      `Lowest regular: ${gasSnapshot.card.value}${fuel.cash ? ' cash' : ''} at ${fuel.clause}.${fuel.reported ? ` Reported ${fuel.reported}.` : ''}`,
     );
   }
   if (gasSnapshot.lowestUnmarked) {

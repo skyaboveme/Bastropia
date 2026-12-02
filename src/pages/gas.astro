@@ -2,9 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import { gasSnapshot } from '../lib/gasSnapshot';
+import { gasCardStation } from '../lib/gasPrices';
 import { offsiteAttrs } from '../lib/links';
 
 const gas = gasSnapshot;
+const lead = gasCardStation(gas);
 const priced = gas.groups.reduce(
   (count, group) => count + group.stations.filter((station) => station.regularText).length,
   0,
@@ -27,18 +29,21 @@ const description = gas.checkedAt
       {gas.checkedAt || 'The snapshot did not say when it was pulled.'}
     </p>
 
-    {gas.card && gas.lowest && (
+    {gas.card && lead && (
       <p class="gas-lead">
         Lowest regular is <strong>{gas.card.value}</strong>
-        {gas.lowest.cash && <span class="gas-cash">Cash</span>}
-        at {gas.lowest.clause}.
-        {gas.lowest.reported && <> Reported {gas.lowest.reported}.</>}
+        {lead.cash && <span class="gas-cash">Cash</span>}
+        at {lead.clause}.
+        {lead.reported && <> Reported {lead.reported}.</>}
       </p>
     )}
-    {gas.lowestUnmarked && (
+    {gas.lowest?.cash && gas.lowest !== lead && (
       <p class="meta">
-        Lowest not marked cash: {gas.lowestUnmarked.regularText} at {gas.lowestUnmarked.clause}.
-        {gas.lowestUnmarked.reported && <> Reported {gas.lowestUnmarked.reported}.</>}
+        Lowest marked cash: <strong>{gas.lowest.regularText}</strong>
+        <span class="gas-cash">Cash</span>
+        at {gas.lowest.clause}.
+        {gas.lowest.reported && <> Reported {gas.lowest.reported}.</>}
+        {gas.lowest.note && <> {gas.lowest.note}.</>}
       </p>
     )}
     {gas.context.length > 0 && (

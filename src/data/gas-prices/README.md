@@ -14,7 +14,7 @@ That file feeds three places:
 - the Lowest gas card on the county strip
 - the Fuel lead on `/metrics`
 
-The card is the lowest regular price on the station lines. Regular unleaded is the price when the line does not name another grade. If that lowest price is marked cash, the card detail starts with `Cash`. A cash price is never shown as an unmarked price. The "Suggested now-card" line in the file is a note for the reporter. The site derives the card from the station lines instead.
+The card is the lowest regular price that is not marked cash. Regular unleaded is the price when the line does not name another grade. A cash price stays on `/gas`, labeled cash, and is not the card. If every priced line is cash, the card is that cash price and the detail starts with `Cash`. The "Suggested now-card" line in the file is a note for the reporter. The site derives the card from the station lines instead.
 
 Drop in the next file and rebuild (`npm run build`, or the usual publish). Restart `astro dev` after adding a file so the dev server picks it up. There is no daily job in this repo.
 

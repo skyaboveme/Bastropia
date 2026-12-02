@@ -3,8 +3,10 @@
  *
  * The file in src/data/gas-prices is the source. This module does not fetch
  * GasBuddy and does not fill in a price the file does not list. The Lowest
- * gas card is the lowest regular price on the station lines. A price marked
- * cash stays cash. The "Suggested now-card" line is not the source.
+ * gas card is the lowest regular price that is not marked cash. A cash price
+ * stays on the page, labeled cash, and is not the card. If every priced line
+ * is cash, the card is that cash price and the detail starts with Cash.
+ * The "Suggested now-card" line is not the source.
  */
 
 export type GasStation = {
@@ -241,6 +243,12 @@ export function parseGasSnapshot(markdown: string, date: string): GasSnapshot {
     context,
     lowest,
     lowestUnmarked,
-    card: cardFor(lowest, checkedAt),
+    card: cardFor(lowestUnmarked ?? lowest, checkedAt),
   };
+}
+
+/** The station the Lowest gas card was built from. */
+export function gasCardStation(snapshot: Pick<GasSnapshot, 'card' | 'lowest' | 'lowestUnmarked'>): GasStation | null {
+  if (snapshot.lowestUnmarked && snapshot.card?.value === snapshot.lowestUnmarked.regularText) return snapshot.lowestUnmarked;
+  return snapshot.lowest;
 }
