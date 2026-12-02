@@ -8,6 +8,7 @@ import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import type { SchoolScore } from '../lib/fridayScores';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
+import { loadJustOpened } from '../lib/justOpenedLoad';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -20,6 +21,8 @@ const weekend = events.slice(0, 3);
 const finals = scores.filter((score) => score.last).slice(0, 3);
 const source = eventsSourceMode();
 const homes = loadHomes();
+const justOpened = loadJustOpened();
+const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
 
 <div class="home-feature-row">
@@ -79,6 +82,22 @@ const homes = loadHomes();
       <p>Median list price</p>
       <p class="meta">{homes.newListings} new listings</p>
     </a>
+    <section class="feature-card">
+      <div class="feature-card-head">
+        <h2>Just opened</h2>
+        <a href={justOpenedStory}>Story <span aria-hidden="true">&gt;</span></a>
+      </div>
+      <ul class="feature-list">
+        {justOpened.map((place) => (
+          <li>
+            <a href={place.directoryHref || justOpenedStory}>
+              <strong>{place.name}</strong>
+              <span>{place.town}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
     <section class="feature-card">
       <div class="feature-card-head">
         <h2>Scores</h2>

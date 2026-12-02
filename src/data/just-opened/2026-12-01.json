@@ -1,0 +1,607 @@
+{
+  "generatedAt": "2026-12-01T20:25:00-06:00",
+  "timezone": "America/Chicago",
+  "feature": "Just opened in Bastrop",
+  "published": false,
+  "windowNote": "First weekly package. News-confirmed openings since May 2026 are included, with the story emphasizing late-summer and fall. Later weekly runs should tighten to about the past 7–14 days, plus any still-unreported openings. Maps-only rows are flagged and are not news-confirmed.",
+  "townsSearched": [
+    "Bastrop",
+    "Elgin",
+    "Smithville",
+    "Cedar Creek",
+    "Paige",
+    "McDade",
+    "Red Rock",
+    "Rosanky"
+  ],
+  "directoryCrossCheck": {
+    "sources": [
+      "/workspace/bastropia/directory-maps/data.json (903 existing listings)",
+      "/workspace/bastropia/directory-maps-2/additions.json (350 added Dec. 1)",
+      "/workspace/bastropia/eats-maps/data.json (89 restaurants)"
+    ],
+    "liveDirectory": "https://bastropia.com/directory (1,247 listings after the Dec. 1 merge)",
+    "note": "already_in_directory means the business was in the pre-Dec. 1 directory or /eats. added_to_directory_dec1 means it appeared in the Dec. 1 additions package. not_in_directory means it was not in those local files. Being in the directory does not mean the business is old; several recent openings were already listed."
+  },
+  "apify": {
+    "organizationRequested": "1xiW2IWq4t1iL87mU",
+    "organizationConfirmed": false,
+    "organizationNote": "Used the same connected Apify token as the Dec. 1 directory and /eats runs. Apify's run API did not expose an organization id, so billing to org 1xiW2IWq4t1iL87mU could not be independently confirmed.",
+    "hardCapUsd": 3.0,
+    "estimatedCostUsd": 0.17,
+    "costNote": "Estimate from published pay-per-event prices (Bronze). Radar run OUTPUT reported $0.008 in place charges. Compass billed USD is not exposed; 33 places at $0.003, plus optional $0.002 detail and $0.0005 image add-ons if those fired, plus start fees. No run hit its cap ($1.50, $1.50, $0.50).",
+    "runs": [
+      {
+        "id": "R1zLXiaCIifJ9499a",
+        "actor": "compass/crawler-google-places",
+        "datasetId": "TkxTxy9C9bLPfpkwn",
+        "purpose": "Look up known news openings by name in Bastrop County",
+        "startedAtCT": "2026-12-01 8:19 p.m. CT",
+        "finishedAtCT": "2026-12-01 8:22 p.m. CT",
+        "items": 28,
+        "maxTotalChargeUsd": 1.5,
+        "status": "SUCCEEDED"
+      },
+      {
+        "id": "pBWmilR0n67ghfPiB",
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "datasetId": "HoWONCUiLuqtkRegY",
+        "purpose": "Find listings that look newly opened (few/recent reviews, opening labels)",
+        "startedAtCT": "2026-12-01 8:19 p.m. CT",
+        "finishedAtCT": "2026-12-01 8:20 p.m. CT",
+        "items": 5,
+        "maxTotalChargeUsd": 1.5,
+        "reportedUsd": 0.008,
+        "status": "SUCCEEDED",
+        "note": "Stopped early after Bastrop and Elgin restaurant scans (Google rate limiting / actor internal budget). Did not finish Smithville, Cedar Creek, Paige, McDade, Red Rock, Rosanky, or non-restaurant categories. Future weekly runs should split towns and use a smaller maxPlacesPerSearch."
+      },
+      {
+        "id": "qzpQOzv7CyKQs0XZa",
+        "actor": "compass/crawler-google-places",
+        "datasetId": "41raXKFu9WwoPNfnK",
+        "purpose": "Fill in Maps details for names missed in the first compass run",
+        "startedAtCT": "2026-12-01 8:23 p.m. CT",
+        "finishedAtCT": "2026-12-01 8:23 p.m. CT",
+        "items": 5,
+        "maxTotalChargeUsd": 0.5,
+        "status": "SUCCEEDED",
+        "note": "Magnolia Row Boutique still had no Maps match (wrong boutique returned)."
+      }
+    ]
+  },
+  "counts": {
+    "openedEntries": 18,
+    "newsConfirmed": 16,
+    "mapsOnly": 2,
+    "needsVerification": 0,
+    "notInDirectory": 10,
+    "alreadyInDirectory": 9,
+    "addedDec1": 1,
+    "comingSoon": 5,
+    "excludedOrWeak": 10
+  },
+  "entries": [
+    {
+      "name": "Café Duende",
+      "category": "Coffee shop",
+      "town": "Smithville",
+      "address": "109 NW 2nd St, Smithville, TX 78957",
+      "phone": "(512) 575-3443",
+      "website": "http://www.cafeduende.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Duende&query_place_id=ChIJp-i-sZ-BRIYRh2zqr8LDX1w",
+      "openedSignal": "Community Impact, published Nov. 17, 2026: opened Oct. 21 in a renovated space next door to the former Hope Floats Cafe (closed Aug. 30). Owners Regina and Ryan Blackmore, original owners of Hope Floats Cafe. Specializes in sweet and savory croffles.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcp_FBYLgolja3xha9mT-o_hA_x6bAo2uQIxhsSYO2cffXD3baEnIJgdjwMmSo6dej3TYZVOAVBChx-RoBE2mEhA831-BRIUYZJ3G9SFJZlMNrhMC621puVSMn5yGsQMwh0vrYgpp4Y_y0x=w411-h282-k-no",
+      "rating": 4.6,
+      "reviewCount": 460,
+      "placeId": "ChIJp-i-sZ-BRIYRh2zqr8LDX1w",
+      "openedDate": "2026-10-21",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/dining/croffles-and-coffee-caf-duende-debuts-in-smithville/"
+      ],
+      "editorNotes": "Google showed 460 reviews, which is unusually high for a cafe that opened Oct. 21. Reviews may have carried over from Hope Floats Cafe. Do not treat the review count as evidence of how long Cafe Duende has been open."
+    },
+    {
+      "name": "Stronghold Health and Healing Therapeutic Massage & Wellness",
+      "category": "Massage therapist / wellness",
+      "town": "Elgin",
+      "address": "207 E 2nd St, Elgin, TX 78621",
+      "phone": "(512) 856-4477",
+      "website": "https://www.strongholdwellness.org/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Stronghold%20Health%20and%20Healing%20Therapeutic%20Massage%20%26%20Wellness&query_place_id=ChIJ07cZcN_rRIYRLHtA1VKQoks",
+      "openedSignal": "Elgin Chamber of Commerce ribbon cutting, Thursday, Nov. 12, 2026, 5:30–6:00 p.m. CT, described as celebrating Stronghold Health & Healing being in downtown Elgin at 207 E. 2nd Street. The business is already in the Bastropia directory at that address. The chamber listing does not state a first-open date.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcibIKgCPUoty3sP0oFyATJPedUIUtPE0nd4ozPgq-Rvo81OZTQ339ncM0Dg0BTiJaDOpUH-mvAOtiqUuZtuEspVJVf_bfxt_EaL5JnHrS4XYK41i_S9gQ67m1NpJZfwHrE5Hs6RoD7mmw=w411-h308-k-no",
+      "rating": 5.0,
+      "reviewCount": 50,
+      "placeId": "ChIJ07cZcN_rRIYRLHtA1VKQoks",
+      "openedDate": null,
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://business.elgintxchamber.com/events/Details/ribbon-cutting-stronghold-health-healing-1991324?sourceTypeId=Website"
+      ],
+      "editorNotes": "Ribbon cutting is not the same as a proven opening date. Do not write that it opened on Nov. 12."
+    },
+    {
+      "name": "Victory Tickets",
+      "category": "Event ticket seller",
+      "town": "Bastrop",
+      "address": "907 College St, Bastrop, TX 78602",
+      "phone": "(512) 409-3333",
+      "website": "http://www.victorytickets.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Victory%20Tickets&query_place_id=ChIJER5EuVyaRIYRfqR-4AjHZwc",
+      "openedSignal": "Bastrop Regional Chamber of Commerce ribbon cutting and relocation celebration, Tuesday, Nov. 3, 2026, at the new location, 907 College St. Already in the Bastropia directory at this address.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcoVk-FF1JnTXs-Hg5T6TNM9fXhRdi-XyH4eWX6UK0W_7Hg73PVpOT2MGRNOq3PwuKETOmnTDaIIeahqU25rNTPB-2s37TpCiPXJ0cbH-EIiA4WlbN7jvNCiDHnD-2sfRbjxo0n6NiJUcLs=w411-h548-k-no",
+      "rating": 5.0,
+      "reviewCount": 159,
+      "placeId": "ChIJER5EuVyaRIYRfqR-4AjHZwc",
+      "openedDate": "2026-11-03",
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://business.bastropchamber.com/eventcalendar/Details/ribbon-cutting-victory-tickets-new-location-1965615?sourceTypeId=Website"
+      ],
+      "editorNotes": "This is a relocation of an existing business, not a brand-new company."
+    },
+    {
+      "name": "Lost Pines Chiropractic",
+      "category": "Chiropractor",
+      "town": "Bastrop",
+      "address": "1067 State Hwy 71, Bastrop, TX 78602",
+      "phone": "(512) 352-9024",
+      "website": "https://lostpineschiro.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Lost%20Pines%20Chiropractic&query_place_id=ChIJ29ydwyK5AigRx5mqRFlOb3w",
+      "openedSignal": "Bastrop Regional Chamber of Commerce ribbon cutting, Tuesday, Oct. 20, 2026, 11:30 a.m., inside Community Gardens at 1067 Highway 71 W. Chamber event copy welcomed the business to the chamber. Already in the Bastropia directory.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLenvJixMGtMaGRBNoKiWCSkv96fLbbjuBV1m9mrzOBGMK4jha7CF3AbGo4-IRSNixzCvmCIA79A1WCRRT6KpjF74jQihIj8R766JnvwV9bfW1C3euLRzRd5Qyg7ai2xlo-KMMw-067Z4Pb5=w411-h548-k-no",
+      "rating": 5.0,
+      "reviewCount": 53,
+      "placeId": "ChIJ29ydwyK5AigRx5mqRFlOb3w",
+      "openedDate": null,
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://business.bastropchamber.com/eventcalendar/Details/ribbon-cutting-for-lost-pines-chiropractic-1927926?sourceTypeId=Website"
+      ],
+      "editorNotes": "Chamber language welcomes the business to the chamber; it does not explicitly say the clinic first opened that day."
+    },
+    {
+      "name": "Mr. Brew Coffee",
+      "category": "Coffee shop",
+      "town": "Bastrop",
+      "address": "49 TX-150 Loop, Bastrop, TX 78602",
+      "phone": "(512) 412-6081",
+      "website": "https://mrbrewcoffee.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Mr.%20Brew%20Coffee&query_place_id=ChIJsw7ltBKbRIYRWbsEiq8Oko0",
+      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Oct. 12 in the former Coffee Dog Roastery & Drive-Thru Cafe space at 49 Loop 150 W. Owner Jaime Astorga brought Mr. Brew back after closing the original Community Gardens spot on Feb. 8, 2025. Already in the Bastropia directory and /eats at this address. Google also still has a permanently closed listing for the old Community Gardens location at 1067 State Hwy 71 W.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLd8-djW4G18YyEZ72VAG6r7qv2uZq5MdKejuvCEt86UkHgI8um_nyRckuH1Z7ILsyl5xCgBFq_wzVlF5SRUoKTxIW0Q6vspwHARgzHuhepzrtd2qorhfcD-QRMyt0t12aHpLKFeqVpZw_Y7=w411-h548-k-no",
+      "rating": 4.6,
+      "reviewCount": 21,
+      "placeId": "ChIJsw7ltBKbRIYRWbsEiq8Oko0",
+      "openedDate": "2026-10-12",
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ],
+      "editorNotes": "This is a return/reopening in a new space, not a first-time business. Phone is from the existing Bastropia directory listing, not from the Dec. 1 Maps scrape (Maps had no phone on the Loop 150 listing)."
+    },
+    {
+      "name": "Magnolia Row Boutique",
+      "category": "Boutique / clothing",
+      "town": "Bastrop",
+      "address": "1003 Main St, Bastrop, TX 78602",
+      "phone": null,
+      "website": "https://www.shopmagnoliarow.com",
+      "googleMapsUrl": null,
+      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Sept. 5 in the former Tough Cookie Bakery space at the historic Luck Drug Store, 1003 Main St. Owner Nicole Salas. The Bastrop Passport, dated Oct. 15, 2026, citing the Bastrop EDC, said the grand opening was Oct. 3. No matching Google Maps listing was found in this run (a search for the name returned an unrelated boutique).",
+      "photo": null,
+      "rating": null,
+      "reviewCount": null,
+      "placeId": null,
+      "openedDate": "2026-09-05",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/",
+        "https://bastroppassport.com/stories/now-open-fall-2026"
+      ],
+      "editorNotes": "Community Impact lists opened Sept. 5; Passport lists a grand opening of Oct. 3. Report both. Do not invent a Maps URL, phone, or rating."
+    },
+    {
+      "name": "Lupita's Kitchen Bar & Grill (887 SH 21)",
+      "category": "Mexican restaurant",
+      "town": "Cedar Creek",
+      "address": "887 TX-21, Cedar Creek, TX 78612",
+      "phone": "(512) 409-3722",
+      "website": null,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Lupita%E2%80%99s%20kitchen&query_place_id=ChIJnaCy0L-jRIYRwyLa03AxRK4",
+      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Sept. 20 in the former Leo's Italian Grill at 887 SH 21 W., Cedar Creek. Owners Lupita and Maria Reyes; described as a second Cedar Creek location serving scratch-made Mexican dishes.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLeUStWdEH6pDuVEOVoKOu6h-U52nRvSZu1kinJsgG1rgi6TGTwzou3Pcc4f8_yYs75D_Y4_DJE9AE0OEEd0BDEGdZ1OqiQ_uZcnMN8oJZ-7m8EYu8qT133GGQsFDQM1QvId6NYrqmrfmp9j=w411-h548-k-no",
+      "rating": 3.6,
+      "reviewCount": 16,
+      "placeId": "ChIJnaCy0L-jRIYRwyLa03AxRK4",
+      "openedDate": "2026-09-20",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ],
+      "editorNotes": "Google also returned a separate Lupita's Kitchen at 1525 State Hwy 71, Cedar Creek (23 reviews, (512) 888-3483). That appears to be the earlier location; this entry is only the new 887 SH 21 shop."
+    },
+    {
+      "name": "Reyes Tacos",
+      "category": "Taco restaurant",
+      "town": "Bastrop",
+      "address": "108 Watterson Rd, Bastrop, TX 78602",
+      "phone": "(737) 390-6294",
+      "website": null,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Reyes%20Tacos&query_place_id=ChIJZ6TkUACdRIYRoC5sraK89y4",
+      "openedSignal": "Google Maps newness signals (newness score 75): only 1 Google review, first review dated Sept. 17, 2026; only 3 photos; no hours or website on the listing. No local news confirmation found. Address is on Watterson Rd (zip 78602); Google's city field is Bastrop.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcvYyPlffYGWZ9VI9EZmiefqTftzwWeqN9KbKG42f3Q0Eixh1jAmPzqIitMNJlWEvI2XH0Uv1rTWVepFz7Q4zyYwqqoxJNp1W0z6YhbJhn1mYtlNZgbcmG-GykRDVGM6Eb0hyyJGEO8IKP_=w399-h710-k-no",
+      "rating": 5.0,
+      "reviewCount": 1,
+      "placeId": "ChIJZ6TkUACdRIYRoC5sraK89y4",
+      "openedDate": null,
+      "confidence": "maps-only",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "Apify transparent_meteorite/google-maps-new-business-radar run pBWmilR0n67ghfPiB, Dec. 1, 2026"
+      ],
+      "editorNotes": "Watterson Rd is also associated with the Red Rock area. Confirm the town label before publishing."
+    },
+    {
+      "name": "Wound Care America (Advanced Wound Care Center)",
+      "category": "Medical clinic",
+      "town": "Bastrop",
+      "address": "3101 State Hwy 71 #208, Bastrop, TX 78602",
+      "phone": "(512) 412-6120",
+      "website": "https://woundcareamerica.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Wound%20Care%20America&query_place_id=ChIJ7QNpte-bRIYRkeWL6u4D-vY",
+      "openedSignal": "Bastrop Regional Chamber of Commerce grand opening and ribbon cutting, Tuesday, Sept. 29, 2026, at 11:30 a.m., inside Lakeside Professional Building, second floor, East Suite 208. Led by Dr. Michael Chaney. Already in the Bastropia directory.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLeTCSZ6j94NzK4FKby5SvbuAk8Oo0H184QtXw2hzcyct6yaOZpRmv44KDBEi1Npv7Gb9-dIL1N7e291sU3NuWdmw6EmZEZKWfnr2NSnKKQl4Fe1ec0HNsIL4VDE5L8e6dFzkhHZnDEsPinc=w411-h231-k-no",
+      "rating": 5.0,
+      "reviewCount": 3,
+      "placeId": "ChIJ7QNpte-bRIYRkeWL6u4D-vY",
+      "openedDate": "2026-09-29",
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://business.bastropchamber.com/eventcalendar/Details/ribbon-cutting-wound-care-america-1923765?sourceTypeId=Hub"
+      ]
+    },
+    {
+      "name": "Scooter's Coffee",
+      "category": "Coffee shop",
+      "town": "Bastrop",
+      "address": "821 State Hwy 71, Bastrop, TX 78602",
+      "phone": null,
+      "website": "https://www.scooterscoffee.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Scooter's%20Coffee&query_place_id=ChIJPTogGz-ZRIYR1w5VpnQ_6qo",
+      "openedSignal": "Bastrop Regional Chamber of Commerce grand opening and ribbon cutting, Friday, Sept. 4, 2026, 10:30 a.m., at 821 W Hwy 71. Already in the Bastropia directory and /eats.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLfUHnviERFcaktSDlyi8IYSWXM-reHdBaS-RVqvgznuY_dip8V2Q-1O3Q8-4huXAkKpraxpaYZnbuKTYX4ZC6RrB8MkunTUGTPmVaUk9MEjPB7TqjVNRWOCpDBii4lLuO9c1wbdv8rajWjd=w411-h308-k-no",
+      "rating": 4.4,
+      "reviewCount": 38,
+      "placeId": "ChIJPTogGz-ZRIYR1w5VpnQ_6qo",
+      "openedDate": "2026-09-04",
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://business.bastropchamber.com/chamber-events/details/ribbon-cutting-for-scooter-s-coffee-1910386"
+      ]
+    },
+    {
+      "name": "Doug's Boys Pig & Loaf",
+      "category": "Barbecue restaurant",
+      "town": "Bastrop",
+      "address": "1148 TX-21, Bastrop, TX 78602",
+      "phone": "(512) 581-6351",
+      "website": null,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Doug%E2%80%99s%20Boys%20Pig%20%26%20Loaf&query_place_id=ChIJAQAxt4OPRIYRROBVULilE0U",
+      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Aug. 29 at 1148 SH 21, Bastrop. Serves slow-cooked barbecue with a sandwich-first twist; also offers catering and mobile barbecue vending. Google also has a separate mobile-caterer listing at 1800 TX-21 with the same phone.",
+      "photo": null,
+      "rating": 5.0,
+      "reviewCount": 1,
+      "placeId": "ChIJAQAxt4OPRIYRROBVULilE0U",
+      "openedDate": "2026-08-29",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ],
+      "editorNotes": "The Maps image for the 1148 TX-21 listing was a Street View thumbnail and was left out. Community Impact described the business as Black-owned; include that only if you are quoting the source."
+    },
+    {
+      "name": "McDonald's (Sendero)",
+      "category": "Fast food restaurant",
+      "town": "Bastrop",
+      "address": "917 State Hwy 71, Bastrop, TX 78602",
+      "phone": "(512) 637-7546",
+      "website": "http://mcdonalds.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=McDonald%E2%80%99s&query_place_id=ChIJlSx3OACZRIYRrwTDf33zzTQ",
+      "openedSignal": "Community Impact, published Sept. 4, 2026: Bastrop's second McDonald's opened Aug. 27 in the Sendero mixed-use development at 917 SH 71 W. Chamber ribbon cutting was that morning. A community grand opening event was later listed for Sept. 19. The original Bastrop McDonald's at 496 SH 71 remains in the directory; this Sendero location is not.",
+      "photo": "https://gz0.googleusercontent.com/grass-proxy/AIM7gW0RSxhkLKBc85nIwHpGCY2xoeBmjuTFUCmyHmFYLeHxqKXdtaYJZ5FWyXEMlecc2AsnThV8dr_Ct-qoqfUiKmfD2EzEBAw7lmfQRlGEVRoG3AalKt_OHr_8zzlGSCWx34z1BiEOmJt6MXLJYdq_7Uriwbodg2-4qwh_XbIRx2-IAh3DqDgpO9ThJw=w411-h328-k-no",
+      "rating": 3.3,
+      "reviewCount": 28,
+      "placeId": "ChIJlSx3OACZRIYRrwTDf33zzTQ",
+      "openedDate": "2026-08-27",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/dining/mcdonalds-brings-big-macs-to-bastrops-west-side/",
+        "https://business.bastropchamber.com/events/Details/premium-ribbon-cutting-mcdonald-s-kinney-restaurant-management-inc-1876925?sourceTypeId=Hub"
+      ]
+    },
+    {
+      "name": "Si Baby-Q",
+      "category": "Barbecue restaurant",
+      "town": "Bastrop",
+      "address": "865 FM1209, Bastrop, TX 78602",
+      "phone": null,
+      "website": "https://sibabybbq.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Si%20BabyQ%20-%20Hyperloop%20Plaza&query_place_id=ChIJGYT9J6KXRIYRVJz4eIOGWZ4",
+      "openedSignal": "Community Impact, published Nov. 12, 2026, and The Bastrop Passport, dated Oct. 15, 2026: opened Aug. 7 outside the Boring Bodega at Hyperloop Plaza, 865 FM 1209. Owner and pitmaster Jonathan Lagos; Tex-Mex-style barbecue.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLczqygrpm_yFmPEXtQ5J_Qce0D7tXL3OrBb1JQ3qA5r3gozFL7QiprpNNKsy_Fx3n_VurgflsqhrM_IiAwYvUb6SGXGfzPPSVfiWsiO3jNvs7O3OT1yhhKdywOy_jDQNLjiHlqJn8I8V5pD=w411-h513-k-no",
+      "rating": 5.0,
+      "reviewCount": 4,
+      "placeId": "ChIJGYT9J6KXRIYRVJz4eIOGWZ4",
+      "openedDate": "2026-08-07",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/",
+        "https://bastroppassport.com/stories/now-open-fall-2026"
+      ]
+    },
+    {
+      "name": "Bluebonnet Scrubs",
+      "category": "Clothing store",
+      "town": "Bastrop",
+      "address": "1112 Main St, Bastrop, TX 78602",
+      "phone": "(512) 412-6070",
+      "website": "http://bluebonnetscrubsofbastrop.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Bluebonnet%20Scrubs&query_place_id=ChIJNYUkKaabRIYRt_WwBBFkjfM",
+      "openedSignal": "The Bastrop Passport, dated Oct. 15, 2026, citing Community Impact: a Bastrop nurse opened the shop Aug. 3 at 1112 Main St., selling scrubs and work uniforms plus gifts. Already in the Bastropia directory.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLfpNZYXmtfpep4-3e-QAMM1edMVtKGm3iqdYJhOKoSWmmDo4Auzk4LzaaQuDA-t4AqFERp1S8RNKvyqgdFYjStATIbZZXw_peTR7esgsUuv_mQhw2fYW_mI-c1LFIMD5c9pOLGV2RI3AdQ=w411-h411-k-no",
+      "rating": 5.0,
+      "reviewCount": 4,
+      "placeId": "ChIJNYUkKaabRIYRt_WwBBFkjfM",
+      "openedDate": "2026-08-03",
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://bastroppassport.com/stories/now-open-fall-2026"
+      ]
+    },
+    {
+      "name": "Texas Roadhouse",
+      "category": "Steak house",
+      "town": "Bastrop",
+      "address": "829 State Hwy 71, Bastrop, TX 78602",
+      "phone": "(512) 988-5630",
+      "website": "https://www.texasroadhouse.com/locations/bastrop/?utm_source=listing&utm_medium=search",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Texas%20Roadhouse&query_place_id=ChIJDSo9ndeZRIYR4_1Sdf9Joic",
+      "openedSignal": "Bastrop Regional Chamber of Commerce grand opening and ribbon cutting, Monday, Aug. 3, 2026, 10:30 a.m., at 829 W SH 71. Already in the Bastropia directory and /eats.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLfsXdsrgUDIcgePaubx4WmEBaGiYINlKmwHF12_40khtdy5r4w9MQVROnWHplQenea3R1-qj2S_Ars7B7faM2EoeaeHp1aegwsLOjEhDlXHpNBQq71ML3Weh4MkT7DFdZxf1JC77UUVr2pq=w411-h342-k-no",
+      "rating": 4.0,
+      "reviewCount": 151,
+      "placeId": "ChIJDSo9ndeZRIYR4_1Sdf9Joic",
+      "openedDate": "2026-08-03",
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://business.bastropchamber.com/chamber-events/details/texas-roadhouse-ribbon-cutting-1848990"
+      ]
+    },
+    {
+      "name": "PrimeBite",
+      "category": "Hamburger restaurant",
+      "town": "Bastrop",
+      "address": "710 Chestnut St, Bastrop, TX 78602",
+      "phone": "(737) 762-6686",
+      "website": "https://www.primebiteburgers.com/",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=PrimeBite&query_place_id=ChIJUStdHQCbRIYRhUa7dTZ1Jog",
+      "openedSignal": "The Bastrop Passport, dated Oct. 15, 2026, citing the Bastrop EDC: Daniel and Adelita Sanchez make Mexican-inspired smash burgers at the Chestnut Grove Food Truck Court, serving since July. Already in the Bastropia directory and /eats.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLfnfVB2J5PaZ7bHdIAXjKKQahP6WUmXZg_Qye63l-mYLgWnSyoB6xBq0ibYx-cgBCSsnsyppJgqYXwW7LHxb-At8vdBhyB3sS9jIABbC1vngFUWbCIinSzZoUCOfVzP58z6MLaauU9i5iXP=w411-h274-k-no",
+      "rating": 5.0,
+      "reviewCount": 49,
+      "placeId": "ChIJUStdHQCbRIYRhUa7dTZ1Jog",
+      "openedDate": null,
+      "confidence": "news-confirmed",
+      "directoryStatus": "already_in_directory",
+      "sources": [
+        "https://bastroppassport.com/stories/now-open-fall-2026"
+      ],
+      "editorNotes": "Passport says 'serving since July' with no exact day. Maps address is 710 Chestnut St (Chestnut Grove Food Truck Court)."
+    },
+    {
+      "name": "Casitas Tacos",
+      "category": "Taco restaurant",
+      "town": "Bastrop",
+      "address": "902 Chestnut St, Bastrop, TX 78602",
+      "phone": "(737) 206-2709",
+      "website": null,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Casitas%20Tacos&query_place_id=ChIJq1e_E_2bRIYRTZ1ZrhqqMMo",
+      "openedSignal": "Google Maps newness signals (newness score 42): only 1 Google review, first review dated June 17, 2026; no website on the listing. The listing has published hours (6 a.m.–2 p.m. Monday–Saturday) and an owner description of breakfast tacos and lunch plates. No local news confirmation found. Also appears on DoorDash.",
+      "photo": "https://gz0.googleusercontent.com/grass-proxy/AIM7gW1hnhnitHXVQSXhVR6zzlmUCPX9Aao9BN9WztE8C1hxRtT0aOajZXc0gIRldCQ2ZrOAut-jeAcPgPF5P5hM085spYbP8mBwrjR2bwZPhRMMgt3bNpEpWsgYjUGUlc6lCkp9PDIjy6Elcv7zua8ZCxdJr-u3Tuvq37uzFuCAdFNl0f1NK2jKG4o=w411-h231-k-no",
+      "rating": 5.0,
+      "reviewCount": 1,
+      "placeId": "ChIJq1e_E_2bRIYRTZ1ZrhqqMMo",
+      "openedDate": null,
+      "confidence": "maps-only",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "Apify transparent_meteorite/google-maps-new-business-radar run pBWmilR0n67ghfPiB, Dec. 1, 2026"
+      ]
+    },
+    {
+      "name": "Good Old Habit",
+      "category": "Vintage clothing store",
+      "town": "Bastrop",
+      "address": "1021 Main St, Bastrop, TX 78602",
+      "phone": "(512) 985-5033",
+      "website": "https://www.instagram.com/goodoldhabit",
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Good%20Old%20Habit&query_place_id=ChIJMYbevDWbRIYRX4NrE6yF2tM",
+      "openedSignal": "The Bastrop Passport, dated Oct. 15, 2026, citing the Bastrop EDC: vintage and secondhand clothes at 1021 Main St., run by Cody and Reva Atkins, open since mid-June. Added to the Bastropia directory in the Dec. 1 directory fill (not present in the earlier 903 listings).",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLeoIOoqvYEHea3pErz6dLk7eyOs4eT-gKMpaa3qnUAxb_BECXJfjqPDME7Yc_cMDKn6IuLbmexJgxnELbzMaCzFdVz2baYzjB2Fj0dsaGkuhLs9nfqR6yd3ORX5afgHxDLekrx5ngKGSHWp=w411-h308-k-no",
+      "rating": 5.0,
+      "reviewCount": 7,
+      "placeId": "ChIJMYbevDWbRIYRX4NrE6yF2tM",
+      "openedDate": null,
+      "confidence": "news-confirmed",
+      "directoryStatus": "added_to_directory_dec1",
+      "sources": [
+        "https://bastroppassport.com/stories/now-open-fall-2026"
+      ],
+      "editorNotes": "Passport says mid-June, no exact day."
+    }
+  ],
+  "comingSoon": [
+    {
+      "name": "Whataburger (Bastrop rebuild)",
+      "category": "Fast food restaurant",
+      "town": "Bastrop",
+      "address": "401 E. Hwy 71, Bastrop, TX 78602",
+      "phone": null,
+      "website": "https://locations.whataburger.com/tx/bastrop/401-tx-71.html",
+      "googleMapsUrl": null,
+      "openedSignal": "Community Impact, published Nov. 16, 2026: the rebuilt Bastrop Whataburger opens to the public Dec. 8 at 401 SH 71 W., after the previous building was demolished in July. Bastrop Regional Chamber ribbon cutting is Dec. 7 at 11:30 a.m.; public grand re-opening Dec. 8 at 11:00 a.m. The existing directory /eats listing was hidden as temporarily closed in the Dec. 1 directory update.",
+      "photo": null,
+      "rating": null,
+      "status": "opens-2026-12-08",
+      "directoryStatus": "already_in_directory_hidden_as_temporarily_closed",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/dining/whataburger-to-make-its-bastrop-comeback-dec-8/",
+        "https://business.bastropchamber.com/chamber-events/Details/whataburger-ribbon-cutting-2009385?sourceTypeId=Website"
+      ]
+    },
+    {
+      "name": "Fore Fun Saloon",
+      "category": "Bar",
+      "town": "Bastrop",
+      "address": "834 State Hwy 71, Bastrop, TX 78602",
+      "phone": null,
+      "website": null,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Fore%20Fun&query_place_id=ChIJyV5AULiZRIYR_iX3o0YXoJo",
+      "openedSignal": "Community Impact, published Nov. 12, 2026: owner Alexander Valdez is preparing to open Fore Fun Saloon in the former Back 9 Bar space, opening in late 2026; free-membership private club with miniature golf, live music and beer. Google already has a 'Fore Fun' listing at 834 State Hwy 71 with 6 reviews and a 5.0 rating, not marked closed, but that is not proof it has opened.",
+      "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcv-IaFJBtz8LHeZKsU-fw_5Ytsl-irdaApenBRQeZCmG31Mcls3WUwmKQR2YbSikpoN5ATMPgvjKNJfhG5oTPUDhJifb4j4YskmY9_N8EMAretljjg6M-9zeF8yRWTudq33csQyqZGbQY=w411-h548-k-no",
+      "rating": 5.0,
+      "reviewCount": 6,
+      "placeId": "ChIJyV5AULiZRIYR_iX3o0YXoJo",
+      "status": "coming-soon-late-2026",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ],
+      "editorNotes": "Do not list as open. News on Nov. 12 still said coming soon. Maps reviews could be leftover or a soft opening; unverified."
+    },
+    {
+      "name": "Taco Casa",
+      "category": "Fast food restaurant",
+      "town": "Bastrop",
+      "address": "1502 Chestnut St, Bastrop, TX 78602",
+      "phone": null,
+      "website": "https://www.tacocasatexas.com",
+      "googleMapsUrl": null,
+      "openedSignal": "Community Impact, published Nov. 12, 2026: Texas-based chain planned at 1502 Chestnut St.; opening TBD. No Google Maps listing was found in this run.",
+      "photo": null,
+      "rating": null,
+      "status": "opening-TBD",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ]
+    },
+    {
+      "name": "Burlington",
+      "category": "Discount retailer",
+      "town": "Bastrop",
+      "address": "Burleson Crossing East, 655 SH 71 W., Bastrop, TX",
+      "phone": null,
+      "website": "https://www.burlington.com",
+      "googleMapsUrl": null,
+      "openedSignal": "Community Impact, published Nov. 12, 2026: 22,520-square-foot store; construction expected to run Nov. 9–Sept. 1, 2027. Opening TBD, not a 2026 opening.",
+      "photo": null,
+      "rating": null,
+      "status": "construction-through-2027",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ]
+    },
+    {
+      "name": "Dick's Sporting Goods",
+      "category": "Sporting goods store",
+      "town": "Bastrop",
+      "address": "Burleson Crossing East, SH 71 and Edward Burleson Lane, Bastrop, TX",
+      "phone": null,
+      "website": "https://www.dickssportinggoods.com",
+      "googleMapsUrl": null,
+      "openedSignal": "Community Impact, published Nov. 12, 2026: 55,000-square-foot store; construction expected to run Dec. 1–Dec. 31, 2027. Opening TBD, not a 2026 opening.",
+      "photo": null,
+      "rating": null,
+      "status": "construction-through-2027",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      ]
+    }
+  ],
+  "excludedOrWeak": [
+    {
+      "name": "Elgin Christmas Tree Farm",
+      "reason": "Elgin Chamber ribbon cutting Nov. 21, 2026, was for opening day of the season at an existing farm already in the directory (216 Google reviews). Not a new business.",
+      "address": "120 Natures Way, Elgin, TX 78621",
+      "source": "https://business.elgintxchamber.com/events/Details/ribbon-cutting-elgin-christmas-tree-farm-1991325?sourceTypeId=Website"
+    },
+    {
+      "name": "Denny's Diner",
+      "reason": "Chamber event Oct. 14, 2026, was a re-grand opening after a remodel, not a new restaurant. Already in the directory.",
+      "address": "300 State Hwy 71, Bastrop, TX 78602",
+      "source": "https://business.bastropchamber.com/eventcalendar/Details/re-grand-opening-for-denny-s-diner-1931441?sourceTypeId=Website"
+    },
+    {
+      "name": "Numero 28 Bastrop",
+      "reason": "Chamber ribbon cutting Oct. 19, 2026, was a first-anniversary celebration, not a new opening.",
+      "source": "https://business.bastropchamber.com/eventcalendar/Details/ribbon-cutting-numero-28-1930629?sourceTypeId=Website"
+    },
+    {
+      "name": "The Birdsong Bar & Patio",
+      "reason": "Opened Dec. 30, 2025, according to Community Impact (published Jan. 8, 2026). Too old for this just-opened window. Not in the directory.",
+      "address": "1200 N W Loop 230, Smithville, TX 78957",
+      "source": "https://communityimpact.com/bastrop-cedar-creek/business/the-birdsong-bar-and-patio-brings-laid-back-hangout-to-smithville/"
+    },
+    {
+      "name": "Frontier Cellars",
+      "reason": "Opened March 7, 2026. Already in the directory. Older than the summer–fall window used for this first package.",
+      "address": "157 Hector Road, Smithville, TX 78957",
+      "source": "https://communityimpact.com/bastrop-cedar-creek/dining/smithville-winery-frontier-cellars-opens-with-texas-wines-small-bites/"
+    },
+    {
+      "name": "The Chateau Glow (Elgin)",
+      "reason": "Community Impact said an Elgin location at 191 Hwy. 290 opened March 23, 2026. The directory has Chateau Glow at 113 Lake Drive, Bastrop, not the Elgin address. No Maps hit for the Elgin shop in this run. Older than the summer–fall window.",
+      "source": "https://communityimpact.com/bastrop-cedar-creek/business/the-chateau-glow-brings-beauty-wellness-services-to-elgin/"
+    },
+    {
+      "name": "Karla",
+      "reason": "Google listing at 909 State Hwy 71, Bastrop, with newness score 62 but no reviews, photos, hours, phone, or website. Too weak to treat as an opening.",
+      "placeId": "ChIJny85SgCZRIYRFxIqT0raDi4"
+    },
+    {
+      "name": "Krispy Krunchy Chicken",
+      "reason": "Google listing at 115 Lower Red Rock Rd, Bastrop, with 0 reviews, hours, and 21 photos. Official locator pages also mention an AIM Mart location at 865 E SH 71. Looks like a gas-station counter; no news confirmation. Left out of the opened list.",
+      "placeId": "ChIJwxIqY3OZRIYRJfYc3C_MmW0"
+    },
+    {
+      "name": "DeLeon Beauty Institute",
+      "reason": "Google listing at 815 State Hwy 71 Bldg 1, Unit 1130, with 1 review and no news confirmation. A separately listed DeLeon Barber & Beauty Academy at 106 Conference Dr has 15 reviews. Not enough evidence for this package.",
+      "placeId": "ChIJY_-iU4KZRIYRCOsVsECYvFA"
+    },
+    {
+      "name": "Sugar Shack",
+      "reason": "Community Impact listed it as closed Nov. 2 at 114 Loop 150 W., not an opening.",
+      "source": "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+    }
+  ],
+  "photoCredit": "Google Maps, where a photo URL is present. Street View thumbnails were omitted."
+}
