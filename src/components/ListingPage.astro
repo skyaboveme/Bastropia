@@ -62,6 +62,7 @@ const related = (await loadDirectoryEntries())
 
 <BaseLayout title={business.name} description={description} extra={[directoryBusiness({ ...business, phone, website, address }, mapsSchemaExtras(maps, Boolean(business.hours.trim())))]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: business.name, path: `/${business.slug}` }]}>
   <DirectoryDetail
+    slug={business.slug}
     name={business.name}
     category={business.category}
     town={business.city}
