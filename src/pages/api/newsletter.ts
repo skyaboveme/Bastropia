@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!result.ok) {
     if (result.error === 'config') console.warn('newsletter signup skipped because KIT_API_KEY is not set');
     const status = result.error === 'email' ? 400 : result.error === 'config' ? 503 : 502;
-    return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(`${list}&error=1`);
+    return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(`${list}&error=${result.error}`);
   }
   return wantsJson(request) ? json({ ok: true }) : redirect(list);
 };

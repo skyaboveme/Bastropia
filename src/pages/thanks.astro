@@ -10,7 +10,13 @@ import { offsiteAttrs } from '../lib/links';
 
 const list = Astro.url.searchParams.get('list');
 const newsletter = list === 'daily' || list === 'weekly';
-const failed = newsletter && Astro.url.searchParams.get('error') === '1';
+const error = Astro.url.searchParams.get('error');
+const failed = newsletter && (error === '1' || error === 'email' || error === 'send' || error === 'config');
+const failCopy = error === 'email'
+  ? 'Check the address and try the form again. Nothing was added to the list.'
+  : error === 'config'
+    ? 'Signup is unavailable right now. Nothing was added. Try again in a little while.'
+    : 'That didn’t send. Nothing was added. Try the form again in a moment.';
 const id = Astro.url.searchParams.get('id') ?? '';
 const kind = Astro.url.searchParams.get('kind') ?? '';
 const record = newsletter ? null : id ? await getIntake(id) : null;
@@ -52,7 +58,7 @@ const copy: Record<string, string> = {
     />
     <div class="wrap thanks-note">
       {failed ? (
-        <p>Check the address and try the form again. Nothing was added to the list.</p>
+        <p>{failCopy}</p>
       ) : (
         <p class="thanks-expect">{expect}</p>
       )}
