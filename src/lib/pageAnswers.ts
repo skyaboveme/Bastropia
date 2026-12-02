@@ -34,6 +34,21 @@ export function weekendSpan(keys: string[]) {
   return `${label(keys[0])}–${label(keys[keys.length - 1])}, ${year}`;
 }
 
+/** An extra performance stays inside its own pick, so the list's final "and" is still the last event. */
+export function withMatinee(mainWhen: string, matineeWhen: string) {
+  return `${mainWhen}, with a matinee ${matineeWhen}`;
+}
+
+/** Comma before "and", and that "and" only before the last pick. */
+export function joinWeekendPicks(lines: string[]) {
+  if (lines.length <= 1) return lines[0] ?? '';
+  return `${lines.slice(0, -1).join(', ')}, and ${lines[lines.length - 1]}`;
+}
+
+export function weekendPickLines(picks: { title: string; city: string; when: string }[]) {
+  return joinWeekendPicks(picks.map((pick) => `${pick.title}, ${pick.city}, ${pick.when}`));
+}
+
 export function weekendAnswer(input: {
   keys: string[];
   picks: { title: string; city: string; when: string }[];
@@ -43,9 +58,8 @@ export function weekendAnswer(input: {
 }) {
   const now = input.now ?? new Date();
   const span = weekendSpan(input.keys);
-  const lines = input.picks.map((pick) => `${pick.title}, ${pick.city}, ${pick.when}`);
-  const joined = lines.length <= 1 ? lines[0] ?? '' : `${lines.slice(0, -1).join(', ')} and ${lines[lines.length - 1]}`;
-  const picks = lines.length === 0 ? 'the featured listings are not on this calendar' : `the biggest events are ${joined}`;
+  const joined = weekendPickLines(input.picks);
+  const picks = joined ? `the biggest events are ${joined}` : 'the featured listings are not on this calendar';
   const weather = input.weather ? ` Weather: ${input.weather}` : '';
   const list =
     input.count === 0
@@ -131,28 +145,31 @@ function weatherFaqs(forecast: Forecast | null, alerts: WeatherAlert[] | null, n
 export function schoolCopy(days: SchoolDay[], now = new Date()) {
   const stamp = checkedStamp(now);
   const date = formatLong(now);
-  const changed = days.filter((day) => day.status === 'closed' || day.status === 'delayed');
-  const failed = days.filter((day) => day.status === 'unknown');
   const remembered = days.filter((day) => day.fromMemory);
+  const live = days.filter((day) => !day.fromMemory);
+  const changed = live.filter((day) => day.status === 'closed' || day.status === 'delayed');
+  const failed = live.filter((day) => day.status === 'unknown');
+  const quiet = live.filter((day) => day.status === 'normal');
   let status: string;
-  if (changed.length && !changed.some((day) => day.fromMemory)) {
-    status = `these districts have posted changes: ${changed.map((day) => `${day.name}: ${day.label.toLowerCase()}`).join('; ')}.`;
-  } else if (failed.length === days.length) {
+  if (!remembered.length && failed.length === days.length) {
     status = 'Bastropia could not read the district homepages, and there is no earlier reading to repeat.';
-  } else if (failed.length || remembered.length) {
-    const live = days.filter((day) => day.status !== 'unknown' && !day.fromMemory);
-    const liveLine = live.length
-      ? `${live.map((day) => `${day.name}: ${day.label.toLowerCase()}`).join('; ')}.`
-      : '';
-    const memoryLine = remembered.length
-      ? `Last reading for ${remembered.map((day) => day.short).join(', ')} is on each line, with its time.`
-      : '';
-    const missLine = failed.length
-      ? `${failed.map((day) => day.name).join(', ')} did not load, and there is no earlier reading.`
-      : '';
-    status = [liveLine, memoryLine, missLine].filter(Boolean).join(' ');
-  } else {
+  } else if (!remembered.length && !failed.length && !changed.length) {
     status = 'no Bastrop County school district has posted a closing or delay.';
+  } else if (!remembered.length && !failed.length && changed.length) {
+    status = `these districts have posted changes: ${changed.map((day) => `${day.name}: ${day.label.toLowerCase()}`).join('; ')}.`;
+  } else {
+    const parts: string[] = [];
+    if (changed.length) {
+      parts.push(`these districts have posted changes: ${changed.map((day) => `${day.name}: ${day.label.toLowerCase()}`).join('; ')}.`);
+    }
+    if (quiet.length) parts.push(`${quiet.map((day) => `${day.name}: ${day.label.toLowerCase()}`).join('; ')}.`);
+    if (remembered.length) {
+      parts.push(
+        `${remembered.map((day) => `${day.name}: live check failed`).join('; ')}. Last reading is on each line, with its time.`,
+      );
+    }
+    if (failed.length) parts.push(`${failed.map((day) => day.name).join(', ')} did not load, and there is no earlier reading.`);
+    status = parts.join(' ');
   }
   const answer = `As of ${formatTime(now)} CT on ${date}, ${status} Bastropia checks each district's homepage. The district's own notice is the authority. Call the campus if a child is already on the way.`;
   const faqs = [

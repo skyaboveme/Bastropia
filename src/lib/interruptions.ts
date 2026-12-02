@@ -75,6 +75,21 @@ function dayFromNotes(district: (typeof districts)[number], notes: { status: 'cl
 
 type SavedSchool = { status: SchoolState; label: string; note: string; checkedAt: string };
 
+/** A saved reading is not today's status. The card says the live check failed and keeps the earlier note. */
+export function rememberedSchool(
+  district: (typeof districts)[number],
+  saved: SavedSchool,
+): SchoolDay {
+  return {
+    ...district,
+    status: saved.status,
+    label: 'Live check failed',
+    note: `Last reading, ${memoryStamp(saved.checkedAt)}: ${saved.note}`,
+    checkedAt: saved.checkedAt,
+    fromMemory: true,
+  };
+}
+
 function memoryStamp(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -141,16 +156,7 @@ async function readDistrict(district: (typeof districts)[number], today: string)
     return day;
   }
   const saved = await readSaved(district.short);
-  if (saved) {
-    return {
-      ...district,
-      status: saved.status,
-      label: saved.label,
-      note: `Last reading, ${memoryStamp(saved.checkedAt)}: ${saved.note}`,
-      checkedAt: saved.checkedAt,
-      fromMemory: true,
-    };
-  }
+  if (saved) return rememberedSchool(district, saved);
   return {
     ...district,
     status: 'unknown',
