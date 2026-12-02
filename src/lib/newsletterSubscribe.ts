@@ -1,10 +1,9 @@
 import { newsletterDailyTagId, newsletterFormId, newsletterWeeklyTagId, siteUrl } from '../data/site.ts';
 
-export type NewsletterList = 'daily' | 'weekly';
-
 export type NewsletterFields = {
   email_address?: string;
   email?: string;
+  /** Old daily/weekly forms still post this. It is ignored. */
   list?: string;
   from?: string;
   bastro_hp?: string;
@@ -13,28 +12,24 @@ export type NewsletterFields = {
 
 export type NewsletterSubmission =
   | { skip: true }
-  | { skip: false; email: string; list: NewsletterList; tagIds: number[]; referrer: string };
+  | { skip: false; email: string; tagIds: number[]; referrer: string };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function newsletterList(value: unknown): NewsletterList {
-  return value === 'daily' ? 'daily' : 'weekly';
-}
-
-export function newsletterTagIds(list: NewsletterList, extra: number[]) {
-  const cadence = list === 'daily' ? newsletterDailyTagId : newsletterWeeklyTagId;
-  const ids = [cadence, ...extra.filter((id) => Number.isInteger(id) && id > 0 && id !== cadence)];
+/** Daily and Weekly, plus any extra tag from the page. An old list value does not change this. */
+export function newsletterTagIds(extra: number[]) {
+  const cadence = [newsletterDailyTagId, newsletterWeeklyTagId];
+  const ids = [...cadence, ...extra.filter((id) => Number.isInteger(id) && id > 0 && !cadence.includes(id))];
   return [...new Set(ids)];
 }
 
 export function parseNewsletterFields(fields: NewsletterFields): NewsletterSubmission {
   if ((fields.bastro_hp || '').trim()) return { skip: true };
   const email = (fields.email_address || fields.email || '').trim().toLowerCase();
-  const list = newsletterList(fields.list);
   const extra = (fields.tags || []).map((item) => Number(item)).filter((id) => Number.isInteger(id) && id > 0);
   const from = (fields.from || '').trim();
   const referrer = /^\/[A-Za-z0-9/_-]{0,180}$/.test(from) ? new URL(from, siteUrl).toString() : siteUrl;
-  return { skip: false, email, list, tagIds: newsletterTagIds(list, extra), referrer };
+  return { skip: false, email, tagIds: newsletterTagIds(extra), referrer };
 }
 
 export function emailOk(value: string) {
@@ -88,7 +83,7 @@ async function kitPost(url: string, apiKey: string, body: string, fetchImpl: typ
  * The API key never leaves the server and is never logged.
  */
 export async function subscribeNewsletter(
-  input: { email: string; list: NewsletterList; tagIds: number[]; referrer: string },
+  input: { email: string; tagIds: number[]; referrer: string },
   apiKey: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<KitResult> {

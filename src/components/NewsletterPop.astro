@@ -1,4 +1,6 @@
 ---
+import { newsletterHeading, newsletterOffer } from '../data/site';
+
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
 const directory = path === '/directory' || path.startsWith('/directory/');
 const desk = path === '/desk' || path.startsWith('/desk/');
@@ -20,18 +22,10 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
       >
         <button class="newsletter-dismiss" type="button" data-newsletter-pop-dismiss aria-label="Close">×</button>
         <div data-newsletter-pop-offer>
-          <p class="kicker">Daily</p>
-          <h2 id="newsletter-pop-title" tabindex="-1">Get Bastropia every day</h2>
-          <p class="dek" id="newsletter-pop-dek">
-            A short note for Bastrop County. Free, and you can leave whenever you want.
-          </p>
-          <ul class="newsletter-perks">
-            <li>Local news from the county desk</li>
-            <li>That day’s weather</li>
-            <li>The Bastropia Daily video</li>
-          </ul>
-          <form id="newsletter-pop-form" class="form" data-newsletter-form data-list="daily" action="/api/newsletter" method="post">
-            <input type="hidden" name="list" value="daily" />
+          <p class="kicker">Newsletter</p>
+          <h2 id="newsletter-pop-title" tabindex="-1">{newsletterHeading}</h2>
+          <p class="dek" id="newsletter-pop-dek">{newsletterOffer}</p>
+          <form id="newsletter-pop-form" class="form" data-newsletter-form action="/api/newsletter" method="post">
             <input type="hidden" name="from" value={path} />
             <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" />
             <label class="field">
@@ -49,7 +43,7 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
               />
             </label>
             <p class="form-error" data-newsletter-error hidden role="alert"></p>
-            <button class="button" type="submit" data-label="Send me the daily">Send me the daily</button>
+            <button class="button" type="submit" data-label="Sign up">Sign up</button>
           </form>
           <button class="newsletter-later" type="button" data-newsletter-pop-dismiss>Not now</button>
         </div>

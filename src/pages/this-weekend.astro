@@ -4,6 +4,7 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import EventCredit from '../components/EventCredit.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
 import EventPoster from '../components/EventPoster.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import WeekendBanner from '../components/WeekendBanner.astro';
@@ -83,5 +84,6 @@ function posterFlags(image?: string | null) {
     <div class="site-banner">
       <HomeBanner />
     </div>
+    <NewsletterSignup />
   </div>
 </BaseLayout>

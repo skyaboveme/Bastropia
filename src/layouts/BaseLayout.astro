@@ -283,8 +283,7 @@ const robots = noindex
               } catch (error) {
                 /* private browsing */
               }
-              var list = form.getAttribute('data-list') === 'daily' ? 'daily' : 'weekly';
-              location.assign('/thanks?list=' + list);
+              location.assign('/thanks');
             })
             .catch(function () {
               fail('That didn’t send. Check the connection and try again.');

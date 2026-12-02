@@ -29,16 +29,17 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
-function redirect(list: string) {
+function redirect(error?: string) {
+  const location = error ? `/thanks?error=${encodeURIComponent(error)}` : '/thanks';
   return new Response(null, {
     status: 303,
-    headers: { Location: `/thanks?list=${list}`, 'cache-control': 'no-store' },
+    headers: { Location: location, 'cache-control': 'no-store' },
   });
 }
 
 export const POST: APIRoute = async ({ request }) => {
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 20_000) return wantsJson(request) ? json({ ok: false, error: 'send' }, 413) : redirect('weekly');
+  if (length > 20_000) return wantsJson(request) ? json({ ok: false, error: 'send' }, 413) : redirect('send');
   let fields: NewsletterFields = {};
   try {
     const form = await request.formData();
@@ -51,16 +52,15 @@ export const POST: APIRoute = async ({ request }) => {
       tags,
     };
   } catch {
-    return wantsJson(request) ? json({ ok: false, error: 'send' }, 400) : redirect('weekly');
+    return wantsJson(request) ? json({ ok: false, error: 'send' }, 400) : redirect('send');
   }
   const parsed = parseNewsletterFields(fields);
-  const list = parsed.skip ? 'weekly' : parsed.list;
-  if (parsed.skip) return wantsJson(request) ? json({ ok: true }) : redirect(list);
+  if (parsed.skip) return wantsJson(request) ? json({ ok: true }) : redirect();
   const result = await subscribeNewsletter(parsed, kitKey());
   if (!result.ok) {
     if (result.error === 'config') console.warn('newsletter signup skipped because KIT_API_KEY is not set');
     const status = result.error === 'email' ? 400 : result.error === 'config' ? 503 : 502;
-    return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(`${list}&error=${result.error}`);
+    return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(result.error);
   }
-  return wantsJson(request) ? json({ ok: true }) : redirect(list);
+  return wantsJson(request) ? json({ ok: true }) : redirect();
 };

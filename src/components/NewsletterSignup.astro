@@ -1,43 +1,24 @@
 ---
-import {
-  newsletterOffer,
-  newsletterSampleHref,
-  newsletterSampleLabel,
-} from '../data/site';
+import { newsletterHeading, newsletterOffer } from '../data/site';
 
 interface Props {
   id?: string;
-  heading?: string;
-  dek?: string;
   compact?: boolean;
-  /** Kit tag IDs applied on subscribe (hidden tags[] fields). */
+  /** Extra Kit tags, such as the new-resident tag. Daily and Weekly are always applied. */
   tagIds?: number[];
-  buttonLabel?: string;
-  /** Which thank-you copy this form earns. Inline forms are the weekly letter. */
-  list?: 'daily' | 'weekly';
 }
 
-const {
-  id = 'newsletter',
-  heading = 'Get the weekend by email',
-  dek = newsletterOffer,
-  compact = false,
-  tagIds = [],
-  buttonLabel = 'Sign up',
-  list = 'weekly',
-} = Astro.props;
+const { id = 'newsletter', compact = false, tagIds = [] } = Astro.props;
 const from = Astro.url.pathname;
 ---
 
 <section class:list={['band newsletter', { compact }]} id={id}>
   <div>
-    <p class="kicker">Weekly</p>
-    <h2>{heading}</h2>
-    <p class="dek">{dek}</p>
-    <p class="meta"><a class="text-link" href={newsletterSampleHref}>{newsletterSampleLabel}</a></p>
+    <p class="kicker">Newsletter</p>
+    <h2>{newsletterHeading}</h2>
+    <p class="dek">{newsletterOffer}</p>
   </div>
-  <form class="form" data-newsletter-form data-list={list} action="/api/newsletter" method="post">
-    <input type="hidden" name="list" value={list} />
+  <form class="form" data-newsletter-form action="/api/newsletter" method="post">
     <input type="hidden" name="from" value={from} />
     <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" />
     {tagIds.map((tagId) => (
@@ -48,6 +29,6 @@ const from = Astro.url.pathname;
       <input name="email_address" type="email" required autocomplete="email" inputmode="email" />
     </label>
     <p class="form-error" data-newsletter-error hidden role="alert"></p>
-    <button class="button" type="submit">{buttonLabel}</button>
+    <button class="button" type="submit">Sign up</button>
   </form>
 </section>
