@@ -5,6 +5,7 @@
 
 import chamberRaw from './chamberDirectory.json' with { type: 'json' };
 import { businesses, type Business } from './businesses.ts';
+import { vanityForLegacy } from './partners.ts';
 import { publicCategoryFor } from './directoryCategories.ts';
 import { directoryTowns, type DirectoryTown } from './taxonomy.ts';
 import { mapsSearchUrl } from '../lib/maps.ts';
@@ -136,7 +137,7 @@ function partnerEntry(business: Business): DirectoryEntry {
     website: business.website,
     facebook: business.facebook,
     mapsUrl: business.mapsUrl || mapsSearchUrl(business.place),
-    href: `/${business.slug}`,
+    href: vanityForLegacy(business.slug) || `/${business.slug}`,
     summary: business.summary,
     source: 'partner',
     partnerSlug: business.slug,

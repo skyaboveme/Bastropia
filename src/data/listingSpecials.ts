@@ -16,6 +16,7 @@ export type ListingSpecial = {
   description: string;
   price?: string;
   validThrough?: string;
+  image?: { src: string; alt: string };
 };
 
 export type FeaturedListingSpecials = {

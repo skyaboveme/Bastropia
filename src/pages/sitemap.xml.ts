@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { authors } from '../data/authors';
-import { businesses } from '../data/businesses';
+import { publishedPartners } from '../data/partners';
 import { siteUrl } from '../data/site';
 import { listLiveBusinesses } from '../lib/businessDb';
 import { additionMapForSlug, directoryAdditionEntries, isClosedDirectorySlug } from '../lib/directoryFollow';
@@ -108,7 +108,11 @@ export const GET: APIRoute = async () => {
 
   const entries: Entry[] = [
     ...hubs,
-    ...businesses.map((business) => ({ path: `/${business.slug}`, priority: '0.6' })),
+    ...publishedPartners.map((partner) => ({
+      path: `/${partner.vanity}`,
+      priority: '0.7',
+      image: partner.hero?.src,
+    })),
     ...authors.map((author) => ({ path: `/authors/${author.slug}`, priority: '0.4' })),
     ...listed.filter((business) => !isClosedDirectorySlug(business.slug)).map((business) => ({ path: `/${business.slug}`, priority: '0.6' })),
     ...(eatsMaps as { slug: string; photo: string | null }[])
