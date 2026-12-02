@@ -110,6 +110,7 @@ export function webPage(options: {
   description: string;
   type?: string;
   image?: string;
+  dateModified?: string;
 }) {
   return {
     '@type': options.type ?? 'WebPage',
@@ -120,6 +121,7 @@ export function webPage(options: {
     isPartOf: { '@id': siteId },
     publisher: { '@id': orgId },
     inLanguage: 'en-US',
+    ...(options.dateModified ? { dateModified: options.dateModified } : {}),
     ...(options.image ? { primaryImageOfPage: absolute(options.image) } : {}),
   };
 }
@@ -359,7 +361,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
     },
     speakable: {
       '@type': 'SpeakableSpecification',
-      cssSelector: ['.page-head h1', '.page-head .lede', '.story-keypoints'],
+      cssSelector: ['h1.story-name', '.story-lede'],
     },
     ...(story.data.sourceUrl ? { isBasedOn: story.data.sourceUrl } : {}),
   };

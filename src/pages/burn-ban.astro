@@ -1,20 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
 import BurnMark from '../components/BurnMark.astro';
 import { burnBan, burnStatus } from '../data/burnBan';
 import { burnView } from '../lib/burnBanView';
+import { burnFaqs } from '../lib/pageAnswers';
+import { faqPage } from '../lib/schema';
 
 const burn = burnView();
+const checked = new Date(`${burnBan.checked}T12:00:00Z`);
+const faqs = burnFaqs(burn.status, burn.checkedLong);
+const title = `Is there a burn ban in Bastrop County today? Status checked ${burn.checkedLong}`;
+const description = `Bastrop County burn ban status: ${burn.status} as of ${burn.checkedLong}, from the county outdoor-burning page and the Texas A&M Forest Service. Rules and who to call.`;
 ---
 
-<BaseLayout title="Burn ban" description="Whether Bastrop County currently lists a burn ban, and what to check before you light a fire.">
+<BaseLayout title={title} description={description} modified={checked} extra={[faqPage('/burn-ban', faqs)]}>
   <PageHead
     kicker="Outdoor burning"
     title={burn.pageTitle}
     lede={burn.pageLede}
   />
   <div class="wrap">
+    <p class="story-lede">{burn.pageLede}</p>
     <p class={`pill pill-${burn.tone}`}>
       <BurnMark banned={burnBan.inEffect && !burn.stale} />
       {burn.status} · {burn.stale ? `since ${burn.checkedLabel}` : `checked ${burn.checkedLabel}`}
@@ -47,6 +55,7 @@ const burn = burnView();
         <a class="button button-ghost" href="/alerts?item=burn-ban">Email or text when this changes</a>
       </aside>
     </div>
+    <FaqList faqs={faqs} />
     <p class="disclaimer">Bastropia repeats the county status so neighbors can see it next to the calendar. The county page is the order. This page is not.</p>
   </div>
 </BaseLayout>

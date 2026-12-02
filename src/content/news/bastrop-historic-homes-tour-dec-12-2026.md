@@ -1,6 +1,20 @@
 ---
 title: "Bastrop's Historic Homes Tour returns Dec. 12 with five homes and a historic church"
-description: "The Bastrop County Historical Society's annual holiday tour is Saturday, Dec. 12, from noon to 5 p.m., with docents at decorated historic homes and Paul Quinn AME Church. Tickets are available through the society and its museum at 904 Main St."
+description: "The Bastrop County Historical Society's Historic Homes Tour is Saturday, Dec. 12, noon to 5 p.m.: five homes, Paul Quinn AME Church, tickets online."
+seoTitle: "Bastrop Historic Homes Tour Dec. 12, 2026: tickets, stops, hours"
+answer: "The Bastrop County Historical Society's Historic Homes Tour is Saturday, Dec. 12, 2026, from noon to 5 p.m. It has six stops: five decorated historic homes and Paul Quinn AME Church. Tickets are sold online and are available for pickup at the society's museum, 904 Main St. Questions: (512) 303-0904."
+faqs:
+  - q: "When is the Bastrop Historic Homes Tour?"
+    a: "Saturday, Dec. 12, from noon to 5 p.m. The Bastrop County Historical Society runs it every year, and trustee Lee Ann Calaway calls it a tradition over 60 years strong."
+  - q: "How do I buy Historic Homes Tour tickets?"
+    a: "Buy online on the Bastrop County Historical Society's tour page. The society says tickets are available for pickup at its museum, 904 Main St. Questions: (512) 303-0904."
+  - q: "What homes are on the Bastrop Historic Homes Tour?"
+    a: "Five historic homes and Paul Quinn AME Church, including the Sarah Jane Orgain House, 602 Cedar St. (its first time on the tour), and the 1888 B. D. Orgain House, 1508 Church St."
+  - q: "What should I wear to the Historic Homes Tour?"
+    a: "Comfortable shoes. Historic homes can have stairs and narrow spaces. The society's tour page has stop details and parking."
+  - q: "Who organizes the Historic Homes Tour?"
+    a: "The Bastrop County Historical Society, founded in 1952 by members of the Bastrop Ladies Reading Circle. It nears its 75th anniversary in 2027."
+updated: 2026-12-02T12:00:00-06:00
 pubDate: 2026-11-30T06:20:00-06:00
 place: Bastrop
 author: larry-duke

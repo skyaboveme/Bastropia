@@ -165,6 +165,11 @@ export const GET: APIRoute = async () => {
     return latest;
   }, undefined);
   if (newest) entries[0] = { ...entries[0], lastmod: newest };
+  const livePaths = new Set(['/weather', '/schools', '/burn-ban', '/roads', '/this-weekend']);
+  const checked = new Date();
+  for (const entry of entries) {
+    if (livePaths.has(entry.path)) entry.lastmod = checked;
+  }
 
   const seen = new Set<string>();
   const unique = entries.filter((entry) => {

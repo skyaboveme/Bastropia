@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
 import EventCredit from '../components/EventCredit.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
@@ -10,17 +11,85 @@ import HomeBanner from '../components/HomeBanner.astro';
 import WeekendBanner from '../components/WeekendBanner.astro';
 import { eventHref, listEvents } from '../lib/eventSource';
 import { cardImageUrl } from '../lib/eventPoster';
-import { filterEvents, sortByDayThenTier } from '../lib/events';
+import { filterEvents, isWorshipListing, selectWeekendFeatures, sortByDayThenTier } from '../lib/events';
 import { activeUpgrades, resolveTier } from '../lib/intake';
-import { eventKey, labelFromKey, thisWeekendKeys } from '../lib/time';
+import { checkedStamp, weekendAnswer, weekendSpan, weatherSentence } from '../lib/pageAnswers';
+import { eventNode, faqPage } from '../lib/schema';
+import { chicagoParts, eventKey, labelFromKey, thisWeekendKeys, whenLabel } from '../lib/time';
+import { getForecast } from '../lib/weather';
 
 const now = new Date();
 const days = thisWeekendKeys(now);
 const upgrades = await activeUpgrades(eventKey(now));
 const { events: all, source } = await listEvents();
 const tierOf = (event: (typeof all)[number]) => resolveTier(event.id, event.data.tier, upgrades);
-const events = sortByDayThenTier(filterEvents(all, { when: 'weekend' }, now), tierOf);
-const span = days.length < 2 ? labelFromKey(days[0]) : `${labelFromKey(days[0])} through ${labelFromKey(days[days.length - 1])}`;
+const weekend = sortByDayThenTier(filterEvents(all, { when: 'weekend' }, now), tierOf);
+const worship = weekend.filter((event) => isWorshipListing(event));
+const events = weekend.filter((event) => !isWorshipListing(event));
+const span = weekendSpan(days);
+const forecast = await getForecast('Bastrop');
+const featured = selectWeekendFeatures(
+  events.map((event) => ({
+    event,
+    title: event.data.title,
+    start: event.data.start,
+    schedule: event.data.schedule,
+  })),
+).map((item) => item.event);
+function listingWhen(event: (typeof events)[number]) {
+  const end = event.data.end;
+  const endHasClock = Boolean(end && (chicagoParts(end).hour !== 0 || chicagoParts(end).minute !== 0));
+  const clock =
+    event.data.schedule === 'all-day'
+      ? 'All day'
+      : whenLabel(event.data.schedule, event.data.start, endHasClock ? end : undefined);
+  return `${labelFromKey(eventKey(event.data.start))}, ${clock}`;
+}
+const picks = featured.map((event) => {
+  let when = listingWhen(event);
+  if (/\bannie\b/i.test(event.data.title) && chicagoParts(event.data.start).weekday === 'Fri') {
+    const matinee = events.find(
+      (item) => /\bannie\b/i.test(item.data.title) && chicagoParts(item.data.start).weekday === 'Sun',
+    );
+    if (matinee) when = `${when}, and a matinee ${listingWhen(matinee)}`;
+  }
+  return { event, title: event.data.title, city: event.data.city, when };
+});
+const answer = weekendAnswer({
+  keys: days,
+  picks,
+  count: events.length,
+  weather: weatherSentence(forecast),
+  now,
+});
+const festival = events.find((event) => /festival of lights|christmas on the katy line/i.test(event.data.title));
+const freeListed = events.filter((event) => /^free\b/i.test(event.data.cost.trim()));
+const happening =
+  picks.length > 0
+    ? picks.map((pick) => `${pick.title}, ${pick.city}, ${pick.when}`).join('; ')
+    : 'The featured listings are not on this calendar. The list below is what is posted.';
+const freeAnswer =
+  freeListed.length > 0
+    ? freeListed
+        .map((event) => `${event.data.title}, ${event.data.city}, ${listingWhen(event)}`)
+        .join('; ')
+    : 'The listings don’t mark any as free.';
+const faqs = [
+  { q: 'What is happening in Bastrop County this weekend?', a: happening },
+  { q: 'Are there free events in Bastrop County this weekend?', a: freeAnswer },
+  {
+    q: 'Where is the full Bastrop County events calendar?',
+    a: "Bastropia's events page has a list and a month view. Bastrop County Calendar (bastropcountycalendar.com) is the authority for times, prices and addresses.",
+  },
+  {
+    q: 'How do I add my event?',
+    a: 'Add it on BastropCountyCalendar.com. Bastropia lists events from that calendar.',
+  },
+  {
+    q: 'Are church services listed?',
+    a: 'Sunday worship times are on the churches page. This weekend list leaves those services off.',
+  },
+];
 const groups: { key: string; label: string; banner: boolean; rows: typeof events }[] = [];
 let count = 0;
 const bannerAt = Math.min(5, events.length);
@@ -45,15 +114,27 @@ function posterFlags(image?: string | null) {
 ---
 
 <BaseLayout
-  title="This weekend"
-  description="Friday, Saturday, and Sunday plans across Bastrop County."
+  title={`Things to do in Bastrop County this weekend (${span})`}
+  description={`Events in Bastrop, Elgin, Smithville and Cedar Creek for ${span}: ${picks.map((pick) => pick.title).join(', ') || 'the featured listings are not on this calendar'}. Updated ${checkedStamp(now)}.`}
+  modified={now}
+  extra={[...picks.map((pick) => eventNode(pick.event, eventHref(pick.event, source))), faqPage('/this-weekend', faqs)]}
 >
   <PageHead
     kicker="Friday to Sunday"
     title="This weekend in the county"
-    lede={`${span}. Events that have already ended are left off. If your plans are not here, the desk has not heard about them yet.`}
+    lede="Events that have already ended are left off. If your plans are not here, the desk has not heard about them yet."
   />
   <div class="wrap">
+    <p class="story-lede">{answer}</p>
+    {worship.length > 0 && (
+      <p class="lede">Sunday worship is listed on the <a class="text-link" href="/churches">churches page</a>, not in this list.</p>
+    )}
+    {festival && (
+      <p class="lede">
+        <a class="text-link" href="/news/smithville-festival-of-lights-christmas-on-the-katy-line-dec-5-2026">Smithville Festival of Lights</a>
+        is on the calendar this weekend.
+      </p>
+    )}
     <EventCredit content="this-weekend" />
     {events.length ? (
       groups.map((group) => (
@@ -81,6 +162,7 @@ function posterFlags(image?: string | null) {
     ) : (
       <p class="lede">Nothing is listed for this weekend. <a class="text-link" href="/submit">Submit a listing</a> if the desk has not heard about it yet.</p>
     )}
+    <FaqList faqs={faqs} />
     <div class="site-banner">
       <HomeBanner />
     </div>

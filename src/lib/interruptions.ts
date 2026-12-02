@@ -1,4 +1,4 @@
-import { eventKey } from './time';
+import { eventKey, formatMedium, formatTime } from './time.ts';
 
 const headers = { 'user-agent': 'BastropiaBot/1.0 (+https://bastropia.com)', accept: 'text/html,application/json' };
 
@@ -11,6 +11,10 @@ export type SchoolDay = {
   status: SchoolState;
   label: string;
   note: string;
+  /** When this reading was taken. Empty when the check failed and nothing was saved. */
+  checkedAt: string;
+  /** True when the live check failed and this line repeats an earlier reading. */
+  fromMemory: boolean;
 };
 
 const districts: { name: string; short: string; href: string }[] = [
@@ -64,23 +68,102 @@ function dayFromNotes(district: (typeof districts)[number], notes: { status: 'cl
     status,
     label: labels[status],
     note: hit?.note ?? 'No closing or delay is posted on the district homepage.',
+    checkedAt: '',
+    fromMemory: false,
+  };
+}
+
+type SavedSchool = { status: SchoolState; label: string; note: string; checkedAt: string };
+
+function memoryStamp(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${formatTime(date)} CT on ${formatMedium(date)}`;
+}
+
+async function schoolStore() {
+  try {
+    const { sessionKv } = await import('./sessionKv.ts');
+    return sessionKv();
+  } catch {
+    return undefined;
+  }
+}
+
+async function readSaved(short: string): Promise<SavedSchool | null> {
+  const kv = await schoolStore();
+  if (!kv) return null;
+  try {
+    const raw = await kv.get(`school:status:${short}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedSchool;
+    if (!parsed?.checkedAt || !parsed.status || parsed.status === 'unknown') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function writeSaved(day: SchoolDay) {
+  if (day.status === 'unknown' || !day.checkedAt) return;
+  const kv = await schoolStore();
+  if (!kv) return;
+  try {
+    await kv.put(
+      `school:status:${day.short}`,
+      JSON.stringify({ status: day.status, label: day.label, note: day.note, checkedAt: day.checkedAt }),
+      { expirationTtl: 60 * 60 * 24 * 14 },
+    );
+  } catch {
+    /* A missed save still leaves the live reading on the page. */
+  }
+}
+
+async function readDistrict(district: (typeof districts)[number], today: string): Promise<SchoolDay> {
+  let html = '';
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(district.href, { headers, signal: AbortSignal.timeout(6000) });
+      if (!response.ok) throw new Error(String(response.status));
+      html = await response.text();
+      break;
+    } catch {
+      html = '';
+    }
+  }
+  if (html) {
+    const day: SchoolDay = {
+      ...dayFromNotes(district, schoolNotesFromHtml(html, today)),
+      checkedAt: new Date().toISOString(),
+      fromMemory: false,
+    };
+    await writeSaved(day);
+    return day;
+  }
+  const saved = await readSaved(district.short);
+  if (saved) {
+    return {
+      ...district,
+      status: saved.status,
+      label: saved.label,
+      note: `Last reading, ${memoryStamp(saved.checkedAt)}: ${saved.note}`,
+      checkedAt: saved.checkedAt,
+      fromMemory: true,
+    };
+  }
+  return {
+    ...district,
+    status: 'unknown',
+    label: labels.unknown,
+    note: 'The district homepage did not load, and there is no earlier reading.',
+    checkedAt: '',
+    fromMemory: false,
   };
 }
 
 export async function getSchoolDays(now = new Date()): Promise<SchoolDay[]> {
   const today = eventKey(now);
-  return Promise.all(
-    districts.map(async (district) => {
-      try {
-        const response = await fetch(district.href, { headers, signal: AbortSignal.timeout(6000) });
-        if (!response.ok) throw new Error(String(response.status));
-        const html = await response.text();
-        return dayFromNotes(district, schoolNotesFromHtml(html, today));
-      } catch {
-        return { ...district, status: 'unknown' as const, label: labels.unknown, note: 'The district homepage did not load.' };
-      }
-    }),
-  );
+  return Promise.all(districts.map((district) => readDistrict(district, today)));
 }
 
 export function schoolSummary(days: SchoolDay[]) {
@@ -88,10 +171,11 @@ export function schoolSummary(days: SchoolDay[]) {
   const delayed = days.filter((day) => day.status === 'delayed');
   const picked = closed.length ? closed : delayed;
   if (!picked.length) {
-    const quiet = days.every((day) => day.status === 'normal');
+    const quiet = days.every((day) => day.status === 'normal' && !day.fromMemory);
+    const missing = days.some((day) => day.status === 'unknown');
     return {
       label: quiet ? 'Normal day' : 'Check districts',
-      detail: quiet ? '4 districts' : 'Homepage did not load',
+      detail: quiet ? `${days.length} districts` : missing ? 'Page did not load' : 'Last reading',
       href: '/schools',
     };
   }
