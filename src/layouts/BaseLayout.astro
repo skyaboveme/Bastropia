@@ -226,6 +226,68 @@ const robots = noindex
     {!directoryRoute && <NewsletterPop />}
     <script is:inline>
       (function () {
+        var storageKey = 'bastropia-newsletter';
+        document.addEventListener('submit', function (event) {
+          var form = event.target;
+          if (!form || !form.getAttribute || form.getAttribute('data-newsletter-form') === null) return;
+          event.preventDefault();
+          if (form.getAttribute('data-busy') === '1') return;
+          form.setAttribute('data-busy', '1');
+          var button = form.querySelector('[type="submit"]');
+          var label = button ? button.textContent : '';
+          var error = form.querySelector('[data-newsletter-error]');
+          if (error) {
+            error.hidden = true;
+            error.textContent = '';
+          }
+          if (button) {
+            button.disabled = true;
+            button.textContent = 'Sending…';
+          }
+          function fail(message) {
+            form.setAttribute('data-busy', '');
+            if (button) {
+              button.disabled = false;
+              button.textContent = label;
+            }
+            if (!error) return;
+            error.textContent = message;
+            error.hidden = false;
+          }
+          fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+          })
+            .then(function (response) {
+              return response.json().catch(function () { return null; }).then(function (data) {
+                return { ok: response.ok, data: data || {} };
+              });
+            })
+            .then(function (result) {
+              if (!result.ok || !result.data.ok) {
+                fail(result.data && result.data.error === 'email'
+                  ? 'Check the address and try again.'
+                  : 'That didn’t send. Check the address and try again.');
+                return;
+              }
+              try {
+                localStorage.setItem(storageKey, JSON.stringify({ status: 'subscribed', at: Date.now() }));
+              } catch (error) {
+                /* private browsing */
+              }
+              var list = form.getAttribute('data-list') === 'daily' ? 'daily' : 'weekly';
+              location.assign('/thanks?list=' + list);
+            })
+            .catch(function () {
+              fail('That didn’t send. Check the connection and try again.');
+            });
+        });
+      })();
+    </script>
+    <script is:inline>
+      (function () {
         function offsite(href) {
           if (!href) return false;
           var value = String(href).trim();

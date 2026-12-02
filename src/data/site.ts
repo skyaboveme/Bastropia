@@ -25,7 +25,20 @@ export const spotifyShow = 'https://open.spotify.com/show/2gRH3owTc2uWaZ3oM9zvC6
 
 export const instagramProfile = 'https://www.instagram.com/bastropiatx/';
 
-export const newsletterFormAction = 'https://app.kit.com/forms/9966284/subscriptions';
+/** Kit embed form “Newsletter site”. Daily and weekly both subscribe here, then get a cadence tag. */
+export const newsletterFormId = 9966284;
+
+/** Kit tag “Newsletter: Daily”. */
+export const newsletterDailyTagId = 24027722;
+
+/** Kit tag “Newsletter: Weekly”. */
+export const newsletterWeeklyTagId = 24027723;
+
+/**
+ * Form 9966284 activates subscribers immediately, so no confirm click is required.
+ * Flip this when that form’s double opt-in is turned on in Kit.
+ */
+export const newsletterDoubleOptIn = false;
 
 /** Formspree inbox for desk forms that are not Kit (events, businesses, ads, upgrades, tips). */
 export const formspreeEndpoint = 'https://formspree.io/f/xyewgorw';
