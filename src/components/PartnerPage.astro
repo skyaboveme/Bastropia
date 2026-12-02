@@ -4,12 +4,36 @@ import DirectoryDetail from './DirectoryDetail.astro';
 import { localBusiness } from '../lib/schema';
 import { directoryMapFor, mapsSchemaExtras } from '../lib/directoryMaps';
 import type { PartnerPageData } from '../data/partners';
+import reviewsFile from '../data/partnerReviews.json';
+
+type PartnerReview = {
+  author: string;
+  rating: number;
+  date: string;
+  text: string;
+  source: string;
+};
+
+type PartnerReviewSet = {
+  mapsUrl: string;
+  rating: number | null;
+  reviewCount: number;
+  reviews: PartnerReview[];
+};
+
+function reviewMonth(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'America/Chicago' }).format(date);
+}
 
 interface Props {
   partner: PartnerPageData;
 }
 
 const { partner } = Astro.props;
+const reviewPack = (reviewsFile as Record<string, PartnerReviewSet>)[partner.vanity];
+const googleReviews = reviewPack && reviewPack.reviews.length > 0 ? reviewPack : null;
 const directions = partner.address
   ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(partner.address)}`
   : '';
@@ -134,6 +158,34 @@ const photos = partner.gallery.filter((image) => image.src);
         ))}
       </section>
     )}
+    {googleReviews && (
+      <section class="partner-block partner-reviews" aria-labelledby="partner-reviews-title">
+        <h2 id="partner-reviews-title">What customers say</h2>
+        <p class="partner-review-head">
+          {typeof googleReviews.rating === 'number' && <strong>{googleReviews.rating}</strong>}
+          <span>{googleReviews.reviewCount === 1 ? '1 review' : `${googleReviews.reviewCount} reviews`}</span>
+          <a href={googleReviews.mapsUrl} target="_blank" rel="noopener noreferrer">See all on Google</a>
+        </p>
+        <p class="meta">Reviews from Google</p>
+        <ul class="partner-review-grid">
+          {googleReviews.reviews.map((review) => (
+            <li>
+              <blockquote>
+                <p class="partner-stars" aria-label={`${review.rating} out of 5 stars`}>
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <svg class:list={[{ 'is-on': index < review.rating }]} viewBox="0 0 20 20" aria-hidden="true">
+                      <path fill="currentColor" d="M10 1.6 12.4 7l5.8.5-4.4 3.8 1.4 5.6L10 14.2 4.8 16.9 6.2 11.3 1.8 7.5 7.6 7 10 1.6Z" />
+                    </svg>
+                  ))}
+                </p>
+                <p>{review.text}</p>
+                <footer>{review.author}<span> · {reviewMonth(review.date)}</span></footer>
+              </blockquote>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     {socials.length > 0 && (
       <section class="partner-block">
         <h2>Social</h2>
@@ -234,6 +286,46 @@ const photos = partner.gallery.filter((image) => image.src);
   .partner-owner img { width: 6rem; height: 7.5rem; object-fit: cover; border-radius: 14px; flex: none; }
   .partner-block blockquote { margin: 0.7rem 0 0; }
   .partner-block blockquote footer { color: var(--ink-soft); margin-top: 0.2rem; }
+  .partner-review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem 0.8rem;
+    margin: 0.15rem 0 0.2rem;
+  }
+  .partner-review-head strong {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  .partner-review-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  @media (min-width: 700px) {
+    .partner-review-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .partner-review-grid blockquote {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-height: 14rem;
+    margin: 0;
+    padding: 0.85rem;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--pine);
+    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.06);
+  }
+  .partner-review-grid p { margin: 0; }
+  .partner-stars { display: flex; gap: 0.12rem; color: #d7d1c6; }
+  .partner-stars svg { width: 1rem; height: 1rem; }
+  .partner-stars .is-on { color: var(--sun); }
   .partner-social { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   .partner-light {
     width: min(52rem, calc(100vw - 1.5rem));
