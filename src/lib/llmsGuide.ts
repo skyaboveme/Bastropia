@@ -4,6 +4,7 @@ import { BCC_ORIGIN, eventHref, listEvents } from './eventSource';
 import { burnBan } from '../data/burnBan';
 import { burnView } from './burnBanView';
 import { businesses } from '../data/businesses';
+import { vanityForLegacy } from '../data/partners';
 import { directoryEntries } from '../data/directory';
 import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, officialTimesCount, officialTimesNote, aggregatorTimesNote } from '../data/churches';
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
@@ -100,7 +101,7 @@ export async function llmsIndex() {
     '## Local businesses',
     `- [Directory](${link('/directory')}): browse by category and town. A live listing is at /directory/l/{slug}`,
     `- [List your business free](${link('/directory/submit')})`,
-    ...businesses.map((business) => `- [${business.name}](${link(`/${business.slug}`)}): ${business.summary}`),
+    ...businesses.map((business) => `- [${business.name}](${link(vanityForLegacy(business.slug) || `/${business.slug}`)}): ${business.summary}`),
     '',
     '## Optional',
     `- [Weather by town](${link('/weather?town=Elgin')}): Replace Elgin with Bastrop, Smithville, or Cedar Creek`,
@@ -268,7 +269,7 @@ export async function llmsFull() {
     lines.push(`### ${business.name}`);
     lines.push(business.summary);
     lines.push(`${[business.phone, business.place, business.hours].filter(Boolean).join('. ')}.`);
-    lines.push(link(`/${business.slug}`));
+    lines.push(link(vanityForLegacy(business.slug) || `/${business.slug}`));
     lines.push(`Source: ${business.website}`);
     lines.push('');
   }

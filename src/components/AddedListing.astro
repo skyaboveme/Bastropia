@@ -6,6 +6,7 @@ import { additionBySlug, additionMapForSlug } from '../lib/directoryFollow';
 import { directoryLabelInfo } from '../lib/directoryGroups';
 import { directoryInquireHref } from '../lib/directoryAds';
 import { specialsForSlug } from '../data/listingSpecials';
+import { partnerLinkFor } from '../data/partners';
 import DirectoryDetail from './DirectoryDetail.astro';
 
 interface Props {
@@ -63,6 +64,7 @@ const schema = directoryBusiness(
     featured={posted.featured}
     specials={posted.specials}
     featuredHref={directoryInquireHref('featured', row.name)}
+    partnerHref={partnerLinkFor({ name: row.name, href: `/${row.slug}` })}
   >
     <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', row.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', row.name)}>a partner page</a> is quoted on request.</p>
   </DirectoryDetail>

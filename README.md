@@ -24,6 +24,17 @@ npm run preview
 
 The build uses the Node adapter so the desk, weather, and order forms keep working after `preview`.
 
+## Add a partner page
+
+Partner pages are the paid branded pages. Published ones live at a short address such as `bastropia.com/barron`. The older long address redirects there.
+
+1. Add the business facts in `src/data/businesses.ts`. Use only the phone, address, hours, photos, and quotes the business published. Do not invent reviews.
+2. Add `{ vanity, legacySlug }` to `partnerRoutes` in `src/data/partners.ts`. `vanity` is the public slug (`barron`). `legacySlug` is the `slug` in `businesses.ts`.
+3. Optional specials go in `src/data/listingSpecials.ts` under that vanity slug (`title`, `description`, optional `price`, `validThrough`, and `image`).
+4. `npm run build` checks the vanity against existing pages and fails if it collides.
+
+`example-partner` is a fictional Example Cafe template with `draft: true`. Production builds do not serve it. `astro dev` renders it at `/example-partner`.
+
 ## Publish a listing
 
 Submissions are saved in Cloudflare KV (`SESSION`) and reviewed on `/desk`. Desk forms also email Formspree as a backup copy. To put a listing on the public calendar, add a Markdown file in `src/content/events/`. The desk prints a starter file for each submission. News goes in `src/content/news/`. The Reporter format, including `stats` cards for the story infographic, is in [docs/news-format.md](docs/news-format.md). A story that needs an in-body stat box or a side note is an `.mdx` file and uses `StatBox`. The comment at the top of `src/components/StatBox.astro` shows both variants. Public-notice summaries go in `src/content/updates/`. Social highlights go in `src/content/social/` and show on `/groups#highlights`.

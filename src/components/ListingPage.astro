@@ -11,6 +11,7 @@ import { DIRECTORY_MAPS_NOTE, directoryMapFor, mapsRatingLabel, mapsSchemaExtras
 import { googlePhoneForSlug } from '../lib/directoryFollow';
 import { specialsForSlug, type ListingSpecial } from '../data/listingSpecials';
 import { listingIsFeatured } from '../lib/directoryAds';
+import { partnerLinkFor } from '../data/partners';
 import DirectoryDetail from './DirectoryDetail.astro';
 
 interface Props {
@@ -87,6 +88,7 @@ const related = (await loadDirectoryEntries())
     specials={specialItems}
     featuredHref={directoryInquireHref('featured', business.name)}
     claimHref={showClaimButton(business) ? directoryClaimHref(business.id) : ''}
+    partnerHref={partnerLinkFor({ name: business.name, href: `/${business.slug}` })}
   >
     {business.banner_url && (
       <section class="home-banner banner-poster" data-listing-banner={business.id} aria-label="Sponsored" style="margin-top:1rem;">

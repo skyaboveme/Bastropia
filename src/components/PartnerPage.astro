@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DirectoryDetail from './DirectoryDetail.astro';
+import { localBusiness } from '../lib/schema';
+import { directoryMapFor, mapsSchemaExtras } from '../lib/directoryMaps';
+import type { PartnerPageData } from '../data/partners';
+
+interface Props {
+  partner: PartnerPageData;
+}
+
+const { partner } = Astro.props;
+const directions = partner.address
+  ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(partner.address)}`
+  : '';
+const socials = [
+  partner.socials.facebook && { label: 'Facebook', href: partner.socials.facebook },
+  partner.socials.instagram && { label: 'Instagram', href: partner.socials.instagram },
+  partner.socials.youtube && { label: 'YouTube', href: partner.socials.youtube },
+].filter((item): item is { label: string; href: string } => Boolean(item));
+const schema = partner.business
+  ? localBusiness(
+      { ...partner.business, slug: partner.vanity },
+      mapsSchemaExtras(
+        directoryMapFor({ name: partner.name, town: partner.town, href: `/${partner.legacySlug}` }),
+        Boolean(partner.hours),
+      ),
+    )
+  : {
+      '@type': 'LocalBusiness',
+      name: partner.name,
+      description: partner.summary,
+      url: `https://bastropia.com/${partner.vanity}`,
+    };
+const photos = partner.gallery.filter((image) => image.src);
+---
+
+<BaseLayout
+  title={partner.name}
+  description={partner.summary}
+  image={partner.business?.shareImage || partner.hero?.src}
+  imageAlt={partner.business?.shareAlt || partner.hero?.alt}
+  canonicalPath={`/${partner.vanity}`}
+  noindex={partner.draft}
+  extra={[schema]}
+  stickyBar
+  trail={[{ name: 'Directory', path: '/directory' }, { name: partner.name, path: `/${partner.vanity}` }]}
+>
+  {partner.draft && <p class="partner-demo wrap">Demo template. This partner page is not published.</p>}
+  <DirectoryDetail
+    headerLabel="Partner"
+    name={partner.name}
+    category={partner.category}
+    town={partner.town}
+    backHref="/directory"
+    backLabel="Directory"
+    slug={partner.vanity}
+    phone={partner.phone}
+    tel={partner.tel}
+    website={partner.website}
+    email={partner.email}
+    address={partner.address}
+    photo={partner.hero?.src || ''}
+    photoCredit=""
+    hoursText={partner.hours}
+    accent={partner.accent}
+    featured
+    specials={partner.specials}
+  >
+    {partner.cta && (
+      <p class="partner-cta"><a class="button" href={partner.cta.href} target="_blank" rel="noopener noreferrer">{partner.cta.label}</a></p>
+    )}
+    {photos.length > 0 && (
+      <section class="partner-block">
+        <h2>Photos</h2>
+        <ul class="partner-gallery">
+          {photos.map((image, index) => (
+            <li>
+              <button type="button" data-gallery-open={index}>
+                <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {partner.about && (
+      <section class="partner-block">
+        <h2>About</h2>
+        <p>{partner.about}</p>
+      </section>
+    )}
+    {partner.services.some((group) => group.items.length > 0) && (
+      <section class="partner-block">
+        <h2>{partner.servicesTitle}</h2>
+        <div class="partner-services">
+          {partner.services.filter((group) => group.items.length).map((group) => (
+            <article>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+    {partner.ownerNote && (
+      <section class="partner-block partner-owner">
+        {partner.ownerImage && <img src={partner.ownerImage.src} alt={partner.ownerImage.alt} width="160" height="200" loading="lazy" decoding="async" />}
+        <div>
+          <h2>From the owner</h2>
+          <p>{partner.ownerNote}</p>
+        </div>
+      </section>
+    )}
+    {directions && (
+      <section class="partner-block">
+        <h2>Map</h2>
+        <p>{partner.address}</p>
+        <p><a href={directions} target="_blank" rel="noopener noreferrer">Directions</a>{partner.mapsUrl && <> · <a href={partner.mapsUrl} target="_blank" rel="noopener noreferrer">Map</a></>}</p>
+      </section>
+    )}
+    {partner.quotes.length > 0 && (
+      <section class="partner-block">
+        <h2>What they shared</h2>
+        {partner.quotes.map((item) => (
+          <blockquote>
+            <p>{item.quote}</p>
+            <footer>{item.name}</footer>
+          </blockquote>
+        ))}
+      </section>
+    )}
+    {socials.length > 0 && (
+      <section class="partner-block">
+        <h2>Social</h2>
+        <p class="partner-social">
+          {socials.map((item) => <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>)}
+        </p>
+      </section>
+    )}
+  </DirectoryDetail>
+  {photos.length > 0 && (
+    <dialog class="partner-light" data-partner-light>
+      <div class="partner-light-bar">
+        <button type="button" data-gallery-prev>Previous</button>
+        <button type="button" data-gallery-next>Next</button>
+        <button type="button" data-gallery-close>Close</button>
+      </div>
+      <img data-gallery-img alt="" />
+    </dialog>
+  )}
+</BaseLayout>
+<script is:inline define:vars={{ photos: photos.map((image) => ({ src: image.src, alt: image.alt })) }}>
+  (function () {
+    var shots = photos || [];
+    var dialog = document.querySelector('[data-partner-light]');
+    var img = dialog && dialog.querySelector('[data-gallery-img]');
+    var index = 0;
+    if (!dialog || !img || !shots.length) return;
+    function show(next) {
+      index = (next + shots.length) % shots.length;
+      img.src = shots[index].src;
+      img.alt = shots[index].alt || '';
+      if (!dialog.open) dialog.showModal();
+    }
+    document.querySelectorAll('[data-gallery-open]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        show(Number(button.getAttribute('data-gallery-open')) || 0);
+      });
+    });
+    dialog.querySelector('[data-gallery-prev]').addEventListener('click', function () { show(index - 1); });
+    dialog.querySelector('[data-gallery-next]').addEventListener('click', function () { show(index + 1); });
+    dialog.querySelector('[data-gallery-close]').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); dialog.close(); });
+  })();
+</script>
+
+<style>
+  .partner-demo {
+    margin: 0.6rem auto 0;
+    padding: 0.55rem 0.8rem;
+    border-radius: 12px;
+    background: #fff8e8;
+    border-top: 4px solid var(--sun);
+    font-weight: 700;
+  }
+  .partner-cta { margin: 0.9rem 0 0; }
+  .partner-cta .button { min-height: 3.25rem; border-radius: 14px; }
+  .partner-block {
+    margin-top: 0.85rem;
+    padding: 1rem 1.05rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.06);
+  }
+  .partner-block h2 { font-size: 1.35rem; margin: 0 0 0.4rem; }
+  .partner-block p { margin: 0.35rem 0 0; }
+  .partner-block a { color: var(--river-deep); font-weight: 700; }
+  .partner-gallery {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+  }
+  .partner-gallery button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--paper-2);
+    cursor: pointer;
+  }
+  .partner-gallery img { width: 100%; height: 9rem; object-fit: cover; display: block; }
+  .partner-services { display: grid; gap: 0.7rem; }
+  @media (min-width: 760px) {
+    .partner-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .partner-gallery img { height: 11rem; }
+    .partner-services { grid-template-columns: 1fr 1fr; }
+  }
+  .partner-services h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+  .partner-services ul { margin: 0; padding-left: 1.1rem; }
+  .partner-owner { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .partner-owner img { width: 6rem; height: 7.5rem; object-fit: cover; border-radius: 14px; flex: none; }
+  .partner-block blockquote { margin: 0.7rem 0 0; }
+  .partner-block blockquote footer { color: var(--ink-soft); margin-top: 0.2rem; }
+  .partner-social { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .partner-light {
+    width: min(52rem, calc(100vw - 1.5rem));
+    border: 0;
+    border-radius: 18px;
+    padding: 0.6rem;
+    background: #141a17;
+  }
+  .partner-light::backdrop { background: rgba(16, 24, 20, 0.72); }
+  .partner-light-bar { display: flex; gap: 0.4rem; margin-bottom: 0.45rem; }
+  .partner-light button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    padding: 0.4rem 0.7rem;
+    font-weight: 700;
+  }
+  .partner-light img { width: 100%; max-height: 70vh; object-fit: contain; background: #000; border-radius: 12px; }
+</style>

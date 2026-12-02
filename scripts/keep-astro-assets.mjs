@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const origin = process.env.KEEP_ASSETS_ORIGIN || 'https://bastropia.com';
-const pages = (process.env.KEEP_ASSETS_PAGES || '/,/directory,/directory/submit,/news,/BarronHomes').split(',').map((item) => item.trim()).filter(Boolean);
+const pages = (process.env.KEEP_ASSETS_PAGES || '/,/directory,/directory/submit,/news,/barron').split(',').map((item) => item.trim()).filter(Boolean);
 const dist = process.env.KEEP_ASSETS_DIST || join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
 async function exists(path) {

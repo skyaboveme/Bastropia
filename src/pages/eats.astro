@@ -11,6 +11,7 @@ import { categoryIcon } from '../data/categoryIcons';
 import { directoryTowns } from '../data/taxonomy';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { isClosedDirectoryEntry } from '../lib/directoryFollow';
+import { partnerLinkFor } from '../data/partners';
 import { eatListingImage, isEatPlace } from '../lib/eatsList';
 import { eatsMapFor } from '../lib/eatsMaps';
 import { addDays, chicagoParts, labelFromKey } from '../lib/time';
@@ -250,8 +251,8 @@ function eatHref(nextTown: string | null) {
         {pictured.map((row) => (
           <EatCard
             name={row.entry.name}
-            href={row.maps?.slug ? `/eats/${row.maps.slug}` : row.entry.href}
-            external={row.maps?.slug ? false : row.entry.href.startsWith('http')}
+            href={partnerLinkFor({ name: row.entry.name, href: row.entry.href, partnerSlug: row.entry.partnerSlug }) || (row.maps?.slug ? `/eats/${row.maps.slug}` : row.entry.href)}
+            external={partnerLinkFor({ name: row.entry.name, href: row.entry.href, partnerSlug: row.entry.partnerSlug }) ? false : row.maps?.slug ? false : row.entry.href.startsWith('http')}
             category={row.entry.category}
             town={row.town}
             place={row.entry.place}
@@ -276,8 +277,8 @@ function eatHref(nextTown: string | null) {
         {plain.map((row) => (
           <EatCard
             name={row.entry.name}
-            href={row.maps?.slug ? `/eats/${row.maps.slug}` : row.entry.href}
-            external={row.maps?.slug ? false : row.entry.href.startsWith('http')}
+            href={partnerLinkFor({ name: row.entry.name, href: row.entry.href, partnerSlug: row.entry.partnerSlug }) || (row.maps?.slug ? `/eats/${row.maps.slug}` : row.entry.href)}
+            external={partnerLinkFor({ name: row.entry.name, href: row.entry.href, partnerSlug: row.entry.partnerSlug }) ? false : row.maps?.slug ? false : row.entry.href.startsWith('http')}
             category={row.entry.category}
             town={row.town}
             place={row.entry.place}

@@ -35,6 +35,8 @@ interface Props {
   featuredHref?: string;
   claimHref?: string;
   slug?: string;
+  partnerHref?: string;
+  accent?: string;
 }
 
 const {
@@ -63,6 +65,8 @@ const {
   specials = [],
   claimHref = '',
   slug = '',
+  partnerHref = '',
+  accent = '',
 } = Astro.props;
 const claimLink = claimHref || (slug ? directoryClaimHref(slug) : '');
 
@@ -100,7 +104,7 @@ const showSpecials = featured || specials.length > 0;
 <header class="page-head listing-photo-label">
   <p>{headerLabel}</p>
 </header>
-<article class="wrap listing-page">
+<article class:list={['wrap', 'listing-page', accent && 'has-accent']} style={accent ? `--partner-accent:${accent}` : undefined}>
   <p class="listing-back"><a id="listing-back" href={backHref}>‹ {backLabel}</a></p>
   <section class="listing-card">
     {photo && photoFit === 'cover' && <img class="listing-photo" src={photo} alt="" width="960" height="640" decoding="async" />}
@@ -128,6 +132,7 @@ const showSpecials = featured || specials.length > 0;
         )}
       </div>
     )}
+    {partnerHref && <a class="button button-ghost listing-partner" href={partnerHref}>View full partner page</a>}
     {claimHref && <p class="listing-claim"><a href={claimHref}>Claim this listing</a></p>}
     <ul class="fact-grid">
       {phoneHref && (
@@ -211,6 +216,7 @@ const showSpecials = featured || specials.length > 0;
           <ul>
             {specials.map((item) => (
               <li>
+                {item.image?.src && <img src={item.image.src} alt={item.image.alt} width="640" height="400" loading="lazy" decoding="async" />}
                 <strong>{item.title}</strong>
                 {item.price && <span class="listing-price">{item.price}</span>}
                 <p>{item.description}</p>
@@ -343,6 +349,9 @@ const showSpecials = featured || specials.length > 0;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .listing-partner { width: 100%; min-height: 3.25rem; margin-top: 0.65rem; border-radius: 14px; }
+  .listing-page.has-accent .listing-cta .listing-call { background: var(--partner-accent); color: #fff; }
+  .listing-page.has-accent .fact-card { border-top-color: var(--partner-accent); }
   .listing-claim { margin: 0.55rem 0 0; }
   .listing-claim a { color: var(--river-deep); font-weight: 700; }
   .fact-grid {
@@ -432,6 +441,7 @@ const showSpecials = featured || specials.length > 0;
   .listing-promo .button { margin-top: 0.75rem; min-height: 3rem; padding-inline: 1.1rem; }
   .listing-specials a { color: var(--river-deep); font-weight: 700; }
   .listing-specials ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+  .listing-specials li img { width: 100%; height: 10rem; object-fit: cover; border-radius: 12px; margin-bottom: 0.4rem; }
   .listing-specials li strong { font-family: var(--serif); font-size: 1.15rem; }
   .listing-price { margin-left: 0.45rem; font-weight: 700; color: var(--pine-deep); }
   .listing-until { color: var(--ink-soft); font-size: 0.85rem; margin-top: 0.15rem; }
