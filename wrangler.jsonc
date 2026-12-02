@@ -24,6 +24,10 @@
     {
       "binding": "SESSION",
       "id": "096bc1b30b154282a5b0397d8dd4b5d5"
+    },
+    {
+      "binding": "PUSH",
+      "id": "818bc7ec240846f4a58b662cb68faa82"
     }
   ],
   "d1_databases": [

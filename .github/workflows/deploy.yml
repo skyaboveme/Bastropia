@@ -65,6 +65,13 @@ jobs:
             exit 1
           fi
           npx wrangler deploy
+      - name: Send a push for a new story
+        if: success()
+        continue-on-error: true
+        env:
+          PUSH_ADMIN_TOKEN: ${{ secrets.PUSH_ADMIN_TOKEN }}
+          PUSH_ORIGIN: https://bastropia.com
+        run: node scripts/push-publish.mjs
       - name: Ping IndexNow
         if: success()
         continue-on-error: true
