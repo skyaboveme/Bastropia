@@ -44,6 +44,7 @@ const photos = partner.gallery.filter((image) => image.src);
   noindex={partner.draft}
   extra={[schema]}
   stickyBar
+  hideMetrics
   trail={[{ name: 'Directory', path: '/directory' }, { name: partner.name, path: `/${partner.vanity}` }]}
 >
   {partner.draft && <p class="partner-demo wrap">Demo template. This partner page is not published.</p>}
@@ -62,6 +63,7 @@ const photos = partner.gallery.filter((image) => image.src);
     address={partner.address}
     photo={partner.hero?.src || ''}
     photoCredit=""
+    nameBeforePhoto
     hoursText={partner.hours}
     accent={partner.accent}
     featured
