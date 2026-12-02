@@ -25,7 +25,7 @@ export const spotifyShow = 'https://open.spotify.com/show/2gRH3owTc2uWaZ3oM9zvC6
 
 export const instagramProfile = 'https://www.instagram.com/bastropiatx/';
 
-/** Kit embed form “Newsletter site”. Daily and weekly both subscribe here, then get a cadence tag. */
+/** Kit form “Newsletter site”. Every signup is added here, then tagged Daily and Weekly. */
 export const newsletterFormId = 9966284;
 
 /** Kit tag “Newsletter: Daily”. */
@@ -37,7 +37,7 @@ export const newsletterWeeklyTagId = 24027723;
 /**
  * Form 9966284 activates subscribers immediately, so no confirm click is required.
  * Flip this when that form’s double opt-in is turned on in Kit.
- * The signup form still finishes on /thanks. Kit’s confirm-email redirect, once
+ * The signup form finishes on /thanks. Kit’s confirm-email redirect, once
  * double opt-in is on, should be https://bastropia.com/welcome.
  * A confirmed directory claim email should land on https://bastropia.com/directory/confirmed.
  */
@@ -47,12 +47,9 @@ export const newsletterDoubleOptIn = false;
 export const formspreeEndpoint = 'https://formspree.io/f/xyewgorw';
 export const formspreeFormId = 'xyewgorw';
 
-export const newsletterOffer = 'The weekend lineup, every Thursday at 7 AM.';
+export const newsletterHeading = 'Get the Bastropia newsletter';
 
-/** Live stand-in until a sent issue is published on the Kit archive. */
-export const newsletterSampleHref = '/this-weekend';
-
-export const newsletterSampleLabel = 'See this week’s weekend list';
+export const newsletterOffer = 'Bastrop County news, weather, and events in your inbox.';
 
 /** Kit tag created for new-resident guide signups. */
 export const newsletterNewResidentTagId = 25696354;

@@ -27,13 +27,7 @@ const trash = serviceGroups.find((group) => group.id === 'trash');
     lede={newResidentGuide.summary}
   />
   <div class="wrap">
-    <NewsletterSignup
-      id="guide-signup"
-      heading="Get the new-resident email"
-      dek="This guide stays free on the site. Leave your email and we tag you as a new neighbor, then send the Thursday weekend lineup at 7 AM so you are not hunting calendars alone."
-      buttonLabel="Email me the weekend list"
-      tagIds={[newResidentGuide.kitTagId]}
-    />
+    <NewsletterSignup id="guide-signup" tagIds={[newResidentGuide.kitTagId]} />
 
     <p class="cluster" style="margin-top:1rem;">
       <a class="button button-ghost" href="#commissioner">Commissioner</a>
@@ -192,14 +186,7 @@ const trash = serviceGroups.find((group) => group.id === 'trash');
       </div>
     </section>
 
-    <NewsletterSignup
-      id="guide-signup-bottom"
-      compact
-      heading="Keep the guide — get the weekend"
-      dek="Same free checklist above. The Thursday email is the county’s weekend plans at 7 AM."
-      buttonLabel="Sign up for the weekend list"
-      tagIds={[newResidentGuide.kitTagId]}
-    />
+    <NewsletterSignup id="guide-signup-bottom" compact tagIds={[newResidentGuide.kitTagId]} />
 
     <section class="section">
       <div class="section-head">

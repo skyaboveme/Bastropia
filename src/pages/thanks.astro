@@ -9,21 +9,21 @@ import { getIntake } from '../lib/intake';
 import { offsiteAttrs } from '../lib/links';
 
 const list = Astro.url.searchParams.get('list');
-const newsletter = list === 'daily' || list === 'weekly';
 const error = Astro.url.searchParams.get('error');
-const failed = newsletter && (error === '1' || error === 'email' || error === 'send' || error === 'config');
+const id = Astro.url.searchParams.get('id') ?? '';
+const kind = Astro.url.searchParams.get('kind') ?? '';
+const newsletterError = error === '1' || error === 'email' || error === 'send' || error === 'config';
+const desk = Boolean(id || (kind && kind !== 'newsletter'));
+const newsletter = !desk || list === 'daily' || list === 'weekly' || newsletterError;
+const failed = newsletter && newsletterError;
 const failCopy = error === 'email'
-  ? 'Check the address and try the form again. Nothing was added to the list.'
+  ? 'Check the address and try the form again. Nothing was added.'
   : error === 'config'
     ? 'Signup is unavailable right now. Nothing was added. Try again in a little while.'
     : 'That didn’t send. Nothing was added. Try the form again in a moment.';
-const id = Astro.url.searchParams.get('id') ?? '';
-const kind = Astro.url.searchParams.get('kind') ?? '';
 const record = newsletter ? null : id ? await getIntake(id) : null;
 const type = record?.type || kind;
-const expect = list === 'daily'
-  ? 'The daily note lands at 8 AM CT: local news, that day’s weather, and the Bastropia Daily video.'
-  : 'The weekend lineup lands on Thursday mornings.';
+const expect = 'You’re in. Bastrop County news, weather, and events will land in your inbox.';
 const follow = [
   { label: 'Facebook', href: facebookPage },
   { label: 'YouTube', href: youtubeChannel },
@@ -52,9 +52,9 @@ const copy: Record<string, string> = {
     nofollow={false}
   >
     <PageHead
-      kicker={list === 'daily' ? 'Daily' : 'Weekly'}
+      kicker="Newsletter"
       title={failed ? 'That didn’t send' : "You're in!"}
-      lede={failed ? 'Nothing was added. Use the form again.' : expect}
+      lede={failed ? failCopy : expect}
     />
     <div class="wrap thanks-note">
       {failed ? (
@@ -68,7 +68,7 @@ const copy: Record<string, string> = {
       <p class="cluster">
         <a class="button" href="/news">Today’s news</a>
         <a class="button button-ghost" href="/this-weekend">This weekend</a>
-        {failed && <a class="button button-ghost" href={list === 'daily' ? '/' : '/newsletter'}>Back to the form</a>}
+        {failed && <a class="button button-ghost" href="/newsletter">Back to the form</a>}
       </p>
       {!failed && (
         <section class="thanks-follow" aria-label="Follow us">

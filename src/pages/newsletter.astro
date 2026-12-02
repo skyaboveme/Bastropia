@@ -2,11 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
-import {
-  newsletterOffer,
-  newsletterSampleHref,
-  newsletterSampleLabel,
-} from '../data/site';
+import { newsletterHeading, newsletterOffer } from '../data/site';
 
 const reasons = [
   {
@@ -34,19 +30,15 @@ const reasons = [
 
 <BaseLayout
   title="Newsletter"
-  description="Free Bastrop County weekend newsletter every Thursday at 7 AM — why neighbors subscribe, and how to join."
+  description="The Bastropia newsletter: Bastrop County news, weather, and events in your inbox."
 >
   <PageHead
     kicker="Free email"
-    title="The weekend, in your inbox"
+    title={newsletterHeading}
     lede={newsletterOffer}
   />
   <div class="wrap">
-    <NewsletterSignup
-      id="newsletter"
-      heading="Subscribe free"
-      dek="One email a week. The Friday-to-Sunday plans across Bastrop County, sent Thursday morning."
-    />
+    <NewsletterSignup id="newsletter" />
 
     <section class="section">
       <div class="section-head">
@@ -68,12 +60,11 @@ const reasons = [
     <section class="section prose">
       <h2>What you will get</h2>
       <p>
-        A Thursday morning note with the best of the weekend calendar: tonight’s show, Saturday’s market, Sunday’s hike or honor walk.
-        When something big is coming — a festival, a parade, election night — it shows up there first so you are not hunting six Facebook groups at 9 p.m. Friday.
+        County news, the weather, and what is on the calendar, including the weekend.
+        When something big is coming — a festival, a parade, election night — it shows up there so you are not hunting six Facebook groups.
       </p>
       <p>
-        See what this week looks like on the site: <a href={newsletterSampleHref}>{newsletterSampleLabel}</a>.
-        That living list is what the email is built from.
+        The <a href="/this-weekend">weekend list</a> stays on the site. The letter is the same county, in your inbox.
       </p>
       <p>
         Status alerts (burn ban, schools, power, SH 71, US 290) are optional and separate — join those on
