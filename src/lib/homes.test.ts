@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import snapshot from '../data/homes/2026-12-01.json' with { type: 'json' };
+import { listedAgo, newestHomesPath, publicHomes } from './homes.ts';
+
+test('the newest dated snapshot wins', () => {
+  const picked = newestHomesPath([
+    '/src/data/homes/2026-11-24.json',
+    '/src/data/homes/2026-12-01.json',
+    '/src/data/homes/README.md',
+    '/src/data/homes/2026-02-31.json',
+  ]);
+  assert.equal(picked, '/src/data/homes/2026-12-01.json');
+});
+
+test('the public snapshot drops photo URLs and flags small residential samples', () => {
+  const homes = publicHomes(snapshot);
+  assert.equal(homes.asOfLabel, 'December 1, 2026');
+  assert.equal(homes.newListings, 73);
+  assert.equal(homes.medianListPriceResidential, 422990);
+  assert.equal(homes.medianPricePerSqft, 191.71);
+  assert.deepEqual(
+    homes.towns.map((town) => [town.label, town.smallSample]),
+    [
+      ['Bastrop', false],
+      ['Elgin in Bastrop County', false],
+      ['Smithville', true],
+      ['Cedar Creek', false],
+      ['Paige', true],
+    ],
+  );
+  assert.equal(homes.listings.length, 73);
+  const packed = JSON.stringify(homes);
+  assert.equal(packed.includes('photoUrl'), false);
+  assert.equal(packed.includes('zillowstatic'), false);
+  assert.equal(listedAgo(0), 'Listed today');
+  assert.equal(listedAgo(3), 'Listed about 3 days ago');
+});
