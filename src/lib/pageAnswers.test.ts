@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isWorshipListing, selectWeekendFeatures } from './events.ts';
-import { schoolSummary, type SchoolDay } from './interruptions.ts';
-import { roadCopy, weatherCopy, weekendAnswer } from './pageAnswers.ts';
+import { rememberedSchool, schoolSummary, type SchoolDay } from './interruptions.ts';
+import { roadCopy, schoolCopy, weatherCopy, weekendAnswer, weekendPickLines, withMatinee } from './pageAnswers.ts';
 
 function day(status: SchoolDay['status'], fromMemory = false): SchoolDay {
   return {
@@ -89,6 +89,77 @@ test('worship filter leaves holiday events and removes church services', () => {
   assert.equal(worship('Holiday by the Tracks Lighted Christmas Parade'), false);
   assert.equal(worship('Musical: Annie'), false);
   assert.equal(worship('Art After Dark- Holiday Bash!'), false);
+});
+
+test('three picks keep the matinee inside Annie and the comma-and before the last event', () => {
+  const annieWhen = withMatinee('Friday, December 4, 7:30 PM', 'Sunday, December 6, 2:30 PM');
+  const picks = [
+    {
+      title: "Elgin ISD Elementary Schools' Downtown Winter Concert",
+      city: 'Elgin',
+      when: 'Friday, December 4, 6:00 PM',
+    },
+    { title: 'Musical: Annie', city: 'Bastrop', when: annieWhen },
+    {
+      title: 'Christmas on the Katy Line & Lighted Parade 2026',
+      city: 'Smithville',
+      when: 'Saturday, December 5, 10:00 AM',
+    },
+  ];
+  const joined = weekendPickLines(picks);
+  const answer = weekendAnswer({
+    keys: ['2026-12-04', '2026-12-05', '2026-12-06'],
+    picks,
+    count: 40,
+    weather: null,
+    now: new Date('2026-12-02T18:00:00Z'),
+  });
+  assert.match(annieWhen, /with a matinee/);
+  assert.doesNotMatch(annieWhen, /and a matinee/);
+  assert.match(joined, /with a matinee/);
+  assert.match(joined, /PM, and Christmas/);
+  assert.doesNotMatch(joined, /and a matinee/);
+  assert.match(answer, /with a matinee/);
+  assert.match(answer, /PM, and Christmas/);
+  assert.doesNotMatch(answer, /and a matinee/);
+  assert.equal(joined, weekendPickLines(picks));
+});
+
+test('a saved normal reading is not labeled a normal day', () => {
+  const saved = rememberedSchool(
+    { name: 'Bastrop ISD', short: 'Bastrop', href: 'https://www.bisdtx.org/' },
+    {
+      status: 'normal',
+      label: 'Normal day',
+      note: 'No closing or delay is posted on the district homepage.',
+      checkedAt: '2026-12-01T19:45:00.000Z',
+    },
+  );
+  const live = (name: string, short: string): SchoolDay => ({
+    name,
+    short,
+    href: 'https://example.test/',
+    status: 'normal',
+    label: 'Normal day',
+    note: 'No closing or delay is posted on the district homepage.',
+    checkedAt: '2026-12-02T18:00:00.000Z',
+    fromMemory: false,
+  });
+  assert.equal(saved.label, 'Live check failed');
+  assert.equal(saved.fromMemory, true);
+  assert.match(saved.note, /^Last reading, /);
+  assert.match(saved.note, /No closing or delay is posted on the district homepage\./);
+  assert.doesNotMatch(saved.label, /Normal day/);
+  const copy = schoolCopy([saved, live('Smithville ISD', 'Smithville'), live('McDade ISD', 'McDade')], new Date('2026-12-02T20:00:00Z'));
+  const faq = copy.faqs.find((item) => item.q === 'Is Bastrop ISD closed today?');
+  assert.ok(faq);
+  assert.match(copy.answer, /Bastrop ISD: live check failed/);
+  assert.match(copy.answer, /Smithville ISD: normal day/);
+  assert.doesNotMatch(copy.answer, /Bastrop ISD: normal day/);
+  assert.match(faq.a, /the live check failed\. Last reading, /);
+  assert.doesNotMatch(faq.a, /Normal day/);
+  const summary = schoolSummary([saved, live('Smithville ISD', 'Smithville'), live('McDade ISD', 'McDade'), live('Elgin ISD', 'Elgin')]);
+  assert.notEqual(summary.label, 'Normal day');
 });
 
 test('weekend answer omits weather when the forecast is missing', () => {

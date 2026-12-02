@@ -13,7 +13,7 @@ import { eventHref, listEvents } from '../lib/eventSource';
 import { cardImageUrl } from '../lib/eventPoster';
 import { filterEvents, isWorshipListing, selectWeekendFeatures, sortByDayThenTier } from '../lib/events';
 import { activeUpgrades, resolveTier } from '../lib/intake';
-import { checkedStamp, weekendAnswer, weekendSpan, weatherSentence } from '../lib/pageAnswers';
+import { checkedStamp, weekendAnswer, weekendPickLines, weekendSpan, weatherSentence, withMatinee } from '../lib/pageAnswers';
 import { eventNode, faqPage } from '../lib/schema';
 import { chicagoParts, eventKey, labelFromKey, thisWeekendKeys, whenLabel } from '../lib/time';
 import { getForecast } from '../lib/weather';
@@ -51,7 +51,7 @@ const picks = featured.map((event) => {
     const matinee = events.find(
       (item) => /\bannie\b/i.test(item.data.title) && chicagoParts(item.data.start).weekday === 'Sun',
     );
-    if (matinee) when = `${when}, and a matinee ${listingWhen(matinee)}`;
+    if (matinee) when = withMatinee(when, listingWhen(matinee));
   }
   return { event, title: event.data.title, city: event.data.city, when };
 });
@@ -65,9 +65,7 @@ const answer = weekendAnswer({
 const festival = events.find((event) => /festival of lights|christmas on the katy line/i.test(event.data.title));
 const freeListed = events.filter((event) => /^free\b/i.test(event.data.cost.trim()));
 const happening =
-  picks.length > 0
-    ? picks.map((pick) => `${pick.title}, ${pick.city}, ${pick.when}`).join('; ')
-    : 'The featured listings are not on this calendar. The list below is what is posted.';
+  picks.length > 0 ? weekendPickLines(picks) : 'The featured listings are not on this calendar. The list below is what is posted.';
 const freeAnswer =
   freeListed.length > 0
     ? freeListed
