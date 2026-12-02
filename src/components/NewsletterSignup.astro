@@ -1,6 +1,5 @@
 ---
 import {
-  newsletterFormAction,
   newsletterOffer,
   newsletterSampleHref,
   newsletterSampleLabel,
@@ -14,6 +13,8 @@ interface Props {
   /** Kit tag IDs applied on subscribe (hidden tags[] fields). */
   tagIds?: number[];
   buttonLabel?: string;
+  /** Which thank-you copy this form earns. Inline forms are the weekly letter. */
+  list?: 'daily' | 'weekly';
 }
 
 const {
@@ -23,7 +24,9 @@ const {
   compact = false,
   tagIds = [],
   buttonLabel = 'Sign up',
+  list = 'weekly',
 } = Astro.props;
+const from = Astro.url.pathname;
 ---
 
 <section class:list={['band newsletter', { compact }]} id={id}>
@@ -33,14 +36,18 @@ const {
     <p class="dek">{dek}</p>
     <p class="meta"><a class="text-link" href={newsletterSampleHref}>{newsletterSampleLabel}</a></p>
   </div>
-  <form class="form" data-newsletter-form action={newsletterFormAction} method="post">
+  <form class="form" data-newsletter-form data-list={list} action="/api/newsletter" method="post">
+    <input type="hidden" name="list" value={list} />
+    <input type="hidden" name="from" value={from} />
+    <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" />
     {tagIds.map((tagId) => (
       <input type="checkbox" name="tags[]" value={String(tagId)} checked hidden />
     ))}
     <label class="field">
       <span>Email</span>
-      <input name="email_address" type="email" required autocomplete="email" />
+      <input name="email_address" type="email" required autocomplete="email" inputmode="email" />
     </label>
+    <p class="form-error" data-newsletter-error hidden role="alert"></p>
     <button class="button" type="submit">{buttonLabel}</button>
   </form>
 </section>

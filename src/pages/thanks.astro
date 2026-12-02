@@ -3,13 +3,26 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { getIntake } from '../lib/intake';
+import { facebookPage, instagramProfile, newsletterDoubleOptIn, youtubeChannel } from '../data/site';
 import { money } from '../lib/format';
+import { getIntake } from '../lib/intake';
+import { offsiteAttrs } from '../lib/links';
 
+const list = Astro.url.searchParams.get('list');
+const newsletter = list === 'daily' || list === 'weekly';
+const failed = newsletter && Astro.url.searchParams.get('error') === '1';
 const id = Astro.url.searchParams.get('id') ?? '';
 const kind = Astro.url.searchParams.get('kind') ?? '';
-const record = id ? await getIntake(id) : null;
+const record = newsletter ? null : id ? await getIntake(id) : null;
 const type = record?.type || kind;
+const expect = list === 'daily'
+  ? 'The daily note lands at 8 AM CT: local news, that day’s weather, and the Bastropia Daily video.'
+  : 'The weekend lineup lands on Thursday mornings.';
+const follow = [
+  { label: 'Facebook', href: facebookPage },
+  { label: 'YouTube', href: youtubeChannel },
+  { label: 'Instagram', href: instagramProfile },
+];
 
 const copy: Record<string, string> = {
   ad: 'This reserves the placement. Bastropia checks that the dates are open and sends an invoice. The ad is labeled Sponsored and goes up after payment.',
@@ -25,20 +38,79 @@ const copy: Record<string, string> = {
 };
 ---
 
-<BaseLayout title="Received" description="Your note is on the Bastropia desk." noindex>
-  <PageHead
-    kicker="Desk"
-    title={record || id ? 'The desk has it' : 'Received'}
-    lede={record ? record.summary : id ? 'Your note was emailed to the desk.' : 'If this was a real submission, the confirmation includes an order number.'}
-  />
-  <div class="wrap">
-    {(record || id) && (
-      <article class="detail-main">
-        {id && <p class="kicker">{id}</p>}
-        {record && record.total > 0 && <p class="price-line">{money(record.total)}</p>}
-        {type && copy[type] && <p>{copy[type]}</p>}
-        {record?.type === 'tip' && record.fields.photoKey && <p class="meta">Photo filed with this tip.</p>}
-      </article>
-    )}
-  </div>
-</BaseLayout>
+{newsletter ? (
+  <BaseLayout
+    title={failed ? 'Try the signup again' : "You're in"}
+    description={failed ? 'The newsletter signup did not go through.' : expect}
+    noindex
+    nofollow={false}
+  >
+    <PageHead
+      kicker={list === 'daily' ? 'Daily' : 'Weekly'}
+      title={failed ? 'That didn’t send' : "You're in!"}
+      lede={failed ? 'Nothing was added. Use the form again.' : expect}
+    />
+    <div class="wrap thanks-note">
+      {failed ? (
+        <p>Check the address and try the form again. Nothing was added to the list.</p>
+      ) : (
+        <p class="thanks-expect">{expect}</p>
+      )}
+      {!failed && newsletterDoubleOptIn && (
+        <p>Check your inbox for the confirmation email and open it. It can land in Promotions or spam. The notes start after that click.</p>
+      )}
+      <p class="cluster">
+        <a class="button" href="/news">Today’s news</a>
+        <a class="button button-ghost" href="/this-weekend">This weekend</a>
+        {failed && <a class="button button-ghost" href={list === 'daily' ? '/' : '/newsletter'}>Back to the form</a>}
+      </p>
+      {!failed && (
+        <section class="thanks-follow" aria-label="Follow us">
+          <h2>Follow us</h2>
+          <div class="follow-actions">
+            {follow.map((item) => (
+              <a href={item.href} {...offsiteAttrs(item.href)}>
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </BaseLayout>
+) : (
+  <BaseLayout title="Received" description="Your note is on the Bastropia desk." noindex>
+    <PageHead
+      kicker="Desk"
+      title={record || id ? 'The desk has it' : 'Received'}
+      lede={record ? record.summary : id ? 'Your note was emailed to the desk.' : 'If this was a real submission, the confirmation includes an order number.'}
+    />
+    <div class="wrap">
+      {(record || id) && (
+        <article class="detail-main">
+          {id && <p class="kicker">{id}</p>}
+          {record && record.total > 0 && <p class="price-line">{money(record.total)}</p>}
+          {type && copy[type] && <p>{copy[type]}</p>}
+          {record?.type === 'tip' && record.fields.photoKey && <p class="meta">Photo filed with this tip.</p>}
+        </article>
+      )}
+    </div>
+  </BaseLayout>
+)}
+
+<style>
+  .thanks-expect {
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.25;
+    max-width: 38rem;
+    margin: 0.2rem 0 0.8rem;
+  }
+  .thanks-follow { margin-top: 1.6rem; max-width: 22rem; }
+  .thanks-follow h2 { font-size: 1.45rem; margin-bottom: 0.2rem; }
+  .thanks-follow .follow-actions a:last-child {
+    background: var(--pine-deep);
+    color: #fbfaf6;
+    box-shadow: none;
+  }
+</style>

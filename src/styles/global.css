@@ -898,6 +898,8 @@ h1 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); }
 .newsletter.compact .dek, .newsletter.compact .meta { font-size: 0.92rem; }
 .newsletter .meta { margin-top: 0.45rem; }
 .newsletter .form .button { width: 100%; }
+.newsletter .form .button:disabled,
+.newsletter-pop .form .button:disabled { opacity: 0.7; cursor: progress; }
 
 .newsletter-pop {
   position: fixed;

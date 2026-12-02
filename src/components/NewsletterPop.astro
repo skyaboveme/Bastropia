@@ -1,12 +1,11 @@
 ---
-import { newsletterFormAction } from '../data/site';
-
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
 const directory = path === '/directory' || path.startsWith('/directory/');
 const desk = path === '/desk' || path.startsWith('/desk/');
 const business = path === '/business' || path.startsWith('/business/');
-/** The newsletter page is already the signup. Directory and desk stay uninterrupted. */
-const showDialog = !directory && !desk && !business && path !== '/newsletter';
+const thanks = path === '/thanks';
+/** The newsletter page is already the signup. Directory, desk, and the thank-you page stay uninterrupted. */
+const showDialog = !directory && !desk && !business && !thanks && path !== '/newsletter';
 ---
 
 {!directory && !desk && !business && (
@@ -31,7 +30,10 @@ const showDialog = !directory && !desk && !business && path !== '/newsletter';
             <li>That day’s weather</li>
             <li>The Bastropia Daily video</li>
           </ul>
-          <form id="newsletter-pop-form" class="form" data-newsletter-form action={newsletterFormAction} method="post">
+          <form id="newsletter-pop-form" class="form" data-newsletter-form data-list="daily" action="/api/newsletter" method="post">
+            <input type="hidden" name="list" value="daily" />
+            <input type="hidden" name="from" value={path} />
+            <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" />
             <label class="field">
               <span>Email</span>
               <input
@@ -46,17 +48,10 @@ const showDialog = !directory && !desk && !business && path !== '/newsletter';
                 enterkeyhint="send"
               />
             </label>
-            <p class="form-error" data-newsletter-pop-error hidden role="alert"></p>
+            <p class="form-error" data-newsletter-error hidden role="alert"></p>
             <button class="button" type="submit" data-label="Send me the daily">Send me the daily</button>
           </form>
           <button class="newsletter-later" type="button" data-newsletter-pop-dismiss>Not now</button>
-        </div>
-        <iframe class="newsletter-pop-guard" data-newsletter-pop-guard title="Subscription check" hidden></iframe>
-        <div data-newsletter-pop-success hidden>
-          <p class="kicker">Daily</p>
-          <h2 id="newsletter-pop-success-title">You’re on the list</h2>
-          <p class="dek" role="status">Watch for local news, that day’s weather, and the Bastropia Daily video.</p>
-          <button class="button" type="button" data-newsletter-pop-dismiss>Close</button>
         </div>
       </dialog>
     )}
@@ -73,7 +68,6 @@ const showDialog = !directory && !desk && !business && path !== '/newsletter';
         var form = document.getElementById('newsletter-pop-form');
         var outcome = '';
         var opened = false;
-        var guarding = false;
         var tries = 0;
         var holdUntil = 0;
         var sawInstall = false;
@@ -103,27 +97,7 @@ const showDialog = !directory && !desk && !business && path !== '/newsletter';
           return false;
         }
 
-        document.addEventListener(
-          'submit',
-          function (event) {
-            var node = event.target;
-            if (!node || !node.hasAttribute || !node.hasAttribute('data-newsletter-form')) return;
-            if (form && node === form) return;
-            remember('subscribed');
-          },
-          true,
-        );
-
         if (!dialog || !form) return;
-
-        var title = document.getElementById('newsletter-pop-title');
-        var dek = document.getElementById('newsletter-pop-dek');
-        var offer = dialog.querySelector('[data-newsletter-pop-offer]');
-        var error = dialog.querySelector('[data-newsletter-pop-error]');
-        var guard = dialog.querySelector('[data-newsletter-pop-guard]');
-        var success = dialog.querySelector('[data-newsletter-pop-success]');
-        var submit = form.querySelector('[type="submit"]');
-        var perks = dialog.querySelector('.newsletter-perks');
 
         function markSession() {
           try {
@@ -131,66 +105,6 @@ const showDialog = !directory && !desk && !business && path !== '/newsletter';
           } catch (error) {
             /* private browsing */
           }
-        }
-
-        function setPending(on) {
-          if (!submit) return;
-          submit.disabled = on;
-          submit.textContent = on ? 'Sending…' : submit.getAttribute('data-label') || 'Send me the daily';
-        }
-
-        function clearError() {
-          if (!error) return;
-          error.hidden = true;
-          error.textContent = '';
-        }
-
-        function showError(message) {
-          setPending(false);
-          form.dataset.busy = '';
-          if (!error) return;
-          error.textContent = message;
-          error.hidden = false;
-        }
-
-        function showSuccess() {
-          guarding = false;
-          remember('subscribed');
-          markSession();
-          if (offer) offer.hidden = true;
-          if (guard) {
-            guard.hidden = true;
-            guard.removeAttribute('src');
-          }
-          if (success) success.hidden = false;
-          dialog.setAttribute('aria-labelledby', 'newsletter-pop-success-title');
-          dialog.removeAttribute('aria-describedby');
-          var close = success ? success.querySelector('button') : null;
-          if (close) {
-            try {
-              close.focus({ preventScroll: true });
-            } catch (error) {
-              close.focus();
-            }
-          }
-        }
-
-        function showGuard(url) {
-          guarding = true;
-          setPending(false);
-          form.dataset.busy = '';
-          form.hidden = true;
-          if (perks) perks.hidden = true;
-          if (title) title.textContent = 'One more step';
-          if (dek) dek.textContent = 'Complete the check to join the daily list.';
-          if (!guard) {
-            form.hidden = false;
-            if (perks) perks.hidden = false;
-            showError('That didn’t send. Use the form further down the page.');
-            return;
-          }
-          guard.hidden = false;
-          guard.src = url;
         }
 
         function closePop() {
@@ -207,60 +121,10 @@ const showDialog = !directory && !desk && !business && path !== '/newsletter';
 
         dialog.addEventListener('close', function () {
           markSession();
+          var choice = readChoice();
           if (outcome === 'subscribed') return;
+          if (choice && (choice.status === 'subscribed' || choice.status === 'joined')) return;
           remember('dismissed');
-        });
-
-        if (guard) {
-          var guardLoads = 0;
-          guard.addEventListener('load', function () {
-            if (!guarding || !guard.getAttribute('src')) return;
-            guardLoads += 1;
-            if (guardLoads < 2) return;
-            showSuccess();
-          });
-        }
-
-        form.addEventListener('submit', function (event) {
-          event.preventDefault();
-          if (form.dataset.busy === '1') return;
-          clearError();
-          form.dataset.busy = '1';
-          setPending(true);
-          var body = new FormData(form);
-          fetch(form.action, {
-            method: 'POST',
-            body: body,
-            headers: { Accept: 'application/json' },
-            credentials: 'omit',
-          })
-            .then(function (response) {
-              return response.json().catch(function () {
-                return null;
-              }).then(function (data) {
-                return { ok: response.ok, data: data || {} };
-              });
-            })
-            .then(function (result) {
-              var data = result.data;
-              var consent = data.consent;
-              if (result.ok && consent && consent.enabled && consent.url) {
-                showGuard(consent.url);
-                return;
-              }
-              if (result.ok && data.status === 'success') {
-                showSuccess();
-                return;
-              }
-              if (result.ok && data.status === 'quarantined' && data.url) {
-                showGuard(data.url);
-                return;
-              }
-              showError('That didn’t send. Check the address and try again.');
-            })
-            .catch(function () {
-              showError('That didn’t send. Check the connection and try again.');
-            });
         });
 
         function installOpen() {
