@@ -43,6 +43,7 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     lede={`New for-sale listings in Bastrop County. Snapshot ${homes.asOfLabel}.`}
   />
   <div class="wrap homes">
+    <section class="homes-stats" aria-label="This week's market">
     <ul class="homes-metrics">
       <li>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" /></svg>
@@ -60,6 +61,7 @@ const description = `New for-sale listings in Bastrop County this week. Median l
         <span>Median price per sqft</span>
       </li>
     </ul>
+    </section>
 
     <section class="homes-towns" aria-label="By town">
       {homes.towns.map((town) => (
@@ -150,28 +152,31 @@ const description = `New for-sale listings in Bastrop County this week. Median l
 
 <style>
   .homes-metrics, .homes-towns, .homes-list { list-style: none; margin: 0; padding: 0; }
+  .homes-stats, .homes-towns {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    padding: 0.85rem 0.8rem 0.9rem;
+  }
   .homes-metrics {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.55rem;
+    gap: 0.65rem;
   }
   .homes-metrics li, .homes-towns article {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.35rem;
-    min-height: 9.5rem;
-    padding: 0.85rem;
-    border-radius: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--pine);
-    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.06);
+    display: grid;
+    align-content: start;
+    gap: 0.12rem;
+    min-width: 0;
+    padding: 0.8rem 0.9rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7f5;
   }
   .homes-metrics svg, .homes-mark svg {
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.35rem;
+    height: 1.35rem;
     color: var(--pine);
+    margin-bottom: 0.15rem;
   }
   .homes-metrics svg path, .homes-mark svg path {
     fill: none;
@@ -185,11 +190,11 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     font-size: clamp(1.45rem, 3vw, 2rem);
     line-height: 1.05;
   }
-  .homes-metrics span, .homes-note, .homes-source { color: var(--ink-soft); }
+  .homes-metrics span, .homes-note, .homes-source { color: var(--ink-soft); font-size: 0.88rem; }
   .homes-towns {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.55rem;
+    gap: 0.65rem;
     margin-top: 0.8rem;
   }
   .homes-towns h2 { font-size: 1.2rem; margin: 0; }
@@ -226,10 +231,13 @@ const description = `New for-sale listings in Bastrop County this week. Median l
   }
   .homes-list .button { min-height: 44px; margin-top: 0.55rem; }
   .homes-source { margin-top: 1.2rem; max-width: 42rem; }
+  @media (min-width: 520px) {
+    .homes-metrics { grid-template-columns: 1fr 1fr; }
+    .homes-towns { grid-template-columns: 1fr 1fr; }
+  }
   @media (min-width: 720px) {
     .homes-metrics { grid-template-columns: repeat(3, 1fr); }
     .homes-towns { grid-template-columns: repeat(3, 1fr); }
-    .homes-metrics li { aspect-ratio: 1; min-height: 0; }
   }
   @media (min-width: 980px) {
     .homes-towns { grid-template-columns: repeat(5, 1fr); }

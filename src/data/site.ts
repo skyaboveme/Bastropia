@@ -37,6 +37,9 @@ export const newsletterWeeklyTagId = 24027723;
 /**
  * Form 9966284 activates subscribers immediately, so no confirm click is required.
  * Flip this when that form’s double opt-in is turned on in Kit.
+ * The signup form still finishes on /thanks. Kit’s confirm-email redirect, once
+ * double opt-in is on, should be https://bastropia.com/welcome.
+ * A confirmed directory claim email should land on https://bastropia.com/directory/confirmed.
  */
 export const newsletterDoubleOptIn = false;
 

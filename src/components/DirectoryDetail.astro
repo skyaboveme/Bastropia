@@ -139,6 +139,7 @@ const showSpecials = featured || specials.length > 0;
     )}
     {partnerHref && <a class="button button-ghost listing-partner" href={partnerHref}>View full partner page</a>}
     {claimHref && <p class="listing-claim"><a href={claimHref}>Claim this listing</a></p>}
+    <div class="fact-panel">
     <ul class="fact-grid">
       {phoneHref && (
         <li>
@@ -214,6 +215,7 @@ const showSpecials = featured || specials.length > 0;
         </li>
       )}
     </ul>
+    </div>
     {showSpecials ? (
       <section class="listing-specials is-featured">
         <h2>Specials</h2>
@@ -364,59 +366,58 @@ const showSpecials = featured || specials.length > 0;
   }
   .listing-partner { width: 100%; min-height: 3.25rem; margin-top: 0.65rem; border-radius: 14px; }
   .listing-page.has-accent .listing-cta .listing-call { background: var(--partner-accent); color: #fff; }
-  .listing-page.has-accent .fact-card { border-top-color: var(--partner-accent); }
   .listing-claim { margin: 0.55rem 0 0; }
   .listing-claim a { color: var(--river-deep); font-weight: 700; }
+  .fact-panel {
+    margin-top: 1rem;
+    padding: 0.85rem 0.8rem 0.9rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
   .fact-grid {
     list-style: none;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.55rem;
-    margin: 1rem 0 0;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin: 0;
     padding: 0;
   }
   .fact-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.35rem;
-    aspect-ratio: 1;
+    justify-content: flex-start;
+    gap: 0.18rem;
     min-width: 0;
-    padding: 0.75rem;
-    border-radius: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--pine);
-    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.06);
+    height: auto;
+    padding: 0.8rem 0.9rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+    border: 0;
+    box-shadow: none;
     color: inherit;
     text-decoration: none;
-    overflow: hidden;
   }
-  .fact-card svg { color: var(--pine); }
+  .fact-card svg { width: 1.35rem; height: 1.35rem; color: var(--pine); margin-bottom: 0.1rem; }
   .fact-card strong {
     max-width: 100%;
     font-family: var(--serif);
-    font-size: clamp(1rem, 2.4vw, 1.35rem);
-    font-weight: 640;
-    line-height: 1.15;
+    font-size: 1.15rem;
+    font-weight: 620;
+    line-height: 1.25;
     letter-spacing: -0.02em;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    overflow-wrap: break-word;
   }
+  .fact-card[href^="mailto:"] strong { font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
   .fact-label {
-    font-size: 0.68rem;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--river-deep);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-soft);
   }
-  .fact-card-hours:has(details[open]) { aspect-ratio: auto; overflow: visible; }
-  .fact-card-hours details { width: 100%; }
+  .fact-card-hours details { width: 100%; margin-top: 0.15rem; }
   .fact-card-hours summary { cursor: pointer; color: var(--pine); font-weight: 700; font-size: 0.85rem; }
   .fact-card-hours ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
   .fact-card-hours li { font-size: 0.82rem; color: var(--ink-soft); }
@@ -477,8 +478,13 @@ const showSpecials = featured || specials.length > 0;
   }
   .listing-sticky[hidden] { display: none; }
   .listing-sticky .button { min-height: 52px; }
+  @media (min-width: 520px) {
+    .fact-grid { grid-template-columns: 1fr 1fr; }
+  }
   @media (min-width: 760px) {
     .listing-cta { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 980px) {
     .fact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (min-width: 800px) {
