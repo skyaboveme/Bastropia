@@ -27,6 +27,8 @@ const related = (localNews.length ? localNews : sortedNews).slice(0, 3).map((sto
   place: story.data.place,
   pubDate: story.data.pubDate,
   tags: story.data.tags,
+  image: story.data.image,
+  imageAlt: story.data.imageAlt,
 }));
 const upcoming = filterEvents(events, { when: 'upcoming' })
   .filter((event) => names.size === 0 || names.has(event.data.city) || event.data.city === 'Countywide')

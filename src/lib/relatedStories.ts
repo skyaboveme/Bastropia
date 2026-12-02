@@ -10,6 +10,8 @@ export type StoryRef = {
   place: string;
   pubDate: Date;
   tags?: string[];
+  image?: string;
+  imageAlt?: string;
 };
 
 function tagSet(tags: string[] | undefined) {

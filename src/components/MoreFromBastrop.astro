@@ -1,8 +1,10 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import EventCard from './EventCard.astro';
+import ScrollRow from './ScrollRow.astro';
 import type { StoryRef } from '../lib/relatedStories';
 import PlaceName from './PlaceName.astro';
+import { imageSize } from '../lib/imageSize';
 import { formatMedium } from '../lib/time';
 
 interface Props {
@@ -18,33 +20,50 @@ const { stories, events } = Astro.props;
     <h2 id="more-from-heading">More from Bastrop</h2>
     <a href="/news">All news</a>
   </div>
-  <div class="more-from-grid">
-    <div>
-      <h3 class="col-title">Related stories</h3>
-      {stories.length ? (
-        <div class="news-list">
-          {stories.map((item) => (
-            <article class="story-card">
-              <p class="kicker"><PlaceName name={item.place} /> · {formatMedium(item.pubDate)}</p>
-              <h4><a href={`/news/${item.id}`}>{item.title}</a></h4>
-              {item.description && <p class="meta">{item.description}</p>}
+  <div class="more-from-block">
+    <h3 class="more-from-label">Related stories</h3>
+    {stories.length ? (
+      <ScrollRow label="Related stories">
+        {stories.map((item) => {
+          const photo = item.image ? imageSize(item.image) : undefined;
+          return (
+            <article class="more-story">
+              <a href={`/news/${item.id}`}>
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt ?? ''}
+                    width={photo?.width}
+                    height={photo?.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div class="more-story-copy">
+                  <p class="kicker"><PlaceName name={item.place} /> · {formatMedium(item.pubDate)}</p>
+                  <h4>{item.title}</h4>
+                  {item.description && <p class="dek">{item.description}</p>}
+                </div>
+              </a>
             </article>
-          ))}
-        </div>
-      ) : (
-        <p class="meta">No other stories are filed yet.</p>
-      )}
+          );
+        })}
+      </ScrollRow>
+    ) : (
+      <p class="meta">No other stories are filed yet.</p>
+    )}
+  </div>
+  <div class="more-from-block">
+    <div class="more-from-label-row">
+      <h3 class="more-from-label">Coming up</h3>
+      <a href="/events">All events</a>
     </div>
-    <div>
-      <h3 class="col-title">Coming up</h3>
-      {events.length ? (
-        <div class="card-list">
-          {events.map((event) => <EventCard event={event} compact />)}
-        </div>
-      ) : (
-        <p class="meta">Nothing upcoming is listed.</p>
-      )}
-      <p class="more"><a href="/events">All events</a></p>
-    </div>
+    {events.length ? (
+      <div class="more-event-grid">
+        {events.map((event) => <EventCard event={event} compact />)}
+      </div>
+    ) : (
+      <p class="meta">Nothing upcoming is listed.</p>
+    )}
   </div>
 </section>
