@@ -30,6 +30,8 @@ interface Props {
   compactHeader?: boolean;
   /** The shared slim bar (logo, News, Events, Newsletter), visible at once. */
   stickyBar?: boolean;
+  /** Partner vanity pages omit the county metrics strip. */
+  hideMetrics?: boolean;
   /** Last breadcrumb label when it should differ from the page title. */
   crumb?: string;
   /** Breadcrumb trail after the site name. Replaces the path-based crumbs. */
@@ -53,6 +55,7 @@ const {
   alternateFeeds = [],
   compactHeader = false,
   stickyBar = false,
+  hideMetrics = false,
   crumb = '',
   trail = [],
 } = Astro.props;
@@ -196,9 +199,9 @@ const robots = noindex
     </script>
     <slot name="head" />
   </head>
-  <body>
+  <body class={hideMetrics ? 'no-metrics' : undefined}>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
+    <Header hideMetrics={hideMetrics} />
     <main id="main">
       {crumbs.length > 0 && (
         <nav class="crumbs wrap" aria-label="Breadcrumb">

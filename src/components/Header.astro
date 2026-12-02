@@ -85,9 +85,10 @@ interface Props {
   compact?: boolean;
   /** The shared sticky bar only, shown at once. Directory, listings, and submit use this. */
   pinnedBar?: boolean;
+  hideMetrics?: boolean;
 }
 
-const { compact = false, pinnedBar = false } = Astro.props;
+const { compact = false, pinnedBar = false, hideMetrics = false } = Astro.props;
 const statusHref = burnBan.inEffect && !burn.stale ? '/burn-ban' : '/now';
 const statusText = forecast
   ? `${forecast.temp}° · ${burnBan.inEffect && !burn.stale ? 'Burn ban' : burn.stale ? 'Burn status unconfirmed' : 'No burn ban'}`
@@ -246,7 +247,7 @@ const statusText = forecast
       </div>
     </div>
 
-    <CountyStrip />
+    {!hideMetrics && <CountyStrip />}
   </div>
   <script is:inline>
     (function () {

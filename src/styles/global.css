@@ -2629,9 +2629,11 @@ body:has(.home-stack) .site-footer { border-top: 0; }
   margin: 0.15rem 0 0.7rem;
 }
 body { --metrics: 11rem; }
+body.no-metrics { --metrics: 0rem; }
 .site-head.is-home ~ main { --metrics: 0rem; }
 @media (max-width: 760px) {
   body { --metrics: 5rem; }
+  body.no-metrics { --metrics: 0rem; }
   .site-head:not(.is-home) .now-grid {
     display: flex;
     gap: 0.45rem;
