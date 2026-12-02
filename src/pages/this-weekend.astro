@@ -11,11 +11,11 @@ import HomeBanner from '../components/HomeBanner.astro';
 import WeekendBanner from '../components/WeekendBanner.astro';
 import { eventHref, listEvents } from '../lib/eventSource';
 import { cardImageUrl } from '../lib/eventPoster';
-import { filterEvents, isWorshipListing, sortByDayThenTier } from '../lib/events';
+import { filterEvents, isWorshipListing, selectWeekendFeatures, sortByDayThenTier } from '../lib/events';
 import { activeUpgrades, resolveTier } from '../lib/intake';
 import { checkedStamp, weekendAnswer, weekendSpan, weatherSentence } from '../lib/pageAnswers';
 import { eventNode, faqPage } from '../lib/schema';
-import { eventKey, labelFromKey, thisWeekendKeys, whenLabel } from '../lib/time';
+import { chicagoParts, eventKey, labelFromKey, thisWeekendKeys, whenLabel } from '../lib/time';
 import { getForecast } from '../lib/weather';
 
 const now = new Date();
@@ -28,11 +28,33 @@ const worship = weekend.filter((event) => isWorshipListing(event));
 const events = weekend.filter((event) => !isWorshipListing(event));
 const span = weekendSpan(days);
 const forecast = await getForecast('Bastrop');
-const picks = events.slice(0, 3).map((event) => ({
-  title: event.data.title,
-  city: event.data.city,
-  when: `${labelFromKey(eventKey(event.data.start))}, ${whenLabel(event.data.schedule, event.data.start, event.data.end)}`,
-}));
+const featured = selectWeekendFeatures(
+  events.map((event) => ({
+    event,
+    title: event.data.title,
+    start: event.data.start,
+    schedule: event.data.schedule,
+  })),
+).map((item) => item.event);
+function listingWhen(event: (typeof events)[number]) {
+  const end = event.data.end;
+  const endHasClock = Boolean(end && (chicagoParts(end).hour !== 0 || chicagoParts(end).minute !== 0));
+  const clock =
+    event.data.schedule === 'all-day'
+      ? 'All day'
+      : whenLabel(event.data.schedule, event.data.start, endHasClock ? end : undefined);
+  return `${labelFromKey(eventKey(event.data.start))}, ${clock}`;
+}
+const picks = featured.map((event) => {
+  let when = listingWhen(event);
+  if (/\bannie\b/i.test(event.data.title) && chicagoParts(event.data.start).weekday === 'Fri') {
+    const matinee = events.find(
+      (item) => /\bannie\b/i.test(item.data.title) && chicagoParts(item.data.start).weekday === 'Sun',
+    );
+    if (matinee) when = `${when}, and a matinee ${listingWhen(matinee)}`;
+  }
+  return { event, title: event.data.title, city: event.data.city, when };
+});
 const answer = weekendAnswer({
   keys: days,
   picks,
@@ -40,8 +62,21 @@ const answer = weekendAnswer({
   weather: weatherSentence(forecast),
   now,
 });
-const festival = events.find((event) => /festival of lights/i.test(event.data.title));
+const festival = events.find((event) => /festival of lights|christmas on the katy line/i.test(event.data.title));
+const freeListed = events.filter((event) => /^free\b/i.test(event.data.cost.trim()));
+const happening =
+  picks.length > 0
+    ? picks.map((pick) => `${pick.title}, ${pick.city}, ${pick.when}`).join('; ')
+    : 'The featured listings are not on this calendar. The list below is what is posted.';
+const freeAnswer =
+  freeListed.length > 0
+    ? freeListed
+        .map((event) => `${event.data.title}, ${event.data.city}, ${listingWhen(event)}`)
+        .join('; ')
+    : 'The listings don’t mark any as free.';
 const faqs = [
+  { q: 'What is happening in Bastrop County this weekend?', a: happening },
+  { q: 'Are there free events in Bastrop County this weekend?', a: freeAnswer },
   {
     q: 'Where is the full Bastrop County events calendar?',
     a: "Bastropia's events page has a list and a month view. Bastrop County Calendar (bastropcountycalendar.com) is the authority for times, prices and addresses.",
@@ -80,13 +115,13 @@ function posterFlags(image?: string | null) {
 
 <BaseLayout
   title={`Things to do in Bastrop County this weekend (${span})`}
-  description={`Events in Bastrop, Elgin, Smithville and Cedar Creek for ${span}: ${picks.map((pick) => pick.title).join(', ') || 'none listed yet'}. Updated ${checkedStamp(now)}.`}
+  description={`Events in Bastrop, Elgin, Smithville and Cedar Creek for ${span}: ${picks.map((pick) => pick.title).join(', ') || 'the featured listings are not on this calendar'}. Updated ${checkedStamp(now)}.`}
   modified={now}
-  extra={[...picks.map((_, index) => eventNode(events[index], eventHref(events[index], source))), faqPage('/this-weekend', faqs)]}
+  extra={[...picks.map((pick) => eventNode(pick.event, eventHref(pick.event, source))), faqPage('/this-weekend', faqs)]}
 >
   <PageHead
     kicker="Friday to Sunday"
-    title={`Things to do in Bastrop County this weekend (${span})`}
+    title="This weekend in the county"
     lede="Events that have already ended are left off. If your plans are not here, the desk has not heard about them yet."
   />
   <div class="wrap">

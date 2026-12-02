@@ -17,10 +17,32 @@ export type EventQuery = {
 const classTitle =
   /yoga|tai chi|fitness|zumba|kickball|stretch|slow flow|fit and strong|core body|mind.?body|restorative|pilates|meditation|strength and condition|workout/;
 
-/** Sunday worship stays on the churches page, not in the weekend grid. */
+/** Church services stay on the churches page. Concerts, markets, and holiday events stay in the list. */
 export function isWorshipListing(event: ListedEvent) {
   const title = event.data.title.toLowerCase();
-  return /\b(worship service|sunday worship|church service|morning worship|holy mass|sunday mass)\b/.test(title);
+  return /\b(worship service|sunday worship|saturday worship|church service|morning worship|holy mass|sunday mass)\b/.test(title);
+}
+
+type FeatureListing = {
+  title: string;
+  start: Date;
+  schedule: string;
+};
+
+/** Up to three named weekend events, in the approved order. Missing listings are skipped. */
+export function selectWeekendFeatures<T extends FeatureListing>(events: T[]): T[] {
+  const match = (pattern: RegExp) => events.filter((event) => pattern.test(event.title));
+  const weekday = (event: T) => chicagoParts(event.start).weekday;
+  const concert = match(/elementary schools['’] downtown winter concert|downtown winter concert/i)[0];
+  const annies = match(/\bannie\b/i).sort((left, right) => left.start.getTime() - right.start.getTime());
+  const annie = annies.find((event) => weekday(event) === 'Fri') ?? annies.find((event) => weekday(event) === 'Sun') ?? annies[0];
+  const katyTimed = match(/katy line\s*&\s*lighted parade|festival of lights/i).find((event) => event.schedule !== 'all-day');
+  const katy = katyTimed ?? match(/christmas on the katy line|festival of lights/i).find((event) => event.schedule !== 'all-day') ?? match(/christmas on the katy line|festival of lights/i)[0];
+  const parade = match(/holiday by the tracks/i)
+    .filter((event) => !/mug purchase/i.test(event.title))
+    .find((event) => event.schedule !== 'all-day' && /parade/i.test(event.title));
+  const art = match(/art after dark/i)[0];
+  return [concert, annie, katy, parade, art].filter((event): event is T => Boolean(event)).slice(0, 3);
 }
 
 /** Recurring indoor rec-center classes that bury one-off events if left in the main list. */

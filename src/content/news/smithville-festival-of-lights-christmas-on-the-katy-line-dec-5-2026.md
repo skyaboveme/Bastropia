@@ -14,6 +14,7 @@ faqs:
     a: "Ann Powell Express trolley rides, Santa on the depot porch, a chili cook-off, a Christmas car showcase, outdoor and indoor holiday shopping, and a railroad-themed kids' zone."
   - q: "Is anything else happening in the county that night?"
     a: "Elgin holds its own lighted parade that evening, listed for 6 p.m. downtown. Smithville updates are posted at katylinechristmas.com."
+updated: 2026-12-02T12:00:00-06:00
 pubDate: 2026-12-01T05:50:00-06:00
 place: Smithville
 author: larry-duke

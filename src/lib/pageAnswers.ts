@@ -44,10 +44,8 @@ export function weekendAnswer(input: {
   const now = input.now ?? new Date();
   const span = weekendSpan(input.keys);
   const lines = input.picks.map((pick) => `${pick.title}, ${pick.city}, ${pick.when}`);
-  const picks =
-    lines.length === 0
-      ? 'the calendar has no confirmed events with a time yet'
-      : `the biggest events are ${lines.length === 1 ? lines[0] : `${lines.slice(0, -1).join(', ')} and ${lines[lines.length - 1]}`}`;
+  const joined = lines.length <= 1 ? lines[0] ?? '' : `${lines.slice(0, -1).join(', ')} and ${lines[lines.length - 1]}`;
+  const picks = lines.length === 0 ? 'the featured listings are not on this calendar' : `the biggest events are ${joined}`;
   const weather = input.weather ? ` Weather: ${input.weather}` : '';
   const list =
     input.count === 0

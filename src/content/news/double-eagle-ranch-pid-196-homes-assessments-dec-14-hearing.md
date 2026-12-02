@@ -14,6 +14,7 @@ faqs:
     a: "No. The offering document says the bonds are payable solely from the assessments, so the county's general taxpayers would not back them."
   - q: "How can I speak at the Dec. 14 hearing?"
     a: "Commissioners Court meets at 804 Pecan St. in Bastrop. Fill out the county's Public Participation Form and give it to the County Clerk before the item comes up."
+updated: 2026-12-02T12:00:00-06:00
 pubDate: 2026-11-24T06:20:00-06:00
 place: Bastrop County
 keyFacts:

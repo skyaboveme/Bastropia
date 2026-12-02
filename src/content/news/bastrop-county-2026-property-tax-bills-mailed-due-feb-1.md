@@ -14,6 +14,7 @@ faqs:
     a: "Tax Assessor-Collector Ellen Owens said her office waited for Bastrop ISD's Nov. 3 tax rate election, because the result decided the district's rate. Voters turned down Proposition A."
   - q: "Who do I call if my tax bill looks wrong?"
     a: "The tax office: taxoffice@co.bastrop.tx.us or 512-581-7161. Call before the deadline rather than after."
+updated: 2026-12-02T12:00:00-06:00
 pubDate: 2026-11-24T06:00:00-06:00
 lead: true
 place: Bastrop County

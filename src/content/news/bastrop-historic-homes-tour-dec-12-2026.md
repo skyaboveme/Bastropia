@@ -14,6 +14,7 @@ faqs:
     a: "Comfortable shoes. Historic homes can have stairs and narrow spaces. The society's tour page has stop details and parking."
   - q: "Who organizes the Historic Homes Tour?"
     a: "The Bastrop County Historical Society, founded in 1952 by members of the Bastrop Ladies Reading Circle. It nears its 75th anniversary in 2027."
+updated: 2026-12-02T12:00:00-06:00
 pubDate: 2026-11-30T06:20:00-06:00
 place: Bastrop
 author: larry-duke
