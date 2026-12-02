@@ -67,7 +67,6 @@ Also in Elgin, St. Peter's Lutheran Church plans a **live nativity** at Veterans
 
 **Saturday, Dec. 5: More around the county**
 
-- **Smithville's 35th Festival of Lights:** activities 10 a.m. to 4 p.m. and a lighted parade at 6:30 p.m. Full details: https://bastropia.com/news/smithville-festival-of-lights-christmas-on-the-katy-line-dec-5-2026
 - **Art After Dark Holiday Bash, Lost Pines Art Center, Bastrop:** the opening reception of a new **Members Showcase** with more than **75 artists** from across Texas, a new spotlight artist, Callan Summers of Pearland, a holiday bazaar and live music from Jonas Alvarez. The listing does not give a time. https://bastropcountycalendar.com/events/art-after-dark-holiday-bash-2026-12-05
 
 **Before you go**

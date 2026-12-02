@@ -33,9 +33,7 @@ Good morning, Bastrop County. It's a chilly start, near 34, then sunny with a hi
 **Today's stories**
 
 - **The week's weather:** Highs near 72 Tuesday and 76 Wednesday, then a 90% chance of showers and storms Thursday, Dec. 3. Forecasters say a few could be strong. https://bastropia.com/news/bastrop-county-warm-week-thursday-storms-dec-3-2026
-- **County staffing vote:** Commissioners voted 5-0 to split the county judge's executive assistant job and fund a second assistant before Judge-elect Dock Jackson takes office Jan. 1. https://bastropia.com/news/bastrop-county-judge-executive-assistant-restructured-dock-jackson
 - **Historic Homes Tour:** Five historic homes and Paul Quinn AME Church open Saturday, Dec. 12, noon to 5 p.m. https://bastropia.com/news/bastrop-historic-homes-tour-dec-12-2026
-- **Smithville veterans:** Three local veterans bring home names, letters and memories from an Honor Flight to Washington. https://bastropia.com/news/smithville-vietnam-veterans-honor-flight-austin-memories
 
 **Coming up**
 
@@ -55,8 +53,6 @@ Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbo
 **Sources**
 
 - National Weather Service forecast for Bastrop: https://forecast.weather.gov/MapClick.php?lat=30.11&lon=-97.32
-- Smithville Texas News: https://www.smithvilletexasnews.com/bastrop-county-commissioners-restructure-executive-assistant-position-ahead-of-judge-transition/
 - Community Impact: https://communityimpact.com/bastrop-cedar-creek/events/bastrop-historic-homes-tour-returns-dec-12/
-- Smithville Texas News: https://www.smithvilletexasnews.com/honor-flight-helps-bring-memory-of-smithville-veterans-home/
 - Bastrop County Calendar, Christmas on the Katy Line & Lighted Parade 2026: https://bastropcountycalendar.com/events/christmas-on-the-katy-line-lighted-parade-2026-2026-12-05
 - Pentecostals of Bastrop YouTube channel: https://www.youtube.com/channel/UCsh-GCAlLiVJs7E8Ags1UDg

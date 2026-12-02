@@ -62,7 +62,6 @@ const answer = weekendAnswer({
   weather: weatherSentence(forecast),
   now,
 });
-const festival = events.find((event) => /festival of lights|christmas on the katy line/i.test(event.data.title));
 const freeListed = events.filter((event) => /^free\b/i.test(event.data.cost.trim()));
 const happening =
   picks.length > 0 ? weekendPickLines(picks) : 'The featured listings are not on this calendar. The list below is what is posted.';
@@ -126,12 +125,6 @@ function posterFlags(image?: string | null) {
     <p class="story-lede">{answer}</p>
     {worship.length > 0 && (
       <p class="lede">Sunday worship is listed on the <a class="text-link" href="/churches">churches page</a>, not in this list.</p>
-    )}
-    {festival && (
-      <p class="lede">
-        <a class="text-link" href="/news/smithville-festival-of-lights-christmas-on-the-katy-line-dec-5-2026">Smithville Festival of Lights</a>
-        is on the calendar this weekend.
-      </p>
     )}
     <EventCredit content="this-weekend" />
     {events.length ? (

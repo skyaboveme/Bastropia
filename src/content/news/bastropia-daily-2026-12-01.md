@@ -37,7 +37,6 @@ Good morning, Bastrop County. It's a clear start in the upper 30s, then sunny wi
 **Today's stories**
 
 - **EdgeConneX tax breaks:** Commissioners weighed what the data center developer would have to give in return for more breaks. Commissioner Butch Carmack floated help with a planned $100 million courthouse; residents urged a no. No decision yet. https://bastropia.com/news/bastrop-county-edgeconnex-tax-incentives-community-benefits-residents-oppose
-- **Smithville's Festival of Lights:** Christmas on the Katy Line is Saturday, Dec. 5, with activities 10 a.m. to 4 p.m. and a 6:30 p.m. lighted parade. https://bastropia.com/news/smithville-festival-of-lights-christmas-on-the-katy-line-dec-5-2026
 - **Holiday week:** The Old Iron Bridge reopens Thursday at 4 p.m., and Elgin's Holiday by the Tracks and lighted parade are Saturday. https://bastropia.com/news/bastrop-county-holiday-events-week-dec-3-5-2026-bridge-elgin-holiday-by-the-tracks
 - **Bastrop Opera House:** A $1.2 million annex is open, and adult acting classes start in January. https://bastropia.com/news/bastrop-opera-house-annex-1-2-million-expansion-youth-academy-adult-classes
 
@@ -61,7 +60,6 @@ Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbo
 - National Weather Service forecast for Bastrop: https://forecast.weather.gov/MapClick.php?lat=30.11&lon=-97.32
 - The Elgin Courier: https://www.elgincourier.com/article/5067,county-weighs-tax-breaks-amid-public-opposition
 - Community Impact: https://communityimpact.com/bastrop-cedar-creek/events/santa-trolleys-and-more-set-for-smithville-s-festival-of-lights-dec-5/
-- Smithville Texas News: https://www.smithvilletexasnews.com/smithvilles-35th-annual-festival-of-lights-returns-december-5/
 - Community Impact: https://communityimpact.com/bastrop-cedar-creek/business/past-and-present-take-center-stage-with-1-2-million-bastrop-opera-house-project/
 - Bastrop County Calendar: https://bastropcountycalendar.com/events/december-5th-holiday-by-the-tracks-2026-12-05
 - Pentecostals of Bastrop YouTube channel: https://www.youtube.com/channel/UCsh-GCAlLiVJs7E8Ags1UDg

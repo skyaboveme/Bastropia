@@ -45,7 +45,7 @@ Good morning, Bastrop County. Look for **patchy fog from 7 to 9 a.m.**, then a m
 
 - **Thursday, Dec. 3:** The Old Iron Bridge reopens in downtown Bastrop at 4 p.m., with a ribbon cutting at 4:30. Morning showers are likely, so check the City of Bastrop's channels before you go. https://bastropia.com/news/bastrop-old-iron-bridge-reopens-dec-3
 - **Friday, Dec. 4:** Santa Meet & Greet at Rising Sun Vineyard & Yegua Creek Brewery, 233 Edmonson Ranch Rd., McDade, listed for 6:30 p.m. https://bastropcountycalendar.com/events/santa-meet-greet-in-the-vineyard-2026-2026-12-04 Lighting the Menorah begins nightly at sunset through Dec. 11 at Hyatt Regency Lost Pines. https://bastropcountycalendar.com/events/lighting-the-menorah-2026-12-04
-- **Saturday, Dec. 5:** Smithville's Festival of Lights https://bastropia.com/news/smithville-festival-of-lights-christmas-on-the-katy-line-dec-5-2026 and Elgin's Holiday by the Tracks and lighted parade. https://bastropia.com/news/bastrop-county-holiday-events-week-dec-3-5-2026-bridge-elgin-holiday-by-the-tracks
+- **Saturday, Dec. 5:** Elgin's Holiday by the Tracks and lighted parade. https://bastropia.com/news/bastrop-county-holiday-events-week-dec-3-5-2026-bridge-elgin-holiday-by-the-tracks
 
 **At the county and city halls**
 
