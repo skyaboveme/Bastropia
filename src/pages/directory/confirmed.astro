@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { directoryProducts } from '../../data/directoryAds';
+import { money } from '../../lib/format';
+
+const offers = ['featured', 'spotlight', 'charter']
+  .map((id) => directoryProducts.find((product) => product.id === id))
+  .filter((product) => product != null);
+
+function priceLine(product: (typeof offers)[number]) {
+  if (product.price == null) return 'Quoted on request';
+  if (product.term === 'year') return `${money(product.price)} for the first year`;
+  return `${money(product.price)} / month`;
+}
+---
+
+<BaseLayout
+  title="Your claim is confirmed"
+  description="Your directory claim is confirmed. The public listing stays as it is until a person verifies it."
+  noindex
+  nofollow={false}
+  crumb="Claim confirmed"
+>
+  <PageHead
+    kicker="Directory"
+    title="Your claim is confirmed"
+    lede="We review the claim before any changes go public. The listing stays as it is until a person verifies it, and we email you."
+  />
+  <div class="wrap">
+    <p class="confirm-lede">We review the claim before any changes go public. The listing stays as it is until a person verifies it, and we email you.</p>
+    <section class="confirm-panel" aria-label="Listing upgrades">
+      <h2>Want more than a free listing?</h2>
+      <div class="confirm-grid cols-3">
+        {offers.map((product) => (
+          <a class="confirm-tile" href="/advertise">
+            <strong>{product.name}</strong>
+            <span>{priceLine(product)}</span>
+            <span>{product.summary}</span>
+          </a>
+        ))}
+      </div>
+      <p class="confirm-actions"><a class="button" href="/advertise">See the plans</a></p>
+    </section>
+  </div>
+</BaseLayout>
