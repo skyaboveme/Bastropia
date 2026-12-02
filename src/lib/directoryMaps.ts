@@ -62,6 +62,12 @@ export function directoryMapFor(input: { name: string; town?: string | null; hre
   return (exact.length === 1 ? exact[0] : hits[0]) ?? null;
 }
 
+export function directoryMapBySlug(slug: string | undefined) {
+  if (!slug) return null;
+  const key = slug.toLowerCase();
+  return additionMapForSlug(key) || rows.find((row) => row.slug.toLowerCase() === key) || null;
+}
+
 export function mapsRatingLabel(rating: number | null | undefined, reviewCount: number | null | undefined) {
   if (rating == null) return '';
   const count = reviewCount == null ? '' : ` (${reviewCount.toLocaleString('en-US')})`;

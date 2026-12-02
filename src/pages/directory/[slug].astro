@@ -1,0 +1,89 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import ListingPage from '../../components/ListingPage.astro';
+import AddedListing from '../../components/AddedListing.astro';
+import DirectoryDetail from '../../components/DirectoryDetail.astro';
+import { directoryBusiness } from '../../lib/schema';
+import { mapsSchemaExtras, directoryMapBySlug, DIRECTORY_MAPS_NOTE } from '../../lib/directoryMaps';
+import { additionBySlug, isClosedDirectorySlug } from '../../lib/directoryFollow';
+import { bumpStat, getBusiness, listBizEvents, listingIsPublic, listSpecials } from '../../lib/businessDb';
+import { directoryInquireHref } from '../../lib/directoryAds';
+import { directoryLabelInfo } from '../../lib/directoryGroups';
+import { specialsForSlug } from '../../data/listingSpecials';
+import { directoryViewBySlug } from '../../lib/listingView';
+
+const slug = Astro.params.slug ?? '';
+if (isClosedDirectorySlug(slug)) return Astro.redirect('/directory', 301);
+const added = additionBySlug(slug);
+const listing = added ? null : await getBusiness(slug);
+const liveListing = listing && listingIsPublic(listing) ? listing : null;
+if (liveListing) await bumpStat(liveListing.id, 'views');
+const listingSpecials = liveListing ? await listSpecials(liveListing.id) : [];
+const listingEvents = liveListing ? await listBizEvents(liveListing.id) : [];
+const view = added || liveListing ? null : await directoryViewBySlug(slug);
+if (!added && !liveListing && !view) Astro.response.status = 404;
+const posted = view ? specialsForSlug(view.slug) : null;
+const info = view ? directoryLabelInfo(view.category) : null;
+const schema = view
+  ? directoryBusiness(
+      {
+        slug: view.slug,
+        name: view.name,
+        category: view.category,
+        details: `${view.category} in ${view.town || 'Bastrop County'}.`,
+        phone: view.phone,
+        website: view.website,
+        address: view.address,
+        city: view.town,
+        areas: view.town,
+        hours: view.hoursText,
+        daily_special: '',
+      },
+      mapsSchemaExtras(directoryMapBySlug(view.slug), Boolean(view.hoursText)),
+    )
+  : null;
+---
+
+{liveListing ? (
+  <ListingPage business={liveListing} specials={listingSpecials} events={listingEvents} />
+) : added ? (
+  <AddedListing slug={added.slug} />
+) : view && info && schema ? (
+  <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: view.name, path: `/directory/${view.slug}` }]}>
+    <DirectoryDetail
+      name={view.name}
+      category={view.category}
+      town={view.town}
+      backHref={`/directory?category=${encodeURIComponent(info.group)}${view.town ? `&town=${encodeURIComponent(view.town)}` : ''}`}
+      backLabel={`${info.display || view.category}${view.town ? ` in ${view.town}` : ''}`}
+      phone={view.phone}
+      tel={view.tel}
+      website={view.website}
+      address={view.address}
+      photo={view.photo}
+      photoCredit={view.photoCredit}
+      ratingLabel={view.ratingLabel}
+      ratingUrl={view.ratingUrl}
+      hoursText={view.hoursText}
+      hoursWeek={view.hoursWeek}
+      mapsNote={view.ratingLabel || view.hoursWeek || view.photo ? DIRECTORY_MAPS_NOTE : ''}
+      featured={posted?.featured}
+      specials={posted?.specials}
+      featuredHref={directoryInquireHref('featured', view.name)}
+    >
+      <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', view.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', view.name)}>a partner page</a> is quoted on request.</p>
+    </DirectoryDetail>
+  </BaseLayout>
+) : (
+  <BaseLayout title="Page not found" description="That listing is not in the directory." noindex>
+    <PageHead kicker="Directory" title="That listing is not on the desk" lede="It may have been renamed. Browse the directory." />
+  </BaseLayout>
+)}
+
+<style>
+  .listing-upsell { margin-top: 1rem; }
+  .listing-upsell a { color: var(--river-deep); font-weight: 700; }
+</style>
