@@ -3,7 +3,7 @@ const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, ''
 const directory = path === '/directory' || path.startsWith('/directory/');
 const desk = path === '/desk' || path.startsWith('/desk/');
 const business = path === '/business' || path.startsWith('/business/');
-const thanks = path === '/thanks';
+const thanks = path === '/thanks' || path === '/welcome';
 /** The newsletter page is already the signup. Directory, desk, and the thank-you page stay uninterrupted. */
 const showDialog = !directory && !desk && !business && !thanks && path !== '/newsletter';
 ---

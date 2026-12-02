@@ -3,7 +3,6 @@ export const prerender = false;
 
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
 import { facebookGroup, youtubeChannel } from '../data/site';
 import { pinnedLeadHref } from '../lib/frontPage';
 import { imageSize } from '../lib/imageSize';
@@ -27,20 +26,19 @@ const sections = [
 ---
 
 <BaseLayout
-  title="You're confirmed"
-  description="Your Bastropia email is confirmed. It arrives each morning."
+  title="Welcome to Bastropia"
+  description="Your Bastropia subscription is confirmed. The email arrives each morning."
   noindex
   nofollow={false}
+  hideMetrics
 >
-  <PageHead
-    kicker="Newsletter"
-    title="You're confirmed"
-    lede="It worked. The Bastropia email arrives each morning."
-  />
-  <div class="wrap">
-    <p class="confirm-lede">It worked. The Bastropia email arrives each morning.</p>
+  <div class="wrap confirm-home">
+    <h1>Welcome to Bastropia!</h1>
+    <p class="dek">Your subscription is confirmed. The email arrives each morning.</p>
+
     {video ? (
-      <section class="confirm-panel" aria-label="Bastropia Daily">
+      <section class="home-block confirm-feature" aria-label="Bastropia Daily">
+        <p class="kicker">Today</p>
         <h2>Bastropia Daily</h2>
         <div class="daily-player">
           <iframe
@@ -54,45 +52,45 @@ const sections = [
         </div>
       </section>
     ) : top && (
-      <section class="confirm-panel" aria-label="Top story">
-        <h2>Top story</h2>
-        <a class="confirm-tile confirm-story" href={`/news/${top.id}`}>
-          {top.data.image && (
-            <img
-              src={top.data.image}
-              alt={top.data.imageAlt ?? ''}
-              width={topPhoto?.width}
-              height={topPhoto?.height}
-              decoding="async"
-            />
-          )}
-          <strong>{top.data.title}</strong>
-          <span>{top.data.place} · {formatMedium(top.data.pubDate)}</span>
-        </a>
-      </section>
+      <a class="home-block confirm-story" href={`/news/${top.id}`}>
+        {top.data.image && (
+          <img
+            src={top.data.image}
+            alt={top.data.imageAlt ?? ''}
+            width={topPhoto?.width}
+            height={topPhoto?.height}
+            decoding="async"
+          />
+        )}
+        <p class="kicker">{top.data.place} · {formatMedium(top.data.pubDate)}</p>
+        <h2>{top.data.title}</h2>
+        {top.data.description && <p class="dek">{top.data.description}</p>}
+      </a>
     )}
 
-    <section class="confirm-panel" aria-label="Around the county">
-      <div class="confirm-grid cols-4">
-        {sections.map((item) => (
-          <a class="confirm-tile" href={item.href}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-            <strong>{item.label}</strong>
-            <span>{item.text}</span>
-          </a>
-        ))}
+    <div class="confirm-cards">
+      {sections.map((item) => (
+        <a class="confirm-card" href={item.href}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+          <h2>{item.label}</h2>
+          <p>{item.text}</p>
+        </a>
+      ))}
+    </div>
+
+    <section class="confirm-follow" aria-label="Follow Bastropia">
+      <h2>Follow us</h2>
+      <p>The county, on the channels we actually post to.</p>
+      <div class="follow-actions">
+        <a href={facebookGroup} {...offsiteAttrs(facebookGroup)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 5.02 3.66 9.18 8.44 9.93v-7.03H7.9v-2.9h2.4V9.86c0-2.37 1.4-3.69 3.56-3.69 1.04 0 2.12.19 2.12.19v2.33h-1.2c-1.18 0-1.55.73-1.55 1.48v1.78h2.64l-.42 2.9h-2.22V22c4.78-.75 8.44-4.91 8.44-9.93Z" /></svg>
+          Facebook
+        </a>
+        <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6a3 3 0 0 0-2.1 2.1A31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8ZM9.8 15.5v-7L16.2 12l-6.4 3.5Z" /></svg>
+          YouTube
+        </a>
       </div>
     </section>
-
-    <nav class="confirm-social" aria-label="Follow Bastropia">
-      <a href={facebookGroup} {...offsiteAttrs(facebookGroup)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 5.02 3.66 9.18 8.44 9.93v-7.03H7.9v-2.9h2.4V9.86c0-2.37 1.4-3.69 3.56-3.69 1.04 0 2.12.19 2.12.19v2.33h-1.2c-1.18 0-1.55.73-1.55 1.48v1.78h2.64l-.42 2.9h-2.22V22c4.78-.75 8.44-4.91 8.44-9.93Z" /></svg>
-        Facebook group
-      </a>
-      <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6a3 3 0 0 0-2.1 2.1A31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8ZM9.8 15.5v-7L16.2 12l-6.4 3.5Z" /></svg>
-        YouTube
-      </a>
-    </nav>
   </div>
 </BaseLayout>
