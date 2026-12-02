@@ -47,6 +47,8 @@ const blurb = storyBlurb({
 });
 const writer = storyAuthor(story.id, story.data.author);
 const editor = authorBySlug(editorSlug);
+const lede = story.data.description?.trim() ?? '';
+const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede);
 ---
 
 <BaseLayout
@@ -62,24 +64,8 @@ const editor = authorBySlug(editorSlug);
   extra={[newsNode(story, photo)]}
 >
   <article class="wrap story">
-    <header class="page-head story-top">
-      <p class="kicker"><PlaceName name={story.data.place} /></p>
-      <h1>{story.data.title}</h1>
-      <p class="story-byline">
-        By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
-        {editor && writer.slug !== editor.slug && (
-          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
-        )}
-      </p>
-      <p class="story-dates">
-        <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>
-        {story.data.updated && (
-          <> · <time datetime={story.data.updated.toISOString()}>Updated {formatLong(story.data.updated)}</time></>
-        )}
-      </p>
-      <p class="lede">{story.data.description}</p>
-    </header>
-    <StoryKeyPoints points={blurb.points} text={blurb.text} />
+    <h1 class="story-name">{story.data.title}</h1>
+    <p class="story-place kicker"><PlaceName name={story.data.place} /></p>
     {story.data.image && (
       <figure class="story-photo story-hero">
         <img
@@ -95,11 +81,27 @@ const editor = authorBySlug(editorSlug);
     )}
     <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
     <div class="prose story-body">
+      {lede && <p class="story-lede">{lede}</p>}
+      {keyPoints && <StoryKeyPoints points={blurb.points} text={blurb.text} />}
       <Content />
       {story.data.sourceUrl && (
         <p class="story-credit">Source: <a href={story.data.sourceUrl}>{story.data.sourceLabel ?? 'Public source'}</a></p>
       )}
     </div>
+    <footer class="story-end">
+      <p class="story-byline">
+        By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
+        {editor && writer.slug !== editor.slug && (
+          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
+        )}
+      </p>
+      <p class="story-dates">
+        <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>
+        {story.data.updated && (
+          <> · <time datetime={story.data.updated.toISOString()}>Updated {formatLong(story.data.updated)}</time></>
+        )}
+      </p>
+    </footer>
     <MoreFromBastrop stories={related} events={upcoming} />
     <NewsletterSignup />
   </article>

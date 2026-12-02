@@ -1756,6 +1756,43 @@ body.bar-page { --sticky-offset: 60px; }
   margin: 0;
 }
 .story-hero .photo-credit { max-width: none; }
+.story-name {
+  max-width: 18em;
+  margin: 0.35rem 0 0.3rem;
+  font-size: clamp(2.15rem, 5.4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.story-place { margin: 0 0 0.95rem; }
+.story .story-hero { margin-top: 0; }
+.story .story-hero .event-photo { border-radius: 18px; }
+.story .story-glance {
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+}
+.story .stat-card {
+  border: 0;
+  border-radius: 14px;
+  background: #f4f7f5;
+}
+.story .story-keypoints {
+  max-width: none;
+  margin: 0 0 1.15rem;
+  border: 0;
+  border-radius: 18px;
+  background: #f4f7f5;
+}
+.story-lede {
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.story-end {
+  max-width: 68ch;
+  margin: 1.5rem auto 0;
+  padding-top: 0.15rem;
+}
 
 .story-glance {
   margin: 0.2rem auto 1.6rem;
