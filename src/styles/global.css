@@ -3151,9 +3151,16 @@ main > .crumbs + .wrap > .page-head {
 /* /news listing. Same card as the homepage story cards, with room inside the edge. */
 .news-desk {
   gap: 0.9rem;
-  align-items: start;
+  align-items: stretch;
 }
-.news-desk .story-card { overflow: hidden; margin: 0; }
+.news-desk .story-card {
+  overflow: hidden;
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
 .news-desk .story-card a {
   display: inline;
   padding: 0;
