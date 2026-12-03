@@ -220,10 +220,9 @@ test('the Nov. 30 snapshot keeps the cash price off the card', () => {
   assert.equal(snapshot.checkedAt, 'Monday, Nov. 30, 2026, about 3:47–3:50 AM CT');
 });
 
-test('the Dec. 2 snapshot is the newest file and the card skips the stale cash price', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-02');
-  const snapshot = parseGasSnapshot(markdown, date);
+test('the Dec. 2 snapshot keeps the cash price off the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-02.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-12-02');
   assert.equal(snapshot.checkedAt, 'Wednesday, Dec. 2, 2026, about 3:52–3:54 AM CT');
   assert.equal(snapshot.card?.value, '$2.81');
   assert.equal(snapshot.card?.label, 'Lowest gas');
@@ -235,4 +234,21 @@ test('the Dec. 2 snapshot is the newest file and the card skips the stale cash p
   assert.match(snapshot.lowest?.note ?? '', /about 2:45 PM CT Nov\. 30/);
   assert.match(snapshot.lowest?.reported ?? '', /Exxon card only/);
   assert.match(snapshot.lowest?.reported ?? '', /cash\/credit 10 cents more/);
+});
+
+test('the Dec. 3 snapshot is the newest file and the card is the unmarked $2.77', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-03');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Thursday, Dec. 3, 2026, about 3:43 AM CT');
+  assert.equal(snapshot.card?.value, '$2.77');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'Murphy USA, Bastrop');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowest?.regularText, '$2.69');
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Exxon, 2061 SH-71, Cedar Creek');
+  assert.match(snapshot.lowest?.note ?? '', /about 2:45 PM CT Nov\. 30/);
+  assert.match(snapshot.lowest?.note ?? '', /card-only/);
 });
