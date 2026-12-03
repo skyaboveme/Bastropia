@@ -19,6 +19,13 @@ stats:
     source: "Bastrop Regional Chamber of Commerce"
 sourceUrl: https://business.bastropchamber.com/chamber-events/details/whataburger-ribbon-cutting-2009385
 sourceLabel: Bastrop Regional Chamber of Commerce
+thread: whataburger-bastrop
+threadTitle: Bastrop Whataburger
+relatedThreads:
+  - sh-71
+sources:
+  - name: Bastrop Regional Chamber of Commerce
+    url: https://business.bastropchamber.com/chamber-events/details/whataburger-ribbon-cutting-2009385
 image: /images/news/whataburger-bastrop-dec-8-opening-dec-7-ribbon-cutting-2026.jpg
 imageAlt: "A modern Whataburger restaurant with orange trim, stone accents, and a roadside Whataburger sign under a clear sky. This is a representative photo of the chain, not the Bastrop location."
 imageCredit: "Photo by G. Edward Johnson via Wikimedia Commons (CC BY 4.0). A Whataburger in Tulsa, Oklahoma, used to show the chain's current building design; it is not the Bastrop restaurant. Image resized from the original."

@@ -7,6 +7,7 @@ import { listLiveBusinesses } from '../lib/businessDb';
 import { additionMapForSlug, directoryAdditionEntries, isClosedDirectorySlug } from '../lib/directoryFollow';
 import eatsMaps from '../data/eatsMaps.json' with { type: 'json' };
 import { listEvents } from '../lib/eventSource';
+import { allTopicSlugs } from '../lib/newsThreads';
 
 export const prerender = false;
 
@@ -142,6 +143,8 @@ export const GET: APIRoute = async () => {
       priority: '0.7',
       image: story.data.image,
     })),
+    { path: '/news/topics', priority: '0.5' },
+    ...allTopicSlugs(news).map((slug) => ({ path: `/news/topic/${slug}`, priority: '0.5' })),
     ...guides.map((guide) => ({
       path: `/guides/${guide.id}`,
       lastmod: guide.data.updated,

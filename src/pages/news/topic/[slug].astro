@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PlaceName from '../../../components/PlaceName.astro';
+import { sourceMark } from '../../../data/sourceLogos';
+import { imageSize } from '../../../lib/imageSize';
+import {
+  allTopicSlugs,
+  relatedTopicSlugs,
+  storiesInThread,
+  threadHeading,
+  type NewsStory,
+} from '../../../lib/newsThreads';
+import { formatMedium } from '../../../lib/time';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('news');
+  return allTopicSlugs(stories).map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const stories = await getCollection('news');
+const filed = storiesInThread(stories, slug);
+const title = threadHeading(stories, slug);
+const related = relatedTopicSlugs(stories, slug);
+
+function photoOf(story: NewsStory) {
+  const src = story.data.image?.trim();
+  if (!src) return null;
+  const size = imageSize(src);
+  return { src, alt: story.data.imageAlt?.trim() || story.data.title, width: size?.width, height: size?.height };
+}
+---
+
+<BaseLayout title={title} description={`Stories filed under ${title}, newest first.`}>
+  <article class="wrap">
+    <p class="kicker"><a href="/news">News</a> · <a href="/news/topics">Topics</a></p>
+    <h1 class="story-name">{title}</h1>
+    <p class="dek">Stories filed under this topic, newest first.</p>
+    {related.length > 0 && (
+      <p class="topic-related">
+        <span>Related topics</span>
+        {related.map((item) => (
+          <a class="thread-chip" href={`/news/topic/${item.slug}`}>{item.title}</a>
+        ))}
+      </p>
+    )}
+    {filed.length ? (
+      <div class="news-list news-desk">
+        {filed.map((story) => {
+          const href = `/news/${story.id}`;
+          const photo = photoOf(story);
+          const mark = photo ? null : sourceMark({ label: story.data.sourceLabel, href: story.data.sourceUrl });
+          return (
+            <article class="story-card">
+              {photo && (
+                <a class="story-card-photo" href={href}>
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
+              {!photo && mark && (
+                <a class:list={['story-card-photo', 'story-card-mark', mark.light && 'is-light']} href={href}>
+                  {mark.logo ? (
+                    <img src={mark.logo} alt={`Logo of ${mark.name}`} loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="story-card-badge">{mark.name}</span>
+                  )}
+                </a>
+              )}
+              <div class="story-card-copy">
+                <p class="kicker">
+                  <PlaceName name={story.data.place} />
+                  {' '}· {formatMedium(story.data.pubDate)}
+                </p>
+                <h3><a href={href}>{story.data.title}</a></h3>
+                {story.data.description && <p class="dek">{story.data.description}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    ) : (
+      <p class="meta">No stories are filed under this topic yet.</p>
+    )}
+  </article>
+</BaseLayout>

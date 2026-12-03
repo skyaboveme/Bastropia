@@ -84,6 +84,21 @@ const news = defineCollection({
       .optional(),
     sourceUrl: z.string().url().optional(),
     sourceLabel: z.string().optional(),
+    /** Topic slug. Links the story to /news/topic/<thread>. */
+    thread: z.string().trim().min(1).optional(),
+    /** Visible name for `thread`. */
+    threadTitle: z.string().trim().min(1).optional(),
+    /** Other topic slugs related to this story. */
+    relatedThreads: z.array(z.string().trim().min(1)).optional(),
+    /** Named sources. Rendered after the FAQ when the body has no Sources section. */
+    sources: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1),
+          url: z.string().url(),
+        }),
+      )
+      .optional(),
     /** Newest story with lead: true is the homepage lead. Omit it to leave the previous lead in place. */
     lead: z.boolean().optional(),
     /** Wire slug or URL to hide on the homepage when it is not the sourceUrl. */

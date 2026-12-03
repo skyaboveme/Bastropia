@@ -144,9 +144,16 @@ function normalizePath(pathname) {
 function isListing(pathname) {
   return (
     pathname === '/' ||
+    pathname === '/news/topics' ||
+    /^\/news\/topic\/[^/]+$/.test(pathname) ||
     /^\/(news|events|directory|eats|social|groups|churches|videos|government|sitemap|guides)$/.test(pathname) ||
     /\/page\/\d+$/.test(pathname)
   );
+}
+
+/** One news story. Topic index and topic pages are listings, not articles. */
+function isNewsStory(pathname) {
+  return /^\/news\/[^/]+$/.test(pathname) && pathname !== '/news/topics';
 }
 
 function jsonNodes(html) {
@@ -354,7 +361,7 @@ function checkPage(file, html) {
     }
   }
 
-  if (/^\/news\/[^/]+$/.test(path)) {
+  if (isNewsStory(path)) {
     const nodes = jsonNodes(html);
     if (nodes.includes(null)) failures.push(`${path} has NewsArticle JSON-LD that did not parse`);
     const article = nodes.find((node) => node && typesOf(node).includes('NewsArticle'));
@@ -417,7 +424,7 @@ for (const file of htmlFiles) {
 }
 duplicates(pages, 'title');
 duplicates(pages, 'description');
-const stories = pages.filter((page) => /^\/news\/[^/]+$/.test(page.path));
+const stories = pages.filter((page) => isNewsStory(page.path));
 const guides = pages.filter((page) => /^\/guides\/[^/]+$/.test(page.path));
 const sitemapNote = sitemapCoverage(stories, guides);
 
