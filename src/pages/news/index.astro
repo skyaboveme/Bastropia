@@ -9,6 +9,7 @@ import HomeBanner from '../../components/HomeBanner.astro';
 import SponsorBanner from '../../components/SponsorBanner.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
+import { sourceMark } from '../../data/sourceLogos';
 import { getExternalNews, latestHeadlines } from '../../lib/externalNews';
 import { imageSize } from '../../lib/imageSize';
 import { offsiteAttrs } from '../../lib/links';
@@ -24,6 +25,7 @@ const photos = new Map(
     return [[`/news/${story.id}`, { src, alt: story.data.imageAlt?.trim() || story.data.title, size: imageSize(src) }] as const];
   }),
 );
+const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label: story.data.sourceLabel, href: story.data.sourceUrl }] as const));
 ---
 
 <BaseLayout
@@ -41,6 +43,10 @@ const photos = new Map(
     <div class="news-list news-desk">
       {headlines.map((story) => {
         const photo = photos.get(story.href);
+        const desk = deskSources.get(story.href);
+        const mark = photo
+          ? null
+          : sourceMark(story.external ? { label: story.sourceName, href: story.href } : { label: desk?.label, href: desk?.href });
         return (
           <article class="story-card">
             {photo && (
@@ -53,6 +59,15 @@ const photos = new Map(
                   loading="lazy"
                   decoding="async"
                 />
+              </a>
+            )}
+            {!photo && mark && (
+              <a class:list={['story-card-photo', 'story-card-mark', mark.light && 'is-light']} href={story.href} {...offsiteAttrs(story.href)}>
+                {mark.logo ? (
+                  <img src={mark.logo} alt={`Logo of ${mark.name}`} loading="lazy" decoding="async" />
+                ) : (
+                  <span class="story-card-badge">{mark.name}</span>
+                )}
               </a>
             )}
             <div class="story-card-copy">

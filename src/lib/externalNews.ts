@@ -57,6 +57,8 @@ export type Headline = {
   place: string;
   summary: string;
   external: boolean;
+  /** Outside outlet name. Desk stories leave this empty and use their own source label. */
+  sourceName?: string;
 };
 
 /** Words that do not identify the story once names and offices are present. */
@@ -131,6 +133,7 @@ export function latestHeadlines(
       place: story.place,
       summary: closeSummary(story.summary),
       external: true,
+      sourceName: story.source.name,
     })),
   ];
   // Desk notes first when two pieces cover the same subject on the same day.

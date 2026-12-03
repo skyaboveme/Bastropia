@@ -3179,6 +3179,34 @@ main > .crumbs + .wrap > .page-head {
   object-fit: cover;
   background: var(--paper-2);
 }
+.news-desk .story-card-mark {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: #f4f1ea;
+  line-height: normal;
+  padding: 1.15rem 1.5rem;
+}
+.news-desk .story-card-mark.is-light { background: #1c2420; }
+.news-desk .story-card-mark img {
+  width: auto;
+  max-width: 78%;
+  max-height: 72%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: transparent;
+}
+.news-desk .story-card-badge {
+  max-width: 16rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 650;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
 .news-desk .story-card-copy {
   display: grid;
   gap: 0.45rem;
