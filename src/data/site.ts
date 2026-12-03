@@ -47,9 +47,10 @@ export const newsletterDoubleOptIn = false;
 export const formspreeEndpoint = 'https://formspree.io/f/xyewgorw';
 export const formspreeFormId = 'xyewgorw';
 
-export const newsletterHeading = 'Get the Bastropia newsletter';
+export const newsletterHeading = "Bastrop's news before your coffee gets cold";
 
-export const newsletterOffer = 'Bastrop County news, weather, and events in your inbox.';
+export const newsletterOffer =
+  "Free, every morning: today's weather, the top local stories, the daily video, and weekend events. No spam. Unsubscribe anytime.";
 
 /** Kit tag created for new-resident guide signups. */
 export const newsletterNewResidentTagId = 25696354;
