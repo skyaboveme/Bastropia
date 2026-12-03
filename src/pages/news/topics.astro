@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { threadIndex } from '../../lib/newsThreads';
+
+const threads = threadIndex(await getCollection('news'));
+---
+
+<BaseLayout title="News topics" description="Bastropia stories grouped by topic, newest work filed under each name.">
+  <article class="wrap">
+    <p class="kicker"><a href="/news">News</a></p>
+    <h1 class="story-name">Topics</h1>
+    <p class="dek">Stories grouped by the subject they keep following.</p>
+    {threads.length ? (
+      <ul class="topic-index">
+        {threads.map((topic) => (
+          <li>
+            <a href={`/news/topic/${topic.slug}`}>{topic.title}</a>
+            <span>{topic.count} {topic.count === 1 ? 'story' : 'stories'}</span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="meta">No topics are filed yet.</p>
+    )}
+  </article>
+</BaseLayout>

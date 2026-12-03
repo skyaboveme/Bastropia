@@ -14,6 +14,7 @@ import { imageSize } from '../../lib/imageSize';
 import { relatedStories } from '../../lib/relatedStories';
 import { articleImage, faqPage, newsNode } from '../../lib/schema';
 import { storyBlurb } from '../../lib/storySummary';
+import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
 
 export async function getStaticPaths() {
@@ -51,6 +52,10 @@ const blurb = storyBlurb({
 const writer = storyAuthor(story.id, story.data.author);
 const editor = authorBySlug(editorSlug);
 const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede);
+const thread = topicSlug(story.data.thread);
+const threadName = story.data.threadTitle?.trim() || (thread ? thread.replace(/-/g, ' ') : '');
+const sourceList = (story.data.sources ?? []).filter((item) => item.name.trim() && item.url.trim());
+const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
 ---
 
 <BaseLayout
@@ -67,7 +72,10 @@ const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede)
 >
   <article class="wrap story">
     <h1 class="story-name">{story.data.title}</h1>
-    <p class="story-place kicker"><PlaceName name={story.data.place} /></p>
+    <p class="story-place kicker">
+      <PlaceName name={story.data.place} />
+      {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
+    </p>
     {story.data.image && (
       <figure class="story-photo story-hero">
         <img
@@ -105,6 +113,16 @@ const keyPoints = blurb.points.length > 0 || (blurb.text && blurb.text !== lede)
       </p>
     </footer>
     <FaqList faqs={faqs} />
+    {showSources && (
+      <section class="story-source-list" aria-labelledby="story-sources-heading">
+        <h2 id="story-sources-heading">Sources</h2>
+        <ul>
+          {sourceList.map((item) => (
+            <li><a href={item.url} rel="noopener">{item.name}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
     <MoreFromBastrop stories={related} events={upcoming} />
     <NewsletterSignup />
   </article>
