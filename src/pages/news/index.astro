@@ -10,12 +10,20 @@ import SponsorBanner from '../../components/SponsorBanner.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import { getExternalNews, latestHeadlines } from '../../lib/externalNews';
+import { imageSize } from '../../lib/imageSize';
 import { offsiteAttrs } from '../../lib/links';
 import { linkList } from '../../lib/schema';
 import { formatMedium } from '../../lib/time';
 
 const stories = await getCollection('news');
 const headlines = latestHeadlines(stories, await getExternalNews(24, 6));
+const photos = new Map(
+  stories.flatMap((story) => {
+    const src = story.data.image?.trim();
+    if (!src) return [];
+    return [[`/news/${story.id}`, { src, alt: story.data.imageAlt?.trim() || story.data.title, size: imageSize(src) }] as const];
+  }),
+);
 ---
 
 <BaseLayout
@@ -30,17 +38,34 @@ const headlines = latestHeadlines(stories, await getExternalNews(24, 6));
   </div>
   <SponsorBanner placement="news-banner" size="poster" />
   <div class="wrap">
-    <div class="news-list">
-      {headlines.map((story) => (
-        <article class="story-card">
-          <p class="kicker">
-            {story.external ? story.label : <PlaceName name={story.place} />}
-            {' '}· {formatMedium(story.date)}
-          </p>
-          <h3><a href={story.href} {...offsiteAttrs(story.href)}>{story.title}</a></h3>
-          {story.summary && <p class="meta">{story.summary}</p>}
-        </article>
-      ))}
+    <div class="news-list news-desk">
+      {headlines.map((story) => {
+        const photo = photos.get(story.href);
+        return (
+          <article class="story-card">
+            {photo && (
+              <a class="story-card-photo" href={story.href} {...offsiteAttrs(story.href)}>
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={photo.size?.width}
+                  height={photo.size?.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            )}
+            <div class="story-card-copy">
+              <p class="kicker">
+                {story.external ? story.label : <PlaceName name={story.place} />}
+                {' '}· {formatMedium(story.date)}
+              </p>
+              <h3><a href={story.href} {...offsiteAttrs(story.href)}>{story.title}</a></h3>
+              {story.summary && <p class="dek">{story.summary}</p>}
+            </div>
+          </article>
+        );
+      })}
     </div>
     <div class="site-banner">
       <HomeBanner />
