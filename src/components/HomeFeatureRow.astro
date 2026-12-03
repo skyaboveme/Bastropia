@@ -1,4 +1,5 @@
 ---
+import HebDealRotator from './HebDealRotator.astro';
 import ScrollRow from './ScrollRow.astro';
 import { facebookGroup, instagramProfile, spotifyShow, youtubeChannel } from '../data/site';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
@@ -20,6 +21,7 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
 
 <div class="home-feature-row">
   <ScrollRow label="Around the county">
+    <HebDealRotator />
     <section class="feature-card follow-card">
       <h2>Follow us</h2>
       <p>The county, on the channels we actually post to.</p>
