@@ -34,6 +34,12 @@ export const authors: Author[] = [
     jobTitle: 'Reporter',
     description: 'Larry Duke is a reporter for Bastropia and covers local events and government in Bastrop County, Texas.',
   },
+  {
+    slug: 'miriam',
+    name: 'Miriam',
+    jobTitle: 'Reporter',
+    description: 'Miriam is Bastropia’s weekday reporter covering Bastrop County, Texas.',
+  },
 ];
 
 export function authorBySlug(slug: string | undefined) {
