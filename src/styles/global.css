@@ -892,6 +892,12 @@ h1 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); }
 .band h3 { color: var(--sun); font-size: 1.5rem; }
 .band .form { margin-top: 0; }
 .band .field span { color: #dfeae4; }
+.newsletter .form .field span {
+  color: #141a17;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
 .newsletter { align-items: center; }
 .newsletter.compact { margin-top: 1.15rem; padding: 1rem 1.1rem; gap: 0.8rem; grid-template-columns: 1fr; }
 .newsletter.compact h2 { font-size: 1.45rem; }
@@ -927,7 +933,12 @@ h1 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); }
 .newsletter-pop .dek { color: #cfe0d7; margin-top: 0.55rem; }
 .newsletter-pop .meta { margin-top: 0.45rem; color: #cfe0d7; }
 .newsletter-pop .meta a { color: var(--sun); }
-.newsletter-pop .field span { color: #dfeae4; }
+.newsletter-pop .field span {
+  color: #141a17;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
 .newsletter-pop .field input { font-size: 16px; min-height: 48px; }
 .newsletter-pop .form { margin-top: 0.95rem; }
 .newsletter-pop .form .button { width: 100%; min-height: 48px; }
