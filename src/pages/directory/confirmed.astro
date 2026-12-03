@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { directoryProducts } from '../../data/directoryAds';
+import { charterCheckoutUrl, directoryProducts } from '../../data/directoryAds';
+import { directoryPayUrl, payRel } from '../../data/payments';
 import { money } from '../../lib/format';
 
 const offers = ['featured', 'spotlight', 'charter']
@@ -32,6 +33,23 @@ function priceLine(product: (typeof offers)[number]) {
           <h2>{product.name}</h2>
           <p class="confirm-price">{priceLine(product)}</p>
           <p>{product.summary}</p>
+          {product.id === 'featured' && (
+            <p class="claim-pay">
+              <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Pay {money(product.price ?? 39)}/mo</a>
+              <a class="button" href={directoryPayUrl.featuredFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 25)}/mo founding</a>
+            </p>
+          )}
+          {product.id === 'spotlight' && (
+            <p class="claim-pay">
+              <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
+              <a class="button" href={directoryPayUrl.spotlightFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 69)}/mo founding</a>
+            </p>
+          )}
+          {product.id === 'charter' && (
+            <p class="claim-pay">
+              <a class="button" href={charterCheckoutUrl} rel={payRel()}>Pay {money(product.price ?? 599)} and become a Charter Member</a>
+            </p>
+          )}
         </article>
       ))}
     </div>

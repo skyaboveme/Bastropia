@@ -3144,6 +3144,9 @@ main > .crumbs + .wrap > .page-head {
 .search input {
   border-radius: 12px;
 }
+.claim-pay { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+.claim-pay .button { margin: 0; }
+.confirm-home .confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .prose,
 .prose.story-body { max-width: 68ch; }
 .biz-row { border: 0; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07); }

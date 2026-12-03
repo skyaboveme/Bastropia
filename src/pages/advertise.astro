@@ -6,6 +6,7 @@ import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
 import { charterCheckoutUrl, directoryCharter, directoryFounding, directoryProducts } from '../data/directoryAds';
+import { directoryPayUrl, payRel, placementPayUrl } from '../data/payments';
 import { charterListingsAlone, directoryFoundingNote } from '../lib/directoryAds';
 import { money } from '../lib/format';
 import { offsiteAttrs } from '../lib/links';
@@ -158,6 +159,18 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
                 <h3>{product.name}</h3>
                 <p class="meta">{product.summary}</p>
                 {directoryFoundingNote(product) && <p class="ad-place-detail">{directoryFoundingNote(product)}</p>}
+                {product.id === 'featured' && (
+                  <p class="ad-pay">
+                    <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Pay {money(product.price ?? 39)}/mo</a>
+                    <a class="button" href={directoryPayUrl.featuredFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 25)}/mo founding</a>
+                  </p>
+                )}
+                {product.id === 'spotlight' && (
+                  <p class="ad-pay">
+                    <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
+                    <a class="button" href={directoryPayUrl.spotlightFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 69)}/mo founding</a>
+                  </p>
+                )}
               </label>
             ) : (
               <a class="choice" href="/directory/submit">
@@ -179,6 +192,9 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
                 <h3>{placement.name}</h3>
                 <p class="meta">{placement.where}</p>
                 <p class="ad-place-detail">{placement.detail}</p>
+                <p class="ad-pay">
+                  <a class="button" href={placementPayUrl[placement.id]} rel={payRel()}>Pay {money(placement.rate)}{placement.unit === 'weekend' ? ' this weekend' : '/mo'}</a>
+                </p>
               </label>
             ))}
           </div>
@@ -193,6 +209,9 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
               <h3>{siteBanner.name}</h3>
               <p class="meta">{siteBanner.where}</p>
               <p class="ad-place-detail">{siteBanner.detail}</p>
+              <p class="ad-pay">
+                <a class="button" href={placementPayUrl[siteBanner.id]} rel={payRel()}>Pay {money(siteBanner.rate)}/mo</a>
+              </p>
             </label>
           </div>
         </fieldset>
@@ -273,7 +292,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
               <input type="checkbox" name="terms" value="yes" required />
               <span>The ad will say Sponsored. It will not imitate the county, a city, or an emergency notice. I understand this reservation is invoiced by the desk and is not charged on this form.</span>
             </label>
-            <button class="button" type="submit">Reserve this placement</button>
+            <button class="button" type="submit">Prefer an invoice? Request one</button>
           </aside>
         </div>
       </form>
@@ -371,6 +390,8 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     margin: 0.2rem 0 0.35rem;
   }
   .ad-place-detail { margin: 0.45rem 0 0; font-size: 0.98rem; line-height: 1.4; }
+  .ad-pay { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+  .ad-pay .button { margin: 0; }
   .ad-checkout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 19.5rem;

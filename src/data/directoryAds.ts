@@ -9,7 +9,7 @@
 
 export const directoryFounding = {
   /** First businesses to book Featured or Spotlight on their own. */
-  slots: 25,
+  slots: 50,
   /** Months the founding rate stays locked. */
   months: 12,
 } as const;

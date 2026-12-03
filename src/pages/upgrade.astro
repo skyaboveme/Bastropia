@@ -5,11 +5,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { listingTiers } from '../data/commerce';
-import { bccSubmitHref, eventsSourceMode, listEvents } from '../lib/eventSource';
+import { eventPayUrl, payRel, type EventPayId } from '../data/payments';
+import { eventsSourceMode, listEvents } from '../lib/eventSource';
 import { filterEvents } from '../lib/events';
 import { money } from '../lib/format';
 import { activeUpgrades } from '../lib/intake';
-import { offsiteAttrs } from '../lib/links';
 import { eventKey, formatMedium } from '../lib/time';
 
 const selectedEvent = Astro.url.searchParams.get('event');
@@ -50,7 +50,7 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
         <p class="lede">These prices stay on Bastropia. The listing and the upgrade are placed on Bastrop County Calendar.</p>
         <p class="cluster">
           {listingTiers.filter((tier) => tier.id !== 'community').map((tier) => (
-            <a class="button" href={bccSubmitHref(`upgrade-${tier.id}`)} {...offsiteAttrs(bccSubmitHref(`upgrade-${tier.id}`))}>{tier.name} · {money(tier.price)}</a>
+            <a class="button" href={eventPayUrl[tier.id as EventPayId]} rel={payRel()}>{tier.name} · {money(tier.price)}</a>
           ))}
         </p>
       </>
@@ -104,7 +104,12 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
       <label>
         <input type="checkbox" name="terms" value="yes" required /> I understand this upgrade is invoiced by the desk and starts after payment.
       </label>
-      <button class="button" type="submit">Request this upgrade</button>
+      <p class="cluster">
+        {listingTiers.filter((tier) => tier.id !== 'community').map((tier) => (
+          <a class="button" href={eventPayUrl[tier.id as EventPayId]} rel={payRel()}>Pay {money(tier.price)} · {tier.name}</a>
+        ))}
+      </p>
+      <button class="button" type="submit">Prefer an invoice? Request one</button>
     </form>
     </>
     )}
