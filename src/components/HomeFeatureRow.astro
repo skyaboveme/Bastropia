@@ -1,11 +1,7 @@
 ---
-import HebDealRotator from './HebDealRotator.astro';
 import ScrollRow from './ScrollRow.astro';
 import { facebookGroup, instagramProfile, spotifyShow, youtubeChannel } from '../data/site';
-import { money } from '../lib/format';
-import { loadHomes } from '../lib/homesLoad';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
-import type { SchoolScore } from '../lib/fridayScores';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
 import { loadJustOpened } from '../lib/justOpenedLoad';
@@ -13,21 +9,17 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   events: CollectionEntry<'events'>[];
-  scores: SchoolScore[];
 }
 
-const { events, scores } = Astro.props;
+const { events } = Astro.props;
 const weekend = events.slice(0, 3);
-const finals = scores.filter((score) => score.last).slice(0, 3);
 const source = eventsSourceMode();
-const homes = loadHomes();
 const justOpened = loadJustOpened();
 const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
 
 <div class="home-feature-row">
   <ScrollRow label="Around the county">
-    <HebDealRotator />
     <section class="feature-card follow-card">
       <h2>Follow us</h2>
       <p>The county, on the channels we actually post to.</p>
@@ -73,15 +65,6 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
         <p class="feature-empty">Nothing is listed for this weekend yet. <a href="/this-weekend">See Friday to Sunday <span aria-hidden="true">&gt;</span></a></p>
       )}
     </section>
-    <a class="feature-card homes-card" href="/homes">
-      <div class="feature-card-head">
-        <h2>Homes this week</h2>
-        <span>Homes <span aria-hidden="true">&gt;</span></span>
-      </div>
-      <p class="homes-card-price">{homes.medianListPriceResidential == null ? '—' : money(homes.medianListPriceResidential)}</p>
-      <p>Median list price</p>
-      <p class="meta">{homes.newListings} new listings</p>
-    </a>
     <section class="feature-card">
       <div class="feature-card-head">
         <h2>Just opened</h2>
@@ -97,26 +80,6 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
           </li>
         ))}
       </ul>
-    </section>
-    <section class="feature-card">
-      <div class="feature-card-head">
-        <h2>Scores</h2>
-        <a href="/scores">Scores <span aria-hidden="true">&gt;</span></a>
-      </div>
-      {finals.length ? (
-        <ul class="feature-list">
-          {finals.map((score) => (
-            <li>
-              <a href="/scores">
-                <strong>{score.school} {score.last?.schoolScore}–{score.last?.opponentScore}</strong>
-                <span>{score.last?.result === 'won' ? 'W' : score.last?.result === 'lost' ? 'L' : 'T'} vs {score.last?.opponent}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="feature-empty">The latest final is not on the board yet. <a href="/scores">Open the scoreboard <span aria-hidden="true">&gt;</span></a></p>
-      )}
     </section>
   </ScrollRow>
 </div>
