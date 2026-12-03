@@ -13,7 +13,7 @@ Nothing is charged on the site. Every paid call to action opens the advertise fo
 | Spotlight | $99/mo | $69/mo |
 | Partner page | Quote | — |
 
-The founding rate is the first 25 businesses, locked for 12 months. The form still estimates the list price. The desk applies the founding rate when it invoices. Both numbers are in `directoryProducts` and `directoryFounding`.
+The founding rate is the first 50 businesses, locked for 12 months. The form still estimates the list price. The desk applies the founding rate when it invoices. Both numbers are in `directoryProducts` and `directoryFounding`.
 
 ## What shows on `/directory`
 

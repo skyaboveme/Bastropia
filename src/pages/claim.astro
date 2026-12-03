@@ -2,11 +2,15 @@
 import '../styles/directory.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { directoryFounding, directoryProducts } from '../data/directoryAds';
+import { directoryPayUrl, payRel } from '../data/payments';
 import { money } from '../lib/format';
 
 const featured = directoryProducts.find((item) => item.id === 'featured');
+const spotlight = directoryProducts.find((item) => item.id === 'spotlight');
 const featuredPrice = money(featured?.price ?? 39);
 const foundingPrice = money(featured?.foundingPrice ?? 25);
+const spotlightPrice = money(spotlight?.price ?? 99);
+const spotlightFounding = money(spotlight?.foundingPrice ?? 69);
 const title = 'Claim your free Bastropia listing';
 const description =
   'Claim the free Bastropia listing for your Bastrop County business. Fix your hours, phone, website, and category after we verify the claim.';
@@ -50,6 +54,16 @@ const description =
     <noscript>
       <p class="claim-miss">Search needs JavaScript. You can also look through the <a href="/directory">directory</a>.</p>
     </noscript>
+    <section class="claim-plans" aria-label="Optional paid plans">
+      <h2>Optional paid plans</h2>
+      <p>The free claim above stays free. These are separate.</p>
+      <p class="claim-pay">
+        <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Featured {featuredPrice}/mo</a>
+        <a class="button" href={directoryPayUrl.featuredFounding} rel={payRel()}>Featured founding {foundingPrice}/mo</a>
+        <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Spotlight {spotlightPrice}/mo</a>
+        <a class="button" href={directoryPayUrl.spotlightFounding} rel={payRel()}>Spotlight founding {spotlightFounding}/mo</a>
+      </p>
+    </section>
     <section class="claim-faq" aria-labelledby="claim-faq-title">
       <h2 id="claim-faq-title">Good to know</h2>
       <h3>Is it free?</h3>
@@ -132,6 +146,11 @@ const description =
     min-height: 44px;
     font-weight: 700;
   }
+  .claim-plans { margin-top: 1.4rem; }
+  .claim-plans h2 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+  .claim-plans p { margin: 0; }
+  .claim-pay { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+  .claim-pay .button { margin: 0; }
   .claim-faq { margin-top: 1.5rem; }
   .claim-faq h2 { margin: 0 0 0.2rem; font-size: 1.25rem; }
   .claim-faq h3 { margin: 0.85rem 0 0.15rem; font-size: 1rem; }

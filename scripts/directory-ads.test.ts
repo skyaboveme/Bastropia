@@ -75,7 +75,7 @@ test('directory prices stay in one list', () => {
   assert.equal(charterListingsAlone(), 1656);
   assert.match(directoryFoundingNote(price('featured')!), /A la carte founding rate/);
   assert.equal(directoryFoundingNote(price('charter')!), '');
-  assert.equal(directoryFounding.slots, 25);
+  assert.equal(directoryFounding.slots, 50);
   assert.equal(directoryFounding.months, 12);
   assert.match(directoryInquireHref('featured', 'Ada Plumbing'), /product=featured/);
   assert.match(directoryInquireHref('featured', 'Ada Plumbing'), /business=Ada(\+|%20)Plumbing/);
