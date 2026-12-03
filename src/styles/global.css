@@ -3148,3 +3148,51 @@ main > .crumbs + .wrap > .page-head {
 .prose.story-body { max-width: 68ch; }
 .biz-row { border: 0; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07); }
 
+/* /news listing. Same card as the homepage story cards, with room inside the edge. */
+.news-desk {
+  gap: 0.9rem;
+  align-items: start;
+}
+.news-desk .story-card { overflow: hidden; margin: 0; }
+.news-desk .story-card a {
+  display: inline;
+  padding: 0;
+  gap: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.news-desk .story-card-photo,
+.news-desk .story-card h3 a { display: block; }
+.news-desk .story-card-photo { line-height: 0; }
+.news-desk .story-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--paper-2);
+}
+.news-desk .story-card-copy {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.95rem 1rem 1.05rem;
+}
+.news-desk .story-card .kicker { margin: 0; line-height: 1.35; letter-spacing: 0.04em; }
+.news-desk .story-card h3 {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 620;
+  line-height: 1.28;
+}
+.news-desk .story-card h3 a:hover { text-decoration: underline; text-underline-offset: 0.1em; }
+.news-desk .story-card .dek {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+@media (min-width: 800px) {
+  .news-desk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
