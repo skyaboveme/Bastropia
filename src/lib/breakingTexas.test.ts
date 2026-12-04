@@ -81,7 +81,7 @@ test('nws keeps severe alerts and warning-level events, not a moderate advisory'
   assert.equal(isBreakingCandidate(parsed[2]!), false);
 });
 
-test('three fresh stories stay inside three hours, newest first, capped at five', () => {
+test('fewer than five fresh stories are filled from the 12-hour window', () => {
   const stories = selectBreaking(
     [
       item({ title: 'Governor orders evacuations along the coast', published: '2026-12-04T17:40:00Z', outlet: 'Office of the Texas Governor', url: 'https://gov.texas.gov/news/post/evac' }),
@@ -89,6 +89,7 @@ test('three fresh stories stay inside three hours, newest first, capped at five'
       item({ title: 'Wildfire forces families out near San Antonio', published: '2026-12-04T15:20:00Z', url: 'https://www.ksat.com/news/wildfire' }),
       item({ title: 'Power outage hits Dallas after the storm', published: '2026-12-04T10:00:00Z', url: 'https://www.kxan.com/news/outage' }),
       item({ title: 'Arrest made in last week crash', published: '2026-12-03T20:00:00Z', url: 'https://www.kxan.com/news/old' }),
+      item({ title: 'John Bolton sentenced after the shooting scare', published: '2026-12-04T17:50:00Z', url: 'https://www.kxan.com/news/bolton' }),
     ],
     now,
   );
@@ -96,7 +97,46 @@ test('three fresh stories stay inside three hours, newest first, capped at five'
     'Governor orders evacuations along the coast',
     'Shooting reported in downtown Houston',
     'Wildfire forces families out near San Antonio',
+    'Power outage hits Dallas after the storm',
   ]);
+});
+
+test('an active warning stays after its sent time is older than 12 hours', () => {
+  const stories = selectBreaking(
+    [
+      item({
+        title: 'Flood Warning for Nacogdoches and Rusk counties',
+        published: '2026-12-03T14:14:00Z',
+        expires: '2026-12-06T00:00:00Z',
+        outlet: 'National Weather Service',
+        url: 'https://api.weather.gov/alerts/flood',
+        severity: 'Severe',
+        event: 'Flood Warning',
+      }),
+    ],
+    now,
+  );
+  assert.equal(stories.length, 1);
+});
+
+test('the same Montgomery County shooting is listed once', () => {
+  const stories = selectBreaking(
+    [
+      item({ title: 'Multiple deputies injured during barricade situation in Montgomery County, suspect killed', published: '2026-12-04T17:00:00Z', outlet: 'KSAT', url: 'https://www.ksat.com/news/deputies' }),
+      item({ title: 'Multiple officers injured following shooting at Artavia neighborhood in Montgomery County', published: '2026-12-04T16:30:00Z', outlet: 'KXAN', url: 'https://www.kxan.com/news/officers' }),
+    ],
+    now,
+  );
+  assert.deepEqual(stories.map((story) => story.outlet), ['KSAT']);
+});
+
+test('a featured fugitive post is not breaking', () => {
+  assert.equal(isBreakingCandidate(item({
+    title: 'Killeen Sex Offender Named December Featured Fugitive',
+    published: '2026-12-04T18:00:00Z',
+    outlet: 'Texas DPS',
+    url: 'https://www.dps.texas.gov/news/fugitive',
+  })), false);
 });
 
 test('fewer than three fresh stories widen the window to 12 hours', () => {
