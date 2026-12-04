@@ -40,7 +40,7 @@ test('snapshot metrics match the collected metrics file', () => {
   assert.equal(metrics.seasonal, metricsFile.seasonal);
   assert.equal(
     jobRecords.filter((job) => job.government_level === 'other').length,
-    metricsFile.by_government_level.other,
+    metricsFile.by_government_level.other ?? 0,
   );
   assert.equal(metrics.groups.spacex ?? 0, metricsFile.employer_groups.spacex);
   assert.equal(metrics.groups.boring_company ?? 0, metricsFile.employer_groups.boring_company);
