@@ -1,5 +1,11 @@
 import { siteUrl } from '../data/site.ts';
-import { directoryClaimHref, type ClaimDb } from './directoryClaim.ts';
+import {
+  directoryClaimHref,
+  emptyClaimAttribution,
+  sanitizeClaimAttribution,
+  type ClaimAttribution,
+  type ClaimDb,
+} from './directoryClaim.ts';
 
 /** A verified businesses row. Public listing columns stay out of this statement. */
 export const verifyBusinessSql = "UPDATE businesses SET claimed = 1, claim_status = 'verified' WHERE id = ?";
@@ -29,6 +35,10 @@ export type VerifiedClaim = {
   kit: 'sync' | 'skip';
   /** 1 when a businesses row was marked claimed. Off-directory claims have no claimed column. */
   claimed: 0 | 1;
+  utmSource: string;
+  utmCampaign: string;
+  listingSlug: string;
+  heardFrom: string;
 };
 
 type BusinessClaimRow = {
@@ -99,6 +109,7 @@ export async function verifyStoredClaim(db: ClaimDb, rawId: string): Promise<Ver
       throw error;
     }
     const claimUrl = claimAbsoluteUrl(directoryClaimHref(business.id));
+    const outreach = await readClaimOutreach(db, 'businesses', business.id);
     return {
       id: business.id,
       store: 'businesses',
@@ -111,6 +122,7 @@ export async function verifyStoredClaim(db: ClaimDb, rawId: string): Promise<Ver
       claimUrl,
       kit: claimKitDecision({ claimKit: business.claim_kit }),
       claimed: 1,
+      ...outreachFields(outreach),
     };
   }
   const off = await readOffClaim(db, id);
@@ -122,6 +134,7 @@ export async function verifyStoredClaim(db: ClaimDb, rawId: string): Promise<Ver
     throw error;
   }
   const claimUrl = claimAbsoluteUrl(directoryClaimHref(off.listing_id || off.id));
+  const outreach = await readClaimOutreach(db, 'directory_claims', off.id);
   let slug = '';
   if (off.business_id) {
     try {
@@ -143,7 +156,41 @@ export async function verifyStoredClaim(db: ClaimDb, rawId: string): Promise<Ver
     claimUrl,
     kit: claimKitDecision({ kitOk: off.kit_ok }),
     claimed: 0,
+    ...outreachFields(outreach),
   };
+}
+
+function outreachFields(attr: ClaimAttribution) {
+  return {
+    utmSource: attr.utmSource,
+    utmCampaign: attr.utmCampaign,
+    listingSlug: attr.listingSlug,
+    heardFrom: attr.heardFrom,
+  };
+}
+
+async function readClaimOutreach(db: ClaimDb, table: 'businesses' | 'directory_claims', id: string): Promise<ClaimAttribution> {
+  const sql =
+    table === 'businesses'
+      ? 'SELECT claim_utm_source, claim_utm_campaign, claim_listing_slug, claim_heard_from FROM businesses WHERE id = ?'
+      : 'SELECT claim_utm_source, claim_utm_campaign, claim_listing_slug, claim_heard_from FROM directory_claims WHERE id = ?';
+  try {
+    const row = await db.prepare(sql).bind(id).first<{
+      claim_utm_source?: string | null;
+      claim_utm_campaign?: string | null;
+      claim_listing_slug?: string | null;
+      claim_heard_from?: string | null;
+    }>();
+    return sanitizeClaimAttribution({
+      utm_source: row?.claim_utm_source || '',
+      utm_campaign: row?.claim_utm_campaign || '',
+      b: row?.claim_listing_slug || '',
+      heard_from: row?.claim_heard_from || '',
+    });
+  } catch (error) {
+    if (missingStore(error)) return emptyClaimAttribution;
+    throw error;
+  }
 }
 
 async function readBusinessClaim(db: ClaimDb, id: string): Promise<BusinessClaimRow | 'columns' | null> {

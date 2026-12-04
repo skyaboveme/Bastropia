@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bearerMatches, DIRECTORY_CLAIMED_TAG_ID, kitFieldsToCreate, kitUnknownFields, syncVerifiedClaimToKit } from './claimKit.ts';
 import {
+  claimAttributionSearch,
+  claimDeskNotice,
+  claimHeardFromChoice,
   claimNotes,
   claimPayload,
   claimRoute,
@@ -9,6 +12,7 @@ import {
   claimUpdateSql,
   claimWriteValues,
   directoryClaimHref,
+  sanitizeClaimAttribution,
   featuredClaimUpdateSql,
   featuredClaimValues,
   indexRowClaimable,
@@ -65,6 +69,62 @@ test('claim links keep the listing id in the query', () => {
   assert.equal(directoryClaimHref('partner:BarronHomes'), '/directory/claim?id=partner%3ABarronHomes');
 });
 
+test('claim outreach params are sanitized and mapped onto the claim link', () => {
+  const kit = sanitizeClaimAttribution({
+    utm_source: 'Kit',
+    utm_campaign: 'claim-email',
+    b: 'Ada-Plumbing',
+    heard_from: '',
+    extra: '<script>',
+  } as { utm_source: string; utm_campaign: string; b: string; heard_from: string });
+  assert.deepEqual(kit, {
+    utmSource: 'kit',
+    utmCampaign: 'claim-email',
+    listingSlug: 'ada-plumbing',
+    heardFrom: '',
+  });
+  assert.equal(claimHeardFromChoice(kit, false), 'kit-email');
+  assert.equal(claimHeardFromChoice(kit, true), '');
+  assert.equal(claimHeardFromChoice({ ...kit, heardFrom: 'friend' }, true), 'friend');
+  assert.equal(
+    directoryClaimHref('bizabc123', { ...kit, heardFrom: 'kit-email' }),
+    '/directory/claim?id=bizabc123&utm_source=kit&utm_campaign=claim-email&b=ada-plumbing&heard_from=kit-email',
+  );
+  assert.equal(claimAttributionSearch({}), '');
+
+  const junk = sanitizeClaimAttribution({
+    utm_source: '<script>alert(1)</script>',
+    utm_campaign: 'has spaces',
+    b: '../etc/passwd',
+    heard_from: 'billboard',
+  });
+  assert.deepEqual(junk, { utmSource: '', utmCampaign: '', listingSlug: '', heardFrom: '' });
+  assert.equal(sanitizeClaimAttribution({ utm_source: 'a'.repeat(80) }).utmSource.length, 64);
+  assert.equal(sanitizeClaimAttribution({ b: 'a'.repeat(90) }).listingSlug.length, 80);
+
+  const parsed = parseClaimSubmission(
+    form({
+      utm_source: 'kit',
+      utm_campaign: 'claim-email',
+      b: 'ada-plumbing',
+      heard_from: 'kit-email',
+    }),
+  );
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok || parsed.honeypot) return;
+  const payload = claimPayload(listing, parsed);
+  assert.equal('error' in payload, false);
+  if ('error' in payload) return;
+  const values = claimWriteValues(payload, '2026-11-30T00:00:00.000Z', 'bizabc123');
+  assert.deepEqual(values.slice(7, 11), ['kit', 'claim-email', 'ada-plumbing', 'kit-email']);
+  const notice = claimDeskNotice(listing, payload);
+  assert.equal(notice.fields.utm_source, 'kit');
+  assert.equal(notice.fields.utm_campaign, 'claim-email');
+  assert.equal(notice.fields.listing_slug, 'ada-plumbing');
+  assert.equal(notice.fields.heard_from, 'Kit email');
+  assert.match(notice.subject, /Ada Plumbing/);
+});
+
 test('an unknown id does not match a listing', () => {
   const entry = { ...listing, source: 'listed', town: 'Elgin', website: listing.website };
   assert.equal(matchClaimListing([entry], 'missing'), null);
@@ -95,7 +155,19 @@ test('a pending claim stores corrections and not the owner email in notes', () =
 });
 
 test('the claim update does not touch public listing columns', () => {
-  assert.deepEqual(claimUpdateColumns(), ['claimed', 'claimed_at', 'owner_name', 'owner_email', 'owner_phone', 'claim_status', 'claim_notes']);
+  assert.deepEqual(claimUpdateColumns(), [
+    'claimed',
+    'claimed_at',
+    'owner_name',
+    'owner_email',
+    'owner_phone',
+    'claim_status',
+    'claim_notes',
+    'claim_utm_source',
+    'claim_utm_campaign',
+    'claim_listing_slug',
+    'claim_heard_from',
+  ]);
   const values = claimWriteValues(
     { ownerName: 'Ada Owner', ownerEmail: 'ada@shop.example', ownerPhone: '512-555-0199', notes: 'phone: 512-555-0142' },
     '2026-11-30T00:00:00.000Z',
