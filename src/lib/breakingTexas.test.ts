@@ -81,7 +81,22 @@ test('nws keeps severe alerts and warning-level events, not a moderate advisory'
   assert.equal(isBreakingCandidate(parsed[2]!), false);
 });
 
-test('fewer than five fresh stories are filled from the 12-hour window', () => {
+test('the list stops at four stories', () => {
+  const stories = selectBreaking(
+    [
+      item({ title: 'Shooting reported in Austin', published: '2026-12-04T17:50:00Z', url: 'https://www.kxan.com/news/a' }),
+      item({ title: 'Crash closes a Houston freeway', published: '2026-12-04T17:40:00Z', url: 'https://www.kxan.com/news/b' }),
+      item({ title: 'Flooding hits Dallas after the storm', published: '2026-12-04T17:30:00Z', url: 'https://www.kxan.com/news/c' }),
+      item({ title: 'Wildfire burns near El Paso', published: '2026-12-04T17:20:00Z', url: 'https://www.kxan.com/news/d' }),
+      item({ title: 'Explosion reported in Waco', published: '2026-12-04T17:10:00Z', url: 'https://www.kxan.com/news/e' }),
+    ],
+    now,
+  );
+  assert.equal(stories.length, 4);
+  assert.equal(stories.some((story) => story.title.includes('Waco')), false);
+});
+
+test('fewer than four fresh stories are filled from the 12-hour window', () => {
   const stories = selectBreaking(
     [
       item({ title: 'Governor orders evacuations along the coast', published: '2026-12-04T17:40:00Z', outlet: 'Office of the Texas Governor', url: 'https://gov.texas.gov/news/post/evac' }),
