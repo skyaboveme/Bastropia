@@ -33,9 +33,25 @@ const show = banners.length > 0 || house;
             rel="sponsored noopener noreferrer"
             data-slide
             data-ad-id={banner.id}
+            data-square={banner.mobileSrc ? '1' : undefined}
             hidden={rotating || index !== 0}
           >
-            <img src={banner.src} alt={banner.alt || banner.name} width="1200" height="500" decoding="async" loading="lazy" fetchpriority="low" />
+            {banner.mobileSrc ? (
+              <picture>
+                <source media="(max-width: 640px)" srcset={banner.mobileSrc} />
+                <img
+                  src={banner.src}
+                  alt={banner.alt || banner.name}
+                  width="1200"
+                  height="500"
+                  decoding="async"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'low'}
+                />
+              </picture>
+            ) : (
+              <img src={banner.src} alt={banner.alt || banner.name} width="1200" height="500" decoding="async" loading="lazy" fetchpriority="low" />
+            )}
           </a>
         ))
       ) : (

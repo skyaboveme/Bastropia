@@ -53,6 +53,8 @@ export type LiveAd = {
   href: string;
   go: string;
   src: string;
+  /** Square creative for phones. Omitted when the banner has only the wide image. */
+  mobileSrc?: string;
   alt: string;
   line: string;
   placement: PlacementId;
@@ -170,7 +172,7 @@ function goHref(id: string, placement: PlacementId) {
 
 async function imageAds(
   placement: PlacementId,
-  files: { id: string; name: string; src: string; alt: string; href: string }[],
+  files: { id: string; name: string; src: string; alt: string; href: string; mobileSrc?: string }[],
 ): Promise<LiveAd[]> {
   try {
     const held = new Set(await readHolds());
@@ -182,6 +184,7 @@ async function imageAds(
         href: banner.href,
         go: goHref(banner.id, placement),
         src: banner.src,
+        mobileSrc: banner.mobileSrc,
         alt: banner.alt,
         line: '',
         placement,
@@ -216,6 +219,7 @@ async function imageAds(
       href: banner.href,
       go: goHref(banner.id, placement),
       src: banner.src,
+      mobileSrc: banner.mobileSrc,
       alt: banner.alt,
       line: '',
       placement,
