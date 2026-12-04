@@ -27,7 +27,7 @@ const { stories, events } = Astro.props;
         {stories.map((item) => {
           const photo = item.image ? imageSize(item.image) : undefined;
           return (
-            <article class="more-story">
+            <article class="more-story" data-published={item.pubDate.toISOString()}>
               <a href={`/news/${item.id}`}>
                 {item.image && (
                   <img

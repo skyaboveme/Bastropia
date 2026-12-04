@@ -14,8 +14,11 @@ import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import HomeFeatureRow from '../components/HomeFeatureRow.astro';
+import TodayInBastrop from '../components/TodayInBastrop.astro';
 import { getExternalNews, latestHeadlines } from '../lib/externalNews';
-import { getForecast } from '../lib/weather';
+import { getAlerts, getForecast, weatherLabel } from '../lib/weather';
+import { burnView } from '../lib/burnBanView';
+import { buildTodayBrief } from '../lib/todayBrief';
 import { latestChannelVideos } from '../lib/youtubeLatest';
 import { coveredWire, pinnedLeadHref } from '../lib/frontPage';
 import { offsiteAttrs } from '../lib/links';
@@ -27,20 +30,36 @@ import { readTown, townCookie } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
 import PlaceName from '../components/PlaceName.astro';
 import { imageSize } from '../lib/imageSize';
-import { eventListingNodes, listEvents } from '../lib/eventSource';
+import { eventHref, eventListingNodes, listEvents } from '../lib/eventSource';
 import { dailyVideoNode, newsNode } from '../lib/schema';
 import { categoryMeta, cities } from '../data/taxonomy';
 import { streams } from '../data/streams';
 import { capOrganizer, filterEvents, sortByDayThenTier, sortByTier } from '../lib/events';
 import { activeUpgrades, resolveTier } from '../lib/intake';
-import { eventKey, formatMedium, labelFromKey, thisWeekendKeys } from '../lib/time';
+import { eventKey, formatMedium, labelFromKey, thisWeekendKeys, whenLabel } from '../lib/time';
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(null);
+      },
+    );
+  });
+}
 const now = new Date();
 const today = eventKey(now);
 const homeTown = readTown(Astro.cookies.get(townCookie)?.value);
 const homePage = homeTown ? townByName(homeTown) : undefined;
 const weekend = thisWeekendKeys(now);
 const stripTowns = ['Bastrop', 'Elgin', 'Smithville', 'Paige'] as const;
-const [upgrades, eventListing, noticeList, news, externalNews, scores, dailyVideo] = await Promise.all([
+const [upgrades, eventListing, noticeList, news, externalNews, scores, dailyVideo, , forecasts, todayAlerts] = await Promise.all([
   activeUpgrades(today),
   listEvents(),
   getCollection('updates'),
@@ -49,7 +68,8 @@ const [upgrades, eventListing, noticeList, news, externalNews, scores, dailyVide
   getFridayScores().catch(() => []),
   currentDailyVideo(),
   latestChannelVideos().catch(() => []),
-  ...stripTowns.map((town) => getForecast(town).catch(() => null)),
+  Promise.all(stripTowns.map((town) => getForecast(town).catch(() => null))),
+  withTimeout(getAlerts().catch(() => null), 2500),
 ]);
 const { events, source: eventSource } = eventListing;
 const tierOf = (event: (typeof events)[number]) => resolveTier(event.id, event.data.tier, upgrades);
@@ -134,6 +154,29 @@ const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
 const inTown = (event: (typeof events)[number]) => !homeTown || event.data.city === homeTown;
 const todayShown = todayEvents.filter(inTown);
 const nextUp = capOrganizer(upcoming.filter((event) => inTown(event) && eventKey(event.data.start) > today)).slice(0, 4);
+const bastropForecast = forecasts[0] ?? null;
+const bastropDay = bastropForecast?.daily.find((item) => item.date === today) ?? bastropForecast?.daily[0];
+const todayBrief = buildTodayBrief({
+  now,
+  weather: bastropForecast
+    ? {
+        temp: bastropForecast.temp,
+        sky: weatherLabel(bastropForecast.code),
+        town: bastropForecast.town,
+        high: bastropDay?.high ?? null,
+        low: bastropDay?.low ?? null,
+      }
+    : null,
+  alerts: todayAlerts,
+  story: lead ? { title: lead.title, href: lead.href } : null,
+  events: todayShown.map((event) => ({
+    title: event.data.title,
+    href: eventHref(event, eventSource),
+    when: whenLabel(event.data.schedule, event.data.start, event.data.end),
+  })),
+  burn: burnView(now),
+  schools: null,
+});
 const weekendDays = weekend
   .map((day) => ({
     day,
@@ -158,8 +201,9 @@ const weekendDays = weekend
 >
   {leadItem?.data.image && <link slot="head" rel="preload" as="image" href={leadItem.data.image} fetchpriority="high" />}
   <div class="wrap home-stack">
+    <TodayInBastrop brief={todayBrief} />
     {lead ? (
-      <article class="hero-card">
+      <article class="hero-card" data-published={lead.date.toISOString()}>
         <a href={lead.href} {...offsiteAttrs(lead.href)}>
           {leadItem?.data.image && (
             <img
@@ -207,7 +251,7 @@ const weekendDays = weekend
         </div>
         <ScrollRow label="More headlines">
           {[...secondary, ...briefs].map((story) => (
-            <article class="news-slide">
+            <article class="news-slide" data-published={story.date.toISOString()}>
               <p class="kicker">
                 {story.external ? story.label : <PlaceName name={story.place} />}
                 {' · '}
@@ -272,7 +316,7 @@ const weekendDays = weekend
           {panel.items.length ? (
             <ScrollRow label={`${homeTown} headlines`}>
               {panel.items.map((story) => (
-                <article class="news-slide">
+                <article class="news-slide" data-published={story.date.toISOString()}>
                   <p class="kicker">{story.external ? story.label : <PlaceName name={story.place} />}</p>
                   <h3><a href={story.href} {...offsiteAttrs(story.href)}>{story.title}</a></h3>
                 </article>

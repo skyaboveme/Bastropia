@@ -1,0 +1,35 @@
+---
+---
+
+<script>
+  import { VISIT_KEY, VISIT_SESSION, nextVisit, publishedAfter, readVisit } from '../lib/visitNew';
+
+  const local = window.localStorage;
+  const session = window.sessionStorage;
+  let raw: string | null = null;
+  try {
+    raw = local.getItem(VISIT_KEY);
+  } catch {
+    raw = null;
+  }
+  const state = readVisit(raw);
+  const same = state !== null && session.getItem(VISIT_SESSION) === String(state.visit);
+  const plan = nextVisit(state, Date.now(), same);
+  if (plan.show && plan.cutoff !== null) {
+    for (const card of document.querySelectorAll<HTMLElement>('[data-published]')) {
+      if (!publishedAfter(card.getAttribute('data-published'), plan.cutoff)) continue;
+      if (card.querySelector('.new-since')) continue;
+      const badge = document.createElement('span');
+      badge.className = 'new-since';
+      badge.textContent = 'New';
+      const kicker = card.querySelector('.kicker');
+      (kicker ?? card).appendChild(badge);
+    }
+  }
+  try {
+    local.setItem(VISIT_KEY, JSON.stringify(plan.next));
+    session.setItem(VISIT_SESSION, String(plan.next.visit));
+  } catch {
+    /* private browsing */
+  }
+</script>
