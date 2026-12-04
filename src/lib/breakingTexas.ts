@@ -2,7 +2,7 @@
 
 export const FRESH_MS = 3 * 60 * 60 * 1000;
 export const WIDE_MS = 12 * 60 * 60 * 1000;
-export const BREAKING_LIMIT = 5;
+export const BREAKING_LIMIT = 4;
 
 export const BREAKING_USER_AGENT = 'Bastropia/1.0 (+https://bastropia.com; contact: howdy@bastropia.com)';
 

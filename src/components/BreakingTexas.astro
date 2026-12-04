@@ -26,7 +26,7 @@
       fetch('/api/breaking-texas', { headers: { accept: 'application/json' } })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (data) {
-          var items = data && Array.isArray(data.items) ? data.items.slice(0, 5) : [];
+          var items = data && Array.isArray(data.items) ? data.items.slice(0, 4) : [];
           if (!items.length || !list || !empty) return;
           list.replaceChildren();
           items.forEach(function (item) {
