@@ -4,6 +4,7 @@ export const prerender = false;
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import BreakingTexas from '../../components/BreakingTexas.astro';
 import DailyFeature from '../../components/DailyFeature.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
 import SponsorBanner from '../../components/SponsorBanner.astro';
@@ -34,7 +35,8 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
   extra={[linkList('Bastropia news', stories.map((story) => ({ name: story.data.title, path: `/news/${story.id}` })))]}
 >
   <PageHead kicker="Desk" title="News from Bastrop County" lede="Short briefings with a link back to the public source. This is a community desk, not a city hall feed." />
-  <div class="wrap">
+  <div class="wrap news-page">
+    <BreakingTexas />
     <p class="meta">Announcing something in the county? <a href="/press-release">Submit a press release</a>. The newsroom reviews it. It is not published automatically.</p>
     <DailyFeature level="h2" />
   </div>
