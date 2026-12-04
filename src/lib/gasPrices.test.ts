@@ -236,16 +236,37 @@ test('the Dec. 2 snapshot keeps the cash price off the card', () => {
   assert.match(snapshot.lowest?.reported ?? '', /cash\/credit 10 cents more/);
 });
 
-test('the Dec. 3 snapshot is the newest file and the card is the unmarked $2.77', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-03');
-  const snapshot = parseGasSnapshot(markdown, date);
+test('the Dec. 3 snapshot keeps the unmarked $2.77 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-03.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-12-03');
   assert.equal(snapshot.checkedAt, 'Thursday, Dec. 3, 2026, about 3:43 AM CT');
   assert.equal(snapshot.card?.value, '$2.77');
   assert.equal(snapshot.card?.label, 'Lowest gas');
   assert.equal(snapshot.card?.detail, 'Murphy USA, Bastrop');
   assert.equal(snapshot.card?.href, '/gas');
   assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowest?.regularText, '$2.69');
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Exxon, 2061 SH-71, Cedar Creek');
+  assert.match(snapshot.lowest?.note ?? '', /about 2:45 PM CT Nov\. 30/);
+  assert.match(snapshot.lowest?.note ?? '', /card-only/);
+});
+
+test('the Dec. 4 snapshot is the newest file and the card is the unmarked $2.76', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-04');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Friday, Dec. 4, 2026, about 3:44 AM CT');
+  assert.equal(snapshot.card?.value, '$2.76');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, "Buc-ee's, Bastrop");
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, "Buc-ee's, 1700 SH-71");
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  const heb = station(snapshot, 'H-E-B, 104 Hasler Blvd');
+  assert.equal(heb.regularText, '$2.77');
+  assert.equal(heb.cash, false);
   assert.equal(snapshot.lowest?.regularText, '$2.69');
   assert.equal(snapshot.lowest?.cash, true);
   assert.equal(snapshot.lowest?.clause, 'Exxon, 2061 SH-71, Cedar Creek');
