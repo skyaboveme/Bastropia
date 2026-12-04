@@ -52,7 +52,7 @@ function photoOf(story: NewsStory) {
           const photo = photoOf(story);
           const mark = photo ? null : sourceMark({ label: story.data.sourceLabel, href: story.data.sourceUrl });
           return (
-            <article class="story-card">
+            <article class="story-card" data-published={story.data.pubDate.toISOString()}>
               {photo && (
                 <a class="story-card-photo" href={href}>
                   <img

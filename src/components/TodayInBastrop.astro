@@ -1,0 +1,85 @@
+---
+import { offsiteAttrs } from '../lib/links';
+import type { TodayBrief } from '../lib/todayBrief';
+
+interface Props {
+  brief: TodayBrief;
+}
+
+const { brief } = Astro.props;
+const facts = [brief.weather, brief.alert, brief.burn, brief.schools].filter((fact) => fact !== null);
+---
+
+<section class="today-brief" aria-labelledby="today-brief-heading">
+  <div class="today-brief-head">
+    <h2 id="today-brief-heading">Today in Bastrop</h2>
+    <p class="today-date">{brief.dateLabel}</p>
+  </div>
+  <ul class="today-facts" hidden={facts.length === 0}>
+    {facts.map((fact) => (
+      <li>
+        <a class:list={['today-fact', fact.tone !== 'quiet' && `is-${fact.tone}`]} href={fact.href}>
+          <strong>{fact.label}</strong>
+          {fact.detail && <span>{fact.detail}</span>}
+        </a>
+      </li>
+    ))}
+    <li data-today-schools hidden></li>
+  </ul>
+  <script is:inline>
+    (function () {
+      var slot = document.querySelector('[data-today-schools]');
+      if (!slot) return;
+      fetch('/api/now')
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          var schools = data && data.schools;
+          if (!schools || !schools.label || schools.label === 'Check districts') return;
+          var label = schools.label === 'Normal day' ? 'Schools open' : 'Schools ' + String(schools.label).toLowerCase();
+          var detail = schools.label === 'Normal day' ? '' : String(schools.detail || '');
+          var tone = /closed|delayed/i.test(schools.label) ? 'is-stop' : 'is-ok';
+          var link = document.createElement('a');
+          link.className = 'today-fact ' + tone;
+          link.href = '/schools';
+          var strong = document.createElement('strong');
+          strong.textContent = label;
+          link.appendChild(strong);
+          if (detail) {
+            var span = document.createElement('span');
+            span.textContent = detail;
+            link.appendChild(span);
+          }
+          slot.replaceChildren(link);
+          slot.hidden = false;
+          if (slot.parentElement) slot.parentElement.hidden = false;
+        })
+        .catch(function () {});
+    })();
+  </script>
+  {brief.story && (
+    <p class="today-line">
+      <span class="today-kicker">Top story</span>
+      <a href={brief.story.href} {...offsiteAttrs(brief.story.href)}>{brief.story.title}</a>
+    </p>
+  )}
+  {brief.events.length > 0 && (
+    <p class="today-line">
+      <span class="today-kicker">On the calendar</span>
+      {brief.events.map((event, index) => (
+        <span>
+          {index > 0 && <span class="today-dot" aria-hidden="true"> · </span>}
+          <a href={event.href} {...offsiteAttrs(event.href)}>{event.title}{event.when ? `, ${event.when}` : ''}</a>
+        </span>
+      ))}
+      {brief.moreEvents > 0 && (
+        <span>
+          <span class="today-dot" aria-hidden="true"> · </span>
+          <a href="/events?when=today">{brief.moreEvents} more</a>
+        </span>
+      )}
+    </p>
+  )}
+  <p class="today-links">
+    {brief.links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </p>
+</section>

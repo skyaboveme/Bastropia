@@ -49,7 +49,7 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
           ? null
           : sourceMark(story.external ? { label: story.sourceName, href: story.href } : { label: desk?.label, href: desk?.href });
         return (
-          <article class="story-card">
+          <article class="story-card" data-published={story.date.toISOString()}>
             {photo && (
               <a class="story-card-photo" href={story.href} {...offsiteAttrs(story.href)}>
                 <img

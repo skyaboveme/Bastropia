@@ -57,5 +57,7 @@ jobs:
         run: node --experimental-strip-types --test src/data/authors.test.ts
       - name: Spotify show tests
         run: node --experimental-strip-types --test src/lib/spotifyShow.test.ts
+      - name: Today brief and new-badge tests
+        run: node --experimental-strip-types --test src/lib/todayBrief.test.ts src/lib/visitNew.test.ts
       - name: SEO check
         run: node scripts/seo-check.mjs
