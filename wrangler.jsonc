@@ -42,6 +42,10 @@
     {
       "name": "PRESS_EMAIL",
       "destination_address": "howdy@bastropia.com"
+    },
+    {
+      "name": "PAYMENT_ALERT_EMAIL",
+      "destination_address": "yhb21cpv@mail.grokbot.com"
     }
   ],
   "routes": [

@@ -1,0 +1,202 @@
+/**
+ * Stripe payment alerts. Verifies the Stripe-Signature header and turns a paid
+ * checkout session or invoice into a plain-text desk email.
+ */
+
+/** Inbox locked by the PAYMENT_ALERT_EMAIL send_email binding. */
+export const paymentAlertInbox = 'yhb21cpv@mail.grokbot.com';
+
+/** From address on the bastropia.com routing domain so Email Routing can send it. */
+export const paymentAlertFrom = { email: 'news@bastropia.com', name: 'Bastropia payments' };
+
+/** Seconds a signed payload stays valid (Stripe's default tolerance). */
+export const signatureTolerance = 300;
+
+export const alertEvents = new Set(['checkout.session.completed', 'invoice.paid']);
+
+export type AlertEmailMessage = {
+  to: string;
+  from: { email: string; name: string };
+  replyTo?: string;
+  subject: string;
+  text: string;
+};
+
+export type AlertEmailBinding = {
+  send(message: AlertEmailMessage): Promise<{ messageId?: string }>;
+};
+
+export type PaymentAlert = {
+  eventId: string;
+  eventType: string;
+  livemode: boolean;
+  businessName: string;
+  website: string;
+  listingUrl: string;
+  phone: string;
+  customerEmail: string;
+  customerName: string;
+  amount: string;
+  placement: string;
+  term: string;
+  rate: string;
+  reference: string;
+  note: string;
+};
+
+function hex(buffer: ArrayBuffer) {
+  return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function safeEqual(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function signPayload(payload: string, secret: string, timestamp: number) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`));
+  return hex(mac);
+}
+
+/** Checks the Stripe-Signature header (t=…,v1=…) against the raw body. */
+export async function verifyStripeSignature(
+  payload: string,
+  header: string | null,
+  secret: string,
+  nowSeconds = Math.floor(Date.now() / 1000),
+  tolerance = signatureTolerance,
+) {
+  if (!header || !secret) return false;
+  let timestamp = 0;
+  const signatures: string[] = [];
+  for (const part of header.split(',')) {
+    const [key, value] = part.split('=', 2).map((s) => s?.trim() ?? '');
+    if (key === 't') timestamp = Number(value);
+    if (key === 'v1' && value) signatures.push(value);
+  }
+  if (!Number.isFinite(timestamp) || timestamp <= 0 || signatures.length === 0) return false;
+  if (Math.abs(nowSeconds - timestamp) > tolerance) return false;
+  const expected = await signPayload(payload, secret, timestamp);
+  return signatures.some((sig) => safeEqual(sig, expected));
+}
+
+type AnyRecord = Record<string, unknown>;
+const rec = (v: unknown): AnyRecord => (v && typeof v === 'object' ? (v as AnyRecord) : {});
+const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
+
+function oneLine(value: unknown, max = 300) {
+  return str(value).replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+export function money(cents: unknown, currency: unknown) {
+  const n = typeof cents === 'number' ? cents : Number(cents);
+  if (!Number.isFinite(n)) return '';
+  const code = (str(currency) || 'usd').toUpperCase();
+  return `${(n / 100).toFixed(2)} ${code}`;
+}
+
+function customField(fields: unknown, key: string) {
+  if (!Array.isArray(fields)) return '';
+  for (const field of fields) {
+    const f = rec(field);
+    if (f.key !== key) continue;
+    return oneLine(rec(f.text).value || rec(f.numeric).value || rec(f.dropdown).value);
+  }
+  return '';
+}
+
+/**
+ * Returns the alert for a paid event, or null for anything we should not email
+ * about (unpaid sessions, first subscription invoices already covered by checkout).
+ */
+export function paymentAlert(event: unknown): PaymentAlert | null {
+  const e = rec(event);
+  const type = str(e.type);
+  if (!alertEvents.has(type)) return null;
+  const obj = rec(rec(e.data).object);
+  const base = { eventId: oneLine(e.id, 80), eventType: type, livemode: e.livemode === true };
+
+  if (type === 'checkout.session.completed') {
+    const status = str(obj.payment_status);
+    if (status !== 'paid' && status !== 'no_payment_required') return null;
+    const details = rec(obj.customer_details);
+    const meta = rec(obj.metadata);
+    return {
+      ...base,
+      businessName: customField(obj.custom_fields, 'business_name'),
+      website: customField(obj.custom_fields, 'website'),
+      listingUrl: customField(obj.custom_fields, 'listing_url'),
+      phone: oneLine(details.phone, 40),
+      customerEmail: oneLine(details.email || obj.customer_email, 200),
+      customerName: oneLine(details.name, 200),
+      amount: money(obj.amount_total, obj.currency),
+      placement: oneLine(meta.placement || meta.package, 80),
+      term: oneLine(meta.term, 40),
+      rate: oneLine(meta.rate, 40),
+      reference: [oneLine(obj.id, 80), oneLine(obj.payment_link, 80), oneLine(obj.subscription, 80)].filter(Boolean).join(' · '),
+      note: obj.mode === 'subscription' ? 'New subscription (first payment).' : 'One-time payment.',
+    };
+  }
+
+  // invoice.paid: the first subscription invoice is already covered by checkout.session.completed.
+  if (str(obj.billing_reason) === 'subscription_create') return null;
+  const parent = rec(rec(obj.parent).subscription_details);
+  const legacy = rec(obj.subscription_details);
+  const meta = { ...rec(legacy.metadata), ...rec(parent.metadata) };
+  const lines = Array.isArray(rec(obj.lines).data) ? (rec(obj.lines).data as unknown[]) : [];
+  const lineMeta = rec(rec(lines[0]).metadata);
+  return {
+    ...base,
+    businessName: oneLine(obj.customer_name, 200),
+    website: '',
+    listingUrl: '',
+    phone: oneLine(obj.customer_phone, 40),
+    customerEmail: oneLine(obj.customer_email, 200),
+    customerName: oneLine(obj.customer_name, 200),
+    amount: money(obj.amount_paid, obj.currency),
+    placement: oneLine(meta.placement || lineMeta.placement, 80),
+    term: oneLine(meta.term || lineMeta.term, 40),
+    rate: oneLine(meta.rate || lineMeta.rate, 40),
+    reference: [oneLine(obj.id, 80), oneLine(obj.number, 80), oneLine(parent.subscription || obj.subscription, 80)].filter(Boolean).join(' · '),
+    note: `Invoice paid (${oneLine(obj.billing_reason, 40) || 'invoice'}). Business name, website and listing URL are on the original checkout.`,
+  };
+}
+
+export function alertEmailMessage(alert: PaymentAlert): AlertEmailMessage {
+  const who = alert.businessName || alert.customerName || alert.customerEmail || 'unknown buyer';
+  const what = [alert.placement, alert.term].filter(Boolean).join(' / ') || 'payment';
+  const lines = [
+    `${alert.livemode ? '' : '[TEST] '}Stripe payment received on Bastropia.`,
+    '',
+    `Business name: ${alert.businessName || '-'}`,
+    `Website: ${alert.website || '-'}`,
+    `Listing URL: ${alert.listingUrl || '-'}`,
+    `Phone: ${alert.phone || '-'}`,
+    `Customer email: ${alert.customerEmail || '-'}`,
+    `Customer name: ${alert.customerName || '-'}`,
+    `Amount: ${alert.amount || '-'}`,
+    `Placement: ${alert.placement || '-'}`,
+    `Term: ${alert.term || '-'}`,
+    `Rate: ${alert.rate || '-'}`,
+    '',
+    alert.note,
+    `Stripe event: ${alert.eventType} ${alert.eventId}`,
+    `Reference: ${alert.reference || '-'}`,
+  ];
+  return {
+    to: paymentAlertInbox,
+    from: paymentAlertFrom,
+    replyTo: alert.customerEmail || undefined,
+    subject: `${alert.livemode ? '' : '[TEST] '}Paid: ${what} · ${who} · ${alert.amount}`.slice(0, 180),
+    text: lines.join('\n'),
+  };
+}
