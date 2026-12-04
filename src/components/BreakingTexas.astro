@@ -1,0 +1,56 @@
+---
+---
+
+<section class="breaking-texas" aria-labelledby="breaking-texas-heading" data-breaking>
+  <div class="breaking-texas-head">
+    <p class="breaking-kicker">Breaking</p>
+    <h2 id="breaking-texas-heading">Breaking news from across Texas</h2>
+  </div>
+  <p class="breaking-empty" data-breaking-empty>No breaking Texas news right now</p>
+  <ul class="breaking-list" data-breaking-list hidden></ul>
+  <script is:inline>
+    (function () {
+      var root = document.currentScript && document.currentScript.parentElement;
+      if (!root) return;
+      var empty = root.querySelector('[data-breaking-empty]');
+      var list = root.querySelector('[data-breaking-list]');
+      function ago(iso) {
+        var at = Date.parse(iso);
+        if (!at) return '';
+        var minutes = Math.max(0, Math.round((Date.now() - at) / 60000));
+        if (minutes < 1) return 'just now';
+        if (minutes < 60) return minutes + ' min ago';
+        var hours = Math.round(minutes / 60);
+        return hours + ' hr ago';
+      }
+      fetch('/api/breaking-texas', { headers: { accept: 'application/json' } })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          var items = data && Array.isArray(data.items) ? data.items.slice(0, 5) : [];
+          if (!items.length || !list || !empty) return;
+          list.replaceChildren();
+          items.forEach(function (item) {
+            if (!item || !item.title || !item.url) return;
+            var li = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = item.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            var title = document.createElement('span');
+            title.className = 'breaking-title';
+            title.textContent = item.title;
+            var meta = document.createElement('span');
+            meta.className = 'breaking-meta';
+            meta.textContent = [item.outlet, ago(item.published)].filter(Boolean).join(' · ');
+            link.append(title, meta);
+            li.append(link);
+            list.append(li);
+          });
+          if (!list.children.length) return;
+          empty.hidden = true;
+          list.hidden = false;
+        })
+        .catch(function () {});
+    })();
+  </script>
+</section>

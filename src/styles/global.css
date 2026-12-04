@@ -3351,6 +3351,39 @@ main > .crumbs + .wrap > .page-head {
 .today-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0.6rem 0 0; }
 .today-links a { color: var(--pine); font-weight: 700; text-decoration: none; }
 .today-links a:hover { text-decoration: underline; text-underline-offset: 0.08em; }
+.breaking-texas {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  padding: 0.85rem 0.95rem 0.8rem;
+}
+.breaking-texas-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.7rem; }
+.breaking-kicker {
+  margin: 0;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: var(--stop);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.breaking-texas h2 { margin: 0; font-size: 1.2rem; }
+.breaking-empty { margin: 0.55rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
+.breaking-list { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
+.breaking-list a {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.45rem 0.15rem;
+  color: inherit;
+  text-decoration: none;
+  border-top: 1px solid var(--line);
+}
+.breaking-list li:first-child a { border-top: 0; padding-top: 0.2rem; }
+.breaking-title { font-weight: 680; line-height: 1.3; }
+.breaking-list a:hover .breaking-title { text-decoration: underline; text-underline-offset: 0.08em; }
+.breaking-meta { color: var(--ink-soft); font-size: 0.82rem; }
 .new-since {
   display: inline-block;
   margin-left: 0.4rem;
