@@ -2,6 +2,8 @@ export type HomeBanner = {
   id: string;
   name: string;
   src: string;
+  /** Square image used on phones. Wide src stays 1200×500. */
+  mobileSrc?: string;
   alt: string;
   href: string;
   /** Inclusive last day to show this banner, YYYY-MM-DD in America/Chicago. */
@@ -9,7 +11,7 @@ export type HomeBanner = {
 };
 
 /**
- * Sitewide rotating banners. Each file is 1200×500.
+ * Sitewide rotating banners. Wide src is 1200×500. mobileSrc is an optional 1080×1080 square for phones.
  * Add one object per advertiser. The spot rotates when there is more than one.
  * A banner past endDate is left off at request time. An empty list shows the house invitation.
  */
@@ -46,6 +48,7 @@ export const homeBanners: HomeBanner[] = [
     id: 'rosanky-baptist-church',
     name: 'Rosanky Baptist Church',
     src: '/images/banners/rosanky-baptist-church.jpg',
+    mobileSrc: '/images/banners/rosanky-baptist-church-square.jpg',
     alt: 'Rosanky Baptist Church. A place for faith, family, and community in Bastrop County. Bible study 9:00 AM, worship 10:00 AM every Sunday. 2160 FM 535, Rosanky. Call (512) 360-3968.',
     href: 'https://www.rosankybc.org/',
   },
