@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import {
+  comingByNewest,
+  comingCategories,
+  comingCategoryLabel,
+  comingStatusLabel,
+  comingStatuses,
+} from '../data/comingToBastrop';
+import { formatMedium } from '../lib/time';
+
+const items = comingByNewest();
+const title = 'Coming to Bastrop County';
+const description =
+  'Restaurants, stores, and construction on the way in Bastrop County, taken from Bastropia stories. Whataburger on SH 71 reopens Tuesday, December 8, 2026.';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/coming-to-bastrop">
+  <PageHead
+    kicker="Openings"
+    title="Coming to Bastrop"
+    lede="New restaurants, stores, and construction reported by Bastropia. Each card links the story and the public source. Nothing is listed that a story has not already reported."
+  />
+  <div class="wrap">
+    <div class="filters coming-filters">
+      <div class="filter-row">
+        <span>Status</span>
+        <button class="chip" type="button" data-coming-status="" aria-pressed="true">All</button>
+        {comingStatuses.map((status) => (
+          <button class="chip" type="button" data-coming-status={status} aria-pressed="false">{comingStatusLabel(status)}</button>
+        ))}
+      </div>
+      <div class="filter-row">
+        <span>Kind</span>
+        <button class="chip" type="button" data-coming-category="" aria-pressed="true">All</button>
+        {comingCategories.map((category) => (
+          <button class="chip" type="button" data-coming-category={category} aria-pressed="false">{comingCategoryLabel(category)}</button>
+        ))}
+      </div>
+    </div>
+    <div class="card-list" style="margin-top:1rem;" id="coming-list">
+      {items.map((item) => (
+        <article class="detail-main" data-status={item.status} data-category={item.category}>
+          <p class="kicker">{comingStatusLabel(item.status)} · {comingCategoryLabel(item.category)} · {item.town}</p>
+          <h2 style="font-size:1.55rem;"><a class="text-link" href={item.story}>{item.name}</a></h2>
+          <p>{item.summary}</p>
+          <p class="meta">{item.area}. {item.when}.</p>
+          <p class="meta">
+            Updated {formatMedium(new Date(`${item.updated}T12:00:00`))}.
+            <a href={item.sourceUrl}>Source</a>
+            · <a href={item.story}>Bastropia story</a>
+          </p>
+        </article>
+      ))}
+    </div>
+    <p class="lede" id="coming-empty" hidden>Nothing matches those filters.</p>
+  </div>
+  <script is:inline>
+    (function () {
+      var status = '';
+      var category = '';
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#coming-list article'));
+      var empty = document.getElementById('coming-empty');
+      function paint() {
+        var shown = 0;
+        cards.forEach(function (card) {
+          var ok = (!status || card.getAttribute('data-status') === status) && (!category || card.getAttribute('data-category') === category);
+          card.hidden = !ok;
+          if (ok) shown += 1;
+        });
+        if (empty) empty.hidden = shown !== 0;
+      }
+      function select(attr, value) {
+        document.querySelectorAll('[' + attr + ']').forEach(function (button) {
+          button.setAttribute('aria-pressed', button.getAttribute(attr) === value ? 'true' : 'false');
+        });
+      }
+      document.querySelectorAll('[data-coming-status]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          status = button.getAttribute('data-coming-status') || '';
+          select('data-coming-status', status);
+          paint();
+        });
+      });
+      document.querySelectorAll('[data-coming-category]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          category = button.getAttribute('data-coming-category') || '';
+          select('data-coming-category', category);
+          paint();
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .coming-filters { display: grid; gap: 0.55rem; }
+  .coming-filters .chip { font: inherit; cursor: pointer; }
+</style>

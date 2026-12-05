@@ -5,6 +5,7 @@ import { facebookGroup, instagramProfile, spotifyShow, youtubeChannel } from '..
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
+import { comingByNewest, comingStatusLabel } from '../data/comingToBastrop';
 import { loadJustOpened } from '../lib/justOpenedLoad';
 import type { CollectionEntry } from 'astro:content';
 
@@ -16,6 +17,7 @@ const { events } = Astro.props;
 const weekend = events.slice(0, 3);
 const source = eventsSourceMode();
 const justOpened = loadJustOpened();
+const coming = comingByNewest().slice(0, 3);
 const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
 
@@ -65,6 +67,26 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
         </ul>
       ) : (
         <p class="feature-empty">Nothing is listed for this weekend yet. <a href="/this-weekend">See Friday to Sunday <span aria-hidden="true">&gt;</span></a></p>
+      )}
+    </section>
+    <section class="feature-card">
+      <div class="feature-card-head">
+        <h2>Coming to Bastrop</h2>
+        <a href="/coming-to-bastrop">Tracker <span aria-hidden="true">&gt;</span></a>
+      </div>
+      {coming.length ? (
+        <ul class="feature-list">
+          {coming.map((item) => (
+            <li>
+              <a href="/coming-to-bastrop">
+                <strong>{item.name}</strong>
+                <span>{comingStatusLabel(item.status)} · {item.town}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="feature-empty">No openings are listed yet. <a href="/coming-to-bastrop">Open the tracker <span aria-hidden="true">&gt;</span></a></p>
       )}
     </section>
     <section class="feature-card">
