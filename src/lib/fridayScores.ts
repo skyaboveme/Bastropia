@@ -41,6 +41,15 @@ export type SchoolScore = {
   last: GameResult | null;
   next: UpcomingGame | null;
   highlights: GameHighlight[];
+  /** Set only when MaxPreps marks the contest live. Scores stay blank when the feed has no number. */
+  live: {
+    opponent: string;
+    schoolScore: number | null;
+    opponentScore: number | null;
+    when: string;
+    kickoff: string;
+    side: 'Home' | 'Away' | '';
+  } | null;
   /** Flattened last-game fields for older call sites. */
   opponent: string;
   schoolScore: number;
@@ -93,6 +102,13 @@ export const footballSchools: {
     watch: 'https://www.nfhsnetwork.com/schools/smithville-high-school-smithville-tx',
     color: '#CC4E10',
   },
+  {
+    id: 'mcdade',
+    school: 'McDade',
+    mascot: 'Bulldogs',
+    href: 'https://www.maxpreps.com/tx/mcdade/mcdade-bulldogs/football/',
+    watch: 'https://www.nfhsnetwork.com/schools/mcdade-high-school-mcdade-tx',
+  },
 ];
 
 const cache: { at: number; value: SchoolScore[] } = { at: 0, value: [] };
@@ -111,10 +127,15 @@ type GlanceTeam = {
 
 type GlanceGame = {
   hasResult: boolean;
+  contestIsLive?: boolean;
   timestamp: string;
   homeAwayType: number;
   teams: GlanceTeam[];
 };
+
+function gameIsLive(game: GlanceGame) {
+  return game.contestIsLive === true;
+}
 
 function stampParts(iso: string) {
   const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
@@ -245,8 +266,9 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
     ? `#${page.teamContext.data.schoolColor1.replace(/^#/, '')}`
     : school.color || '#10281f';
 
-  const finished = [...games].filter((game) => game.hasResult).reverse();
-  const upcoming = games.find((game) => !game.hasResult);
+  const finished = [...games].filter((game) => game.hasResult && !gameIsLive(game)).reverse();
+  const liveSource = games.find((game) => gameIsLive(game));
+  const upcoming = games.find((game) => !game.hasResult && !gameIsLive(game));
 
   let last: GameResult | null = null;
   for (const game of finished) {
@@ -264,6 +286,24 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
       side: sideOf(game.homeAwayType),
     };
     break;
+  }
+
+  let live: SchoolScore['live'] = null;
+  if (liveSource) {
+    const pair = fromGlance(liveSource, schoolId);
+    if (pair) {
+      const stamp = stampParts(liveSource.timestamp);
+      const schoolScore = pair.us.score == null ? null : Number(pair.us.score);
+      const opponentScore = pair.opp.score == null ? null : Number(pair.opp.score);
+      live = {
+        opponent: shortSchool(pair.opp.schoolName),
+        schoolScore: Number.isFinite(schoolScore) ? schoolScore : null,
+        opponentScore: Number.isFinite(opponentScore) ? opponentScore : null,
+        when: stamp.when,
+        kickoff: stamp.kickoff,
+        side: sideOf(liveSource.homeAwayType),
+      };
+    }
   }
 
   let next: UpcomingGame | null = null;
@@ -293,7 +333,7 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
     }
   }
 
-  if (!last && !next) return null;
+  if (!last && !next && !live) return null;
 
   return {
     ...school,
@@ -301,6 +341,7 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
     color,
     last,
     next,
+    live,
     highlights: [],
     opponent: last?.opponent ?? '',
     schoolScore: last?.schoolScore ?? 0,
@@ -333,6 +374,37 @@ async function loadSchool(school: (typeof footballSchools)[number]) {
   const board = parseTeamBoard(await boardResponse.text(), school);
   if (!board) return null;
   return { ...board, highlights };
+}
+
+const sportCache = new Map<string, { at: number; value: SchoolScore[] }>();
+
+export function sportBoardHref(href: string, sport: 'football' | 'basketball') {
+  return href.replace(/\/(?:football|basketball)\/?$/i, `/${sport}/`);
+}
+
+async function loadSport(school: (typeof footballSchools)[number], sport: 'football' | 'basketball') {
+  const href = sportBoardHref(school.href, sport);
+  const response = await fetch(href, { headers, signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`${school.school} ${sport} ${response.status}`);
+  const board = parseTeamBoard(await response.text(), { ...school, href });
+  if (!board) return null;
+  if (sport !== 'football') return { ...board, highlights: [] };
+  const highlights = await loadHighlights(school.watch).catch(() => [] as GameHighlight[]);
+  return { ...board, highlights };
+}
+
+export async function getSportScores(sport: 'football' | 'basketball', maxAgeMs = 60_000): Promise<SchoolScore[]> {
+  const hit = sportCache.get(sport);
+  if (hit && hit.value.length && Date.now() - hit.at < maxAgeMs) return hit.value;
+  const scores = (await Promise.all(footballSchools.map((school) => loadSport(school, sport).catch(() => null)))).filter(
+    (score): score is SchoolScore => score !== null,
+  );
+  if (scores.length) sportCache.set(sport, { at: Date.now(), value: scores });
+  return scores.length ? scores : hit?.value ?? [];
+}
+
+export function scoreboardHasLive(groups: SchoolScore[][]) {
+  return groups.some((group) => group.some((score) => score.live));
 }
 
 export async function getFridayScores(): Promise<SchoolScore[]> {
