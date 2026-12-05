@@ -61,6 +61,8 @@ jobs:
         run: node --experimental-strip-types --test src/data/homeBanners.test.ts
       - name: Scoreboard tests
         run: node --experimental-strip-types --test src/lib/fridayScores.test.ts
+      - name: Push alert tests
+        run: node --experimental-strip-types --test src/lib/pushAlerts.test.ts
       - name: Breaking Texas tests
         run: node --experimental-strip-types --test src/lib/breakingTexas.test.ts
       - name: Today brief and new-badge tests
