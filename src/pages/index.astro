@@ -14,6 +14,7 @@ import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import HomeFeatureRow from '../components/HomeFeatureRow.astro';
+import AlertSubscribe from '../components/AlertSubscribe.astro';
 import BreakingTexas from '../components/BreakingTexas.astro';
 import { getExternalNews, latestHeadlines } from '../lib/externalNews';
 import { latestChannelVideos } from '../lib/youtubeLatest';
@@ -158,6 +159,7 @@ const weekendDays = weekend
   {leadItem?.data.image && <link slot="head" rel="preload" as="image" href={leadItem.data.image} fetchpriority="high" />}
   <div class="wrap home-stack">
     <BreakingTexas />
+    <div class="wrap"><AlertSubscribe /></div>
     {lead ? (
       <article class="hero-card" data-published={lead.date.toISOString()}>
         <a href={lead.href} {...offsiteAttrs(lead.href)}>

@@ -1,5 +1,6 @@
 import { handle } from '@astrojs/cloudflare/handler';
 import { runAlertWatch } from './lib/alertWatch';
+import { runWeatherPush } from './lib/pushAlertRun';
 import { refreshDailyVideo } from './lib/dailyVideo';
 import { refreshBccEvents, runWithEventsSource, type EventsSourceMode } from './lib/eventSource';
 import { HEB_CRON, refreshHebWeekly } from './lib/hebWeekly';
@@ -169,6 +170,14 @@ export default {
   },
 
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (controller.cron === '*/5 * * * *') {
+      ctx.waitUntil(
+        runWeatherPush().catch((error) => {
+          console.error('weather push failed', error);
+        }),
+      );
+      return;
+    }
     if (controller.cron === HEB_CRON) {
       ctx.waitUntil(
         refreshHebWeekly().catch((error) => {
