@@ -4,11 +4,18 @@ export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import FormError from '../../components/FormError.astro';
-import { categoryFixOptions, matchClaimListing } from '../../lib/directoryClaim';
+import { categoryFixOptions, claimHeardFromChoice, heardFromOptions, matchClaimListing, sanitizeClaimAttribution } from '../../lib/directoryClaim';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
 import { turnstileKeys } from '../../lib/turnstileKeys';
 
 const key = (Astro.url.searchParams.get('id') || '').trim();
+const attribution = sanitizeClaimAttribution({
+  utm_source: Astro.url.searchParams.get('utm_source') || '',
+  utm_campaign: Astro.url.searchParams.get('utm_campaign') || '',
+  b: Astro.url.searchParams.get('b') || '',
+  heard_from: Astro.url.searchParams.get('heard_from') || '',
+});
+const heardSelected = claimHeardFromChoice(attribution, Astro.url.searchParams.has('heard_from'));
 const listing = key ? matchClaimListing(await loadDirectoryEntries(), key) : null;
 if (!listing) Astro.response.status = 404;
 const siteKey = listing ? turnstileKeys().site : '';
@@ -23,6 +30,7 @@ const description = listing
   title={listing ? `Claim ${listing.name}` : 'Listing not found'}
   description={description}
   crumb={listing?.name || ''}
+  canonicalPath="/directory/claim"
   noindex
   stickyBar
 >
@@ -41,6 +49,9 @@ const description = listing
         <FormError />
         <form class="form claim-form" action="/api/directory-claim" method="post">
           <input type="hidden" name="listing_id" value={listing.id} />
+          <input type="hidden" name="utm_source" value={attribution.utmSource} />
+          <input type="hidden" name="utm_campaign" value={attribution.utmCampaign} />
+          <input type="hidden" name="b" value={attribution.listingSlug} />
           <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <h2 class="claim-label">This listing</h2>
           <div class="fields">
@@ -82,6 +93,14 @@ const description = listing
             <label class="field wide">
               <span>Your phone</span>
               <input name="owner_phone" type="tel" autocomplete="tel" maxlength="30" />
+            </label>
+            <label class="field wide">
+              <span>How did you hear about us?</span>
+              <select name="heard_from">
+                {heardFromOptions.map((option) => (
+                  <option value={option.value} selected={option.value === heardSelected}>{option.label}</option>
+                ))}
+              </select>
             </label>
           </div>
           <h2 class="claim-label">Corrections, if something listed is wrong</h2>

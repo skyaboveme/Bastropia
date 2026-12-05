@@ -50,6 +50,11 @@ export type Biz = {
   in_county?: number | null;
   /** Not created by a migration yet. Read when a later column exists so paid tiers can sort first. */
   tier?: string;
+  /** Present after migrations/0009_claim_outreach.sql. */
+  claim_utm_source?: string | null;
+  claim_utm_campaign?: string | null;
+  claim_listing_slug?: string | null;
+  claim_heard_from?: string | null;
 };
 
 export type BizAccount = {

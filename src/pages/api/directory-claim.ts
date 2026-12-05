@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { saveDirectoryClaim } from '../../lib/businessDb';
-import { claimPayload, matchClaimListing, parseClaimSubmission, verifyTurnstile } from '../../lib/directoryClaim';
+import { claimDeskNotice, claimPayload, matchClaimListing, parseClaimSubmission, sanitizeClaimAttribution, verifyTurnstile } from '../../lib/directoryClaim';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
+import { notifyFormspree } from '../../lib/formspree';
 import { turnstileKeys } from '../../lib/turnstileKeys';
 
 export const prerender = false;
@@ -28,6 +29,11 @@ export const POST: APIRoute = async ({ request }) => {
     const id = (input.listing_id || '').trim().slice(0, 300);
     if (id) query.set('id', id);
     query.set('error', error);
+    const attr = sanitizeClaimAttribution(input);
+    if (attr.utmSource) query.set('utm_source', attr.utmSource);
+    if (attr.utmCampaign) query.set('utm_campaign', attr.utmCampaign);
+    if (attr.listingSlug) query.set('b', attr.listingSlug);
+    query.set('heard_from', attr.heardFrom);
     return bounce(`/directory/claim?${query}`);
   };
   const parsed = parseClaimSubmission(input);
@@ -42,6 +48,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!passed) return back('turnstile');
   try {
     const id = await saveDirectoryClaim(listing, payload);
+    await notifyFormspree(claimDeskNotice(listing, payload));
     return bounce(`/directory/claim/thanks?id=${encodeURIComponent(id)}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : '';

@@ -68,7 +68,12 @@ export function bootClaimSearch() {
       if (indexRowClaimable(row)) {
         const link = document.createElement('a');
         link.className = 'button';
-        link.href = directoryClaimHref(row.id);
+        link.href = directoryClaimHref(row.id, {
+          utmSource: form?.dataset.utmSource || '',
+          utmCampaign: form?.dataset.utmCampaign || '',
+          listingSlug: form?.dataset.listingSlug || '',
+          heardFrom: form?.dataset.heardFrom || '',
+        });
         link.textContent = 'Claim this listing';
         link.setAttribute('aria-label', `Claim the listing for ${row.n}`);
         item.append(link);

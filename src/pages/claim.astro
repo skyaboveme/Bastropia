@@ -1,8 +1,12 @@
 ---
+export const prerender = false;
+
 import '../styles/directory.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { directoryFounding, directoryProducts } from '../data/directoryAds';
 import { directoryPayUrl, payRel } from '../data/payments';
+import { directoryClaimHref, matchClaimListing, sanitizeClaimAttribution, showClaimButton } from '../lib/directoryClaim';
+import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { money } from '../lib/format';
 
 const featured = directoryProducts.find((item) => item.id === 'featured');
@@ -11,6 +15,15 @@ const featuredPrice = money(featured?.price ?? 39);
 const foundingPrice = money(featured?.foundingPrice ?? 25);
 const spotlightPrice = money(spotlight?.price ?? 99);
 const spotlightFounding = money(spotlight?.foundingPrice ?? 69);
+const attribution = sanitizeClaimAttribution({
+  utm_source: Astro.url.searchParams.get('utm_source') || '',
+  utm_campaign: Astro.url.searchParams.get('utm_campaign') || '',
+  b: Astro.url.searchParams.get('b') || '',
+  heard_from: Astro.url.searchParams.get('heard_from') || '',
+});
+const matched = attribution.listingSlug ? matchClaimListing(await loadDirectoryEntries(), attribution.listingSlug) : null;
+const claimable = matched && showClaimButton(matched) ? matched : null;
+const matchedHref = claimable ? directoryClaimHref(claimable.id, attribution) : '';
 const title = 'Claim your free Bastropia listing';
 const description =
   'Claim the free Bastropia listing for your Bastrop County business. Fix your hours, phone, website, and category after we verify the claim.';
@@ -27,7 +40,26 @@ const description =
       <li>Neighbors find you on their phones by town or category.</li>
       <li>It sits on the same site as the Bastropia Daily, news, events and jobs.</li>
     </ol>
-    <form id="claim-search" class="looking" role="search" action="/claim" method="get">
+    {claimable && (
+      <p class="claim-match">
+        <a class="button" href={matchedHref}>Claim {claimable.name}</a>
+      </p>
+    )}
+    <form
+      id="claim-search"
+      class="looking"
+      role="search"
+      action="/claim"
+      method="get"
+      data-utm-source={attribution.utmSource}
+      data-utm-campaign={attribution.utmCampaign}
+      data-listing-slug={attribution.listingSlug}
+      data-heard-from={attribution.heardFrom}
+    >
+      <input type="hidden" name="utm_source" value={attribution.utmSource} />
+      <input type="hidden" name="utm_campaign" value={attribution.utmCampaign} />
+      <input type="hidden" name="b" value={attribution.listingSlug} />
+      {attribution.heardFrom && <input type="hidden" name="heard_from" value={attribution.heardFrom} />}
       <label class="sr" for="claim-q">Find your business</label>
       <div class="looking-bar">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -139,6 +171,8 @@ const description =
     font-weight: 700;
     color: var(--ink-soft);
   }
+  .claim-match { margin: 0 0 0.8rem; }
+  .claim-match .button { width: 100%; }
   .claim-miss, .claim-more { margin: 0.7rem 0 0; font-size: 0.98rem; line-height: 1.4; }
   .claim-miss a, .claim-faq a {
     display: inline-flex;

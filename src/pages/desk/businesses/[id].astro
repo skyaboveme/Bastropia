@@ -8,6 +8,7 @@ import { placements } from '../../../data/commerce';
 import { cities } from '../../../data/taxonomy';
 import { deskAuthorized, deskKeyConfigured } from '../../../lib/auth';
 import { accountForBusiness, getBusiness, logoSrc, statsFor } from '../../../lib/businessDb';
+import { heardFromLabel } from '../../../lib/directoryClaim';
 
 const allowed = deskAuthorized(Astro.url.hostname, Astro.cookies.get('bastropia_desk')?.value);
 const business = allowed ? await getBusiness(Astro.params.id ?? '') : null;
@@ -42,6 +43,11 @@ const saved = Astro.url.searchParams.get('saved');
         </p>
         {saved && <p>Saved. The public page is <a href={`/${business.slug}`}>bastropia.com/{business.slug}</a>.</p>}
         <p class="meta">Last 30 days · {listingViews} listing {listingViews === 1 ? 'view' : 'views'} · {bannerViews} banner {bannerViews === 1 ? 'view' : 'views'}.</p>
+        {(business.claim_utm_source || business.claim_utm_campaign || business.claim_listing_slug || business.claim_heard_from) && (
+          <p class="meta">
+            Claim source: {business.claim_utm_source || '—'} · campaign {business.claim_utm_campaign || '—'} · listing slug {business.claim_listing_slug || '—'} · heard {heardFromLabel(business.claim_heard_from || '') || '—'}
+          </p>
+        )}
         <FormError />
         <form class="form" action="/api/desk-business" method="post" enctype="multipart/form-data">
           <input type="hidden" name="action" value="save" />

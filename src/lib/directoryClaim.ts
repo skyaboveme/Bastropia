@@ -7,15 +7,15 @@ import { eatsMapFor } from './eatsMaps.ts';
  * A later step may copy verified claims into Kit. Partners and Featured listings stay out of that sync.
  */
 export const claimUpdateSql =
-  'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ? WHERE id = ?';
+  'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_utm_source = ?, claim_utm_campaign = ?, claim_listing_slug = ?, claim_heard_from = ? WHERE id = ?';
 
 /** Same claim columns as a normal claim, plus the not-for-Kit flag. Public listing columns stay out. */
 export const featuredClaimUpdateSql =
-  'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_kit = ? WHERE id = ?';
+  'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_kit = ?, claim_utm_source = ?, claim_utm_campaign = ?, claim_listing_slug = ?, claim_heard_from = ? WHERE id = ?';
 
 /** A claim that is not written onto a businesses row. Every row is kit_ok 0 until a person verifies it. */
 export const offDirectoryClaimSql =
-  'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, claim_utm_source, claim_utm_campaign, claim_listing_slug, claim_heard_from, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 export type ClaimListingSource = {
   id: string;
@@ -47,11 +47,39 @@ export type ClaimListing = {
   tier: string;
 };
 
+/** Stored on the claim. Empty strings are allowed. Unknown or unsafe query values become empty. */
+export type ClaimAttribution = {
+  utmSource: string;
+  utmCampaign: string;
+  listingSlug: string;
+  heardFrom: string;
+};
+
+export const emptyClaimAttribution: ClaimAttribution = {
+  utmSource: '',
+  utmCampaign: '',
+  listingSlug: '',
+  heardFrom: '',
+};
+
+/** Select values on the claim form. Blank is "Prefer not to say". */
+export const heardFromOptions = [
+  { value: '', label: 'Prefer not to say' },
+  { value: 'kit-email', label: 'Kit email' },
+  { value: 'google', label: 'Google' },
+  { value: 'facebook', label: 'Facebook' },
+  { value: 'friend', label: 'Friend' },
+  { value: 'other', label: 'Other' },
+] as const;
+
+const heardFromValues = new Set<string>(heardFromOptions.map((item) => item.value));
+
 export type ClaimPayload = {
   ownerName: string;
   ownerEmail: string;
   ownerPhone: string;
   notes: string;
+  attribution?: ClaimAttribution;
 };
 
 export type ClaimStatement = {
@@ -65,8 +93,97 @@ export type ClaimDb = {
   prepare(sql: string): ClaimStatement;
 };
 
-export function directoryClaimHref(id: string) {
-  return `/directory/claim?id=${encodeURIComponent(id.trim())}`;
+function trackingToken(value: unknown, max: number) {
+  const text = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .slice(0, max);
+  if (!text || !/^[a-z0-9][a-z0-9_-]*$/.test(text)) return '';
+  return text;
+}
+
+function listingSlugToken(value: unknown) {
+  const text = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .slice(0, 80);
+  if (!text || !/^[a-z0-9][a-z0-9-]*$/.test(text)) return '';
+  return text;
+}
+
+/** Keeps short campaign tokens. Drops anything with spaces, markup, or an unexpected character. */
+export function sanitizeClaimAttribution(input: {
+  utm_source?: unknown;
+  utm_campaign?: unknown;
+  b?: unknown;
+  heard_from?: unknown;
+  utmSource?: unknown;
+  utmCampaign?: unknown;
+  listingSlug?: unknown;
+  heardFrom?: unknown;
+}): ClaimAttribution {
+  const heard = String(input.heard_from ?? input.heardFrom ?? '')
+    .trim()
+    .toLowerCase();
+  return {
+    utmSource: trackingToken(input.utm_source ?? input.utmSource, 64),
+    utmCampaign: trackingToken(input.utm_campaign ?? input.utmCampaign, 64),
+    listingSlug: listingSlugToken(input.b ?? input.listingSlug),
+    heardFrom: heardFromValues.has(heard) ? heard : '',
+  };
+}
+
+/** Preselect Kit email when the visit came from a Kit link and the person has not chosen yet. */
+export function claimHeardFromChoice(attribution: ClaimAttribution, heardFromWasSent: boolean) {
+  if (heardFromWasSent) return attribution.heardFrom;
+  if (attribution.utmSource === 'kit') return 'kit-email';
+  return '';
+}
+
+export function heardFromLabel(value: string) {
+  return heardFromOptions.find((item) => item.value === value)?.label || '';
+}
+
+export function claimOutreachValues(claim: ClaimPayload) {
+  const attr = claim.attribution ?? emptyClaimAttribution;
+  return [attr.utmSource, attr.utmCampaign, attr.listingSlug, attr.heardFrom] as const;
+}
+
+/** Query string without a leading ? . Empty when every outreach field is blank. */
+export function claimAttributionSearch(attribution?: Partial<ClaimAttribution> | null) {
+  const clean = sanitizeClaimAttribution(attribution ?? {});
+  const params = new URLSearchParams();
+  if (clean.utmSource) params.set('utm_source', clean.utmSource);
+  if (clean.utmCampaign) params.set('utm_campaign', clean.utmCampaign);
+  if (clean.listingSlug) params.set('b', clean.listingSlug);
+  if (clean.heardFrom) params.set('heard_from', clean.heardFrom);
+  return params.toString();
+}
+
+export function directoryClaimHref(id: string, attribution?: Partial<ClaimAttribution> | null) {
+  const base = `/directory/claim?id=${encodeURIComponent(id.trim())}`;
+  const extra = claimAttributionSearch(attribution);
+  return extra ? `${base}&${extra}` : base;
+}
+
+export function claimDeskNotice(listing: ClaimListing, claim: ClaimPayload) {
+  const attr = claim.attribution ?? emptyClaimAttribution;
+  return {
+    email: claim.ownerEmail,
+    subject: `Bastropia directory claim: ${listing.name}`.slice(0, 180),
+    fields: {
+      summary: `${listing.name} (${listing.town}) claimed by ${claim.ownerName}`,
+      listing: listing.name,
+      town: listing.town,
+      category: listing.category,
+      owner_name: claim.ownerName,
+      owner_phone: claim.ownerPhone,
+      utm_source: attr.utmSource,
+      utm_campaign: attr.utmCampaign,
+      listing_slug: attr.listingSlug,
+      heard_from: heardFromLabel(attr.heardFrom),
+    },
+  };
 }
 
 function oneLine(value: unknown, max: number) {
@@ -133,11 +250,11 @@ export function claimNotes(
 }
 
 export function claimWriteValues(claim: ClaimPayload, at: string, id: string) {
-  return [0, at, claim.ownerName, claim.ownerEmail, claim.ownerPhone, 'pending', claim.notes, id] as const;
+  return [0, at, claim.ownerName, claim.ownerEmail, claim.ownerPhone, 'pending', claim.notes, ...claimOutreachValues(claim), id] as const;
 }
 
 export function featuredClaimValues(claim: ClaimPayload, at: string, id: string) {
-  return [0, at, claim.ownerName, claim.ownerEmail, claim.ownerPhone, 'pending', claim.notes, 'no', id] as const;
+  return [0, at, claim.ownerName, claim.ownerEmail, claim.ownerPhone, 'pending', claim.notes, 'no', ...claimOutreachValues(claim), id] as const;
 }
 
 export function claimUpdateColumns(sql = claimUpdateSql) {
@@ -227,7 +344,15 @@ export function matchClaimListing(entries: ClaimListingSource[], key: string) {
 export type ClaimParse =
   | { honeypot: true }
   | { honeypot: false; ok: false; error: string }
-  | { honeypot: false; ok: true; listingId: string; token: string; fixes: { phone: string; website: string; hours: string; category: string }; owner: { name: string; email: string; phone: string } };
+  | {
+      honeypot: false;
+      ok: true;
+      listingId: string;
+      token: string;
+      fixes: { phone: string; website: string; hours: string; category: string };
+      owner: { name: string; email: string; phone: string };
+      attribution: ClaimAttribution;
+    };
 
 export function parseClaimSubmission(input: Record<string, string>): ClaimParse {
   if ((input.bastro_hp || input.company_website || '').trim()) return { honeypot: true };
@@ -254,6 +379,7 @@ export function parseClaimSubmission(input: Record<string, string>): ClaimParse 
     token,
     fixes: { phone: fixPhone, website: fixWebsite, hours: fixHours, category: oneLine(input.fix_category, 80) },
     owner: { name: ownerName, email: ownerEmail, phone: ownerPhone },
+    attribution: sanitizeClaimAttribution(input),
   };
 }
 
@@ -265,6 +391,7 @@ export function claimPayload(listing: ClaimListing, parsed: Extract<ClaimParse, 
     ownerEmail: parsed.owner.email,
     ownerPhone: parsed.owner.phone,
     notes: claimNotes(listing, { ...parsed.fixes, category: category.value }),
+    attribution: parsed.attribution,
   };
 }
 
@@ -333,7 +460,9 @@ export async function writeDirectoryClaim(
 ) {
   try {
     await db
-      .prepare('SELECT claimed, claimed_at, owner_name, owner_email, owner_phone, claim_status, claim_notes FROM businesses WHERE id = ?')
+      .prepare(
+        'SELECT claimed, claimed_at, owner_name, owner_email, owner_phone, claim_status, claim_notes, claim_utm_source, claim_utm_campaign, claim_listing_slug, claim_heard_from FROM businesses WHERE id = ?',
+      )
       .bind('')
       .first();
   } catch (error) {
@@ -367,7 +496,10 @@ async function insertOffDirectoryClaim(
   id: string,
 ) {
   try {
-    await db.prepare('SELECT id FROM directory_claims WHERE id = ?').bind('').first();
+    await db
+      .prepare('SELECT id, claim_utm_source, claim_utm_campaign, claim_listing_slug, claim_heard_from FROM directory_claims WHERE id = ?')
+      .bind('')
+      .first();
   } catch (error) {
     if (missingStore(error)) throw new Error('claim columns missing');
     throw error;
@@ -388,6 +520,7 @@ async function insertOffDirectoryClaim(
       claim.notes,
       0,
       source,
+      ...claimOutreachValues(claim),
       at,
     )
     .run();

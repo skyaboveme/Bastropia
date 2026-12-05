@@ -105,5 +105,9 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
     claimed: claim.claimed,
     claim_status: 'verified',
     kit,
+    utm_source: claim.utmSource,
+    utm_campaign: claim.utmCampaign,
+    listing_slug: claim.listingSlug,
+    heard_from: claim.heardFrom,
   });
 };
