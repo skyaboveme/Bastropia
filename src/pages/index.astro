@@ -300,7 +300,19 @@ const weekendDays = weekend
       </script>
     </section>
 
-    <HomeFeatureRow events={weekendDays.flatMap((column) => column.items)} />
+    <HomeFeatureRow
+      events={weekendDays.flatMap((column) => column.items)}
+      scores={scores.slice(0, 3).flatMap((score) => {
+        const line = score.live
+          ? `Live ${score.live.schoolScore ?? '–'}–${score.live.opponentScore ?? '–'} ${score.live.opponent}`
+          : score.last
+            ? `${score.last.result === 'won' ? 'W' : score.last.result === 'lost' ? 'L' : 'T'} ${score.last.schoolScore}–${score.last.opponentScore} ${score.last.opponent}`
+            : score.next
+              ? `${score.next.side === 'Away' ? '@' : 'vs'} ${score.next.opponent}`
+              : '';
+        return line ? [{ school: score.school, line }] : [];
+      })}
+    />
     <SponsorBanner placement="front-banner" size="poster" />
 
     <div class="home-mid-banner site-banner">
