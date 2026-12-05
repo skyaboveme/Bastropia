@@ -10,9 +10,10 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   events: CollectionEntry<'events'>[];
+  scores?: { school: string; line: string }[];
 }
 
-const { events } = Astro.props;
+const { events, scores = [] } = Astro.props;
 const weekend = events.slice(0, 3);
 const source = eventsSourceMode();
 const justOpened = loadJustOpened();
@@ -65,6 +66,26 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
         </ul>
       ) : (
         <p class="feature-empty">Nothing is listed for this weekend yet. <a href="/this-weekend">See Friday to Sunday <span aria-hidden="true">&gt;</span></a></p>
+      )}
+    </section>
+    <section class="feature-card">
+      <div class="feature-card-head">
+        <h2>Scores</h2>
+        <a href="/scores">Scoreboard <span aria-hidden="true">&gt;</span></a>
+      </div>
+      {scores.length ? (
+        <ul class="feature-list">
+          {scores.map((score) => (
+            <li>
+              <a href="/scores">
+                <strong>{score.school}</strong>
+                <span>{score.line}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="feature-empty">No scores are listed right now. <a href="/scores">Open the scoreboard <span aria-hidden="true">&gt;</span></a></p>
       )}
     </section>
     <section class="feature-card">
