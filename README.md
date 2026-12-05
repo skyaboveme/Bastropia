@@ -39,6 +39,21 @@ Partner pages are the paid branded pages. Published ones live at a short address
 
 Submissions are saved in Cloudflare KV (`SESSION`) and reviewed on `/desk`. Desk forms also email Formspree as a backup copy. To put a listing on the public calendar, add a Markdown file in `src/content/events/`. The desk prints a starter file for each submission. News goes in `src/content/news/`. The Reporter format, including `stats` cards for the story infographic, is in [docs/news-format.md](docs/news-format.md). A story that needs an in-body stat box or a side note is an `.mdx` file and uses `StatBox`. The comment at the top of `src/components/StatBox.astro` shows both variants. Public-notice summaries go in `src/content/updates/`. Social highlights go in `src/content/social/` and show on `/groups#highlights`.
 
+## Coming to Bastrop
+
+`/coming-to-bastrop` is the running list of restaurants, stores, and construction. The rows live in `src/data/comingToBastrop.ts`. The page sorts by `updated`, newest first.
+
+When the daily news package reports a new place, or a date or status change for one already on the list:
+
+1. Add or edit one object in `comingItems`. Use only facts already in that day’s story or in the public source the story cites.
+2. Set `category` to `restaurant`, `retail`, `construction`, or `other`.
+3. Set `status` to `announced`, `under construction`, `opening soon`, `open now`, or `reopened`.
+4. Put the address or area in `area`, the reported date in `when`, and one sentence in `summary`.
+5. Set `sourceUrl` to the public source, `story` to the Bastropia story path, and `updated` to the story date (`YYYY-MM-DD`).
+6. Do not add a place that is not in a story. Leave the list short.
+
+The homepage card shows the three newest `updated` rows.
+
 ## Event scout
 
 `npm run scout` reads the City of Elgin calendar, the City of Smithville calendar, the Bastrop County calendar, Bastrop EDC, Explore Bastrop County, and AllEvents Paige. It skips county holidays, staff paydays, events that have already passed, and anything already on the site (matched by slug and by title, date, and venue). When a city listing has its own poster, the scout saves that photo and the event page shows it. Listings with no poster stay text only. A real run resets one branch, `bot/events-inbox`, onto `main` and updates that pull request. It opens nothing when there is nothing new. `npm run scout -- --dry-run` prints the list without writing files or opening a pull request.

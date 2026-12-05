@@ -38,6 +38,7 @@ const hubs: Entry[] = [
   { path: '/news', priority: '0.9' },
   { path: '/guides', priority: '0.8' },
   { path: '/development', priority: '0.9' },
+  { path: '/coming-to-bastrop', priority: '0.8' },
   { path: '/this-weekend', priority: '0.9' },
   { path: '/scores', priority: '0.8' },
   { path: '/results', priority: '0.8' },
