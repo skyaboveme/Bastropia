@@ -77,6 +77,7 @@ const facebookHref = facebookConversationHref(story.data.facebookPostUrl);
     <p class="story-place kicker">
       <PlaceName name={story.data.place} />
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
+      <a class="story-comment" href={facebookHref} target="_blank" rel="noopener">Comment on Facebook</a>
     </p>
     {story.data.image && (
       <figure class="story-photo story-hero">

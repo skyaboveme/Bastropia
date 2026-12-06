@@ -1775,7 +1775,17 @@ body.bar-page { --sticky-offset: 60px; }
   line-height: 1.02;
   letter-spacing: -0.03em;
 }
-.story-place { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.95rem; }
+.story-place { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin: 0 0 0.75rem; }
+.story-comment {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+  color: var(--river-deep);
+  text-decoration: none;
+}
+.story-comment:hover { text-decoration: underline; text-underline-offset: 0.12em; }
 .thread-chip {
   display: inline-flex;
   align-items: center;
