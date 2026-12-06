@@ -40,6 +40,7 @@ tags:
   - theater
   - bastrop-opera-house
   - downtown-bastrop
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115342117525900"
 ---
 
 The **Bastrop Opera House** finally has room to grow. The downtown theater completed a **$1.2 million expansion** of its annex in **October**, Community Impact reported.

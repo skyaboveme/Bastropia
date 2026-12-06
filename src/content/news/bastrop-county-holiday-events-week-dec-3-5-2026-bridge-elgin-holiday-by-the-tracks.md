@@ -42,6 +42,7 @@ tags:
   - things-to-do
   - elgin
   - bastrop
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115311979525900"
 ---
 
 It's a big holiday week in Bastrop County, from a reopened landmark in Bastrop to parades in Elgin and Smithville. Here's what's on the calendar.

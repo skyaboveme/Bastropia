@@ -46,6 +46,7 @@ tags:
   - parking
   - downtown-bastrop
   - construction
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115562125525900"
 ---
 
 Parking near the **Bastrop County Courthouse** should get easier next year. A dirt and grass lot across from the courthouse is slated to become **20 paved parking spaces**, Community Impact reported Tuesday.

@@ -59,6 +59,7 @@ tags:
   - weekend
   - holidays
   - things-to-do
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115960789525900"
 ---
 
 The National Weather Service had a **Dense Fog Advisory** in effect for Bastrop County until **9 a.m. Friday, Dec. 4**. After that it turns sunny with a high near **83**. The bigger change is Saturday: the forecast now shows a **50% chance of showers before 3 p.m.** and an **80% chance of showers and thunderstorms Saturday night**, with gusts up to 30 mph.

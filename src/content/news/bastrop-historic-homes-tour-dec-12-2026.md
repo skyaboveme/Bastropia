@@ -55,6 +55,7 @@ tags:
   - events
   - history
   - holidays
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115092277525900"
 ---
 
 One of Bastrop's longest-running holiday traditions is back. The Bastrop County Historical Society's annual **Historic Homes Tour** is **Saturday, Dec. 12, from noon to 5 p.m.**, Community Impact reported.

@@ -41,6 +41,7 @@ tags:
   - property-rights
   - easements
   - rural
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115534543525900"
 ---
 
 A Bastrop County property owner is pushing back against **Bluebonnet Electric Cooperative's** plan to upgrade the power lines that cross his land, KVUE reported Tuesday night. The dispute turns on an old easement that was never filed in county records.

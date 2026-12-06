@@ -74,6 +74,7 @@ tags:
   - transit
   - carts
   - 290-toll
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116451361525900"
 ---
 
 As of Saturday, Dec. 5, 2026, one of three Bastrop County road and transit projects is under construction: signal and lane work at FM 969 and FM 1209. We could not confirm the signal is on. A bigger CARTS park-and-ride and a possible 290 toll extension are still ahead. Community Impact grouped them Dec. 2; we checked agency records.

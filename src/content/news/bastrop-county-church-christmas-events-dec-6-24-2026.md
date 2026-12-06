@@ -63,6 +63,7 @@ tags:
   - holidays
   - christmas
   - things-to-do
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116031001525900"
 ---
 
 Several Bastrop County churches have public holiday events between **Dec. 6 and Dec. 24, 2026**, starting with a charity giving fair on **Sunday, Dec. 6**. Bastropia checked each church's own page on Dec. 4. Most items are firm, and two need a quick confirmation.
