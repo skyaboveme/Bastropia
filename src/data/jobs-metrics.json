@@ -1,34 +1,34 @@
 {
- "generated_at": "2026-12-05T05:42:12-06:00",
- "total_jobs": 1168,
+ "generated_at": "2026-12-06T06:00:00-06:00",
+ "total_jobs": 1148,
  "pay": {
   "hourly": 54,
   "salary": 48,
-  "unknown": 1066,
+  "unknown": 1046,
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 213,
-  "private": 955,
+  "government": 209,
+  "private": 939,
   "unknown": 0
  },
  "seasonal": 2,
  "by_city": {
-  "Bastrop": 810,
-  "Elgin": 186,
-  "Cedar Creek": 122,
+  "Bastrop": 796,
+  "Elgin": 179,
+  "Cedar Creek": 123,
   "Smithville": 34,
   "McDade": 7,
-  "Red Rock": 4,
-  "Paige": 3,
+  "Red Rock": 5,
+  "Paige": 2,
   "Camp Swift": 1,
   "Rosanky": 1
  },
  "by_source": {
   "SpaceX careers (Greenhouse board)": 561,
-  "LinkedIn (public guest job search)": 316,
+  "LinkedIn (public guest job search)": 298,
   "Bastrop ISD (SchoolSpring)": 85,
-  "Region 13 ESC Job Board (Elgin ISD feed)": 77,
+  "Region 13 ESC Job Board (Elgin ISD feed)": 75,
   "The Boring Company careers (Gem board)": 48,
   "Hospitality Online (Hyatt Regency Lost Pines)": 33,
   "Bastrop County HR (bastropcounty.gov)": 18,
@@ -40,18 +40,17 @@
  },
  "by_employment_type": {
   "full-time": 723,
-  "unknown": 324,
-  "part-time": 104,
+  "unknown": 303,
+  "part-time": 106,
   "internship": 8,
   "temporary": 7,
-  "seasonal": 1,
-  "contract": 1
+  "seasonal": 1
  },
  "by_government_level": {
-  "school_district": 177,
+  "school_district": 175,
   "county": 18,
   "city": 14,
-  "other": 3,
+  "other": 1,
   "federal": 1
  },
  "employer_groups": {
@@ -65,31 +64,31 @@
  "top_employers": {
   "SpaceX": 561,
   "Bastrop ISD": 85,
-  "Elgin ISD": 77,
+  "Elgin ISD": 75,
   "The Boring Company": 48,
   "Hyatt Regency Lost Pines Resort and Spa": 33,
+  "Worley": 13,
   "Pacifico Energy": 12,
-  "Worley": 12,
-  "Agilent Technologies": 11,
   "Texas Roadhouse": 11,
-  "The Home Depot": 10,
+  "The Home Depot": 11,
+  "Agilent Technologies": 10,
   "City of Elgin": 9,
   "Smithville ISD": 9,
   "Chuy's Restaurants": 8,
   "Candor Consulting & Diagnostics": 7,
-  "Darling Ingredients": 7,
-  "Walmart": 7,
   "McDade ISD": 6,
   "JC Davis Power": 6,
   "KBP Brands": 6,
   "O'Reilly Auto Parts": 6,
   "Positive Behavior Supports Corp.": 6,
-  "SAMES, Inc.": 6,
   "Ulta Beauty": 6,
   "City of Bastrop": 5,
-  "Ascension": 5
+  "Ascension": 5,
+  "Bradford Health Services": 5,
+  "H&R Block": 5,
+  "Panda Restaurant Group": 5
  },
- "duplicates_merged": 95,
+ "duplicates_merged": 48,
  "dropped_outside_county": {
   "count": 3,
   "reasons": {
