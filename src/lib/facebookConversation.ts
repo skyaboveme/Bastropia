@@ -1,7 +1,6 @@
 export const BASTROPIA_FACEBOOK = 'https://www.facebook.com/bastropia';
 
-/** A story with no facebookPostUrl still opens the Bastropia page. */
-export function facebookConversationHref(url: string | undefined) {
-  const value = url?.trim();
-  return value || BASTROPIA_FACEBOOK;
+/** Comment on Facebook always opens the public page. facebookPostUrl is stored and ignored. */
+export function facebookConversationHref(_url?: string) {
+  return BASTROPIA_FACEBOOK;
 }
