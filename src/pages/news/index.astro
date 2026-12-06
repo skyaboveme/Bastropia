@@ -45,7 +45,7 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
   <SponsorBanner placement="news-banner" size="poster" />
   <div class="wrap">
     <p class="meta"><a href="/news/topics">Browse by topic</a></p>
-    <div class="news-list news-desk">
+    <div class="news-list news-desk news-read">
       {headlines.map((story) => {
         const photo = photos.get(story.href);
         const desk = deskSources.get(story.href);
@@ -66,19 +66,17 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
                 />
               </a>
             )}
-            {!photo && mark && (
-              <a class:list={['story-card-photo', 'story-card-mark', mark.light && 'is-light']} href={story.href} {...offsiteAttrs(story.href)}>
-                {mark.logo ? (
-                  <img src={mark.logo} alt={`Logo of ${mark.name}`} loading="lazy" decoding="async" />
-                ) : (
-                  <span class="story-card-badge">{mark.name}</span>
-                )}
-              </a>
-            )}
             <div class="story-card-copy">
               <p class="kicker">
-                {story.external ? story.label : <PlaceName name={story.place} />}
-                {' '}· {formatMedium(story.date)}
+                {mark?.logo ? (
+                  <img class:list={['news-source-logo', mark.light && 'is-light']} src={mark.logo} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                ) : mark ? (
+                  <span class="story-card-badge">{mark.name}</span>
+                ) : null}
+                <span>
+                  {story.external ? story.label : <PlaceName name={story.place} />}
+                  {' '}· {formatMedium(story.date)}
+                </span>
               </p>
               <h3><a href={story.href} {...offsiteAttrs(story.href)}>{story.title}</a></h3>
               {story.summary && <p class="dek">{story.summary}</p>}
