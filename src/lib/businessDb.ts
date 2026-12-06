@@ -446,11 +446,12 @@ async function allRows<T>(db: Database, sql: string, fallback: string) {
 export async function listLiveBusinesses() {
   const db = database();
   if (!db) return [];
-  return allRows<Biz>(
+  const rows = await allRows<Biz>(
     db,
     `SELECT * FROM businesses WHERE status = 'live' AND COALESCE(in_county, 1) = 1 ORDER BY name`,
     `SELECT * FROM businesses WHERE status = 'live' ORDER BY name`,
   );
+  return rows.filter((row) => String(row.name || '').trim() !== '.' && row.id !== 'maps:listing');
 }
 
 /** Names that must not come back from the chamber JSON snapshot. Null when D1 is not bound. */
@@ -465,7 +466,9 @@ export async function listSuppressedDirectoryNames() {
   return rows.map((row) => row.name);
 }
 
-export function listingIsPublic(biz: { status: string; in_county?: number | string | null }) {
+export function listingIsPublic(biz: { status: string; in_county?: number | string | null; name?: string; id?: string }) {
+  const name = String(biz.name || '').trim();
+  if (name === '.' || biz.id === 'maps:listing') return false;
   if (biz.status !== 'live') return false;
   if (biz.in_county === undefined || biz.in_county === null || biz.in_county === '') return true;
   return Number(biz.in_county) !== 0;

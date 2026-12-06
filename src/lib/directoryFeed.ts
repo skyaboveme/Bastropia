@@ -1,4 +1,5 @@
 import { compareDirectory, directoryEntries, directoryNameKey, type DirectoryEntry } from '../data/directory';
+import { isPlaceholderListing } from './directoryCrawl';
 import { listLiveBusinesses, listSuppressedDirectoryNames, toDirectoryEntry, verifiedClaimKeys } from './businessDb';
 import { directoryAdditionEntries, isClosedDirectoryEntry, withGooglePhone } from './directoryFollow';
 
@@ -24,7 +25,9 @@ function markOwned(list: DirectoryEntry[], keys: Set<string>) {
 }
 
 function publish(list: DirectoryEntry[]) {
-  const open = list.filter((entry) => !isClosedDirectoryEntry(entry)).map((entry) => (entry.ownerVerified ? entry : withGooglePhone(entry)));
+  const open = list
+    .filter((entry) => !isClosedDirectoryEntry(entry) && !isPlaceholderListing(entry))
+    .map((entry) => (entry.ownerVerified ? entry : withGooglePhone(entry)));
   const names = new Set(open.map((entry) => directoryNameKey(entry.name)));
   const slugs = new Set(open.map((entry) => hrefSlug(entry.href)).filter(Boolean));
   const extra = directoryAdditionEntries().filter((entry) => {

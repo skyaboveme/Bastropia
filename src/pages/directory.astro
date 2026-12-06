@@ -4,12 +4,14 @@ export const prerender = false;
 import '../styles/directory.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryIcon from '../components/CategoryIcon.astro';
+import DirectoryAll from '../components/DirectoryAll.astro';
 import DirectoryCard from '../components/DirectoryCard.astro';
 import DirectoryPromo from '../components/DirectoryPromo.astro';
 import { directoryTowns } from '../data/taxonomy';
 import { composeDirectoryFeed, directoryInquireHref, directoryProductById, directoryToday, resolveDirectorySpotlight } from '../lib/directoryAds';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { directoryGridGroups, directoryMoreGroups, groupShort } from '../lib/directoryGroups';
+import { buildDirectoryCrawl, directoryFacts, directoryItemList } from '../lib/directoryCrawl';
 import { directoryMatcher } from '../lib/directoryMatch';
 import { money } from '../lib/format';
 import { buildDirectoryView, directoryAdContext, directoryPageSize, type DirectoryQueryState } from '../lib/directoryView';
@@ -73,6 +75,10 @@ const featuredProduct = directoryProductById('featured');
 const charterProduct = directoryProductById('charter');
 const featuredRate = featuredProduct?.price ? money(featuredProduct.price) : '';
 const charterRate = charterProduct?.price ? money(charterProduct.price) : '';
+// Plain-HTML list of every listing, only on the unfiltered first page. The JS filter keeps working on top of it.
+const crawl = !filtered && page === 1 ? buildDirectoryCrawl(rows, directoryTowns) : null;
+const facts = crawl ? directoryFacts(crawl) : null;
+const itemList = crawl ? directoryItemList(crawl, Astro.site!.toString()) : null;
 
 const title = category && town && town !== 'Countywide'
   ? `${categoryLabel} in ${town}`
@@ -82,8 +88,10 @@ const title = category && town && town !== 'Countywide'
       ? `Businesses in ${town}`
       : q
         ? `Businesses matching “${q}”`
-        : 'Find a local business';
-const description = 'Find Bastrop County businesses by town and trade. Free listings, with phone numbers and directions.';
+        : `Bastrop County business directory: ${rows.length.toLocaleString('en-US')} local businesses`;
+const description = facts
+  ? `${facts.headline}. Find a plumber, restaurant or shop by town and trade, with phone numbers. Listing is free.`
+  : 'Find Bastrop County businesses by town and trade. Free listings, with phone numbers and directions.';
 const canonicalParams = new URLSearchParams();
 if (category) canonicalParams.set('category', category);
 if (town) canonicalParams.set('town', town);
@@ -98,6 +106,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
   noindex={Boolean(q) || page > 1}
   nofollow={false}
   stickyBar
+  extra={itemList ? [itemList] : []}
 >
   <div
     class="dir"
@@ -114,8 +123,8 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
     data-count={String(rows.length)}
   >
     <header class="dir-intro">
-      <h1>Find a local business</h1>
-      <p>{rows.length} businesses across Bastrop County</p>
+      <h1>Bastrop County business directory</h1>
+      <p>{facts ? `${facts.headline}. ${facts.summary}` : `${rows.length} businesses across Bastrop County`}</p>
     </header>
     <div class="dir-layout">
       <aside class="dir-side" aria-label="Filters">
@@ -303,6 +312,8 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
         </section>
       </div>
     </div>
+
+    {crawl && facts && <DirectoryAll crawl={crawl} summary={facts.summary} townHref={(name) => href({ town: name })} />}
 
     <details class="dir-extra">
       <summary>Partner pages</summary>
