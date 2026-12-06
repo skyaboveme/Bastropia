@@ -17,7 +17,6 @@ import { vapidPublicKey } from '../data/push';
     var card = document.getElementById('push-card');
     if (!card) return;
     var storageKey = 'bastropia-push';
-    var viewsKey = 'bastropia-push-views';
     var quietMs = 30 * 24 * 60 * 60 * 1000;
     var allow = card.querySelector('[data-push-allow]');
     var hint = card.querySelector('[data-push-ios]');
@@ -163,23 +162,5 @@ import { vapidPublicKey } from '../data/push';
       });
     }
 
-    var views = 1;
-    try {
-      views = Number(localStorage.getItem(viewsKey) || '0') + 1;
-      localStorage.setItem(viewsKey, String(views));
-    } catch (error) {
-      views = 1;
-    }
-    if (views >= 2) window.setTimeout(function () { show(false); }, 1200);
-
-    var scrolled = false;
-    window.addEventListener('scroll', function () {
-      if (scrolled || card.hidden === false) return;
-      var depth = window.scrollY || document.documentElement.scrollTop || 0;
-      var height = document.documentElement.scrollHeight || 1;
-      if (depth < 480 && depth / height < 0.25) return;
-      scrolled = true;
-      show(false);
-    }, { passive: true });
   })();
 </script>

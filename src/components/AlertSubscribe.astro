@@ -1,0 +1,55 @@
+---
+/**
+ * A small opt-in. It does not open by itself.
+ * The allow button uses the existing push card in the site layout.
+ */
+---
+
+<aside class="alert-subscribe">
+  <p><strong>Severe weather and major breaking alerts.</strong> On iPhone, alerts work after you add Bastropia to the Home Screen.</p>
+  <p class="alert-subscribe-actions">
+    <button class="button" type="button" data-push-open>Turn on alerts</button>
+    <button class="button button-ghost" type="button" data-push-off hidden>Turn off</button>
+  </p>
+</aside>
+
+<script is:inline>
+  (function () {
+    var key = 'bastropia-push';
+    document.querySelectorAll('[data-push-off]').forEach(function (button) {
+      var choice = null;
+      try { choice = JSON.parse(localStorage.getItem(key) || 'null'); } catch (error) { choice = null; }
+      if (choice && choice.status === 'subscribed') button.hidden = false;
+      button.addEventListener('click', function () {
+        navigator.serviceWorker.getRegistration().then(function (registration) {
+          if (!registration) return null;
+          return registration.pushManager.getSubscription();
+        }).then(function (subscription) {
+          if (!subscription) return;
+          return fetch('/api/push/unsubscribe', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(subscription),
+          }).then(function () { return subscription.unsubscribe(); });
+        }).then(function () {
+          try { localStorage.setItem(key, JSON.stringify({ status: 'dismissed', at: Date.now() })); } catch (error) {}
+          button.hidden = true;
+        }).catch(function () {});
+      });
+    });
+  })();
+</script>
+
+<style>
+  .alert-subscribe {
+    margin: 0.8rem 0 1rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .alert-subscribe p { margin: 0; }
+  .alert-subscribe-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.55rem; }
+  .alert-subscribe .button { margin: 0; }
+  .alert-subscribe [hidden] { display: none !important; }
+</style>
