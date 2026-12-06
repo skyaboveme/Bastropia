@@ -70,6 +70,7 @@ function hydrate(raw: Partial<DirectoryIndexRow>): DirectoryIndexRow {
     ru: raw.ru || '',
     wh: raw.wh || '',
     pc: raw.pc || '',
+    ov: raw.ov ? 1 : 0,
   };
 }
 
@@ -181,7 +182,7 @@ function renderCard(card: DirectoryCard) {
   name.textContent = card.name;
   for (const label of card.badges) {
     const badge = document.createElement('span');
-    badge.className = label === 'Featured' || label === 'Charter Member' ? 'badge badge-featured' : label === 'Spotlight' ? 'badge badge-spotlight' : label === 'Partner' ? 'badge badge-partner' : 'badge';
+    badge.className = label === 'Featured' || label === 'Charter Member' ? 'badge badge-featured' : label === 'Spotlight' ? 'badge badge-spotlight' : label === 'Partner' ? 'badge badge-partner' : label === 'Owner verified' ? 'badge badge-owner' : 'badge';
     badge.textContent = label;
     name.append(badge);
   }
@@ -283,7 +284,7 @@ function renderCard(card: DirectoryCard) {
       actions.append(anchor);
     }
   }
-  if (showClaimButton(card)) actions.append(claimLink(card));
+  if (showClaimButton({ id: card.id, badges: card.badges, ownerVerified: card.ownerVerified })) actions.append(claimLink(card));
   item.append(hit, actions);
   return item;
 }

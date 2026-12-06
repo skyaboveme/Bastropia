@@ -34,6 +34,7 @@ interface Props {
   specials?: ListingSpecial[];
   featuredHref?: string;
   claimHref?: string;
+  ownerVerified?: boolean;
   slug?: string;
   partnerHref?: string;
   accent?: string;
@@ -66,12 +67,13 @@ const {
   featured = false,
   specials = [],
   claimHref = '',
+  ownerVerified = false,
   slug = '',
   partnerHref = '',
   accent = '',
   nameBeforePhoto = false,
 } = Astro.props;
-const claimLink = claimHref || (slug ? directoryClaimHref(slug) : '');
+const claimLink = ownerVerified ? '' : claimHref || (slug ? directoryClaimHref(slug) : '');
 
 function domainOf(value: string) {
   try {
@@ -115,7 +117,7 @@ const showSpecials = featured || specials.length > 0;
     <div class="listing-id">
       {photo && photoFit === 'logo' && <img class="listing-logo" src={photo} alt="" width="88" height="88" decoding="async" />}
       <div>
-        <p class="listing-kicker">{category}{town ? ` · ${town}` : ''}{badge && <span class="badge badge-featured">{badge}</span>}</p>
+        <p class="listing-kicker">{category}{town ? ` · ${town}` : ''}{badge && <span class="badge badge-featured">{badge}</span>}{ownerVerified && <span class="badge badge-owner">Owner verified</span>}</p>
         <h1>{name}</h1>
       </div>
     </div>
@@ -138,7 +140,8 @@ const showSpecials = featured || specials.length > 0;
       </div>
     )}
     {partnerHref && <a class="button button-ghost listing-partner" href={partnerHref}>View full partner page</a>}
-    {claimHref && <p class="listing-claim"><a href={claimHref}>Claim this listing</a></p>}
+    {ownerVerified && <p class="listing-owner"><a href="/owner">Owner? Sign in to update this listing</a></p>}
+    {!ownerVerified && claimHref && <p class="listing-claim"><a href={claimHref}>Claim this listing</a></p>}
     <div class="fact-panel">
     <ul class="fact-grid">
       {phoneHref && (

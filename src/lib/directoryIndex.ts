@@ -56,6 +56,7 @@ export function entryToIndexRow(entry: DirectoryEntry, today = directoryToday())
     ru: fill.ratingUrl,
     wh: fill.hoursWeek ? JSON.stringify(fill.hoursWeek) : '',
     pc: fill.photoCredit,
+    ov: entry.ownerVerified ? 1 : 0,
     sv: advertiser?.sv.length ? advertiser.sv : undefined,
     kw: advertiser?.kw.length ? advertiser.kw : undefined,
     cc: advertiser?.cc.length ? advertiser.cc : undefined,

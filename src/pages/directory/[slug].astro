@@ -16,6 +16,7 @@ import { directoryLabelInfo } from '../../lib/directoryGroups';
 import { specialsForSlug } from '../../data/listingSpecials';
 import { directoryViewBySlug } from '../../lib/listingView';
 import { partnerLinkFor } from '../../data/partners';
+import { directoryClaimHref, showClaimButton } from '../../lib/directoryClaim';
 
 const slug = Astro.params.slug ?? '';
 if (isClosedDirectorySlug(slug)) return Astro.redirect('/directory', 301);
@@ -76,6 +77,8 @@ const schema = view
       featured={posted?.featured}
       specials={posted?.specials}
       featuredHref={directoryInquireHref('featured', view.name)}
+      claimHref={showClaimButton({ id: view.id, ownerVerified: view.ownerVerified }) ? directoryClaimHref(view.id || view.slug) : ''}
+      ownerVerified={view.ownerVerified}
       partnerHref={partnerLinkFor({ name: view.name, href: `/${view.slug}` })}
     >
       <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', view.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', view.name)}>a partner page</a> is quoted on request.</p>

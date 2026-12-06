@@ -6,6 +6,7 @@ import { mapsSearchUrl, outboundLabel } from '../lib/maps';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { directoryInquireHref } from '../lib/directoryAds';
 import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim';
+import { listingFields, ownerVerifiedClaim } from '../lib/ownerListing';
 import { directoryLabelInfo } from '../lib/directoryGroups';
 import { DIRECTORY_MAPS_NOTE, directoryMapFor, mapsRatingLabel, mapsSchemaExtras } from '../lib/directoryMaps';
 import { googlePhoneForSlug } from '../lib/directoryFollow';
@@ -23,17 +24,29 @@ interface Props {
 
 const { business, specials = [], events = [] } = Astro.props;
 const maps = directoryMapFor({ name: business.name, town: business.city, href: `/${business.slug}` });
-const phoneOverride = googlePhoneForSlug(business.slug);
-const phone = phoneOverride || business.phone.trim() || maps?.phone || '';
-const phoneFromMaps = Boolean(phoneOverride) || (!business.phone.trim() && Boolean(phone));
-const website = business.website.trim() || (maps?.website || '');
-const websiteFromMaps = !business.website.trim() && Boolean(website);
-const address = business.address.trim() || (maps?.address || '');
-const hoursWeek = business.hours.trim() ? null : maps?.hours || null;
+const owned = ownerVerifiedClaim({ claimed: business.claimed, claimStatus: business.claim_status });
+const fields = listingFields({
+  owned,
+  phone: business.phone,
+  website: business.website,
+  address: business.address,
+  hours: business.hours,
+  mapsPhone: maps?.phone,
+  mapsWebsite: maps?.website,
+  mapsAddress: maps?.address,
+  mapsHours: Boolean(maps?.hours?.length),
+  phoneOverride: googlePhoneForSlug(business.slug),
+});
+const phone = fields.phone;
+const phoneFromMaps = fields.phoneFromMaps;
+const website = fields.website;
+const websiteFromMaps = fields.websiteFromMaps;
+const address = fields.address;
+const hoursWeek = fields.hoursFromMaps ? maps?.hours || null : null;
 const photoFromMaps = !business.logo_type && Boolean(maps?.photo);
 const ratingLabel = mapsRatingLabel(maps?.rating, maps?.reviewCount);
 const ratingUrl = ratingLabel && maps?.mapsUrl ? maps.mapsUrl : '';
-const showMapsNote = Boolean(photoFromMaps || ratingLabel || hoursWeek || phoneFromMaps || websiteFromMaps || (!business.address.trim() && address));
+const showMapsNote = Boolean(photoFromMaps || ratingLabel || hoursWeek || phoneFromMaps || websiteFromMaps || fields.addressFromMaps);
 const phoneDigits = phone.replace(/\D/g, '');
 const tel = phoneDigits.length === 10 ? `tel:+1${phoneDigits}` : phoneDigits.length === 11 && phoneDigits.startsWith('1') ? `tel:+${phoneDigits}` : phoneDigits ? `tel:${phoneDigits}` : '';
 const upcoming = events.filter((item) => item.starts >= new Date().toISOString().slice(0, 10));
@@ -62,7 +75,7 @@ const related = (await loadDirectoryEntries())
   .slice(0, 5);
 ---
 
-<BaseLayout title={business.name} description={description} extra={[directoryBusiness({ ...business, phone, website, address }, mapsSchemaExtras(maps, Boolean(business.hours.trim())))]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: business.name, path: `/${business.slug}` }]}>
+<BaseLayout title={business.name} description={description} extra={[directoryBusiness({ ...business, phone, website, address }, mapsSchemaExtras(maps, owned || Boolean(fields.hours)))]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: business.name, path: `/${business.slug}` }]}>
   <DirectoryDetail
     slug={business.slug}
     name={business.name}
@@ -80,7 +93,7 @@ const related = (await loadDirectoryEntries())
     photoCredit={photoFromMaps && maps?.photo ? 'Photo: Google Maps' : ''}
     ratingLabel={ratingLabel}
     ratingUrl={ratingUrl}
-    hoursText={business.hours}
+    hoursText={fields.hours}
     hoursWeek={hoursWeek}
     checked={verifiedLabel ? `Verified ${verifiedLabel}` : ''}
     badge={business.tier === 'charter' ? 'Charter Member' : featuredListing ? 'Featured' : ''}
@@ -88,7 +101,8 @@ const related = (await loadDirectoryEntries())
     featured={featuredListing || specialItems.length > 0}
     specials={specialItems}
     featuredHref={directoryInquireHref('featured', business.name)}
-    claimHref={showClaimButton(business) ? directoryClaimHref(business.id) : ''}
+    claimHref={showClaimButton({ id: business.id, tier: business.tier, ownerVerified: owned }) ? directoryClaimHref(business.id) : ''}
+    ownerVerified={owned}
     partnerHref={partnerLinkFor({ name: business.name, href: `/${business.slug}` })}
   >
     {business.banner_url && (

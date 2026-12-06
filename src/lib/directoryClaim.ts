@@ -289,8 +289,9 @@ export function claimListingFromEntry(entry: ClaimListingSource): ClaimListing {
   };
 }
 
-/** Charter uses the Featured treatment. Spotlight stays a normal listing. */
-export function showClaimButton(input: { badges?: string[]; id?: string; tier?: string; source?: string }) {
+/** Charter uses the Featured treatment. Spotlight stays a normal listing. A verified owner does not see Claim. */
+export function showClaimButton(input: { badges?: string[]; id?: string; tier?: string; source?: string; ownerVerified?: boolean }) {
+  if (input.ownerVerified) return false;
   const badges = input.badges ?? [];
   if (badges.includes('Featured') || badges.includes('Charter Member') || badges.includes('Partner')) return false;
   if ((input.source || '') === 'partner' || (input.id || '').startsWith('partner:')) return false;
@@ -300,7 +301,8 @@ export function showClaimButton(input: { badges?: string[]; id?: string; tier?: 
 }
 
 /** Same claim rule, read from a /directory/index.json row. */
-export function indexRowClaimable(row: { id?: string; b?: string; k?: number }) {
+export function indexRowClaimable(row: { id?: string; b?: string; k?: number; ov?: number }) {
+  if (row.ov) return false;
   const badges: string[] = [];
   if (row.b === 'Featured' || row.b === 'Charter Member' || row.b === 'Spotlight') badges.push(row.b);
   if (row.k || row.b === 'Partner' || row.b === 'Partner page') badges.push('Partner');

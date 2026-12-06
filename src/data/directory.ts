@@ -35,6 +35,8 @@ export type DirectoryEntry = {
   hours?: string;
   dailySpecial?: string;
   logo?: string;
+  /** The owner has a verified claim. D1 blanks stay blank. */
+  ownerVerified?: boolean;
   lat?: number;
   lng?: number;
 };

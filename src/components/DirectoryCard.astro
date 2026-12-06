@@ -36,7 +36,7 @@ const week = (() => {
       <span class="biz-name">
         {card.name}
         {card.badges.map((badge) => (
-          <span class:list={['badge', (badge === 'Featured' || badge === 'Charter Member') && 'badge-featured', badge === 'Spotlight' && 'badge-spotlight', badge === 'Partner' && 'badge-partner']}>{badge}</span>
+          <span class:list={['badge', (badge === 'Featured' || badge === 'Charter Member') && 'badge-featured', badge === 'Spotlight' && 'badge-spotlight', badge === 'Partner' && 'badge-partner', badge === 'Owner verified' && 'badge-owner']}>{badge}</span>
         ))}
       </span>
       <span class="biz-line">
