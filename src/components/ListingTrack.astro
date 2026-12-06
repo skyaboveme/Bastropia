@@ -1,0 +1,44 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<script is:inline define:vars={{ slug }}>
+  (function () {
+    if (!slug) return;
+    var map = { phone: 'phone-tap', website: 'website-click', directions: 'directions-tap' };
+    function send(event) {
+      var body = JSON.stringify({ slug: slug, event: event });
+      try {
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon('/api/listing-event', new Blob([body], { type: 'application/json' }));
+          return;
+        }
+      } catch (e) {}
+      fetch('/api/listing-event', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: body,
+        keepalive: true,
+      }).catch(function () {});
+    }
+    try {
+      var key = 'bastropia-view:' + slug;
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        send('view');
+      }
+    } catch (e) {
+      send('view');
+    }
+    document.addEventListener('click', function (event) {
+      var node = event.target && event.target.closest ? event.target.closest('[data-track]') : null;
+      if (!node) return;
+      var kind = map[node.getAttribute('data-track')];
+      if (kind) send(kind);
+    });
+  })();
+</script>

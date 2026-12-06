@@ -1,0 +1,78 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { env } from 'cloudflare:workers';
+import { readSecret } from '../../lib/claimKit';
+import { reviewAllowed } from '../../lib/ownerAuth';
+import { pushAdminToken } from '../../lib/pushStore';
+import { listPendingEdits } from '../../lib/ownerStore';
+
+const allowed = reviewAllowed({
+  hostname: Astro.url.hostname,
+  cookie: Astro.cookies.get('bastropia_desk')?.value,
+  authorization: Astro.request.headers.get('authorization'),
+  deskKey: readSecret((env as { BASTROPIA_DESK_KEY?: string }).BASTROPIA_DESK_KEY, process.env.BASTROPIA_DESK_KEY),
+  pushToken: pushAdminToken(),
+});
+const rows = allowed ? await listPendingEdits().catch(() => []) : [];
+const note = Astro.url.searchParams.get('approved')
+  ? 'Published.'
+  : Astro.url.searchParams.get('rejected')
+    ? 'Rejected.'
+    : Astro.url.searchParams.get('nolisting')
+      ? 'There is no listing row to update.'
+      : Astro.url.searchParams.get('auth')
+        ? 'That desk key did not match.'
+        : '';
+---
+
+<BaseLayout title="Listing edits" description="Approve or reject owner edits." noindex hideMetrics>
+  <PageHead kicker="Desk" title="Listing edits" lede="Owner changes stay here until you approve them." />
+  <div class="wrap">
+    {!allowed && (
+      <form class="form" action="/api/desk" method="post">
+        <input type="hidden" name="action" value="login" />
+        <input type="hidden" name="next" value="/desk/edits" />
+        <label class="field" style="max-width:24rem;">
+          <span>Desk password</span>
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="button" type="submit">Unlock</button>
+      </form>
+    )}
+    {allowed && (
+      <>
+        {note && <p>{note}</p>}
+        <p class="meta">{rows.length} waiting.</p>
+        {rows.map((row) => (
+          <article class="edit-card">
+            <h2>{row.slug}</h2>
+            <p class="meta">{row.email} · {row.created_at}</p>
+            <pre>{row.payload}</pre>
+            <form action="/api/desk-edits" method="post">
+              <input type="hidden" name="id" value={row.id} />
+              <button class="button" name="action" value="approve" type="submit">Approve</button>
+              <button class="button button-ghost" name="action" value="reject" type="submit">Reject</button>
+            </form>
+          </article>
+        ))}
+        {!rows.length && <p>No edits are waiting.</p>}
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .edit-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    padding: 0.9rem;
+    margin-top: 0.8rem;
+  }
+  .edit-card h2 { font-size: 1.2rem; margin: 0; }
+  .edit-card pre { white-space: pre-wrap; background: #f7f4ee; padding: 0.6rem; border-radius: 0.4rem; }
+  .edit-card form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+</style>

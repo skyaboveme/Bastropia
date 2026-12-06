@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { checkoutPurchase } from '../../lib/ownerPlans';
+import { recordPurchase } from '../../lib/ownerStore';
 import {
   alertEmailMessage,
   paymentAlert,
@@ -32,8 +34,18 @@ export const POST: APIRoute = async ({ request }) => {
   } catch {
     return reply(400, 'bad json');
   }
+  const purchase = checkoutPurchase(event);
+  if (purchase) {
+    try {
+      const saved = await recordPurchase(purchase);
+      if (saved === 'missing') console.error('stripe webhook: listing_purchases table missing');
+    } catch (error) {
+      console.error('stripe webhook: purchase write failed', error instanceof Error ? error.message : 'save');
+      return reply(500, 'purchase write failed');
+    }
+  }
   const alert = paymentAlert(event);
-  if (!alert) return reply(200, 'ignored');
+  if (!alert) return reply(200, purchase ? 'recorded' : 'ignored');
 
   const binding = worker.PAYMENT_ALERT_EMAIL;
   if (!binding || typeof binding.send !== 'function') {

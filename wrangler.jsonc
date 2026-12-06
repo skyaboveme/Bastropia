@@ -46,6 +46,9 @@
     {
       "name": "PAYMENT_ALERT_EMAIL",
       "destination_address": "yhb21cpv@mail.grokbot.com"
+    },
+    {
+      "name": "OWNER_EMAIL"
     }
   ],
   "routes": [

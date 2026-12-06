@@ -4,6 +4,7 @@ export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import ListingPage from '../../components/ListingPage.astro';
+import ListingTrack from '../../components/ListingTrack.astro';
 import AddedListing from '../../components/AddedListing.astro';
 import DirectoryDetail from '../../components/DirectoryDetail.astro';
 import { directoryBusiness } from '../../lib/schema';
@@ -79,6 +80,7 @@ const schema = view
     >
       <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', view.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', view.name)}>a partner page</a> is quoted on request.</p>
     </DirectoryDetail>
+    <ListingTrack slug={view.slug} />
   </BaseLayout>
 ) : (
   <BaseLayout title="Page not found" description="That listing is not in the directory." noindex>

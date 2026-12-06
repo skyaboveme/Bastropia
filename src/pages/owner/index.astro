@@ -1,0 +1,226 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { isLocalHost } from '../../lib/auth';
+import { metricsSince, metricsSinceLabel, metricWindows, sumCounts, weekBars, chicagoDate } from '../../lib/listingMetrics';
+import { ownerCookieName, ownerSignInMessage } from '../../lib/ownerAuth';
+import { currentPlan, ownerPlans, planLabel, showFounding, stripePayLink } from '../../lib/ownerPlans';
+import { countsFor, foundingSold, listingsForEmail, pendingEditFor, purchasesFor, readSessionEmail, type OwnerListing } from '../../lib/ownerStore';
+
+const demo = isLocalHost(Astro.url.hostname) && Astro.url.searchParams.get('demo') === '1';
+const check = Astro.url.searchParams.get('check') || '';
+const editNote = Astro.url.searchParams.get('edit') || '';
+const email = demo ? 'owner@samplebakery.example' : await readSessionEmail(Astro.cookies.get(ownerCookieName)?.value);
+const sample: OwnerListing = {
+  id: 'biz-sample',
+  slug: 'sample-bakery',
+  name: 'Sample Bakery',
+  city: 'Elgin',
+  email: 'hello@samplebakery.example',
+  ownerEmail: email || '',
+  phone: '512-555-0199',
+  address: '100 Main Street, Elgin, TX 78621',
+  hours: 'Tue–Sat 7–2',
+  details: 'Kolaches and coffee on Main Street. This is sample data for the owner desk.',
+  website: 'https://example.com',
+  photoUrl: '',
+  tier: 'featured',
+  source: 'business',
+};
+const listings = email ? (demo ? [sample] : await listingsForEmail(email)) : [];
+const requested = Astro.url.searchParams.get('slug') || '';
+const listing = listings.find((item) => item.slug === requested) || listings[0] || null;
+const today = chicagoDate(new Date());
+const windows = metricWindows(today);
+const rows = listing && !demo ? await countsFor(listing.slug, metricsSince) : [];
+const demoRows = [
+  { day: '2026-11-02', event: 'view', count: 12 },
+  { day: '2026-11-10', event: 'view', count: 18 },
+  { day: '2026-11-18', event: 'view', count: 9 },
+  { day: '2026-11-24', event: 'view', count: 22 },
+  { day: '2026-12-01', event: 'view', count: 15 },
+  { day: '2026-12-03', event: 'view', count: 11 },
+  { day: '2026-12-04', event: 'view', count: 8 },
+  { day: '2026-12-05', event: 'view', count: 14 },
+  { day: '2026-12-05', event: 'website-click', count: 3 },
+  { day: '2026-12-05', event: 'phone-tap', count: 2 },
+  { day: '2026-12-06', event: 'view', count: 6 },
+  { day: '2026-12-06', event: 'directions-tap', count: 1 },
+];
+const counts = demo ? demoRows : rows;
+const bars = weekBars(counts, today);
+const peak = Math.max(1, ...bars.map((bar) => bar.views));
+const tally = (event: string, start: string, end: string) => sumCounts(counts, event, start, end);
+const blocks = [
+  { label: 'This week', start: windows.thisStart, end: windows.today },
+  { label: 'Last week', start: windows.lastStart, end: windows.lastEnd },
+  { label: 'This month', start: windows.monthStart, end: windows.today },
+];
+const pending = listing && !demo ? await pendingEditFor(listing.slug) : demo ? { id: 'edt-sample', payload: '{"hours":"Tue–Sat 7–3"}', created_at: '2026-12-06T15:00:00.000Z' } : null;
+let pendingPayload: Record<string, string> = {};
+if (pending) {
+  try {
+    pendingPayload = JSON.parse(pending.payload) as Record<string, string>;
+  } catch {
+    pendingPayload = {};
+  }
+}
+const purchases = listing && !demo ? await purchasesFor(listing.slug) : demo ? [{ plan: 'featured', status: 'active', amount: '39.00 USD', created_at: '2026-12-01T00:00:00.000Z' }] : [];
+const plan = listing ? currentPlan(listing.tier, purchases) : 'free';
+const sold = demo ? 4 : await foundingSold();
+const foundingOpen = showFounding(sold);
+const value = (field: string, fallback: string) => (pendingPayload[field] !== undefined ? pendingPayload[field] : fallback);
+const number = (value: number) => value.toLocaleString('en-US');
+---
+
+<BaseLayout title="Your listing" description="Sign in to see visits and send listing updates for review." noindex hideMetrics>
+  <PageHead
+    kicker="Your listing"
+    title={listing ? listing.name : 'Owner sign-in'}
+    lede={listing ? `${listing.city || 'Bastrop County'} · ${planLabel(plan)}` : 'Use the email on your approved claim or the email on the listing.'}
+  />
+  <div class="wrap owner">
+    {!email && (
+      <form id="sign-in" class="form owner-card" action="/api/owner-login" method="post">
+        {check === '1' && <p class="owner-note">{ownerSignInMessage}</p>}
+        {check === 'expired' && <p class="owner-note">That link has expired or was already used. Request a new one.</p>}
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" required autocomplete="email" inputmode="email" />
+        </label>
+        <label class="hp" aria-hidden="true"><span>Company</span><input name="company" tabindex="-1" autocomplete="off" /></label>
+        <button class="button" type="submit">Email me a sign-in link</button>
+        <p class="meta">No password. The link works once and expires in 20 minutes.</p>
+      </form>
+    )}
+
+    {email && !listing && (
+      <section class="owner-card">
+        <p>That email is signed in, and it is not on an approved listing right now.</p>
+        <form action="/api/owner-logout" method="post"><button class="button button-ghost" type="submit">Sign out</button></form>
+      </section>
+    )}
+
+    {listing && (
+      <>
+        <p class="cluster">
+          <a class="button button-ghost" href={`/${listing.slug}`}>View public page</a>
+          <form action="/api/owner-logout" method="post"><button class="button button-ghost" type="submit">Sign out</button></form>
+        </p>
+        {listings.length > 1 && (
+          <p class="owner-switch">
+            {listings.map((item) => (
+              <a href={`/owner?slug=${item.slug}`} aria-current={item.slug === listing.slug ? 'true' : undefined}>{item.name}</a>
+            ))}
+          </p>
+        )}
+        {demo && <p class="owner-note">Sample numbers for a layout check. They are not a real business.</p>}
+
+        <section id="metrics" class="owner-card" aria-label="Visits">
+          <h2>Visits</h2>
+          <p class="meta">Tracking started {metricsSinceLabel}. Earlier visits are not in these numbers.</p>
+          {blocks.map((block) => (
+            <div class="owner-week">
+              <h3>{block.label}</h3>
+              <ul>
+                <li><strong>{number(tally('view', block.start, block.end))}</strong> views</li>
+                <li><strong>{number(tally('website-click', block.start, block.end))}</strong> website</li>
+                <li><strong>{number(tally('phone-tap', block.start, block.end))}</strong> phone</li>
+                <li><strong>{number(tally('directions-tap', block.start, block.end))}</strong> directions</li>
+              </ul>
+            </div>
+          ))}
+          <h3>Last 8 weeks</h3>
+          <div class="owner-bars" aria-hidden="true">
+            {bars.map((bar) => <span style={`height:${Math.max(4, Math.round((bar.views / peak) * 100))}%`} title={`${bar.start}: ${bar.views}`}></span>)}
+          </div>
+          <p class="meta">{bars[0]?.start} to {windows.today}. Bar height is views.</p>
+        </section>
+
+        <section id="edit" class="owner-card">
+          <h2>Edit details</h2>
+          {pending && <p class="owner-note">Pending review. The public page stays as it is until the desk approves this.</p>}
+          {editNote === 'same' && <p class="owner-note">Nothing changed, so nothing was sent.</p>}
+          {editNote === 'again' && <p class="owner-note">That edit did not save. Try again in a minute.</p>}
+          {listing.source === 'claim' && <p class="owner-note">This claim is approved. There is no public listing row yet, so the desk cannot publish an edit until that row exists.</p>}
+          <p class="meta">Hours, phone, address, description, website, and a photo link. A photo file upload is not on this form. Paste an image URL.</p>
+          <form class="form" action="/api/owner-edit" method="post">
+            <input type="hidden" name="slug" value={listing.slug} />
+            <label class="field"><span>Hours</span><input name="hours" value={value('hours', listing.hours)} /></label>
+            <label class="field"><span>Phone</span><input name="phone" value={value('phone', listing.phone)} /></label>
+            <label class="field wide"><span>Address</span><input name="address" value={value('address', listing.address)} /></label>
+            <label class="field wide"><span>Website</span><input name="website" type="url" value={value('website', listing.website)} placeholder="https://" /></label>
+            <label class="field wide"><span>Photo URL</span><input name="photo_url" type="url" value={value('photo_url', listing.photoUrl)} placeholder="https://" /></label>
+            <label class="field wide"><span>Description</span><textarea name="details" rows="5">{value('details', listing.details)}</textarea></label>
+            <button class="button" type="submit" disabled={Boolean(pending)}>Send for review</button>
+          </form>
+        </section>
+
+        <section id="upgrade" class="owner-card">
+          <h2>Upgrade</h2>
+          <p>Current plan: <strong>{planLabel(plan)}</strong></p>
+          <ul class="owner-plans">
+            {ownerPlans.map((item) => {
+              if (item.id === 'featured-founding' && !foundingOpen) return null;
+              return (
+                <li>
+                  <a class="button" href={stripePayLink(item.href, email, listing.slug)} rel="noopener">{item.name}</a>
+                  <span>{item.price}{item.id === 'featured-founding' ? ` · ${sold} of 25 taken` : ''}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {!foundingOpen && <p class="meta">The $25 founding rate is full.</p>}
+          <p class="meta"><a href="/advertise">Sponsor packages</a> are on the advertise page.</p>
+        </section>
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .owner { display: grid; gap: 1rem; padding-bottom: 2.5rem; }
+  .owner-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    padding: 1rem;
+  }
+  .owner-card h2 { font-family: var(--serif); font-size: 1.45rem; margin: 0 0 0.4rem; }
+  .owner-card h3 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
+  .owner-note {
+    background: #f4efe6;
+    border-radius: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    margin: 0 0 0.8rem;
+  }
+  .owner-week ul, .owner-plans { list-style: none; margin: 0; padding: 0; }
+  .owner-week ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .owner-week li, .owner-plans li {
+    background: #f7f4ee;
+    border-radius: 0.55rem;
+    padding: 0.55rem 0.65rem;
+  }
+  .owner-plans { display: grid; gap: 0.55rem; }
+  .owner-plans a { display: inline-flex; margin-bottom: 0.25rem; }
+  .owner-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.35rem;
+    height: 7.5rem;
+    margin-top: 0.4rem;
+  }
+  .owner-bars span {
+    flex: 1;
+    background: var(--pine-deep);
+    border-radius: 0.3rem 0.3rem 0 0;
+    min-height: 4px;
+  }
+  .owner-switch { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .owner-switch a { font-weight: 700; }
+  .owner-switch a[aria-current='true'] { text-decoration: underline; }
+  .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+  .owner .button:disabled { opacity: 0.55; }
+</style>
