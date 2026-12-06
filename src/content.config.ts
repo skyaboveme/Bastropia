@@ -84,6 +84,8 @@ const news = defineCollection({
       .optional(),
     sourceUrl: z.string().url().optional(),
     sourceLabel: z.string().optional(),
+    /** Facebook post for this story. The page uses the Bastropia page when this is omitted. */
+    facebookPostUrl: z.string().url().optional(),
     /** Topic slug. Links the story to /news/topic/<thread>. */
     thread: z.string().trim().min(1).optional(),
     /** Visible name for `thread`. */
