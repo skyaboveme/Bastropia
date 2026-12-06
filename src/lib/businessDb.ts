@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { placements, type PlacementId } from '../data/commerce';
 import type { DirectoryEntry, DirectoryTier } from '../data/directory';
 import { storeClaim, type ClaimListing, type ClaimPayload } from './directoryClaim';
+import { ownerVerifiedClaim } from './ownerListing';
 import { verifyStoredClaim } from './directoryVerify';
 import { directoryTowns } from '../data/taxonomy';
 import { mapsSearchUrl } from './maps';
@@ -50,6 +51,9 @@ export type Biz = {
   in_county?: number | null;
   /** Not created by a migration yet. Read when a later column exists so paid tiers can sort first. */
   tier?: string;
+  /** Set by the claim verify step. 1 means an owner has been checked. */
+  claimed?: number | null;
+  claim_status?: string | null;
   /** Present after migrations/0009_claim_outreach.sql. */
   claim_utm_source?: string | null;
   claim_utm_campaign?: string | null;
@@ -487,10 +491,42 @@ function listingFacebook(biz: Biz) {
   return undefined;
 }
 
+export async function verifiedClaimKeys() {
+  const db = database();
+  const keys = new Set<string>();
+  if (!db) return keys;
+  try {
+    const listed = await db
+      .prepare(`SELECT id, slug FROM businesses WHERE claim_status = 'verified' OR claimed = 1`)
+      .all<{ id: string; slug: string }>();
+    for (const row of listed.results || []) {
+      if (row.id) keys.add(row.id);
+      if (row.slug) keys.add(String(row.slug).toLowerCase());
+    }
+  } catch (error) {
+    if (!/no such column/i.test(error instanceof Error ? error.message : String(error))) throw error;
+  }
+  try {
+    const claims = await db
+      .prepare(`SELECT listing_id FROM directory_claims WHERE claim_status = 'verified'`)
+      .all<{ listing_id: string }>();
+    for (const row of claims.results || []) {
+      const id = String(row.listing_id || '').trim();
+      if (!id) continue;
+      keys.add(id);
+      if (id.startsWith('maps:')) keys.add(id.slice(5).toLowerCase());
+    }
+  } catch (error) {
+    if (!/no such table/i.test(error instanceof Error ? error.message : String(error))) throw error;
+  }
+  return keys;
+}
+
 export function toDirectoryEntry(biz: Biz): DirectoryEntry {
   const digits = biz.phone.replace(/\D/g, '');
   const phoneHref = digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 && digits.startsWith('1') ? `tel:+${digits}` : undefined;
-  const place = biz.address || biz.city;
+  const owned = ownerVerifiedClaim({ claimed: biz.claimed, claimStatus: biz.claim_status });
+  const place = owned ? (biz.address || '').trim() : biz.address || biz.city;
   return {
     id: biz.id,
     name: biz.name,
@@ -510,6 +546,7 @@ export function toDirectoryEntry(biz: Biz): DirectoryEntry {
     hours: biz.hours || undefined,
     dailySpecial: biz.daily_special || undefined,
     logo: logoSrc(biz),
+    ownerVerified: owned,
   };
 }
 

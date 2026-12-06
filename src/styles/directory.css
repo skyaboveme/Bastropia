@@ -283,7 +283,9 @@
 }
 .dir .badge-featured,
 .listing-page .badge-featured { color: #5c3b00; border-color: #8a5a00; background: #fff6e0; }
-.dir .badge-spotlight, .dir .badge-partner, .dir .badge-advertise { color: var(--pine-deep); border-color: var(--pine); background: #f4f7f5; }
+.dir .badge-spotlight, .dir .badge-partner, .dir .badge-advertise, .badge-owner { color: var(--pine-deep); border-color: var(--pine); background: #f4f7f5; }
+.listing-owner { margin: 0.35rem 0 0; }
+.listing-owner a { color: var(--river-deep); font-weight: 700; }
 .biz-row.is-featured { box-shadow: inset 3px 0 0 #c4922a; }
 .biz-row.is-partner { border-color: var(--pine); }
 .biz-blurb {

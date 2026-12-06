@@ -19,6 +19,8 @@ export type ListingView = {
   hoursText: string;
   hoursWeek: { day: string; hours: string }[] | null;
   slug: string;
+  id: string;
+  ownerVerified: boolean;
 };
 
 function hrefSlug(href: string | undefined) {
@@ -47,6 +49,8 @@ function fromParts(input: {
   mapsUrl?: string;
   hours?: { day: string; hours: string }[] | null;
   hoursText?: string;
+  id?: string;
+  ownerVerified?: boolean;
 }): ListingView {
   const phone = (input.phone || '').trim();
   const ratingLabel = mapsRatingLabel(input.rating, input.reviewCount);
@@ -65,6 +69,8 @@ function fromParts(input: {
     ratingUrl: ratingLabel && input.mapsUrl ? input.mapsUrl : '',
     hoursText: (input.hoursText || '').trim(),
     hoursWeek: input.hoursText?.trim() ? null : input.hours?.length ? input.hours : null,
+    id: input.id || '',
+    ownerVerified: Boolean(input.ownerVerified),
   };
 }
 
@@ -74,20 +80,23 @@ function viewFromEntry(entry: DirectoryEntry, map: DirectoryMap | EatsMap | null
       ? map.photo
       : `${photoBase}${map.photo}`
     : '';
+  const owned = Boolean(entry.ownerVerified);
   return fromParts({
     slug,
     name: entry.name,
     category: entry.category,
     town: entry.town || map?.town || '',
-    phone: entry.phone || (map && 'phone' in map ? map.phone || '' : ''),
-    website: entry.website || (map && 'website' in map ? map.website : ''),
-    address: entry.place || (map && 'address' in map ? map.address || '' : ''),
+    phone: owned ? entry.phone || '' : entry.phone || (map && 'phone' in map ? map.phone || '' : ''),
+    website: owned ? entry.website || '' : entry.website || (map && 'website' in map ? map.website : ''),
+    address: owned ? entry.place || '' : entry.place || (map && 'address' in map ? map.address || '' : ''),
     photo,
     rating: map?.rating,
     reviewCount: map?.reviewCount,
     mapsUrl: map?.mapsUrl,
     hoursText: entry.hours || '',
-    hours: map?.hours,
+    hours: owned ? null : map?.hours,
+    id: entry.id,
+    ownerVerified: owned,
   });
 }
 

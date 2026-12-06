@@ -1,5 +1,5 @@
 import { compareDirectory, directoryEntries, directoryNameKey, type DirectoryEntry } from '../data/directory';
-import { listLiveBusinesses, listSuppressedDirectoryNames, toDirectoryEntry } from './businessDb';
+import { listLiveBusinesses, listSuppressedDirectoryNames, toDirectoryEntry, verifiedClaimKeys } from './businessDb';
 import { directoryAdditionEntries, isClosedDirectoryEntry, withGooglePhone } from './directoryFollow';
 
 /**
@@ -14,8 +14,17 @@ function hrefSlug(href: string) {
   return (path.split('/').pop() || '').toLowerCase();
 }
 
+function markOwned(list: DirectoryEntry[], keys: Set<string>) {
+  if (!keys.size) return list;
+  return list.map((entry) => {
+    const slug = hrefSlug(entry.href);
+    const owned = entry.ownerVerified || keys.has(entry.id) || (slug !== '' && keys.has(slug));
+    return owned ? { ...entry, ownerVerified: true } : entry;
+  });
+}
+
 function publish(list: DirectoryEntry[]) {
-  const open = list.filter((entry) => !isClosedDirectoryEntry(entry)).map(withGooglePhone);
+  const open = list.filter((entry) => !isClosedDirectoryEntry(entry)).map((entry) => (entry.ownerVerified ? entry : withGooglePhone(entry)));
   const names = new Set(open.map((entry) => directoryNameKey(entry.name)));
   const slugs = new Set(open.map((entry) => hrefSlug(entry.href)).filter(Boolean));
   const extra = directoryAdditionEntries().filter((entry) => {
@@ -25,12 +34,17 @@ function publish(list: DirectoryEntry[]) {
   return [...open, ...extra].sort(compareDirectory);
 }
 
+async function withClaims(list: DirectoryEntry[]) {
+  const keys = await verifiedClaimKeys().catch(() => new Set<string>());
+  return markOwned(publish(list), keys);
+}
+
 export async function loadDirectoryEntries(): Promise<DirectoryEntry[]> {
   const partners = directoryEntries.filter((entry) => entry.source === 'partner');
   const snapshot = directoryEntries.filter((entry) => entry.source !== 'partner');
   try {
     const suppressed = await listSuppressedDirectoryNames();
-    if (!suppressed) return publish([...partners, ...snapshot]);
+    if (!suppressed) return withClaims([...partners, ...snapshot]);
     const partnerNames = new Set(partners.map((entry) => directoryNameKey(entry.name)));
     const listed = (await listLiveBusinesses())
       .map(toDirectoryEntry)
@@ -38,8 +52,8 @@ export async function loadDirectoryEntries(): Promise<DirectoryEntry[]> {
     const taken = new Set([...listed, ...partners].map((entry) => directoryNameKey(entry.name)));
     for (const name of suppressed) taken.add(directoryNameKey(name));
     const rest = snapshot.filter((entry) => !taken.has(directoryNameKey(entry.name)));
-    return publish([...partners, ...listed, ...rest]);
+    return withClaims([...partners, ...listed, ...rest]);
   } catch {
-    return publish([...partners, ...snapshot]);
+    return withClaims([...partners, ...snapshot]);
   }
 }

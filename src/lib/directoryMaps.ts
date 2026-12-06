@@ -101,6 +101,7 @@ export function fillDirectoryFields(entry: {
   place?: string;
   hours?: string;
   logo?: string;
+  ownerVerified?: boolean;
 }): DirectoryMapFill {
   const rec = directoryMapFor(entry);
   const phone = (entry.phone || '').trim();
@@ -108,6 +109,20 @@ export function fillDirectoryFields(entry: {
   const website = (entry.website || '').trim();
   const hours = (entry.hours || '').trim();
   const logo = (entry.logo || '').trim();
+  if (entry.ownerVerified) {
+    return {
+      phone,
+      phoneHref: entry.phoneHref || telHref(phone),
+      place,
+      website: '',
+      logo: logo || rec?.photo || '',
+      photoCredit: !logo && rec?.photo ? 'Photo: Google Maps' : '',
+      hoursWeek: null,
+      rating: rec?.rating ?? null,
+      reviewCount: rec?.reviewCount ?? null,
+      ratingUrl: rec?.rating != null && rec.mapsUrl ? rec.mapsUrl : '',
+    };
+  }
   const override = googlePhoneForSlug(hrefSlug(entry.href) || rec?.slug);
   const filledPhone = override || phone || (rec?.phone || '').trim();
   const showHours = !hours && !!rec?.hours?.length;

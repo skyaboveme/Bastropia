@@ -48,6 +48,8 @@ export type DirectoryIndexRow = MatchRow & {
   wh?: string;
   /** Set when the card photo is a Maps image. */
   pc?: string;
+  /** 1 when an owner claim is verified. */
+  ov?: number;
 };
 
 export type CardAction = {
@@ -82,6 +84,7 @@ export type DirectoryCard = {
   ratingUrl: string;
   hoursWeek: string;
   photoCredit: string;
+  ownerVerified: boolean;
 };
 
 export type DirectoryQueryState = {
@@ -220,6 +223,7 @@ export function toDirectoryCard(row: DirectoryIndexRow, now = new Date(), queryT
   const badges: string[] = [];
   if (row.b === 'Featured' || row.b === 'Spotlight' || row.b === 'Charter Member') badges.push(row.b);
   if (row.k || row.b === 'Partner' || row.b === 'Partner page') badges.push('Partner');
+  if (row.ov) badges.push('Owner verified');
   return {
     id: row.id,
     name: row.n,
@@ -242,6 +246,7 @@ export function toDirectoryCard(row: DirectoryIndexRow, now = new Date(), queryT
     ratingUrl: row.ru || '',
     hoursWeek: row.wh || '',
     photoCredit: row.pc || '',
+    ownerVerified: row.ov === 1,
   };
 }
 
@@ -528,6 +533,7 @@ export function indexPayload(rows: DirectoryIndexRow[]) {
     if (row.ru) next.ru = row.ru;
     if (row.wh) next.wh = row.wh;
     if (row.pc) next.pc = row.pc;
+    if (row.ov) next.ov = 1;
     return next;
   });
 }
