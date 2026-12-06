@@ -3357,6 +3357,7 @@ main > .crumbs + .wrap > .page-head {
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
   padding: 0.55rem 0.75rem 0.45rem;
 }
+.breaking-texas[hidden] { display: none; margin: 0; }
 .news-page > .breaking-texas { margin-bottom: 0.9rem; }
 .breaking-texas-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; }
 .breaking-kicker {
@@ -3371,7 +3372,6 @@ main > .crumbs + .wrap > .page-head {
   text-transform: uppercase;
 }
 .breaking-texas h2 { margin: 0; font-size: 1rem; line-height: 1.2; }
-.breaking-empty { margin: 0.35rem 0 0; color: var(--ink-soft); font-size: 0.88rem; }
 .breaking-list { list-style: none; margin: 0.28rem 0 0; padding: 0; }
 .breaking-list a {
   display: flex;
