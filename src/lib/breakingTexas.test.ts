@@ -216,6 +216,7 @@ test('a highway shut down in the last two hours qualifies', () => {
 test('blocked outlets never qualify', () => {
   assert.equal(allowedStoryUrl('https://www.kvue.com/story'), false);
   assert.equal(allowedStoryUrl('https://smithvilletexasnews.com/story'), false);
+  assert.equal(allowedStoryUrl('https://communityimpact.com/bastrop-cedar-creek/business/story/'), false);
   assert.deepEqual(selectBreaking([
     item({ title: 'Shooting in Austin', published: '2026-12-04T17:00:00Z', url: 'https://www.kvue.com/shooting' }),
   ], now), []);

@@ -62,7 +62,7 @@ jobs:
       - name: Home banner tests
         run: node --experimental-strip-types --test src/data/homeBanners.test.ts
       - name: Homepage lead tests
-        run: node --experimental-strip-types --test src/lib/frontPage.test.ts
+        run: node --experimental-strip-types --test src/lib/frontPage.test.ts src/lib/blockedSources.test.ts
       - name: Scoreboard tests
         run: node --experimental-strip-types --test src/lib/fridayScores.test.ts
       - name: Push alert tests

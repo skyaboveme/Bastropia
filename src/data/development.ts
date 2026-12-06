@@ -71,8 +71,8 @@ export const developmentProjects: DevelopmentProject[] = [
     summary:
       'Burlington filed state plans for a roughly 22,500-square-foot store at Burleson Crossing East on SH 71, with construction aimed through 2027.',
     updated: '2026-10-26',
-    sourceUrl: 'https://communityimpact.com/austin/bastrop-cedar-creek/',
-    sourceLabel: 'Community Impact',
+    sourceUrl: '/news/burlington-burleson-crossing',
+    sourceLabel: 'Bastropia',
     newsPath: '/news/burlington-burleson-crossing',
   },
   {
@@ -83,8 +83,8 @@ export const developmentProjects: DevelopmentProject[] = [
     place: 'Bastrop',
     summary: 'The next phase of the Burleson Crossing East retail pad continues along SH 71 west of downtown.',
     updated: '2026-10-01',
-    sourceUrl: 'https://communityimpact.com/austin/bastrop-cedar-creek/',
-    sourceLabel: 'Community Impact',
+    sourceUrl: '/news/burleson-crossing-east-phase-2',
+    sourceLabel: 'Bastropia',
     newsPath: '/news/burleson-crossing-east-phase-2',
   },
   {
@@ -95,8 +95,8 @@ export const developmentProjects: DevelopmentProject[] = [
     place: 'Bastrop',
     summary: 'Buffalo Wild Wings filed for a build-out at the Sendero mixed-use site on SH 71.',
     updated: '2026-10-05',
-    sourceUrl: 'https://communityimpact.com/austin/bastrop-cedar-creek/',
-    sourceLabel: 'Community Impact',
+    sourceUrl: '/news/buffalo-wild-wings-sendero',
+    sourceLabel: 'Bastropia',
     newsPath: '/news/buffalo-wild-wings-sendero',
   },
   {
@@ -107,8 +107,8 @@ export const developmentProjects: DevelopmentProject[] = [
     place: 'Bastrop',
     summary: 'Taco Casa is lined up for a Chestnut Street location in Bastrop.',
     updated: '2026-09-15',
-    sourceUrl: 'https://communityimpact.com/austin/bastrop-cedar-creek/',
-    sourceLabel: 'Community Impact',
+    sourceUrl: '/news/taco-casa-chestnut',
+    sourceLabel: 'Bastropia',
     newsPath: '/news/taco-casa-chestnut',
   },
 ];
