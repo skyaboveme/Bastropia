@@ -1,8 +1,11 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
+import { publicListingUrl, sendClaimAlert } from '../../lib/claimAlert';
 import { saveDirectoryClaim } from '../../lib/businessDb';
 import { claimDeskNotice, claimPayload, matchClaimListing, parseClaimSubmission, sanitizeClaimAttribution, verifyTurnstile } from '../../lib/directoryClaim';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
 import { notifyFormspree } from '../../lib/formspree';
+import type { AlertEmailBinding } from '../../lib/stripeWebhook';
 import { turnstileKeys } from '../../lib/turnstileKeys';
 
 export const prerender = false;
@@ -48,7 +51,21 @@ export const POST: APIRoute = async ({ request }) => {
   if (!passed) return back('turnstile');
   try {
     const id = await saveDirectoryClaim(listing, payload);
-    await notifyFormspree(claimDeskNotice(listing, payload));
+    const attr = payload.attribution;
+    const alert = sendClaimAlert((env as { PAYMENT_ALERT_EMAIL?: AlertEmailBinding }).PAYMENT_ALERT_EMAIL, {
+      kind: 'claim',
+      name: listing.name,
+      listingUrl: publicListingUrl(listing.href, listing.slug),
+      claimantName: payload.ownerName,
+      email: payload.ownerEmail,
+      phone: payload.ownerPhone,
+      at: new Date().toISOString(),
+      utmSource: attr?.utmSource,
+      utmCampaign: attr?.utmCampaign,
+      listingSlug: attr?.listingSlug,
+      heardFrom: attr?.heardFrom,
+    });
+    await Promise.all([notifyFormspree(claimDeskNotice(listing, payload)).catch(() => false), alert]);
     return bounce(`/directory/claim/thanks?id=${encodeURIComponent(id)}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : '';

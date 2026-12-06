@@ -1,6 +1,10 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 import { insertBusiness } from '../../lib/businessDb';
+import { sendClaimAlert } from '../../lib/claimAlert';
+import { siteUrl } from '../../data/site';
 import { formspreeSubject, notifyFormspree } from '../../lib/formspree';
+import type { AlertEmailBinding } from '../../lib/stripeWebhook';
 
 export const prerender = false;
 
@@ -40,6 +44,15 @@ export const POST: APIRoute = async ({ request }) => {
     id = '';
   }
   const summary = `${input.business} (${input.category}) in ${input.city}`;
+  await sendClaimAlert((env as { PAYMENT_ALERT_EMAIL?: AlertEmailBinding }).PAYMENT_ALERT_EMAIL, {
+    kind: 'listing',
+    name: input.business,
+    listingUrl: id ? `${siteUrl}/desk/businesses/${id}` : `${siteUrl}/directory/submit`,
+    claimantName: input.contact || '',
+    email: input.email,
+    phone: input.phone,
+    at: new Date().toISOString(),
+  });
   const emailed = await notifyFormspree({
     email: input.email,
     subject: formspreeSubject('business', summary),
