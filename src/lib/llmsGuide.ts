@@ -5,7 +5,10 @@ import { burnBan } from '../data/burnBan';
 import { burnView } from './burnBanView';
 import { businesses } from '../data/businesses';
 import { vanityForLegacy } from '../data/partners';
-import { directoryEntries } from '../data/directory';
+import { loadDirectoryEntries } from './directoryFeed';
+import { buildDirectoryCrawl, directoryFacts } from './directoryCrawl';
+import { entryToIndexRow } from './directoryIndex';
+import { directoryTowns } from '../data/taxonomy';
 import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, officialTimesCount, officialTimesNote, aggregatorTimesNote } from '../data/churches';
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
 import { facebookPage, instagramProfile, siteDescription, siteUrl, spotifyShow, youtubeChannel } from '../data/site';
@@ -101,7 +104,7 @@ export async function llmsIndex() {
     ...storyFeeds.map((town) => `- [${town.name} stories](${link(`/news/town/${town.slug}/rss.xml`)}): Stories filed under ${town.name}.`),
     '',
     '## Local businesses',
-    `- [Directory](${link('/directory')}): browse by category and town. A live listing is at /directory/l/{slug}`,
+    `- [Directory](${link('/directory')}): browse by category and town. A live listing is at /{slug}. /directory/l/{slug} redirects there.`,
     `- [List your business free](${link('/directory/submit')})`,
     ...businesses.map((business) => `- [${business.name}](${link(vanityForLegacy(business.slug) || `/${business.slug}`)}): ${business.summary}`),
     '',
@@ -280,12 +283,24 @@ export async function llmsFull() {
   }
 
   lines.push('## Directory', '');
-  for (const entry of directoryEntries) {
-    const where = [entry.town, entry.category].filter(Boolean).join(', ');
-    const phone = entry.phone ? ` ${entry.phone}.` : '';
-    lines.push(`- ${entry.name}${where ? ` (${where})` : ''}.${phone} ${entry.href}`);
+  const directoryRows = (await loadDirectoryEntries()).map((entry) => entryToIndexRow(entry));
+  const crawl = buildDirectoryCrawl(directoryRows, directoryTowns);
+  const facts = directoryFacts(crawl);
+  lines.push(
+    `${facts.headline}. ${facts.summary}`,
+    `Browse and search: ${link('/directory')}. Add a business free: ${link('/directory/submit')}. Claim an existing listing free: ${link('/claim')}.`,
+    'Each line is name (trade, town). phone. Bastropia page. A line with no town has no street address on file. Confirm hours and details with the business.',
+    '',
+  );
+  for (const group of crawl.groups) {
+    lines.push(`### ${group.label} (${group.items.length})`, '');
+    for (const item of group.items) {
+      const where = [item.trade, item.town].filter(Boolean).join(', ');
+      const page = item.external ? item.href : link(item.href);
+      lines.push(`- ${item.name}${where ? ` (${where})` : ''}.${item.phone ? ` ${item.phone}.` : ''} ${page}`);
+    }
+    lines.push('');
   }
-  lines.push('');
 
   lines.push('## Public notices', '');
   for (const update of updates) {

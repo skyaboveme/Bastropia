@@ -1,0 +1,59 @@
+---
+import type { DirectoryCrawl } from '../lib/directoryCrawl';
+
+interface Props {
+  crawl: DirectoryCrawl;
+  summary: string;
+  townHref: (town: string) => string;
+}
+
+const { crawl, summary, townHref } = Astro.props;
+---
+
+<section class="dir-all" id="directory-all" aria-labelledby="directory-all-title">
+  <h2 id="directory-all-title">All {crawl.total.toLocaleString('en-US')} Bastrop County businesses, by category</h2>
+  <p>{summary} Every name below links to its Bastropia page. Listing is free: <a href="/directory/submit">add your business</a> or <a href="/claim">claim the listing you have</a>.</p>
+
+  <nav aria-label="Directory categories">
+    <ul class="dir-all-index">
+      {crawl.groups.map((group) => (
+        <li><a href={`#cat-${group.id}`}>{group.label} <span>({group.items.length})</span></a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <nav aria-label="Directory towns">
+    <p class="dir-all-towns">
+      By town:
+      {crawl.towns.map((town, index) => (
+        <>{index > 0 ? ' · ' : ' '}<a href={townHref(town.name)}>{town.name} ({town.count})</a></>
+      ))}
+    </p>
+  </nav>
+
+  {crawl.groups.map((group) => (
+    <section id={`cat-${group.id}`} aria-labelledby={`cat-${group.id}-title`}>
+      <h3 id={`cat-${group.id}-title`}>{group.label} <span>({group.items.length})</span></h3>
+      <ul class="dir-all-list">
+        {group.items.map((item) => (
+          <li>
+            <a href={item.href} rel={item.external ? 'noopener' : undefined}>{item.name}</a>
+            {' '}· {item.trade} · {item.town || 'Bastrop County'}
+            {item.phone && (<>{' '}· {item.tel ? <a href={item.tel}>{item.phone}</a> : item.phone}</>)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</section>
+
+<style is:global>
+  .dir-all { margin: 2rem 0 1rem; padding-top: 1.2rem; border-top: 1px solid var(--line, #ddd); }
+  .dir-all h3 { margin: 1.4rem 0 0.4rem; }
+  .dir-all h3 span, .dir-all-index span { font-weight: 400; color: var(--ink-soft); }
+  .dir-all-index { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0; list-style: none; }
+  .dir-all-index a, .dir-all-towns a { display: inline-block; min-height: 44px; line-height: 44px; }
+  .dir-all-list { padding-left: 1.1rem; margin: 0; }
+  .dir-all-list li { margin: 0.25rem 0; }
+  .dir[data-mode="results"] .dir-all { display: none; }
+</style>
