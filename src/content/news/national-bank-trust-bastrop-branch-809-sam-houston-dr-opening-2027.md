@@ -66,6 +66,7 @@ tags:
   - banking
   - bastrop
   - market-at-the-colony
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116059921525900"
 ---
 
 National Bank & Trust broke ground **Nov. 5, 2026**, on its first Bastrop branch at **809 Sam Houston Dr.**, in the Market at the Colony, according to the Fayette County Record and Community Impact. The opening date is not settled: reports range from **late April 2027** to **late June 2027**. Bastropia has not covered this project before.

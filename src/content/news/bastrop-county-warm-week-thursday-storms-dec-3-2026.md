@@ -40,6 +40,7 @@ tags:
   - weather
   - forecast
   - storms
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115023235525900"
 ---
 
 Bastrop County gets a mild, dry stretch to start December, then a round of showers and thunderstorms on **Thursday, Dec. 3**, according to the National Weather Service in Austin/San Antonio.

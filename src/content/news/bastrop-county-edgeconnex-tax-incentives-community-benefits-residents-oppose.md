@@ -48,6 +48,7 @@ tags:
   - edgeconnex
   - cedar-creek
   - taxes
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115256359525900"
 ---
 
 Bastrop County commissioners are rethinking what taxpayers should get if the county offers more tax breaks to data center developer **EdgeConneX**, The Elgin Courier reported. The discussion came at the court's **Monday, Nov. 23**, meeting. **No decision was made.**

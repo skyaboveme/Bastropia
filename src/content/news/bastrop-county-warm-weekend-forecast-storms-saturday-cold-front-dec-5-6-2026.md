@@ -35,6 +35,7 @@ tags:
   - forecast
   - weekend
   - holidays
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115796935525900"
 ---
 
 It will feel more like spring than December in Bastrop County through Saturday, according to the National Weather Service forecast for Bastrop issued early **Thursday, Dec. 3**. Expect a high near **81** today with a 30% chance of showers, and a few storms possible between noon and 3 p.m. Friday starts with patchy fog before 7 a.m., then turns sunny with a high near **82**.

@@ -37,6 +37,7 @@ tags:
   - sh-71
   - traffic
   - crash
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115716535525900"
 ---
 
 As of Thursday, Dec. 3, Bastrop County deputies still do not know who was driving the first vehicle that hit a woman on **SH 71 east of Bastrop** on the night of **Nov. 25**. The woman was on the westbound side in the 700 block of E SH 71, between Smithville and Bastrop, at about 7:15 p.m. when that vehicle struck her, the sheriff's office told KVUE. Several more vehicles then hit her, and she died there. KVUE's report did not name her.

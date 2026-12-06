@@ -38,6 +38,7 @@ tags:
   - library
   - public-safety
   - meetings
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115773247525900"
 ---
 
 Two Elgin advisory groups meet **tonight, Thursday, Dec. 3**, and both take public comment in person, up to three minutes per speaker. First, the **Library Advisory Board** meets at **5:30 p.m.** in the library annex council chambers at **404 N. Main St.** Its agenda lists the library's October and November numbers, a look at current programs and services, and discussion and possible action on the library's **fiscal 2027 budget**.

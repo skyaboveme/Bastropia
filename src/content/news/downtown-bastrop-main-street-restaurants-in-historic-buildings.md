@@ -36,6 +36,7 @@ tags:
   - history
   - main-street
   - restaurants
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115586695525900"
 ---
 
 After a fire destroyed much of downtown Bastrop in **1862**, many of its wooden buildings were rebuilt in brick. Today several of the oldest are restaurants, Community Impact notes in a guide to **seven Main Street spots** with history on the menu.

@@ -42,6 +42,7 @@ tags:
   - shopping
   - family-crisis-center
   - bastrop
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115823935525900"
 ---
 
 **Bits & Pieces Thrift Store** will hold a **Sip & Shop** from **3 to 6 p.m. Tuesday, Dec. 8**, at **4107 SH 71 E.** in Bastrop, Community Impact reported. Shoppers can expect **20% off** everything in the store, refreshments, door prizes and a batch of newly donated goods. The event marks 20 years at the store's current home near Tahitian Village.

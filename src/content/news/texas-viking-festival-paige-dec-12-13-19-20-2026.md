@@ -65,6 +65,7 @@ tags:
   - festival
   - holidays
   - things-to-do
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116005225525900"
 ---
 
 The **Texas Viking Festival and Skaldic Althing** returns to **Valkyrie Ranch, 2030 FM 2104 in Paige**, on **Dec. 12-13 and Dec. 19-20, 2026**, from **10 a.m. to 9 p.m.** each day, according to the festival's website. Community Impact reported on the event Dec. 3. Bastropia has not covered it before.

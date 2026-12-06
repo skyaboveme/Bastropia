@@ -43,6 +43,7 @@ tags:
   - elgin
   - blood-drive
   - parks-and-recreation
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115467373525900"
 ---
 
 Two free community health services are at the **Elgin Recreation Center, 361 N. Highway 95**, on **Wednesday, Dec. 2**, according to the City of Elgin's calendar: a mobile women's clinic in the morning and early afternoon, and a blood drive from noon into the evening.
