@@ -1,4 +1,5 @@
 import { compareDirectory, directoryEntries, directoryNameKey, type DirectoryEntry } from '../data/directory';
+import { isPlaceholderListing } from './directoryCrawl';
 import { listLiveBusinesses, listSuppressedDirectoryNames, toDirectoryEntry } from './businessDb';
 import { directoryAdditionEntries, isClosedDirectoryEntry, withGooglePhone } from './directoryFollow';
 
@@ -15,7 +16,7 @@ function hrefSlug(href: string) {
 }
 
 function publish(list: DirectoryEntry[]) {
-  const open = list.filter((entry) => !isClosedDirectoryEntry(entry)).map(withGooglePhone);
+  const open = list.filter((entry) => !isClosedDirectoryEntry(entry) && !isPlaceholderListing(entry)).map(withGooglePhone);
   const names = new Set(open.map((entry) => directoryNameKey(entry.name)));
   const slugs = new Set(open.map((entry) => hrefSlug(entry.href)).filter(Boolean));
   const extra = directoryAdditionEntries().filter((entry) => {
