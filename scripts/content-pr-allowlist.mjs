@@ -14,6 +14,7 @@ export const ALLOWLIST_LINES = [
   '`src/content/news/<slug>.md` and `src/content/news/<slug>.mdx`',
   '`public/images/news/<slug>.jpg`',
   '`public/images/news/<slug>/<photo>.jpg`',
+  '`public/images/news/<slug>/<photo>.png`',
   '`public/images/social/<slug>-ig.jpg`',
   '`public/media/bastropia-daily-YYYY-MM-DD.mp4`',
   '`public/media/bastropia-daily-YYYY-MM-DD-short.mp4`',
@@ -23,6 +24,7 @@ export const ALLOWLIST_LINES = [
 const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const NEWS_DOC = /^[A-Za-z0-9][A-Za-z0-9._-]*\.mdx?$/;
 const JPG = /^[A-Za-z0-9][A-Za-z0-9._-]*\.jpg$/;
+const PNG = /^[A-Za-z0-9][A-Za-z0-9._-]*\.png$/;
 const IG_CARD = /^[A-Za-z0-9][A-Za-z0-9._-]*-ig\.jpg$/;
 const DAILY = /^bastropia-daily-(\d{4})-(\d{2})-(\d{2})(\.mp4|-short\.mp4|-poster\.jpg)$/;
 const KNOWN_STATUSES = new Set(['added', 'modified', 'removed', 'renamed', 'copied', 'changed', 'unchanged']);
@@ -57,7 +59,7 @@ export function isAllowedContentPath(filePath) {
     return JPG.test(parts[3]);
   }
   if (parts.length === 5 && parts[0] === 'public' && parts[1] === 'images' && parts[2] === 'news') {
-    return JPG.test(parts[4]);
+    return JPG.test(parts[4]) || PNG.test(parts[4]);
   }
   if (parts.length === 4 && parts[0] === 'public' && parts[1] === 'images' && parts[2] === 'social') {
     return IG_CARD.test(parts[3]);
