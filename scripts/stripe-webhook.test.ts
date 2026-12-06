@@ -45,6 +45,13 @@ test('valid signature passes, tampered or stale fails', async () => {
   assert.equal(await verifyStripeSignature(payload, null, secret, t), false);
 });
 
+test('a paid checkout with a listing slug names that slug', () => {
+  const withSlug = structuredClone(checkoutEvent);
+  withSlug.data.object.client_reference_id = 'sample-bakery';
+  const alert = paymentAlert(withSlug);
+  assert.match(alert?.reference || '', /sample-bakery/);
+});
+
 test('checkout session becomes a full alert', () => {
   const alert = paymentAlert(checkoutEvent);
   assert.ok(alert);

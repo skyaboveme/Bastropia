@@ -142,7 +142,7 @@ export function paymentAlert(event: unknown): PaymentAlert | null {
       placement: oneLine(meta.placement || meta.package, 80),
       term: oneLine(meta.term, 40),
       rate: oneLine(meta.rate, 40),
-      reference: [oneLine(obj.id, 80), oneLine(obj.payment_link, 80), oneLine(obj.subscription, 80)].filter(Boolean).join(' · '),
+      reference: [oneLine(obj.id, 80), oneLine(obj.client_reference_id, 80), oneLine(obj.payment_link, 80), oneLine(obj.subscription, 80)].filter(Boolean).join(' · '),
       note: obj.mode === 'subscription' ? 'New subscription (first payment).' : 'One-time payment.',
     };
   }

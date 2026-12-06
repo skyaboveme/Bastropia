@@ -35,6 +35,8 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      - name: Owner dashboard tests
+        run: node --experimental-strip-types --test src/lib/ownerAuth.test.ts src/lib/listingMetrics.test.ts src/lib/ownerPlans.test.ts scripts/stripe-webhook.test.ts
       - name: Directory tests
         run: node --experimental-strip-types --test scripts/directory-ads.test.ts scripts/directory-match.test.ts src/lib/directoryClaim.test.ts
       - name: Press release tests

@@ -13,6 +13,7 @@ import { specialsForSlug, type ListingSpecial } from '../data/listingSpecials';
 import { listingIsFeatured } from '../lib/directoryAds';
 import { partnerLinkFor } from '../data/partners';
 import DirectoryDetail from './DirectoryDetail.astro';
+import ListingTrack from './ListingTrack.astro';
 
 interface Props {
   business: Biz;
@@ -136,6 +137,7 @@ const related = (await loadDirectoryEntries())
     )}
     <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', business.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', business.name)}>a partner page</a> is quoted on request.</p>
   </DirectoryDetail>
+  <ListingTrack slug={business.slug} />
 </BaseLayout>
 
 <style>

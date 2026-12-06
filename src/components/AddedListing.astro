@@ -8,6 +8,7 @@ import { directoryInquireHref } from '../lib/directoryAds';
 import { specialsForSlug } from '../data/listingSpecials';
 import { partnerLinkFor } from '../data/partners';
 import DirectoryDetail from './DirectoryDetail.astro';
+import ListingTrack from './ListingTrack.astro';
 
 interface Props {
   slug: string;
@@ -68,6 +69,7 @@ const schema = directoryBusiness(
   >
     <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', row.name)}>Get Featured</a> or <a href={directoryInquireHref('partner', row.name)}>a partner page</a> is quoted on request.</p>
   </DirectoryDetail>
+  <ListingTrack slug={row.slug} />
 </BaseLayout>
 
 <style>

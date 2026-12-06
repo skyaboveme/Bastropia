@@ -1,0 +1,22 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+
+const token = Astro.url.searchParams.get('token') || '';
+---
+
+<BaseLayout title="Sign in" description="Open your Bastropia owner desk." noindex hideMetrics>
+  <PageHead kicker="Your listing" title="Open your listing" lede="This finishes the sign-in from your email." />
+  <div class="wrap">
+    {token ? (
+      <form class="form" action="/api/owner-enter" method="post">
+        <input type="hidden" name="token" value={token} />
+        <button class="button" type="submit">Continue</button>
+      </form>
+    ) : (
+      <p>That sign-in link is missing. <a href="/owner">Request a new one</a>.</p>
+    )}
+  </div>
+</BaseLayout>
