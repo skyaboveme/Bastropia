@@ -131,6 +131,8 @@ test('path shapes stay narrow', () => {
   assert.equal(isAllowedContentPath('src/content/news/nested/story.md'), false);
   assert.equal(isAllowedContentPath('src/content/news/../pages/index.astro'), false);
   assert.equal(isAllowedContentPath('public/images/news/story.png'), false);
+  assert.equal(isAllowedContentPath('public/images/news/story/chart.png'), true);
+  assert.equal(isAllowedContentPath('public/images/news/story/chart.PNG'), false);
   assert.equal(isAllowedContentPath('public/images/news/story.JPG'), false);
   assert.equal(isAllowedContentPath('public/images/social/story.jpg'), false);
   assert.equal(isAllowedContentPath('public/images/social/story-ig.jpg'), true);

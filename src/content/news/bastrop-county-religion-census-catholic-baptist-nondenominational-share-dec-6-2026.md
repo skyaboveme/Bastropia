@@ -69,6 +69,8 @@ faqs:
     a: "Catholics, with 21,766 people in six parishes, about half of everyone counted. Southern Baptists have the most congregations, 33."
   - q: "Why do the numbers look old?"
     a: "The census runs once a decade and these figures are from 2020. Bastrop County has grown since; the Census Bureau estimated 118,908 residents in July 2025."
+  - q: "Are there non-Christian faiths in Bastrop County?"
+    a: "The 2020 census counted only the Baha'i Faith, with 104 people and no local congregation. It listed no mosque, synagogue, or Hindu or Buddhist temple in the county. That does not mean those residents are absent; people who worship in the Austin area, or whose groups did not report numbers, would not appear in this count."
 image: /images/news/bastrop-county-religion-census-catholic-baptist-nondenominational-share-dec-6-2026.jpg
 imageAlt: "Ascension Catholic Church in Bastrop, a cream brick church with a tall open bell tower topped by a cross, seen from the street on a clear day. File photo used as an illustration of a Bastrop County church; the story covers all faiths."
 imageCredit: "File photo. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0). Image resized from the original."
@@ -82,17 +84,35 @@ tags:
 
 As of Sunday, Dec. 6, 2026, the latest national count of congregations, from 2020, ties 44.2% of Bastrop County residents to a church or other house of worship. About half of those counted are Catholic. Southern Baptists run the most congregations. The other 56% were not counted with any congregation. This is the first of Bastropia's daily feature stories.
 
+![A donut chart of Bastrop County's 97,216 residents in 2020. 44.2%, or 42,944 people, were counted with a congregation; 55.8%, or 54,272 people, were not. Source: 2020 U.S. Religion Census (ARDA). Chart: Bastropia.](/images/news/bastrop-county-religion-census-catholic-baptist-nondenominational-share-dec-6-2026/affiliated-vs-not-counted.png)
+
+
 ### Who the count covers
 
 The U.S. Religion Census tallied 42,944 people across 111 congregations from 30 religious groups, in a county of 97,216. Catholics numbered 21,766, or 22.4% of all residents. Southern Baptists followed with 6,022 (6.2%), then non-denominational churches with 5,910 (6.1%), United Methodists with 2,344 (2.4%) and Latter-day Saints with 1,152 (1.2%). Jehovah's Witnesses, Missouri Synod Lutherans, Churches of Christ, Episcopalians, the Evangelical Lutheran Church in America, African Methodist Episcopal and Seventh-day Adventists each fall below 1% of residents.
+
+![A horizontal bar chart of people counted with Bastrop County congregations in 2020, sorted by size. Catholics have 21,766 people, Southern Baptists 6,022, non-denominational churches 5,910, United Methodists 2,344 and 18 smaller groups combined 1,958. The remaining named groups each have fewer than 1,200 people. Source: 2020 U.S. Religion Census (ARDA). Chart: Bastropia.](/images/news/bastrop-county-religion-census-catholic-baptist-nondenominational-share-dec-6-2026/adherents-by-body.png)
+
 
 ### Big parishes, small churches
 
 Catholics have only six parishes, so each averages roughly 3,600 people. Southern Baptists spread across 33 congregations, averaging under 200 each. Non-denominational churches are nearly even with Baptists in people but use 15 congregations to do it. Put together, those three groups account for nearly four in five of everyone counted.
 
+![A horizontal bar chart of average people per congregation in Bastrop County in 2020. Six Catholic parishes average 3,628 people each. Thirty-three Southern Baptist churches average 182 each. Other major bodies fall in between, including two Latter-day Saints congregations at 576 each. Source: 2020 U.S. Religion Census (ARDA). Chart: Bastropia.](/images/news/bastrop-county-religion-census-catholic-baptist-nondenominational-share-dec-6-2026/congregations-and-average-size.png)
+
+![A donut chart showing that three groups account for 78.5% of the 42,944 people counted with Bastrop County congregations in 2020: Catholics 50.7%, Southern Baptists 14.0% and non-denominational churches 13.8%. Everyone else accounts for 21.5%. Source: 2020 U.S. Religion Census (ARDA). Chart: Bastropia.](/images/news/bastrop-county-religion-census-catholic-baptist-nondenominational-share-dec-6-2026/top-three-share-of-adherents.png)
+
+
 ### The smaller groups
 
 Eighteen smaller groups account for 1,958 people. The biggest are the National Baptist Convention of America (350), the Assemblies of God (292, in four congregations), Church of God in Christ (240), Church of God (Anderson, Indiana) (206), Presbyterian Church (U.S.A.) (188) and National Missionary Baptist Convention of America (180). The Baha'i Faith is counted at 104 people with no congregation of its own. Five groups reported congregations but no head count, including two United Pentecostal Church International congregations, so they are in the 111 but not in the people total.
+
+### Beyond the churches
+
+The 2020 census counted only one non-Christian group in Bastrop County: the Baha'i Faith, with 104 people and no local congregation. It listed no mosque, synagogue, or Hindu or Buddhist temple here.
+
+That does not mean those neighbors are absent. The census counts people tied to congregations located in the county, so residents who worship in the Austin area are not in this tally. Some faith groups also do not report adherent numbers. Official directories checked in December 2026 do not list a mosque, synagogue, or temple meeting in the county. The nearest houses of worship for those faiths are in the Austin area.
+
 
 ### What the count misses
 
