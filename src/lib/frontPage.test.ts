@@ -5,22 +5,22 @@ import { coveredWire, coverTokens, pinnedLeadHref } from './frontPage.ts';
 
 const day = (iso: string) => new Date(iso);
 
-test('the newest lead: true story is the homepage lead', () => {
+test('the newest publish time is the homepage lead, even without a pin', () => {
   const href = pinnedLeadHref([
     { id: 'older', data: { pubDate: day('2026-11-20T06:00:00-06:00'), lead: true } },
     { id: 'newer', data: { pubDate: day('2026-11-21T06:00:00-06:00'), lead: true } },
     { id: 'newest-unpinned', data: { pubDate: day('2026-11-21T08:00:00-06:00') } },
   ]);
-  assert.equal(href, '/news/newer');
+  assert.equal(href, '/news/newest-unpinned');
 });
 
-test('no lead flag falls through to the newest headline', () => {
+test('an explicit pin breaks a tie at the same publish time', () => {
   assert.equal(
     pinnedLeadHref([
-      { id: 'daily', data: { pubDate: day('2026-11-21T05:05:00-06:00') } },
-      { id: 'feature', data: { pubDate: day('2026-11-21T06:25:00-06:00') } },
+      { id: 'daily', data: { pubDate: day('2026-11-21T06:25:00-06:00') } },
+      { id: 'feature', data: { pubDate: day('2026-11-21T06:25:00-06:00'), lead: true } },
     ]),
-    undefined,
+    '/news/feature',
   );
 });
 

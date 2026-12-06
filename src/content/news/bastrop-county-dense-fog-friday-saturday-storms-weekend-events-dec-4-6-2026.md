@@ -3,7 +3,6 @@ title: "Dense fog clears by 9 a.m. in Bastrop County, but Saturday brings storm 
 description: "A dense fog advisory runs until 9 a.m. Friday, Dec. 4, then it turns sunny near 83. Saturday has a 50% chance of showers before 3 p.m. and an 80% chance of storms that night, so plan holiday markets and parades around the weather."
 pubDate: 2026-12-04T05:00:00-06:00
 place: Bastrop County
-lead: true
 keyFacts:
   - "The National Weather Service had a dense fog advisory for Bastrop County until 9 a.m. Friday, Dec. 4, with visibility of a quarter mile or less."
   - "Friday turns sunny with a high near 83; Saturday has a 50% chance of showers before 3 p.m. and an 80% chance of showers and thunderstorms Saturday night."

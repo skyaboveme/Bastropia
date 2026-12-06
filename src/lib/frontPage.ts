@@ -1,6 +1,7 @@
 /**
  * Homepage lead and wire-duplicate hiding, both driven by news frontmatter.
- * The Reporter sets `lead: true` on a story. It does not edit the homepage.
+ * The lead is the story with the newest publish time. `lead: true` only
+ * breaks a tie at that exact time. An older pin does not stay on top.
  */
 
 type Dated = { id: string; data: { pubDate: Date; lead?: boolean } };
@@ -12,14 +13,15 @@ type CoverFields = {
 };
 
 export function pinnedLeadHref(stories: Dated[]): string | undefined {
-  const pinned = stories.filter((story) => story.data.lead === true);
-  if (!pinned.length) return undefined;
-  pinned.sort((a, b) => {
+  if (!stories.length) return undefined;
+  const ranked = [...stories].sort((a, b) => {
     const byDate = b.data.pubDate.getTime() - a.data.pubDate.getTime();
     if (byDate) return byDate;
+    const pin = Number(b.data.lead === true) - Number(a.data.lead === true);
+    if (pin) return pin;
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
-  return `/news/${pinned[0].id}`;
+  return `/news/${ranked[0].id}`;
 }
 
 function slugFromUrl(sourceUrl: string | undefined): string[] {
