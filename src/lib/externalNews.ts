@@ -1,3 +1,5 @@
+import { isBlockedSource } from './blockedSources.ts';
+
 export type NewsSource = {
   id: string;
   name: string;
@@ -11,13 +13,6 @@ export type NewsSource = {
 };
 
 export const newsSources: NewsSource[] = [
-  {
-    id: 'community-impact',
-    name: 'Community Impact',
-    home: 'https://communityimpact.com/bastrop-cedar-creek/',
-    feed: 'https://communityimpact.com/rss/bastrop-cedar-creek/',
-    hosts: ['communityimpact.com', 'www.communityimpact.com'],
-  },
   {
     id: 'kxan',
     name: 'KXAN',
@@ -59,6 +54,8 @@ export type Headline = {
   external: boolean;
   /** Outside outlet name. Desk stories leave this empty and use their own source label. */
   sourceName?: string;
+  /** Desk photo. Outside headlines leave this empty. */
+  image?: string;
 };
 
 /** Words that do not identify the story once names and offices are present. */
@@ -112,7 +109,7 @@ function firstUniqueBySubject<T>(items: T[], titleOf: (item: T) => string, linkO
 }
 
 export function latestHeadlines(
-  desk: { id: string; data: { title: string; description: string; pubDate: Date; place: string } }[],
+  desk: { id: string; data: { title: string; description: string; pubDate: Date; place: string; image?: string } }[],
   external: ExternalStory[],
 ): Headline[] {
   const items: Headline[] = [
@@ -124,6 +121,7 @@ export function latestHeadlines(
       place: story.data.place,
       summary: story.data.description,
       external: false,
+      image: story.data.image?.trim() || undefined,
     })),
     ...external.map((story) => ({
       title: story.title,
@@ -137,8 +135,9 @@ export function latestHeadlines(
     })),
   ];
   // Desk notes first when two pieces cover the same subject on the same day.
+  const open = items.filter((item) => !isBlockedSource({ href: item.href, name: item.sourceName || item.label }));
   return firstUniqueBySubject(
-    items.sort((a, b) => {
+    open.sort((a, b) => {
       const byDate = b.date.getTime() - a.date.getTime();
       if (byDate) return byDate;
       return Number(a.external) - Number(b.external);
@@ -198,10 +197,8 @@ function placeOf(title: string, summary: string) {
   return 'Countywide';
 }
 
-function isSponsored(story: { title: string; summary: string; link: string; source: { id: string } }, place: string) {
-  if (sponsorWords.test(`${story.title} ${story.summary} ${story.link}`)) return true;
-  // Community Impact's Colony headlines are usually posts from the developer, not the newsroom.
-  return story.source.id === 'community-impact' && place === 'The Colony';
+function isSponsored(story: { title: string; summary: string; link: string; source: { id: string } }, _place: string) {
+  return sponsorWords.test(`${story.title} ${story.summary} ${story.link}`);
 }
 
 function finish(story: Omit<ExternalStory, 'place' | 'sponsored'>): ExternalStory {
@@ -319,6 +316,7 @@ export function parseFeed(xml: string, source: NewsSource): ExternalStory[] {
     }
     if (!title || Number.isNaN(published.getTime())) continue;
     if (url.protocol !== 'https:' || !source.hosts.includes(url.hostname)) continue;
+    if (isBlockedSource({ href: url.toString(), name: source.name })) continue;
     stories.push(
       finish({
         title,
@@ -361,6 +359,7 @@ export function parseFoxTagPage(html: string, source: NewsSource): ExternalStory
       plain(block.match(/alt="([^"]+)"/)?.[1] ?? '', 180);
     const published = foxDate(block.match(/<time[^>]*datetime="([^"]+)"/)?.[1] ?? '');
     if (!title || Number.isNaN(published.getTime())) continue;
+    if (isBlockedSource({ href: url.toString(), name: source.name })) continue;
     seen.add(url.pathname);
     stories.push(
       finish({
@@ -377,17 +376,10 @@ export function parseFoxTagPage(html: string, source: NewsSource): ExternalStory
   return stories;
 }
 
-const metroRoundup = /\baustin[-\s]?(area|metro)\b/i;
-
 function isLocal(story: ExternalStory) {
   const text = `${story.title} ${story.summary}`;
+  if (isBlockedSource({ href: story.link, name: story.source.name })) return false;
   if (aboutBastrop.test(text) || story.categories.some((category) => townTag.test(category))) return true;
-  // The Bastrop–Cedar Creek edition files some local stories without repeating the town name.
-  if (story.source.id === 'community-impact' && story.link.includes('/bastrop-cedar-creek/')) {
-    // The section path contains "bastrop", so judge Austin roundups by the headline itself.
-    if (metroRoundup.test(story.title)) return aboutBastrop.test(text);
-    return true;
-  }
   // The Courier’s article feed is the Elgin paper. A column can omit the town name.
   if (story.source.id === 'elgin-courier') return true;
   // FOX 7’s Bastrop County tag page is already limited to that tag.
@@ -399,18 +391,21 @@ function isLocal(story: ExternalStory) {
 
 async function loadSource(source: NewsSource): Promise<ExternalStory[]> {
   const hit = cache.get(source.id);
-  if (hit && Date.now() - hit.at < TTL) return hit.items;
+  if (hit && Date.now() - hit.at < TTL) {
+    return hit.items.filter((story) => !isBlockedSource({ href: story.link, name: story.source.name }));
+  }
   try {
     const body = await readFeed(source);
     const parsed = source.html ? parseFoxTagPage(body, source) : parseFeed(body, source);
-    const items = parsed.filter(isLocal);
+    const items = parsed.filter(isLocal).filter((story) => !isBlockedSource({ href: story.link, name: story.source.name }));
     cache.set(source.id, { at: Date.now(), items });
     return items;
   } catch (error) {
     console.error(`${source.name} feed failed`, error instanceof Error ? error.message : error);
     // Keep serving the last good copy, and retry in a minute rather than on every request.
-    cache.set(source.id, { at: Date.now() - TTL + 60_000, items: hit?.items ?? [] });
-    return hit?.items ?? [];
+    const kept = (hit?.items ?? []).filter((story) => !isBlockedSource({ href: story.link, name: story.source.name }));
+    cache.set(source.id, { at: Date.now() - TTL + 60_000, items: kept });
+    return kept;
   }
 }
 
@@ -436,6 +431,7 @@ export async function getExternalNews(limit = 8, perSource = Infinity, matching?
   const seenTitles = new Set<string>();
   const subjects: Set<string>[] = [];
   const accept = (story: ExternalStory) => {
+    if (isBlockedSource({ href: story.link, name: story.source.name })) return false;
     const title = story.title.toLowerCase().replace(/\s+/g, ' ').trim();
     if (seen.has(story.link) || seenTitles.has(title)) return false;
     const words = significantWords(story.title);

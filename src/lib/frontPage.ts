@@ -12,6 +12,15 @@ type CoverFields = {
   covers?: string | string[];
 };
 
+/** Used when no eligible story has its own photo, so the hero is never empty. */
+export const HERO_FALLBACK_IMAGE = '/images/header/news.webp';
+
+/** Newest story that has a real photo. If none do, the newest story, which the page pairs with a fallback. */
+export function heroLead<T extends { image?: string }>(stories: T[]): T | undefined {
+  if (!stories.length) return undefined;
+  return stories.find((story) => Boolean(story.image?.trim())) ?? stories[0];
+}
+
 export function pinnedLeadHref(stories: Dated[]): string | undefined {
   if (!stories.length) return undefined;
   const ranked = [...stories].sort((a, b) => {

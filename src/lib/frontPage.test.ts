@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { coveredWire, coverTokens, pinnedLeadHref } from './frontPage.ts';
+import { coveredWire, coverTokens, heroLead, pinnedLeadHref } from './frontPage.ts';
 
 const day = (iso: string) => new Date(iso);
 
@@ -22,6 +22,17 @@ test('an explicit pin breaks a tie at the same publish time', () => {
     ]),
     '/news/feature',
   );
+});
+
+test('the hero is the newest story that has a real photo', () => {
+  const stories = [
+    { href: '/news/new-blank', date: new Date('2026-12-06T22:00:00Z'), image: '' },
+    { href: '/news/pictured', date: new Date('2026-12-06T20:00:00Z'), image: '/images/news/pictured.jpg' },
+    { href: 'https://www.kxan.com/older', date: new Date('2026-12-06T18:00:00Z'), image: '/images/news/older.jpg' },
+  ];
+  assert.equal(heroLead(stories)?.href, '/news/pictured');
+  assert.equal(heroLead([{ href: '/news/blank', date: new Date('2026-12-06T22:00:00Z') }])?.href, '/news/blank');
+  assert.equal(heroLead([]) , undefined);
 });
 
 test('a wire link is hidden from the desk story sourceUrl', () => {

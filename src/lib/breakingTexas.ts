@@ -1,3 +1,5 @@
+import { isBlockedSource } from './blockedSources.ts';
+
 /** Pure selection for the Texas breaking box. No network. */
 
 /** A story older than this is not immediate, even if the edge cache still has it. */
@@ -9,13 +11,8 @@ export const BREAKING_LIMIT = 4;
 export const BREAKING_USER_AGENT = 'Bastropia/1.0 (+https://bastropia.com; contact: howdy@bastropia.com)';
 
 /** Outlets Steve has not approved, plus the site we never pull. */
-const blockedHosts = [
-  'smithvilletexasnews.com',
-  'kvue.com',
-  'khou.com',
-  'wfaa.com',
-  'kens5.com',
-];
+/** Tegna stations Steve has not approved. Community Impact and Smithville Texas News are in blockedSources. */
+const blockedHosts = ['kvue.com', 'khou.com', 'wfaa.com', 'kens5.com'];
 
 /**
  * Tune the box here. A headline or category has to match one of these,
@@ -112,6 +109,7 @@ function hostOf(url: string) {
 export function allowedStoryUrl(url: string) {
   const host = hostOf(url);
   if (!host || !url.startsWith('https://')) return false;
+  if (isBlockedSource({ href: url })) return false;
   return !blockedHosts.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
 }
 

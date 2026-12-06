@@ -4,6 +4,8 @@
  * text badge when no logo file could be saved. Bastropia's own pages are not a source.
  */
 
+import { isBlockedSource } from '../lib/blockedSources';
+
 export type SourceBrand = {
   name: string;
   logo?: string;
@@ -14,7 +16,6 @@ export type SourceBrand = {
 };
 
 export const sourceBrands: SourceBrand[] = [
-  { name: 'Community Impact', logo: '/images/sources/community-impact.png', labels: ['community impact'], hosts: ['communityimpact.com'] },
   { name: 'KXAN', logo: '/images/sources/kxan.jpg', labels: ['kxan'], hosts: ['kxan.com'] },
   { name: 'Elgin Courier', logo: '/images/sources/elgin-courier.jpg', labels: ['elgin courier'], hosts: ['elgincourier.com'] },
   { name: 'FOX 7 Austin', logo: '/images/sources/fox7.svg', light: true, labels: ['fox 7 austin'], hosts: ['fox7austin.com'] },
@@ -68,6 +69,7 @@ function markOf(brand: SourceBrand): SourceMark {
 
 /** The outside outlet for a headline, or null when the story is Bastropia's own. */
 export function sourceMark(input: { label?: string; href?: string }): SourceMark | null {
+  if (isBlockedSource({ href: input.href, name: input.label })) return null;
   const host = hostOf(input.href);
   if (host === 'bastropia.com' || host.endsWith('.bastropia.com')) return null;
   const label = norm(input.label || '');
