@@ -62,7 +62,9 @@ jobs:
       - name: Home banner tests
         run: node --experimental-strip-types --test src/data/homeBanners.test.ts
       - name: Homepage lead tests
-        run: node --experimental-strip-types --test src/lib/frontPage.test.ts src/lib/blockedSources.test.ts
+        run: node --experimental-strip-types --test src/lib/frontPage.test.ts src/lib/blockedSources.test.ts src/lib/facebookConversation.test.ts
+      - name: Content allowlist tests
+        run: node --test scripts/content-pr-allowlist.test.mjs
       - name: Scoreboard tests
         run: node --experimental-strip-types --test src/lib/fridayScores.test.ts
       - name: Push alert tests

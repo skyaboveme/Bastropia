@@ -1792,6 +1792,24 @@ body.bar-page { --sticky-offset: 60px; }
   text-transform: none;
 }
 .thread-chip:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+.story-talk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 1.4rem 0 0;
+  padding: 0.9rem 1rem;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+}
+.story-talk p { margin: 0; flex: 1 1 16rem; line-height: 1.4; }
+.story-talk .button { min-height: 44px; }
+@media (max-width: 640px) {
+  .story-talk { align-items: stretch; }
+  .story-talk .button { width: 100%; }
+}
 .story-source-list { margin: 1.4rem 0 0; }
 .story-source-list h2 { font-size: 1.25rem; margin: 0 0 0.4rem; }
 .story-source-list ul { margin: 0; padding-left: 1.15rem; list-style: disc; }

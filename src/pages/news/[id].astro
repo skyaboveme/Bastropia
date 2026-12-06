@@ -16,6 +16,7 @@ import { articleImage, faqPage, newsNode } from '../../lib/schema';
 import { storyBlurb } from '../../lib/storySummary';
 import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
+import { facebookConversationHref } from '../../lib/facebookConversation';
 
 export async function getStaticPaths() {
   const stories = await getCollection('news');
@@ -56,6 +57,7 @@ const thread = topicSlug(story.data.thread);
 const threadName = story.data.threadTitle?.trim() || (thread ? thread.replace(/-/g, ' ') : '');
 const sourceList = (story.data.sources ?? []).filter((item) => item.name.trim() && item.url.trim());
 const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
+const facebookHref = facebookConversationHref(story.data.facebookPostUrl);
 ---
 
 <BaseLayout
@@ -123,6 +125,10 @@ const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
         </ul>
       </section>
     )}
+    <aside class="story-talk">
+      <p>Talk about this story with your neighbors on Facebook.</p>
+      <a class="button" href={facebookHref} target="_blank" rel="noopener">Comment on Facebook</a>
+    </aside>
     <MoreFromBastrop stories={related} events={upcoming} />
     <NewsletterSignup />
   </article>

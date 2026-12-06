@@ -232,6 +232,15 @@ test('this change is outside the allowlist', () => {
   assert.equal(own.blocked.length, 7);
 });
 
+test('a frontmatter-only edit of an existing news story can auto-merge', () => {
+  const result = classifyFiles(files(
+    ['src/content/news/bridge-reopens.md', 'modified'],
+  ));
+  assert.equal(result.eligible, true);
+  assert.deepEqual(result.blocked, []);
+  assert.equal(mergeDecision({ ...openContent, classification: result }).merge, true);
+});
+
 test('news frontmatter stays inside the content allowlist', () => {
   assert.equal(isAllowedContentPath('src/content/news/bridge-reopens.md'), true);
   assert.equal(isAllowedContentPath('src/content/news/bridge-reopens.mdx'), true);
