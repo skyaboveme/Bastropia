@@ -55,9 +55,8 @@ function authorBefore(html: string) {
   return readJsonString(`"${last[1]}"`, 0) || 'Bastropia';
 }
 
-function postUrl(window: string, id: string) {
-  const match = window.match(/facebook\.com\\\/bastropia\\\/posts\\\/(\d+)/);
-  return `${facebookPage}/posts/${match?.[1] ?? id}/`;
+function postUrl(_window: string, _id: string) {
+  return facebookPage;
 }
 
 /** Posts Facebook includes on the public page. Logged-out HTML usually has the latest few. */
