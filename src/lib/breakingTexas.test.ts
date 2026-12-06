@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   allowedStoryUrl,
+  BREAKING_CACHE_SECONDS,
+  BREAKING_SIGNALS,
+  BREAKING_WINDOW_MS,
   isBreakingCandidate,
   parseNwsAlerts,
   parseRssItems,
@@ -59,7 +62,14 @@ test('rss parsing keeps headlines and drops blocked hosts', () => {
   );
 });
 
-test('nws keeps severe alerts and warning-level events, not a moderate advisory', () => {
+test('the cache is at most 10 minutes and the window is 2 hours', () => {
+  assert.equal(BREAKING_WINDOW_MS, 2 * 60 * 60 * 1000);
+  assert.ok(BREAKING_CACHE_SECONDS <= 10 * 60);
+  assert.ok(BREAKING_SIGNALS.includes('breaking'));
+  assert.ok(BREAKING_SIGNALS.includes('wildfire'));
+});
+
+test('nws keeps the named warnings, not a flood warning or a fog advisory', () => {
   const parsed = parseNwsAlerts({
     features: [
       {
@@ -68,7 +78,7 @@ test('nws keeps severe alerts and warning-level events, not a moderate advisory'
       },
       {
         id: 'https://api.weather.gov/alerts/flood',
-        properties: { headline: 'Flash Flood Warning', event: 'Flash Flood Warning', severity: 'Moderate', sent: '2026-12-04T16:00:00Z' },
+        properties: { headline: 'Flood Warning', event: 'Flood Warning', severity: 'Moderate', sent: '2026-12-04T16:00:00Z' },
       },
       {
         id: 'https://api.weather.gov/alerts/fog',
@@ -77,18 +87,18 @@ test('nws keeps severe alerts and warning-level events, not a moderate advisory'
     ],
   });
   assert.equal(isBreakingCandidate(parsed[0]!), true);
-  assert.equal(isBreakingCandidate(parsed[1]!), true);
+  assert.equal(isBreakingCandidate(parsed[1]!), false);
   assert.equal(isBreakingCandidate(parsed[2]!), false);
 });
 
 test('the list stops at four stories', () => {
   const stories = selectBreaking(
     [
-      item({ title: 'Shooting reported in Austin', published: '2026-12-04T17:50:00Z', url: 'https://www.kxan.com/news/a' }),
+      item({ title: 'BREAKING: Active shooter reported in Austin', published: '2026-12-04T17:50:00Z', url: 'https://www.kxan.com/news/a' }),
       item({ title: 'Crash closes a Houston freeway', published: '2026-12-04T17:40:00Z', url: 'https://www.kxan.com/news/b' }),
-      item({ title: 'Flooding hits Dallas after the storm', published: '2026-12-04T17:30:00Z', url: 'https://www.kxan.com/news/c' }),
+      item({ title: 'Flash Flood Warning for Dallas County', published: '2026-12-04T17:30:00Z', url: 'https://www.kxan.com/news/c' }),
       item({ title: 'Wildfire burns near El Paso', published: '2026-12-04T17:20:00Z', url: 'https://www.kxan.com/news/d' }),
-      item({ title: 'Explosion reported in Waco', published: '2026-12-04T17:10:00Z', url: 'https://www.kxan.com/news/e' }),
+      item({ title: 'Just in: lockdown at a Waco school', published: '2026-12-04T17:10:00Z', url: 'https://www.kxan.com/news/e' }),
     ],
     now,
   );
@@ -96,27 +106,24 @@ test('the list stops at four stories', () => {
   assert.equal(stories.some((story) => story.title.includes('Waco')), false);
 });
 
-test('fewer than four fresh stories are filled from the 12-hour window', () => {
+test('stories older than two hours stay out, including ordinary news', () => {
   const stories = selectBreaking(
     [
       item({ title: 'Governor orders evacuations along the coast', published: '2026-12-04T17:40:00Z', outlet: 'Office of the Texas Governor', url: 'https://gov.texas.gov/news/post/evac' }),
       item({ title: 'Shooting reported in downtown Houston', published: '2026-12-04T17:10:00Z', url: 'https://www.click2houston.com/news/shooting' }),
       item({ title: 'Wildfire forces families out near San Antonio', published: '2026-12-04T15:20:00Z', url: 'https://www.ksat.com/news/wildfire' }),
       item({ title: 'Power outage hits Dallas after the storm', published: '2026-12-04T10:00:00Z', url: 'https://www.kxan.com/news/outage' }),
-      item({ title: 'Arrest made in last week crash', published: '2026-12-03T20:00:00Z', url: 'https://www.kxan.com/news/old' }),
-      item({ title: 'John Bolton sentenced after the shooting scare', published: '2026-12-04T17:50:00Z', url: 'https://www.kxan.com/news/bolton' }),
+      item({ title: 'Council previews the business agenda', published: '2026-12-04T17:50:00Z', url: 'https://www.kxan.com/news/agenda', categories: ['Business'] }),
+      item({ title: 'Opinion: the wildfire response was slow', published: '2026-12-04T17:45:00Z', url: 'https://www.kxan.com/news/opinion', categories: ['Opinion'] }),
     ],
     now,
   );
   assert.deepEqual(stories.map((story) => story.title), [
     'Governor orders evacuations along the coast',
-    'Shooting reported in downtown Houston',
-    'Wildfire forces families out near San Antonio',
-    'Power outage hits Dallas after the storm',
   ]);
 });
 
-test('an active warning stays after its sent time is older than 12 hours', () => {
+test('an active warning older than two hours is dropped', () => {
   const stories = selectBreaking(
     [
       item({
@@ -131,14 +138,14 @@ test('an active warning stays after its sent time is older than 12 hours', () =>
     ],
     now,
   );
-  assert.equal(stories.length, 1);
+  assert.equal(stories.length, 0);
 });
 
-test('the same Montgomery County shooting is listed once', () => {
+test('the same Montgomery County alert is listed once', () => {
   const stories = selectBreaking(
     [
-      item({ title: 'Multiple deputies injured during barricade situation in Montgomery County, suspect killed', published: '2026-12-04T17:00:00Z', outlet: 'KSAT', url: 'https://www.ksat.com/news/deputies' }),
-      item({ title: 'Multiple officers injured following shooting at Artavia neighborhood in Montgomery County', published: '2026-12-04T16:30:00Z', outlet: 'KXAN', url: 'https://www.kxan.com/news/officers' }),
+      item({ title: 'Active shooter during a lockdown in Montgomery County, suspect killed', published: '2026-12-04T17:00:00Z', outlet: 'KSAT', url: 'https://www.ksat.com/news/deputies' }),
+      item({ title: 'Officers respond to an active shooter lockdown in Montgomery County', published: '2026-12-04T16:30:00Z', outlet: 'KXAN', url: 'https://www.kxan.com/news/officers' }),
     ],
     now,
   );
@@ -154,16 +161,31 @@ test('a featured fugitive post is not breaking', () => {
   })), false);
 });
 
-test('fewer than three fresh stories widen the window to 12 hours', () => {
-  const stories = selectBreaking(
-    [
-      item({ title: 'Explosion reported at a Houston plant', published: '2026-12-04T17:00:00Z', url: 'https://www.click2houston.com/news/explosion' }),
-      item({ title: 'Flooding closes roads in East Texas', published: '2026-12-04T08:00:00Z', url: 'https://www.kxan.com/news/flood' }),
-    ],
-    now,
-  );
-  assert.equal(stories.length, 2);
-  assert.equal(stories[1]?.title, 'Flooding closes roads in East Texas');
+test('a headline with no parseable date is dropped', () => {
+  assert.deepEqual(selectBreaking([
+    item({ title: 'BREAKING: Highway closed in Austin', published: '' }),
+    item({ title: 'BREAKING: Highway closed in Austin', published: 'not a date' }),
+  ], now), []);
+});
+
+test('a dedicated breaking feed can qualify without a keyword', () => {
+  const stories = selectBreaking([
+    item({ title: 'Capitol bureau note', published: '2026-12-04T17:30:00Z', breakingFeed: true }),
+  ], now);
+  assert.equal(stories.length, 1);
+});
+
+test('sports results and features are not breaking', () => {
+  assert.equal(isBreakingCandidate(item({
+    title: 'Bastrop wins the playoff game',
+    published: '2026-12-04T17:30:00Z',
+    categories: ['Sports'],
+  })), false);
+  assert.equal(isBreakingCandidate(item({
+    title: 'Feature: a look at the wildfire season',
+    published: '2026-12-04T17:30:00Z',
+    categories: ['Features'],
+  })), false);
 });
 
 test('similar headlines from two outlets collapse to the newest', () => {
@@ -182,6 +204,13 @@ test('similar headlines from two outlets collapse to the newest', () => {
     now,
   );
   assert.deepEqual(stories.map((story) => story.outlet), ['KUT']);
+});
+
+test('a highway shut down in the last two hours qualifies', () => {
+  const stories = selectBreaking([
+    item({ title: 'Portion of I-45 North was shut down after a vehicle fire', published: '2026-12-04T17:00:00Z', url: 'https://www.click2houston.com/news/i45' }),
+  ], now);
+  assert.equal(stories.length, 1);
 });
 
 test('blocked outlets never qualify', () => {

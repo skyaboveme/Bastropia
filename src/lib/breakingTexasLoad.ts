@@ -10,7 +10,8 @@ import {
 const FEED_TIMEOUT_MS = 4000;
 
 /** Exact URLs from the Dec. 4 feed report. Tegna stations stay off until Steve approves them. */
-export const breakingFeeds: { outlet: string; url: string; kind: 'rss' | 'nws' }[] = [
+/** `breaking: true` marks a feed whose items are already immediate alerts. General news feeds stay on the keyword list. */
+export const breakingFeeds: { outlet: string; url: string; kind: 'rss' | 'nws'; breaking?: boolean }[] = [
   { outlet: 'National Weather Service', url: 'https://api.weather.gov/alerts/active?area=TX', kind: 'nws' },
   { outlet: 'The Texas Tribune', url: 'https://feeds.texastribune.org/feeds/main/', kind: 'rss' },
   { outlet: 'KXAN', url: 'https://www.kxan.com/feed/', kind: 'rss' },
@@ -31,8 +32,9 @@ async function readFeed(feed: (typeof breakingFeeds)[number], fetchImpl: typeof 
       signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
     });
     if (!response.ok) return [];
-    if (feed.kind === 'nws') return parseNwsAlerts(await response.json());
-    return parseRssItems(await response.text(), feed.outlet, feed.url);
+    const items = feed.kind === 'nws' ? parseNwsAlerts(await response.json()) : parseRssItems(await response.text(), feed.outlet, feed.url);
+    if (!feed.breaking) return items;
+    return items.map((item) => ({ ...item, breakingFeed: true }));
   } catch {
     return [];
   }

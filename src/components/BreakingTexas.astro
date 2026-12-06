@@ -1,19 +1,20 @@
 ---
+import { BREAKING_LIMIT, BREAKING_WINDOW_MS } from '../lib/breakingTexas';
 ---
 
-<section class="breaking-texas" aria-labelledby="breaking-texas-heading" data-breaking>
+<section class="breaking-texas" aria-labelledby="breaking-texas-heading" data-breaking hidden data-window={BREAKING_WINDOW_MS} data-limit={BREAKING_LIMIT}>
   <div class="breaking-texas-head">
     <p class="breaking-kicker">Breaking</p>
     <h2 id="breaking-texas-heading">Breaking news from across Texas</h2>
   </div>
-  <p class="breaking-empty" data-breaking-empty>No breaking Texas news right now</p>
-  <ul class="breaking-list" data-breaking-list hidden></ul>
+  <ul class="breaking-list" data-breaking-list></ul>
   <script is:inline>
     (function () {
       var root = document.currentScript && document.currentScript.parentElement;
       if (!root) return;
-      var empty = root.querySelector('[data-breaking-empty]');
       var list = root.querySelector('[data-breaking-list]');
+      var windowMs = Number(root.getAttribute('data-window')) || 7200000;
+      var limit = Number(root.getAttribute('data-limit')) || 4;
       function ago(iso) {
         var at = Date.parse(iso);
         if (!at) return '';
@@ -23,14 +24,19 @@
         var hours = Math.round(minutes / 60);
         return hours + ' hr ago';
       }
+      function stillImmediate(iso) {
+        var at = Date.parse(iso);
+        return Boolean(at) && at <= Date.now() && Date.now() - at <= windowMs;
+      }
       fetch('/api/breaking-texas', { headers: { accept: 'application/json' } })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (data) {
-          var items = data && Array.isArray(data.items) ? data.items.slice(0, 4) : [];
-          if (!items.length || !list || !empty) return;
+          var items = data && Array.isArray(data.items) ? data.items : [];
+          if (!list) return;
           list.replaceChildren();
           items.forEach(function (item) {
-            if (!item || !item.title || !item.url) return;
+            if (!item || !item.title || !item.url || !stillImmediate(item.published)) return;
+            if (list.children.length >= limit) return;
             var li = document.createElement('li');
             var link = document.createElement('a');
             link.href = item.url;
@@ -47,8 +53,7 @@
             list.append(li);
           });
           if (!list.children.length) return;
-          empty.hidden = true;
-          list.hidden = false;
+          root.hidden = false;
         })
         .catch(function () {});
     })();

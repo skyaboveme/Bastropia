@@ -1,9 +1,8 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { BREAKING_CACHE_SECONDS } from '../../lib/breakingTexas';
 import { loadBreakingTexas } from '../../lib/breakingTexasLoad';
-
-const CACHE_SECONDS = 12 * 60;
 
 function cacheOf() {
   try {
@@ -34,12 +33,12 @@ export const GET: APIRoute = async ({ request }) => {
   const response = new Response(JSON.stringify({ items }), {
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': `public, max-age=60, s-maxage=${CACHE_SECONDS}`,
+      'cache-control': `public, max-age=${BREAKING_CACHE_SECONDS}, s-maxage=${BREAKING_CACHE_SECONDS}`,
     },
   });
   if (cache) {
     const stored = response.clone();
-    stored.headers.set('cache-control', `public, max-age=${CACHE_SECONDS}`);
+    stored.headers.set('cache-control', `public, max-age=${BREAKING_CACHE_SECONDS}`);
     try {
       await cache.put(key, stored);
     } catch {
