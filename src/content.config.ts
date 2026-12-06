@@ -99,7 +99,7 @@ const news = defineCollection({
         }),
       )
       .optional(),
-    /** Newest story with lead: true is the homepage lead. Omit it to leave the previous lead in place. */
+    /** Tie-break only. The homepage lead is the newest pubDate. An older lead: true does not stay on top. */
     lead: z.boolean().optional(),
     /** Wire slug or URL to hide on the homepage when it is not the sourceUrl. */
     covers: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional(),

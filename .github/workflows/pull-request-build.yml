@@ -59,6 +59,8 @@ jobs:
         run: node --experimental-strip-types --test src/lib/spotifyShow.test.ts
       - name: Home banner tests
         run: node --experimental-strip-types --test src/data/homeBanners.test.ts
+      - name: Homepage lead tests
+        run: node --experimental-strip-types --test src/lib/frontPage.test.ts
       - name: Scoreboard tests
         run: node --experimental-strip-types --test src/lib/fridayScores.test.ts
       - name: Push alert tests
