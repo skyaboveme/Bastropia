@@ -56,7 +56,7 @@
     { "pattern": "www.bastropia.com", "custom_domain": true }
   ],
   "triggers": {
-    "crons": ["*/5 * * * *", "*/15 * * * *", "20 12 * * *"]
+    "crons": ["*/5 * * * *", "*/15 * * * *", "20 12 * * *", "17 * * * *"]
   },
   "vars": {
     "EVENTS_SOURCE": "bcc"

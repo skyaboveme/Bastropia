@@ -1,0 +1,179 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { burnBan } from '../data/burnBan';
+import { LCRA_CREDIT, formatInches } from '../lib/rainReport';
+import { readRainReport } from '../lib/rainStore';
+import { TZ } from '../lib/time';
+
+const report = await readRainReport().catch(() => null);
+const gauges = [...(report?.gauges ?? [])].sort((a, b) => a.town.localeCompare(b.town) || a.name.localeCompare(b.name));
+const stamp = report
+  ? new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', month: 'short', day: 'numeric' }).format(new Date(report.fetchedAt))
+  : '';
+const mapJson = JSON.stringify(gauges).replace(/</g, '\\u003c');
+const description = 'Rain at LCRA Hydromet gauges in and next to Bastrop County: last 24 hours, 7 days, and 30 days.';
+---
+
+<BaseLayout title="Bastrop County rain" description={description}>
+  <PageHead
+    kicker="LCRA Hydromet"
+    title="Bastrop County rain"
+    lede="Totals from LCRA rain gauges in the county, plus three just outside it. Paige and McDade do not have a gauge in this feed."
+  />
+  <div class="wrap rain-page">
+    <p class="rain-stamp">{stamp ? `Updated ${stamp}` : 'Not checked yet'}</p>
+    {report?.countyWeek != null && (
+      <p class="rain-week">
+        <strong>{formatInches(report.countyWeek)} in</strong>
+        county average, last 7 days
+      </p>
+    )}
+
+    {gauges.length > 0 && (
+      <div class="rain-map" id="rain-map" role="img" aria-label="Map of LCRA rain gauges in Bastrop County">
+        <p class="rain-wait">The map loads when you reach it.</p>
+      </div>
+    )}
+
+    {gauges.length ? (
+      <div class="rain-table-wrap">
+        <table class="rain-table">
+          <caption>Inches at each gauge</caption>
+          <thead>
+            <tr>
+              <th>Town</th>
+              <th>Gauge</th>
+              <th>24h</th>
+              <th>7d</th>
+              <th>30d</th>
+              <th>Month</th>
+              <th>Year</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gauges.map((gauge) => (
+              <tr>
+                <td>{gauge.town}{gauge.inCounty ? '' : ' · nearby'}</td>
+                <td>{gauge.name}</td>
+                <td>{formatInches(gauge.hours24)}</td>
+                <td>{formatInches(gauge.days7)}</td>
+                <td>{formatInches(gauge.days30)}</td>
+                <td>{formatInches(gauge.month)}</td>
+                <td>{formatInches(gauge.year)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p>The hourly LCRA check has not landed yet. This page is not saying the county is dry.</p>
+    )}
+
+    <p class="rain-note">
+      {burnBan.inEffect ? 'A burn ban is listed.' : 'No burn ban is listed.'}
+      {' '}
+      <a href="/burn-ban">Read the burn ban page</a>
+      before lighting anything outdoors.
+    </p>
+    <p class="rain-note">
+      Source: <a href={LCRA_CREDIT}>LCRA Hydromet</a>.
+      Figures are the gauge’s last 24 hours, last 7 days, last 30 days, this month, and this year.
+      Dots on the map are sized by the 7-day total. Elgin 8 NW, Webberville, and Giddings sit just outside the county line and are left out of the average.
+    </p>
+    <script type="application/json" id="rain-gauges" set:html={mapJson}></script>
+  </div>
+</BaseLayout>
+
+<style>
+  .rain-page { padding-bottom: 2.4rem; }
+  .rain-stamp { margin: 0.2rem 0 0.4rem; font-weight: 750; color: var(--river-deep); }
+  .rain-week { margin: 0 0 0.8rem; font-size: 1.05rem; }
+  .rain-week strong { font-family: var(--serif); font-size: 1.8rem; font-weight: 560; letter-spacing: -0.03em; }
+  .rain-map {
+    height: 46vh;
+    min-height: 280px;
+    margin: 0 0 1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--pine);
+  }
+  .rain-wait { margin: 0.8rem; color: var(--ink-soft); }
+  .rain-table-wrap { overflow-x: auto; }
+  .rain-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .rain-table caption { text-align: left; font-weight: 750; margin-bottom: 0.35rem; }
+  .rain-table th, .rain-table td { text-align: left; padding: 0.45rem 0.55rem 0.45rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .rain-table th { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--river-deep); }
+  .rain-note { color: var(--ink-soft); }
+  .rain-note a { color: var(--river-deep); font-weight: 650; }
+  @media (min-width: 800px) {
+    .rain-map { height: 520px; }
+  }
+</style>
+<script is:inline>
+  (function () {
+    const box = document.getElementById('rain-map');
+    const raw = document.getElementById('rain-gauges');
+    if (!box || !raw) return;
+    let gauges = [];
+    try { gauges = JSON.parse(raw.textContent || '[]'); } catch (error) { gauges = []; }
+    if (!gauges.length) return;
+    const start = () => {
+      if (box.dataset.ready) return;
+      box.dataset.ready = '1';
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(css);
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+      script.onload = draw;
+      document.head.appendChild(script);
+    };
+    if ('IntersectionObserver' in window) {
+      const watch = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          watch.disconnect();
+          start();
+        }
+      }, { rootMargin: '200px' });
+      watch.observe(box);
+    } else {
+      start();
+    }
+    function color(inches) {
+      const value = Number(inches);
+      if (!Number.isFinite(value) || value < 0.01) return '#8aa396';
+      if (value < 0.25) return '#7eb6d6';
+      if (value < 1) return '#2f7eb5';
+      if (value < 2) return '#1d4e89';
+      return '#16325c';
+    }
+    function draw() {
+      const L = window.L;
+      if (!L) return;
+      box.textContent = '';
+      const map = L.map(box, { scrollWheelZoom: false });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 16,
+        attribution: '&copy; OpenStreetMap',
+      }).addTo(map);
+      const bounds = [];
+      gauges.forEach((gauge) => {
+        const inches = Number(gauge.days7);
+        const radius = 7 + (Number.isFinite(inches) ? Math.min(inches, 4) : 0) * 5;
+        L.circleMarker([gauge.lat, gauge.lon], {
+          radius: radius,
+          color: '#fff',
+          weight: 2,
+          fillColor: color(gauge.days7),
+          fillOpacity: 0.92,
+        }).addTo(map).bindTooltip(gauge.town + ' · ' + (Number.isFinite(inches) ? inches.toFixed(2) + ' in / 7 days' : 'no 7-day total'));
+        bounds.push([gauge.lat, gauge.lon]);
+      });
+      if (bounds.length) map.fitBounds(bounds, { padding: [24, 24] });
+    }
+  })();
+</script>

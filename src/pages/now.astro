@@ -96,10 +96,10 @@ const cards = [
     alert: false,
   },
   {
-    href: '/weather',
+    href: county.rain?.href ?? '/rain',
     kicker: 'Rain',
     value: county.rain?.label ?? '—',
-    detail: county.rain ? `${county.rain.detail}, Bastrop.` : 'The seven-day total did not load.',
+    detail: county.rain?.detail ?? 'The seven-day total did not load.',
     alert: false,
   },
   {
@@ -214,7 +214,7 @@ const cards = [
     </p>
     <p class="disclaimer">
       Weather is the forecast for {town}. The river is the USGS gauge at Bastrop and can be provisional.
-      Air is a model index, linked to the TCEQ monitor page. Rain is the last seven days at the Bastrop coordinates.
+      Air is a model index, linked to the TCEQ monitor page. Rain is the average of the last seven days at LCRA gauges in the county.
       Beef is the USDA weekly average for medium and large 1 feeder steers sold at Texas auctions. The herd, slaughter, and price page is <a href="/cattle">Beef and cattle</a>.
       Roads come from the DriveTexas file for this county. The traffic count is crashes that file lists on SH 71, SH 21, SH 95, and US 290. A work zone is not a crash. Each school line is that district’s homepage today.
       Power is Bluebonnet’s outage count. The county page is the burn-ban order.

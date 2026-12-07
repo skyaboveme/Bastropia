@@ -166,18 +166,15 @@ function rainLabel(inches: number) {
   return `${inches.toFixed(2)} in`;
 }
 
-/** Model rainfall at the Bastrop coordinates, today and the six days before. */
+/** County average of LCRA gauges already stored by the hourly job. No live Hydromet call. */
 async function recentRain(): Promise<CountyNow['rain']> {
-  const url =
-    'https://api.open-meteo.com/v1/forecast?latitude=30.1105&longitude=-97.3153&daily=precipitation_sum&timezone=America/Chicago&past_days=6&forecast_days=1&precipitation_unit=inch';
-  const data = await getJson(url);
-  const days = data?.daily?.precipitation_sum;
-  if (!Array.isArray(days) || days.length < 7) return null;
-  const inches = days.slice(-7).reduce((sum: number, value: unknown) => sum + (Number(value) || 0), 0);
+  const { readRainReport } = await import('./rainStore.ts');
+  const report = await readRainReport();
+  if (!report || report.countyWeek == null) return null;
   return {
-    label: rainLabel(inches),
-    detail: 'Last 7 days',
-    href: '/weather',
+    label: rainLabel(report.countyWeek),
+    detail: 'County average',
+    href: '/rain',
   };
 }
 
