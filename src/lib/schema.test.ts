@@ -45,7 +45,10 @@ test('event schema keeps known fields and skips unknown ones', () => {
   assert.equal(plain.eventAttendanceMode, 'https://schema.org/OfflineEventAttendanceMode');
   assert.equal('endDate' in plain, false);
   assert.equal('offers' in plain, false);
-  assert.equal('performer' in plain, false);
+  assert.equal('isAccessibleForFree' in plain, false);
+  assert.deepEqual(plain.performer, { '@type': 'Organization', name: 'Main Street' });
+  assert.deepEqual(plain.organizer, { '@type': 'Organization', name: 'Main Street' });
+  assert.deepEqual(plain.image, ['https://bastropia.com/brand/og.png']);
 
   const rich = eventNode(
     event({
@@ -58,6 +61,7 @@ test('event schema keeps known fields and skips unknown ones', () => {
   );
   assert.equal(typeof rich.endDate, 'string');
   assert.equal((rich.offers as { price: string }).price, '0');
+  assert.equal(rich.isAccessibleForFree, true);
   assert.deepEqual(rich.performer, { '@type': 'Person', name: 'The House Band' });
   assert.equal(rich.eventAttendanceMode, 'https://schema.org/MixedEventAttendanceMode');
   assert.equal(rich.eventStatus, 'https://schema.org/EventPostponed');
@@ -94,6 +98,9 @@ test('a guide byline stays the desk, and a news byline defaults by story type', 
   assert.equal(regular.publisher.correctionsPolicy, 'https://bastropia.com/corrections-policy');
   assert.equal(regular.publisher.ownershipFundingInfo, 'https://bastropia.com/about');
   assert.equal(regular.mainEntityOfPage.url, 'https://bastropia.com/news/bridge');
+  assert.equal(regular.dateModified, regular.datePublished);
+  assert.equal((regular.image as { url: string }[])[0].url, 'https://bastropia.com/brand/og.png');
+  assert.equal(regular.publisher.logo.url, 'https://bastropia.com/brand/logo.png');
 
   const daily = newsNode({ ...story, id: 'bastropia-daily-2026-11-26' });
   assert.equal(daily.author.name, 'Michael Smith');
@@ -148,7 +155,7 @@ test('an updated date and key facts land on the article', () => {
   assert.equal(image.height, 900);
 });
 
-test('dateModified and a wide photo are omitted until the story actually has them', () => {
+test('a story without an updated date still publishes dateModified and a share image', () => {
   const story = {
     id: 'bridge',
     data: {
@@ -159,7 +166,7 @@ test('dateModified and a wide photo are omitted until the story actually has the
     },
   } as CollectionEntry<'news'>;
   const node = newsNode(story);
-  assert.equal('dateModified' in node, false);
+  assert.equal(node.dateModified, node.datePublished);
   assert.equal((node.image as { url: string }[])[0].url, 'https://bastropia.com/brand/og.png');
   assert.equal((node.image as { width: number }[])[0].width, 1200);
   const narrow = newsNode(

@@ -10,6 +10,7 @@ import { districtsFor, notesForTown, schoolWeekChecked } from '../data/schoolWee
 import { youtubeChannels, channelPage } from '../data/youtubeChannels';
 import { footballSchools, getFridayScores } from '../lib/fridayScores';
 import { getExternalNews } from '../lib/externalNews';
+import { isBlockedSource } from '../lib/blockedSources';
 import { offsiteAttrs } from '../lib/links';
 import { phoneHref } from '../lib/format';
 import { eventHref, listEvents } from '../lib/eventSource';
@@ -69,16 +70,30 @@ const weekEvents = sortFeaturedFirst(
   tierOf,
 ).slice(0, 8);
 const townNews = townBundle ? townBundle[3].filter((story) => story.data.place === town?.name) : [];
-const localNews = townNews
+const namesTown = (story: (typeof townNews)[number]) =>
+  story.data.place === town?.name ||
+  new RegExp(`\\b${town?.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(`${story.data.title} ${story.data.description ?? ''}`);
+const storyLimit = town?.slug === 'smithville' ? 8 : 4;
+const localNews = (town?.slug === 'smithville' && townBundle ? townBundle[3].filter(namesTown) : townNews)
   .slice()
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-  .slice(0, 4);
+  .slice(0, storyLimit);
 const guides = townBundle
   ? townBundle[4]
       .filter((guide) => town && (guide.data.towns.includes(town.name) || guide.data.towns.includes('Countywide')))
       .sort((a, b) => a.data.title.localeCompare(b.data.title))
   : [];
-const wires = townBundle ? townBundle[5].filter((story) => story.place === town?.name).slice(0, 4) : [];
+const wires = townBundle
+  ? townBundle[5]
+      .filter((story) => story.place === town?.name)
+      .filter((story) => !isBlockedSource({ href: story.link, name: story.source.name }))
+      .slice(0, 4)
+  : [];
+const newsHub = town?.slug === 'smithville';
+const pageTitle = newsHub ? 'Smithville TX news' : `Things to do in ${town?.name} this week`;
+const pageDescription = newsHub
+  ? 'Smithville TX news from the Bastropia desk: the latest Smithville, Texas stories, this week’s events, school dates, and local links.'
+  : `${town?.lede ?? ''} Bastrop County, Texas.`;
 const notes = town ? notesForTown(town.name, today) : [];
 const districts = town ? districtsFor(town.name) : [];
 const channels = youtubeChannels.filter((channel) => town?.channels?.includes(channel.id));
@@ -104,8 +119,8 @@ const townFeed =
   </BaseLayout>
 ) : (
   <BaseLayout
-    title={`Things to do in ${town.name} this week`}
-    description={`${town.lede} Bastrop County, Texas.`}
+    title={pageTitle}
+    description={pageDescription}
     pageType="CollectionPage"
     extra={[
       linkList(`This week in ${town.name}`, [
@@ -115,7 +130,7 @@ const townFeed =
     ]}
     alternateFeeds={townFeed ? [townFeed] : []}
   >
-    <PageHead kicker="Town" title={`Things to do in ${town.name} this week`} lede={town.lede} />
+    <PageHead kicker={newsHub ? 'Smithville' : 'Town'} title={pageTitle} lede={newsHub ? 'The latest Smithville, Texas stories, this week’s events, and local links.' : town.lede} />
     <div class="wrap">
       <p class="cluster">
         <button class="button button-dark" type="button" id="use-town" data-town={town.name}>Use {town.name} on the front page</button>
@@ -123,6 +138,47 @@ const townFeed =
         <a class="button button-ghost" href={`/events?city=${encodeURIComponent(town.name)}`}>All {town.name} events</a>
         <a class="button button-ghost" href={`/directory?town=${encodeURIComponent(town.name)}`}>Businesses in {town.name} ({directoryCount})</a>
       </p>
+
+      {newsHub && (
+        <section class="section">
+          <div class="section-head">
+            <h2>Latest Smithville stories</h2>
+            <a href="/news">All news</a>
+          </div>
+          <div class="news-list">
+            {localNews.map((story) => (
+              <article class="brief">
+                <p class="kicker">{formatMedium(story.data.pubDate)}</p>
+                <h3><a href={`/news/${story.id}`}>{story.data.title}</a></h3>
+              </article>
+            ))}
+            {wires.map((story) => (
+              <article class="brief">
+                <p class="kicker">{story.source.name}</p>
+                <h3><a href={story.link} {...offsiteAttrs(story.link)}>{story.title}</a></h3>
+              </article>
+            ))}
+            {!localNews.length && !wires.length && <p class="meta">No recent headline names Smithville.</p>}
+          </div>
+        </section>
+      )}
+
+      {newsHub && (
+        <section class="section">
+          <div class="section-head">
+            <h2>Smithville links</h2>
+          </div>
+          <ul class="agenda">
+            <li><a href="/news/town/smithville/rss.xml">Smithville story feed</a></li>
+            <li><a href="/events?city=Smithville">Smithville events</a></li>
+            <li><a href="/directory?town=Smithville">Smithville businesses</a></li>
+            <li><a href="/churches">Churches</a></li>
+            <li><a href="/scores">Smithville Tigers scoreboard</a></li>
+            <li><a href="/weather?town=Smithville">Smithville weather</a></li>
+            <li><a href="/phone-numbers">Sheriff, tax office, library, schools</a></li>
+          </ul>
+        </section>
+      )}
 
       {forecast && (
         <section class="notice" style="margin-top:1rem;">
@@ -189,7 +245,7 @@ const townFeed =
 
       <section class="section">
         <div class="section-head">
-          <h2>This week</h2>
+          <h2>{newsHub ? 'Smithville events this week' : 'This week'}</h2>
           <a href={`/events?city=${encodeURIComponent(town.name)}`}>All listings</a>
         </div>
         <div class="card-list">
@@ -200,6 +256,7 @@ const townFeed =
       </section>
 
       <section class="section split">
+        {!newsHub && (
         <div>
           <div class="section-head">
             <h2>Headlines</h2>
@@ -221,6 +278,7 @@ const townFeed =
             {!localNews.length && !wires.length && <p class="meta">No recent headline names {town.name}.</p>}
           </div>
         </div>
+        )}
         <div>
           <div class="section-head">
             <h2>Channels</h2>
