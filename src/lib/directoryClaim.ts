@@ -13,7 +13,7 @@ export const claimUpdateSql =
 export const featuredClaimUpdateSql =
   'UPDATE businesses SET claimed = ?, claimed_at = ?, owner_name = ?, owner_email = ?, owner_phone = ?, claim_status = ?, claim_notes = ?, claim_kit = ?, claim_utm_source = ?, claim_utm_campaign = ?, claim_listing_slug = ?, claim_heard_from = ? WHERE id = ?';
 
-/** A claim that is not written onto a businesses row. Every row is kit_ok 0 until a person verifies it. */
+/** A claim that is not written onto a businesses row. A listed claim stores kit_ok 1. Partner, Featured, and claim_kit no store 0. */
 export const offDirectoryClaimSql =
   'INSERT INTO directory_claims (id, listing_id, business_id, name, town, category, owner_name, owner_email, owner_phone, claim_status, claim_notes, kit_ok, source, claim_utm_source, claim_utm_campaign, claim_listing_slug, claim_heard_from, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
@@ -79,8 +79,17 @@ export type ClaimPayload = {
   ownerEmail: string;
   ownerPhone: string;
   notes: string;
+  /** 'no' is an explicit Kit opt-out. Anything else is eligible for Kit. */
+  claimKit?: string;
   attribution?: ClaimAttribution;
 };
+
+/** Listed claims are eligible for Kit. Partner, Featured, and an explicit claim_kit of no are not. */
+export function claimStoredKitOk(claim: { claimKit?: string | null }, source: 'partner' | 'featured' | 'listed') {
+  if ((claim.claimKit || '').trim().toLowerCase() === 'no') return 0;
+  if (source !== 'listed') return 0;
+  return 1;
+}
 
 export type ClaimStatement = {
   bind(...values: unknown[]): ClaimStatement;
@@ -353,6 +362,7 @@ export type ClaimParse =
       token: string;
       fixes: { phone: string; website: string; hours: string; category: string };
       owner: { name: string; email: string; phone: string };
+      claimKit: '' | 'no';
       attribution: ClaimAttribution;
     };
 
@@ -381,6 +391,7 @@ export function parseClaimSubmission(input: Record<string, string>): ClaimParse 
     token,
     fixes: { phone: fixPhone, website: fixWebsite, hours: fixHours, category: oneLine(input.fix_category, 80) },
     owner: { name: ownerName, email: ownerEmail, phone: ownerPhone },
+    claimKit: (input.claim_kit || '').trim().toLowerCase() === 'no' ? 'no' : '',
     attribution: sanitizeClaimAttribution(input),
   };
 }
@@ -393,6 +404,7 @@ export function claimPayload(listing: ClaimListing, parsed: Extract<ClaimParse, 
     ownerEmail: parsed.owner.email,
     ownerPhone: parsed.owner.phone,
     notes: claimNotes(listing, { ...parsed.fixes, category: category.value }),
+    claimKit: parsed.claimKit,
     attribution: parsed.attribution,
   };
 }
@@ -473,7 +485,11 @@ export async function writeDirectoryClaim(
   }
   const existingId = await findClaimRowId(db, listing);
   if (existingId) {
-    await db.prepare(claimUpdateSql).bind(...claimWriteValues(claim, at, existingId)).run();
+    if ((claim.claimKit || '').trim().toLowerCase() === 'no') {
+      await db.prepare(featuredClaimUpdateSql).bind(...featuredClaimValues(claim, at, existingId)).run();
+    } else {
+      await db.prepare(claimUpdateSql).bind(...claimWriteValues(claim, at, existingId)).run();
+    }
     return existingId;
   }
   return insertOffDirectoryClaim(db, listing, claim, '', 'listed', at, newId());
@@ -520,7 +536,7 @@ async function insertOffDirectoryClaim(
       claim.ownerPhone,
       'pending',
       claim.notes,
-      0,
+      claimStoredKitOk(claim, source),
       source,
       ...claimOutreachValues(claim),
       at,
@@ -531,9 +547,9 @@ async function insertOffDirectoryClaim(
 
 /**
  * An existing businesses row only gets claim columns. A name with no row goes to
- * directory_claims with kit_ok 0. This never inserts a businesses row and does not call Kit.
- * A later verify step can make a claim eligible for Kit. Partners and Featured also
- * set claim_kit to 'no' when the claim updates an existing Featured row.
+ * directory_claims with kit_ok 1, unless the claim is a partner, Featured, or an explicit
+ * claim_kit of no. This never inserts a businesses row and does not call Kit.
+ * Partners and Featured set claim_kit to 'no' when the claim updates an existing Featured row.
  */
 export async function storeClaim(
   db: ClaimDb,
