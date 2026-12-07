@@ -30,6 +30,7 @@ const facts = [brief.weather, brief.alert, brief.burn, brief.schools].filter((fa
     (function () {
       var slot = document.querySelector('[data-today-schools]');
       if (!slot) return;
+      window.addEventListener('load', function () {
       fetch('/api/now')
         .then(function (response) { return response.json(); })
         .then(function (data) {
@@ -54,6 +55,7 @@ const facts = [brief.weather, brief.alert, brief.burn, brief.schools].filter((fa
           if (slot.parentElement) slot.parentElement.hidden = false;
         })
         .catch(function () {});
+      });
     })();
   </script>
   {brief.story && (

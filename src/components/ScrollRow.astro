@@ -58,5 +58,7 @@ const title = label.trim();
     window.addEventListener('resize', update);
   }
 
-  document.querySelectorAll<HTMLElement>('[data-scroll-row]').forEach(bindRow);
+  const bindAll = () => document.querySelectorAll<HTMLElement>('[data-scroll-row]').forEach(bindRow);
+  if ('requestIdleCallback' in window) requestIdleCallback(bindAll, { timeout: 1500 });
+  else window.addEventListener('load', bindAll);
 </script>

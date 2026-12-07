@@ -1,8 +1,32 @@
 import { chicagoParts } from './time';
 
-export type HeaderImage = { src: string; width: number; height: number };
+export type HeaderImage = {
+  width: number;
+  height: number;
+  /** AVIF candidates, narrowest first. The middle file is the phone preload. */
+  avif: string;
+  webp: string;
+  jpeg: string;
+  fallback: string;
+  preload: string;
+};
 
-const image = (src: string, height: number): HeaderImage => ({ src, width: 1024, height });
+const image = (src: string, height: number): HeaderImage => {
+  const stem = src.replace(/\.webp$/, '');
+  const width = 1024;
+  const file = (pixels: number, ext: string) =>
+    pixels === width && ext === 'webp' ? src : `${stem}-${pixels}.${ext}`;
+  const set = (ext: string) => [480, 768, width].map((pixels) => `${file(pixels, ext)} ${pixels}w`).join(', ');
+  return {
+    width,
+    height,
+    avif: set('avif'),
+    webp: set('webp'),
+    jpeg: set('jpg'),
+    fallback: file(768, 'jpg'),
+    preload: file(768, 'avif'),
+  };
+};
 
 const heroes = {
   smithville: image('/images/header/smithville.webp', 341),
@@ -36,7 +60,7 @@ const weatherHero: Record<string, HeaderImage> = {
 
 /**
  * The visible header photo for this path. Hidden slides are the homepage rotation.
- * Files are already 1024px webps, which covers the full-bleed header at phone and laptop sizes.
+ * Each photo has 480, 768, and 1024 widths in AVIF, WebP, and JPEG. Phones preload the 768 AVIF.
  */
 export function headerHero(pathname: string, options: { night: boolean; scene?: string }): HeaderHero {
   const path = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
