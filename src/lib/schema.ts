@@ -2,7 +2,7 @@ import type { CollectionEntry } from 'astro:content';
 import { authorBySlug, editorSlug, storyAuthor } from '../data/authors.ts';
 import { offerText } from '../data/eatsSpecials.ts';
 import { facebookGroup, facebookPage, instagramProfile, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
-import { videoEmbed } from './dailyVideoFeed.ts';
+import { isVideoId, videoEmbed } from './dailyVideoFeed.ts';
 import { phoneLinks, type Church } from '../data/churches.ts';
 import { mapsSearchUrl } from './maps.ts';
 import { eventKey, TZ } from './time.ts';
@@ -319,6 +319,22 @@ export function articleImage(path?: string, size?: { width: number; height: numb
   return { path: brandedShareImage, width: 1200, height: 630 };
 }
 
+function storyVideo(story: CollectionEntry<'news'>) {
+  const video = story.data.video;
+  if (!video || !isVideoId(video.youtube)) return undefined;
+  const name = video.title?.trim() || story.data.title;
+  return {
+    '@type': 'VideoObject' as const,
+    name,
+    description: video.caption?.trim() || story.data.description,
+    thumbnailUrl: [`https://i.ytimg.com/vi/${video.youtube}/hqdefault.jpg`],
+    uploadDate: schemaDate(story.data.pubDate),
+    embedUrl: videoEmbed(video.youtube),
+    contentUrl: `https://www.youtube.com/watch?v=${video.youtube}`,
+    publisher: { '@id': orgId },
+  };
+}
+
 function articleAbstract(story: CollectionEntry<'news'>): string {
   const facts = story.data.keyFacts?.map((fact) => fact.trim()).filter(Boolean) ?? [];
   if (facts.length) return facts.join(' ');
@@ -332,6 +348,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
   const path = `/news/${story.id}`;
   const abstract = articleAbstract(story);
   const share = articleImage(story.data.image, size);
+  const clip = storyVideo(story);
   return {
     '@type': 'NewsArticle',
     '@id': `${absolute(path)}#article`,
@@ -364,6 +381,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
       cssSelector: ['h1.story-name', '.story-lede'],
     },
     ...(story.data.sourceUrl ? { isBasedOn: story.data.sourceUrl } : {}),
+    ...(clip ? { video: clip } : {}),
   };
 }
 

@@ -213,6 +213,42 @@ test('a guide article carries the updated date and an FAQ page when questions ex
   assert.equal(faq.mainEntity[0].acceptedAnswer.text, 'The county tax office.');
 });
 
+test('a story video is a privacy-friendly YouTube object', () => {
+  const story = {
+    id: 'faith',
+    data: {
+      title: 'Faith map',
+      description: 'Who was counted.',
+      pubDate: new Date('2026-12-06T14:00:00-06:00'),
+      place: 'Bastrop County',
+      video: {
+        youtube: 'qrhLhiW4k4c',
+        vertical: true,
+        title: 'How Bastrop County Worships: 2020 Religion Census',
+        heading: 'Watch: the census in 60 seconds',
+        caption: 'AI-generated narration. Photos credited on screen.',
+      },
+    },
+  } as CollectionEntry<'news'>;
+  const node = newsNode(story);
+  const video = node.video as {
+    '@type': string;
+    name: string;
+    description: string;
+    embedUrl: string;
+    contentUrl: string;
+    thumbnailUrl: string[];
+  };
+  assert.equal(video['@type'], 'VideoObject');
+  assert.equal(video.name, 'How Bastrop County Worships: 2020 Religion Census');
+  assert.equal(video.description, 'AI-generated narration. Photos credited on screen.');
+  assert.equal(video.embedUrl, 'https://www.youtube-nocookie.com/embed/qrhLhiW4k4c?rel=0');
+  assert.equal(video.contentUrl, 'https://www.youtube.com/watch?v=qrhLhiW4k4c');
+  assert.ok(video.thumbnailUrl[0]?.includes('qrhLhiW4k4c'));
+  const plain = newsNode({ ...story, data: { ...story.data, video: undefined } });
+  assert.equal('video' in plain, false);
+});
+
 test('a daily video uses the YouTube fields already on the record', () => {
   const node = dailyVideoNode({
     videoId: 'abcdefghijk',

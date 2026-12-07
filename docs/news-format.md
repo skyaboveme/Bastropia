@@ -34,6 +34,12 @@ sourceLabel: Elgin Courier
 image: /images/news/<slug>.jpg
 imageAlt: "What the photo shows."
 imageCredit: "Photo credit and license."
+# video:
+#   youtube: abcdefghijk # 11-character YouTube id
+#   vertical: true # Shorts. 9:16, about 360px wide.
+#   title: "Player title"
+#   heading: "Watch: the story in 60 seconds"
+#   caption: "AI-generated narration. Photos credited on screen."
 tags:
   - business
 ---
@@ -55,6 +61,10 @@ Quote any value that contains `:`, `$`, or `%`.
 A fact with no number can still be a card. Use the short phrase as `value` and the rest as `label`, the way the Musk story uses `Travis County` / `Giga Texas and Neuralink`.
 
 When `stats` is absent, the page reads `keyFacts` and pulls the leading money amount, percent, count, or date out of each sentence. A fact with no number becomes a short chip. That fallback is a backup. Hand-written `stats` are the version to ship.
+
+## `video`
+
+Optional. A YouTube clip shown after the lead photo, or after the first paragraph when the story has no photo. `youtube` is the 11-character id. Set `vertical: true` for a Short so the player stays 9:16 and about 360 pixels wide instead of a wide empty box. `title` is the player name. `heading` and `caption` are the lines around it. The embed uses youtube-nocookie.com and loads when the reader reaches it.
 
 ## Body
 

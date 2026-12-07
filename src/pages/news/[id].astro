@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleVideo from '../../components/ArticleVideo.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
@@ -58,6 +59,8 @@ const threadName = story.data.threadTitle?.trim() || (thread ? thread.replace(/-
 const sourceList = (story.data.sources ?? []).filter((item) => item.name.trim() && item.url.trim());
 const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
 const facebookHref = facebookConversationHref(story.data.facebookPostUrl);
+const clip = story.data.video;
+const videoTitle = clip?.title || story.data.title;
 ---
 
 <BaseLayout
@@ -92,9 +95,27 @@ const facebookHref = facebookConversationHref(story.data.facebookPostUrl);
         {story.data.imageCredit && <figcaption class="photo-credit">{story.data.imageCredit}</figcaption>}
       </figure>
     )}
+    {clip && story.data.image && (
+      <ArticleVideo
+        youtube={clip.youtube}
+        vertical={clip.vertical}
+        title={videoTitle}
+        heading={clip.heading}
+        caption={clip.caption}
+      />
+    )}
     <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
     <div class="prose story-body">
       {lede && <p class="story-lede">{lede}</p>}
+      {clip && !story.data.image && (
+        <ArticleVideo
+          youtube={clip.youtube}
+          vertical={clip.vertical}
+          title={videoTitle}
+          heading={clip.heading}
+          caption={clip.caption}
+        />
+      )}
       {keyPoints && <StoryKeyPoints points={blurb.points} text={blurb.text} />}
       <Content />
       {story.data.sourceUrl && (
