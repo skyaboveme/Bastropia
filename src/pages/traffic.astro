@@ -2,327 +2,334 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
 import { getCountyNow } from '../lib/countyNow';
 import { offsiteAttrs } from '../lib/links';
-import { wazeIncidentLine, wazeJamLine, wazeUpdatedLabel, type WazeSnapshot } from '../lib/wazeTraffic';
+import {
+  latestTrafficReports,
+  trafficCountLine,
+  trafficCounts,
+  trafficUpdatedLabel,
+  type TrafficKind,
+} from '../lib/trafficBoard';
+import type { WazeSnapshot } from '../lib/wazeTraffic';
 import { readWazeSnapshot } from '../lib/wazeTrafficStore';
 
 const county = await getCountyNow();
 const traffic = county.traffic;
 const waze = await readWazeSnapshot().catch(() => null as WazeSnapshot | null);
-const wazeNow = new Date();
-const wazeStamp = waze ? wazeUpdatedLabel(waze.fetchedAt) : '';
-const wazeLines = waze
-  ? [
-      ...waze.alerts.map((alert) => wazeIncidentLine(alert, wazeNow)),
-      ...[...waze.jams].sort((a, b) => (b.delaySeconds ?? 0) - (a.delaySeconds ?? 0)).map((jam) => wazeJamLine(jam)),
-    ]
-  : [];
-const wazeJson = JSON.stringify(waze ?? { fetchedAt: null, alerts: [], jams: [] }).replace(/</g, '\\u003c');
+const now = new Date();
+const alerts = waze?.alerts ?? [];
+const jams = waze?.jams ?? [];
+const txdot = [...(traffic?.crashes ?? []), ...(traffic?.closures ?? [])];
+const slides = latestTrafficReports(alerts, txdot, now);
+const counts = trafficCountLine(trafficCounts(alerts, jams, txdot));
+const updated = trafficUpdatedLabel(waze?.fetchedAt);
+const snapshot = JSON.stringify(waze ?? { fetchedAt: null, alerts: [], jams: [] }).replace(/</g, '\\u003c');
+
+const icons: Record<TrafficKind, string> = {
+  crash:
+    '<path d="M12 3.4 21.2 20.2H2.8L12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.2v5.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor"/>',
+  hazard:
+    '<path d="M12 3.2 4.2 18.8h15.6L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.6v4.6M12 15.6h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  police:
+    '<path d="M12 3.2 19 6.1v5.6c0 4.2-2.8 7-7 8.6-4.2-1.6-7-4.4-7-8.6V6.1l7-2.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.2v5.2M9.4 10.8h5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  closure:
+    '<circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 7.4 16.6 16.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  jam: '<path d="M4 8h16M4 12h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+};
 
 const wazeLive = 'https://www.waze.com/live-map?ll=30.16,-97.37&z=11';
-const googleTraffic = 'https://www.google.com/maps/@30.0753,-97.3313,11z/data=!5m1!1e1';
-/** County OEM links this center. r=t is DriveTexas’s own flag for the traffic overlay. */
 const driveTexas = 'https://drivetexas.org/?ll=-97.3313,30.0753&z=11&r=t';
-const oemPage = 'https://www.bastropcounty.gov/page/em.home';
-const oemFacebook = 'https://www.facebook.com/BastropCountyOEM';
 const description =
-  'Waze incidents and slowdowns for Bastrop County, plus the DriveTexas map and crashes filed on SH 71, SH 21, SH 95, and US 290.';
+  'The newest Waze reports in Bastrop County, a map of those pins and slowdowns, and DriveTexas under More maps.';
 ---
 
 <BaseLayout title="Bastrop County traffic" description={description}>
-  <PageHead
-    kicker="Bastrop County"
-    title="Traffic"
-    lede="Waze reports for the county, refreshed hourly from 5 AM to 6 PM, then TxDOT’s DriveTexas map and the crashes filed on SH 71, SH 21, SH 95, and US 290."
-  />
+  <div class="wrap home-stack traffic-home">
+    <section class="home-block traffic-head">
+      <p class="kicker">Roads</p>
+      <h1>Bastrop County traffic</h1>
+      <p class="traffic-updated">{updated || 'Not checked yet'}</p>
+      {counts ? <p class="traffic-counts">{counts}</p> : <p class="traffic-counts">No crashes, police, or slowdowns in the latest check.</p>}
+    </section>
 
-  <div class="wrap traffic-page">
-    <section class="section waze-section" aria-label="Waze reports">
-      <div class="section-head">
-        <div>
-          <p class="kicker">Waze</p>
-          <h2>Incidents and slowdowns</h2>
-        </div>
-        {wazeStamp && <p class="waze-stamp">{wazeStamp}</p>}
-      </div>
-      <div class="waze-tabs" role="tablist">
-        <button class="is-on" type="button" role="tab" aria-selected="true" data-waze-tab="ours">Bastropia map</button>
-        <button type="button" role="tab" aria-selected="false" data-waze-tab="waze">Waze live map</button>
-      </div>
-      <div class="waze-panel is-on" data-waze-panel="ours">
-        {waze && (
-          <div class="waze-map" id="waze-map" role="img" aria-label="Map of Waze incidents and slowdowns in Bastrop County">
-            <p class="waze-map-wait">The map loads when you reach it.</p>
+    <section class="home-block" aria-label="Latest reports">
+      <p class="kicker">Latest reports</p>
+      {slides.length ? (
+        <div class="traffic-rotator" data-traffic-rotator>
+          <div class="traffic-stage">
+            {slides.map((slide, index) => (
+              <article
+                class:list={['traffic-slide', { 'is-on': index === 0 }]}
+                data-lat={slide.lat ?? ''}
+                data-lon={slide.lon ?? ''}
+                data-pin={slide.pin ?? ''}
+              >
+                <span class:list={['traffic-icon', `is-${slide.kind}`]} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" set:html={icons[slide.kind]} />
+                </span>
+                <div>
+                  <h2>{slide.label}</h2>
+                  <p>{slide.street}{slide.town ? ` · ${slide.town}` : ''}</p>
+                  {slide.ago && <p class="meta">{slide.ago}</p>}
+                </div>
+              </article>
+            ))}
           </div>
-        )}
-        {!waze ? (
-          <p>Waze reports are not loaded yet. The DriveTexas map below is the TxDOT file.</p>
-        ) : wazeLines.length ? (
-          <ul class="waze-list">
-            {wazeLines.map((line) => <li>{line}</li>)}
-          </ul>
-        ) : (
-          <p>No Waze incidents in the latest check. The DriveTexas map below is still the TxDOT file.</p>
-        )}
-      </div>
-      <div class="waze-panel" data-waze-panel="waze" hidden>
-        <div class="traffic-hero waze-frame">
-          <iframe title="Waze live map of Bastrop County" data-src={wazeLive} loading="lazy" allow="fullscreen" allowfullscreen></iframe>
-        </div>
-        <p class="traffic-note"><a href={wazeLive} {...offsiteAttrs(wazeLive)}>Open this area in Waze</a></p>
-      </div>
-      <p class="traffic-note">
-        Pins and lines are Waze reports, refreshed hourly from 5 AM to 6 PM Central.
-        The map is centered on SH 71, US 290, SH 21, SH 95, and the county roads between them.
-        A Waze report is not a TxDOT filing.
-      </p>
-      <script type="application/json" id="waze-snapshot" set:html={wazeJson}></script>
-    </section>
-
-    <section class="traffic-hero" aria-label="DriveTexas map">
-      <iframe
-        title="DriveTexas map of Bastrop County with the traffic layer on"
-        src={driveTexas}
-        loading="eager"
-        allow="fullscreen"
-        allowfullscreen
-      ></iframe>
-    </section>
-    <p class="traffic-note">
-      This is TxDOT’s DriveTexas map, opened on the Bastrop view the county emergency management page links, with the traffic layer on.
-      Green, yellow, orange, and red speeds are Google’s traffic layer inside that map. They can show a slowdown outside this county, or ahead of what TxDOT has filed.
-      DriveTexas draws its own accident, closure, and construction icons from the TxDOT file.
-      Both can lag. The pins above are Waze reports, not extra TxDOT filings.
-      A welcome panel may cover the map the first time. Close it to see the highways.
-      Open the same map on
-      <a href={driveTexas} {...offsiteAttrs(driveTexas)}>DriveTexas</a>.
-      <a href={googleTraffic} {...offsiteAttrs(googleTraffic)}>Google Maps</a>
-      and
-      <a href={wazeLive} {...offsiteAttrs(wazeLive)}>Waze</a>
-      show the same area on their own traffic layers.
-    </p>
-
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <p class="kicker">DriveTexas</p>
-          <h2>Crashes on the four highways</h2>
-        </div>
-        <p class="cluster"><a href="/roads">Highway alerts</a></p>
-      </div>
-      {traffic ? (
-        <>
-          <p class="traffic-checked">
-            <span>Checked at</span>
-            {traffic.title}
-          </p>
-          <p class="traffic-count">
-            {traffic.label === 'None reported' ? (
-              <>None reported on SH 71, SH 21, SH 95, or US 290.</>
-            ) : (
-              <>
-                <strong>{traffic.label}</strong>
-                {traffic.crashes.length === 1 ? ' crash filed' : ' crashes filed'}
-                {' '}on {traffic.detail}.
-              </>
-            )}
-          </p>
-          {traffic.crashes.length > 0 && (
-            <div class="traffic-list">
-              {traffic.crashes.map((alert) => (
-                <article class="brief">
-                  <h3>Crash · {alert.route}</h3>
-                  <p>{alert.detail}</p>
-                  {(alert.from || alert.to) && <p class="meta">{alert.from}{alert.to ? ` to ${alert.to}` : ''}</p>}
-                </article>
+          {slides.length > 1 && (
+            <div class="traffic-dots" role="tablist" aria-label="Choose a report">
+              {slides.map((slide, index) => (
+                <button type="button" class:list={[{ 'is-on': index === 0 }]} aria-label={slide.label} data-traffic-dot={index}></button>
               ))}
             </div>
           )}
-          <h3 class="traffic-subhead">Closures</h3>
-          {traffic.closures.length > 0 ? (
-            <div class="traffic-list">
-              {traffic.closures.map((alert) => (
-                <article class="brief">
-                  <h3>Closed · {alert.route}</h3>
-                  <p>{alert.detail}</p>
-                  {(alert.from || alert.to) && <p class="meta">{alert.from}{alert.to ? ` to ${alert.to}` : ''}</p>}
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p>No closure on those four roads in the same file. A closure here is not counted in the crash number.</p>
-          )}
-          {traffic.other.length > 0 && (
-            <>
-              <h3 class="traffic-subhead">Also filed, not counted as a crash</h3>
-              <div class="traffic-list">
-                {traffic.other.map((alert) => (
-                  <article class="brief">
-                    <h3>{alert.route}</h3>
-                    <p>{alert.detail}</p>
-                    {(alert.from || alert.to) && <p class="meta">{alert.from}{alert.to ? ` to ${alert.to}` : ''}</p>}
-                  </article>
-                ))}
-              </div>
-            </>
-          )}
-        </>
+        </div>
       ) : (
-        <p>The DriveTexas file did not load. This page is not saying the roads are clear.</p>
+        <div class="traffic-empty">
+          <h2>No reports right now</h2>
+          <p>Waze and DriveTexas did not file a crash, hazard, closure, or police stop in the latest check. Slowdowns still draw on the map when Waze has them.</p>
+        </div>
       )}
-      <p>
-        A work zone is not a crash. Construction on SH 71 and US 290, and other work the file lists, stays on
-        <a href="/roads"> highway alerts</a>.
-      </p>
     </section>
 
-    <section class="section">
-      <p class="kicker">Official</p>
-      <h2>Sources</h2>
-      <div class="traffic-sources">
-        <article>
-          <h3>DriveTexas</h3>
-          <p>
-            TxDOT’s map for closures, construction, crashes, and road conditions on state highways.
-            The Bastrop County view is the one the county emergency management page links.
-            Conditions can change before this page does. Phone for conditions: (800) 452-9292.
-          </p>
-          <p><a href={driveTexas} {...offsiteAttrs(driveTexas)}>Open DriveTexas for Bastrop County</a></p>
-        </article>
-        <article>
-          <h3>Bastrop County Office of Emergency Management</h3>
-          <p>
-            The office posts major closures and hazards during weather or a big incident.
-            Its county page says those emergency posts, with the same warning colors, go on the OEM Facebook page.
-          </p>
-          <p>
-            <a href={oemPage} {...offsiteAttrs(oemPage)}>County emergency management</a>
-            <a href={oemFacebook} {...offsiteAttrs(oemFacebook)}>OEM on Facebook</a>
-          </p>
-        </article>
+    <section class="home-block traffic-map-card" aria-label="County map">
+      <p class="kicker">Map</p>
+      <h2>Pins and slowdowns</h2>
+      <div class="traffic-map" id="waze-map" role="img" aria-label="Map of Waze incidents and slowdowns in Bastrop County">
+        <p class="traffic-map-wait">The map loads when you reach it.</p>
       </div>
+      <script type="application/json" id="waze-snapshot" set:html={snapshot}></script>
     </section>
 
-    <p class="disclaimer">
-      The crash count is the Bastrop County DriveTexas file, the same one
-      <a href="/roads">highway alerts</a> reads, limited to SH 71, SH 21, SH 95, and US 290.
-      It is checked when you open this page and can sit for about ten minutes.
-      The speed colors are the traffic layer on that same DriveTexas map. The list above is Waze, refreshed hourly from 5 AM to 6 PM, and can disagree with TxDOT.
-    </p>
+    <details class="home-block traffic-more">
+      <summary>More maps</summary>
+      <p class="dek">DriveTexas is TxDOT’s highway map. Waze is the live crowd map. Both load when this card is opened. Work zones stay on <a href="/roads">highway alerts</a>.</p>
+      <div class="traffic-embed">
+        <iframe title="DriveTexas map of Bastrop County" data-src={driveTexas} loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+      </div>
+      <p class="traffic-more-links"><a href={driveTexas} {...offsiteAttrs(driveTexas)}>Open DriveTexas</a></p>
+      <div class="traffic-embed">
+        <iframe title="Waze live map of Bastrop County" data-src={wazeLive} loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+      </div>
+      <p class="traffic-more-links"><a href={wazeLive} {...offsiteAttrs(wazeLive)}>Open this area in Waze</a></p>
+    </details>
   </div>
 </BaseLayout>
 
 <style>
-  .traffic-page { padding-bottom: 2rem; }
-  .waze-section { margin-top: 0.4rem; }
-  .waze-stamp { margin: 0; font-weight: 700; color: var(--river-deep); }
-  .waze-tabs { display: flex; gap: 0.4rem; margin: 0 0 0.7rem; }
-  .waze-tabs button {
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 0.35rem 0.8rem;
-    font: inherit;
-    font-size: 0.92rem;
-  }
-  .waze-tabs button.is-on { background: var(--pine); color: white; border-color: var(--pine); }
-  .waze-map {
-    height: 42vh;
-    min-height: 280px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-top: 4px solid var(--pine);
-  }
-  .waze-map-wait { margin: 0.8rem; color: var(--ink-soft); }
-  .waze-list { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
-  .waze-list li { border-top: 1px solid var(--line); padding-top: 0.45rem; }
-  .waze-frame { margin-top: 0; }
-  .waze-pin {
-    width: 22px;
-    height: 22px;
-    margin-left: -11px;
-    margin-top: -11px;
-    border-radius: 50%;
-    border: 2px solid white;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  }
-  .traffic-hero {
-    height: min(78vh, 740px);
-    min-height: 520px;
-    margin-top: 0.2rem;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-top: 4px solid var(--pine);
-  }
-  .traffic-hero iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .traffic-note { margin: 0.7rem 0 0; color: var(--ink-soft); }
-  .traffic-note a, .traffic-sources a { color: var(--river-deep); font-weight: 650; }
-  .traffic-checked { margin: 0.15rem 0 0.85rem; font-size: 1.05rem; }
-  .traffic-checked span {
-    display: block;
-    margin-bottom: 0.15rem;
-    font-size: 0.72rem;
-    font-weight: 750;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--river-deep);
-  }
-  .traffic-count { font-size: 1.05rem; }
-  .traffic-count strong {
+  .traffic-home { padding-bottom: 1.6rem; }
+  .traffic-home h1,
+  .traffic-home h2 {
     font-family: var(--serif);
-    font-size: 1.7rem;
     font-weight: 560;
     letter-spacing: -0.03em;
+    line-height: 1.08;
   }
-  .traffic-subhead { margin: 1.2rem 0 0.4rem; font-size: 1.15rem; }
-  .traffic-list { display: grid; gap: 0.8rem; }
-  .traffic-sources { display: grid; gap: 1rem; }
-  .traffic-sources article { border-top: 4px solid var(--pine); padding-top: 0.7rem; }
-  .traffic-sources h3 { font-size: 1.35rem; margin: 0 0 0.35rem; }
-  .traffic-sources p:last-child { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
-  .brief h3 { font-size: 1.25rem; }
+  .traffic-head h1 { margin: 0.15rem 0 0; font-size: clamp(1.85rem, 8vw, 2.5rem); }
+  .traffic-updated { margin: 0.45rem 0 0; font-weight: 700; color: var(--river-deep); }
+  .traffic-counts { margin: 0.35rem 0 0; color: var(--ink-soft); }
+  .traffic-stage { position: relative; min-height: 5.6rem; }
+  .traffic-slide {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    padding-top: 0.35rem;
+  }
+  .traffic-slide h2 { margin: 0; font-size: 1.45rem; }
+  .traffic-slide p { margin: 0.15rem 0 0; }
+  .traffic-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 14px;
+    background: var(--paper-2);
+    color: var(--pine-deep);
+  }
+  .traffic-icon svg { width: 1.45rem; height: 1.45rem; }
+  .traffic-icon.is-crash { color: #9b2c2c; background: #fde8e1; }
+  .traffic-icon.is-hazard { color: #8a5a00; background: #fff4d6; }
+  .traffic-icon.is-police { color: #1d4e89; background: #e7f0fa; }
+  .traffic-icon.is-closure { color: var(--pine-deep); background: #e7f5ec; }
+  .traffic-icon.is-jam { color: #c23b22; background: #fde8e1; }
+  .traffic-dots { display: flex; gap: 0.35rem; margin-top: 0.85rem; }
+  .traffic-dots button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    position: relative;
+  }
+  .traffic-dots button::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: -0.275rem 0 0 -0.275rem;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .traffic-dots button.is-on::before { background: var(--pine); }
+  .traffic-empty h2 { margin: 0.25rem 0 0; font-size: 1.55rem; }
+  .traffic-empty p { margin: 0.4rem 0 0; color: var(--ink-soft); }
+  .traffic-map-card h2 { margin: 0.15rem 0 0.7rem; font-size: 1.45rem; }
+  .traffic-map {
+    height: 280px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+  .traffic-map-wait { margin: 0.85rem; color: var(--ink-soft); }
+  .traffic-map :global(.leaflet-container) { height: 100%; width: 100%; font: inherit; }
+  .waze-pin.is-hot {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 4px rgba(23, 96, 74, 0.35);
+  }
+  .traffic-more summary {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+  }
+  .traffic-more .dek { margin-top: 0.7rem; }
+  .traffic-embed {
+    height: 280px;
+    margin-top: 0.7rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+  .traffic-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .traffic-more-links { margin: 0.45rem 0 0.8rem; }
+  .traffic-more-links a { color: var(--pine); font-weight: 650; }
+  .traffic-rotator.is-live .traffic-stage { overflow: hidden; }
+  .traffic-rotator.is-live .traffic-slide {
+    display: none;
+    animation: traffic-in 0.45s ease;
+  }
+  .traffic-rotator.is-live .traffic-slide.is-on { display: grid; }
+  @keyframes traffic-in {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .traffic-rotator.is-live .traffic-slide {
+      display: grid;
+      animation: none;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--line);
+    }
+    .traffic-rotator.is-live .traffic-slide:first-child { border-top: 0; padding-top: 0.35rem; }
+    .traffic-dots { display: none; }
+  }
   @media (min-width: 800px) {
-    .waze-map { height: 520px; }
-  }
-  @media (max-width: 700px) {
-    .traffic-hero { height: 70vh; min-height: 360px; }
-  }
-  @media (min-width: 800px) {
-    .traffic-sources { grid-template-columns: 1fr 1fr; }
+    .traffic-map,
+    .traffic-embed { height: 420px; }
   }
 </style>
+
 <script is:inline>
   (function () {
+    const rotator = document.querySelector('[data-traffic-rotator]');
+    const slides = rotator ? [...rotator.querySelectorAll('.traffic-slide')] : [];
+    const dots = rotator ? [...rotator.querySelectorAll('[data-traffic-dot]')] : [];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let paused = false;
+    let timer = 0;
+
+    function focusPin(slide) {
+      const map = window.__wazeMap;
+      const lat = Number(slide.getAttribute('data-lat'));
+      const lon = Number(slide.getAttribute('data-lon'));
+      document.querySelectorAll('.waze-pin').forEach((pin) => pin.classList.remove('is-hot'));
+      const pinId = slide.getAttribute('data-pin');
+      if (pinId !== '') {
+        const pin = document.querySelector('.waze-pin[data-pin="' + pinId + '"]');
+        if (pin) pin.classList.add('is-hot');
+      }
+      if (!map || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      if (reduce) map.setView([lat, lon], 13);
+      else map.flyTo([lat, lon], 13, { duration: 0.7 });
+    }
+
+    function show(next) {
+      index = next;
+      slides.forEach((slide, item) => slide.classList.toggle('is-on', item === index));
+      dots.forEach((dot, item) => {
+        const on = item === index;
+        dot.classList.toggle('is-on', on);
+        dot.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (slides[index]) focusPin(slides[index]);
+    }
+
+    function arm() {
+      window.clearTimeout(timer);
+      if (paused || reduce || slides.length < 2) return;
+      timer = window.setTimeout(() => {
+        show((index + 1) % slides.length);
+        arm();
+      }, 4000);
+    }
+
+    if (rotator && slides.length > 1 && !reduce) {
+      rotator.classList.add('is-live');
+      let holds = 0;
+      const hold = () => {
+        holds += 1;
+        paused = true;
+        window.clearTimeout(timer);
+      };
+      const release = () => {
+        holds = Math.max(0, holds - 1);
+        if (holds > 0) return;
+        paused = false;
+        arm();
+      };
+      rotator.addEventListener('pointerenter', hold);
+      rotator.addEventListener('pointerdown', hold);
+      rotator.addEventListener('pointerleave', release);
+      rotator.addEventListener('pointerup', release);
+      rotator.addEventListener('pointercancel', release);
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          show(Number(dot.getAttribute('data-traffic-dot')) || 0);
+          arm();
+        });
+      });
+      arm();
+    } else if (!reduce) {
+      slides.forEach((slide) => {
+        slide.addEventListener('click', () => focusPin(slide));
+      });
+    } else {
+      slides.forEach((slide) => {
+        slide.addEventListener('click', () => focusPin(slide));
+      });
+    }
+    window.__trafficShow = show;
+
+    const more = document.querySelector('.traffic-more');
+    if (more) {
+      more.addEventListener('toggle', () => {
+        if (!more.open) return;
+        more.querySelectorAll('iframe').forEach((frame) => {
+          if (frame.dataset.src && !frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src);
+        });
+      });
+    }
+
     const box = document.getElementById('waze-map');
     const raw = document.getElementById('waze-snapshot');
     if (!box || !raw) return;
     let data = { alerts: [], jams: [] };
     try { data = JSON.parse(raw.textContent || '{}'); } catch (error) { data = { alerts: [], jams: [] }; }
-    const tabs = document.querySelectorAll('[data-waze-tab]');
-    tabs.forEach((button) => {
-      button.addEventListener('click', () => {
-        const name = button.getAttribute('data-waze-tab');
-        tabs.forEach((item) => {
-          const on = item === button;
-          item.classList.toggle('is-on', on);
-          item.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        document.querySelectorAll('[data-waze-panel]').forEach((panel) => {
-          const on = panel.getAttribute('data-waze-panel') === name;
-          panel.hidden = !on;
-          panel.classList.toggle('is-on', on);
-        });
-        if (name === 'waze') {
-          const frame = document.querySelector('[data-waze-panel="waze"] iframe');
-          if (frame && frame.dataset.src && !frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src);
-        }
-        if (name === 'ours' && window.__wazeMap) window.__wazeMap.invalidateSize();
-      });
-    });
-    if (!data.fetchedAt) return;
     const start = () => {
       if (box.dataset.ready) return;
       box.dataset.ready = '1';
@@ -358,22 +365,25 @@ const description =
       }).addTo(map);
       map.fitBounds([[29.85, -97.65], [30.45, -96.95]]);
       const colors = { ACCIDENT: '#9b2c2c', HAZARD: '#b86e00', ROAD_CLOSED: '#1f3d34', POLICE: '#1d4e89', CONSTRUCTION: '#6b4c2a' };
-      data.alerts.forEach((alert) => {
+      (data.alerts || []).forEach((alert, item) => {
         const color = colors[String(alert.type || '').toUpperCase()] || '#355c4a';
         const icon = L.divIcon({
           className: '',
           iconSize: [18, 18],
           iconAnchor: [9, 9],
-          html: '<span style="display:block;width:18px;height:18px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)"></span>',
+          html: '<span class="waze-pin" data-pin="' + item + '" style="display:block;width:18px;height:18px;border-radius:50%;background:' + color + ';border:2px solid #fff"></span>',
         });
         L.marker([alert.lat, alert.lon], { icon }).addTo(map);
       });
       const jamColors = ['#2f6f4e', '#7d9a3a', '#c4a000', '#e07a00', '#c23b22', '#7a1020'];
-      data.jams.forEach((jam) => {
+      (data.jams || []).forEach((jam) => {
         if (!jam.line || jam.line.length < 2) return;
         const level = Math.max(0, Math.min(5, Math.round(Number(jam.level) || 0)));
         L.polyline(jam.line, { color: jamColors[level], weight: 5, opacity: 0.9 }).addTo(map);
       });
+      const current = rotator && rotator.querySelector('.traffic-slide.is-on');
+      if (current) focusPin(current);
+      window.setTimeout(() => map.invalidateSize(), 80);
     }
   })();
 </script>
