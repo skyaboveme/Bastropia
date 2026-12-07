@@ -19,6 +19,7 @@ type Addition = {
   hours: MapHours[] | null;
   description: string;
   photo: string | null;
+  ownerVerified?: boolean;
 };
 
 type ClosedRow = { slug: string; name: string; town: string };
@@ -100,6 +101,7 @@ function additionEntry(row: Addition): DirectoryEntry {
     href: `/${row.slug}`,
     summary: row.description,
     source: 'listed',
+    ownerVerified: row.ownerVerified === true,
   };
 }
 

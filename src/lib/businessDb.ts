@@ -381,7 +381,8 @@ export async function getBusiness(idOrSlug: string) {
 
 /**
  * An existing listing only gets claim columns. A name with no businesses row is stored
- * in directory_claims with kit_ok 0. This does not insert a businesses row and does not call Kit.
+ * in directory_claims with kit_ok 1, unless it is a partner, Featured, or claim_kit no.
+ * This does not insert a businesses row and does not call Kit.
  */
 export async function saveDirectoryClaim(listing: ClaimListing, claim: ClaimPayload) {
   const db = database();

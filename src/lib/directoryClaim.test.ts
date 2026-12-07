@@ -289,7 +289,7 @@ test('a name with no businesses row is stored only in directory_claims', async (
   assert.equal(writes[0].sql, offDirectoryClaimSql);
   assert.equal(writes[0].sql.includes('INSERT INTO businesses'), false);
   assert.equal(writes[0].values[9], 'pending');
-  assert.equal(writes[0].values[11], 0);
+  assert.equal(writes[0].values[11], 1);
   assert.equal(writes[0].values[12], 'listed');
 });
 
@@ -357,6 +357,7 @@ test('a featured listing is flagged not for Kit and is not created as a new dire
   const off = missing.calls.filter((call) => call.sql.startsWith('INSERT'));
   assert.equal(off.length, 1);
   assert.equal(off[0].sql, offDirectoryClaimSql);
+  assert.equal(off[0].values[11], 0);
 });
 
 test('an index row uses the same claim rule as a directory card', () => {
@@ -379,6 +380,28 @@ test('the claim search uses the directory matcher and stays empty until there is
   assert.equal(found.rows.some((row) => row.id === 'bizabc'), true);
   assert.equal(found.rows.some((row) => row.id === 'bizfeat'), true);
   assert.equal(indexRowClaimable(found.rows.find((row) => row.id === 'bizfeat') || { id: 'bizfeat', b: 'Featured' }), false);
+});
+
+test('a listed claim opts out of Kit only when claim_kit is no', async () => {
+  const opted = parseClaimSubmission(form({ claim_kit: 'no' }));
+  assert.equal(opted.ok, true);
+  if (!opted.ok || opted.honeypot) return;
+  assert.equal(opted.claimKit, 'no');
+  const payload = claimPayload(listing, opted);
+  assert.equal('error' in payload, false);
+  if ('error' in payload) return;
+  assert.equal(payload.claimKit, 'no');
+  const { db, calls } = fakeDb(null);
+  const chamber: ClaimListing = { ...listing, id: 'chamber:ada', slug: '', businessId: '', href: 'https://example.com/ada' };
+  await storeClaim(db, chamber, payload, '2026-11-30T00:00:00.000Z', () => 'clm-out');
+  const insert = calls.find((call) => call.sql.startsWith('INSERT'));
+  assert.equal(insert?.values[11], 0);
+
+  const existing = fakeDb({ id: 'bizabc123', city: 'Elgin', claim_status: '' });
+  await writeDirectoryClaim(existing.db, listing, payload, '2026-11-30T00:00:00.000Z', () => 'clm-out');
+  const update = existing.calls.find((call) => call.sql.startsWith('UPDATE'));
+  assert.equal(update?.sql, featuredClaimUpdateSql);
+  assert.equal(update?.values[7], 'no');
 });
 
 test('Kit is skipped for kit_ok 0 and claim_kit no, and the first name is the first word', () => {
@@ -433,6 +456,13 @@ test('an off-directory claim is verified without a claimed flag and stays out of
   assert.equal(updates[0].sql, verifyOffDirectorySql);
   assert.equal(calls.some((call) => call.sql.startsWith('UPDATE businesses')), false);
   assert.equal(await verifyStoredClaim(db, 'missing'), null);
+
+  const eligible = verifyDb({
+    claims: [{ id: 'clm-on', listing_id: 'maps:ada', business_id: '', name: 'Ada Plumbing', town: 'Elgin', category: 'Plumbing', owner_name: 'Ada Owner', owner_email: 'ada@shop.example', kit_ok: 1 }],
+  });
+  const synced = await verifyStoredClaim(eligible.db, 'clm-on');
+  assert.equal(synced && synced !== 'columns' && synced.kit, 'sync');
+  assert.equal(synced && synced !== 'columns' && synced.claimed, 0);
 });
 
 test('the desk bearer token has to match the whole secret', () => {

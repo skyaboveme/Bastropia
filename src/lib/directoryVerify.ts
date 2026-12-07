@@ -64,7 +64,7 @@ type OffClaimRow = {
   kit_ok: number | string | null;
 };
 
-/** Skip Kit when the row was stored as not-for-Kit. kit_ok 0 is the off-directory flag. */
+/** Skip Kit for an explicit opt-out. kit_ok 0 is partner, Featured, or claim_kit no. kit_ok 1 syncs. */
 export function claimKitDecision(row: { kitOk?: number | string | null; claimKit?: string | null }) {
   if (row.kitOk === 0 || row.kitOk === '0') return 'skip' as const;
   if ((row.claimKit ?? '').trim().toLowerCase() === 'no') return 'skip' as const;
