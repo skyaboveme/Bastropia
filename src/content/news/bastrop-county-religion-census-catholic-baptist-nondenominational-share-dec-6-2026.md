@@ -86,6 +86,7 @@ tags:
   - census
   - demographics
   - feature
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116530645525900"
 ---
 
 As of Sunday, Dec. 6, 2026, the latest national count of congregations, from 2020, ties 44.2% of Bastrop County residents to a church or other house of worship. About half of those counted are Catholic. Southern Baptists run the most congregations. The other 56% were not counted with any congregation. This is the first of Bastropia's daily feature stories.
