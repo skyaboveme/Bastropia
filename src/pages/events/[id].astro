@@ -52,6 +52,9 @@ const calendarHref = event ? googleCalendarUrl(event, pageUrl) : '';
         <article class="detail-main prose">
           {event.data.image && <img class="event-photo" src={event.data.image} alt={event.data.title} />}
           <rendered.Content />
+          {event.data.ticketUrl && (
+            <p><a href={event.data.ticketUrl} {...offsiteAttrs(event.data.ticketUrl)}>Tickets</a></p>
+          )}
           {event.data.sourceUrl && (
             <p>Source: <a href={event.data.sourceUrl} {...offsiteAttrs(event.data.sourceUrl)}>{event.data.sourceLabel ?? 'Original listing'}</a></p>
           )}

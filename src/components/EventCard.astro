@@ -46,6 +46,7 @@ const calendarHref = googleCalendarUrl(event, pageUrl);
   <p class="event-actions">
     <a href={calendarHref} {...offsiteAttrs(calendarHref)}>Add to calendar</a>
     <a href={mapHref} {...offsiteAttrs(mapHref)}>Map</a>
+    {event.data.ticketUrl && <a href={event.data.ticketUrl} {...offsiteAttrs(event.data.ticketUrl)}>Tickets</a>}
     {event.data.phone && <a href={phoneHref(event.data.phone)}>Call {event.data.phone}</a>}
   </p>
 </article>

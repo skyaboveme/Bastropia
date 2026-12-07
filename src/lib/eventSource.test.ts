@@ -13,6 +13,7 @@ import {
   redirectForLegacyEvent,
   refreshBccEvents,
   resolveBccFeed,
+  ticketUrlFor,
   toListedEvents,
   type BccPublicEvent,
 } from './eventSource.ts';
@@ -115,6 +116,13 @@ test('naive feed times stay on the Chicago calendar day', () => {
   assert.equal(listed[0].data.sourceLabel, 'Bastrop County Calendar');
   assert.equal(eventHref(listed[0], 'bcc'), listed[0].data.sourceUrl);
   assert.equal(eventHref(listed[0], 'local'), '/events/county-festival');
+  assert.equal(listed[0].data.ticketUrl, undefined);
+  const tickets = toListedEvents([
+    bcc({ eventUrl: 'https://app.hauntpay.com/events/2026-Twisted-Christmas-tickets' }),
+  ]);
+  assert.equal(tickets[0].data.ticketUrl, 'https://app.hauntpay.com/events/2026-Twisted-Christmas-tickets');
+  assert.equal(ticketUrlFor(bcc({ eventUrl: 'https://bastropcountycalendar.com/events/county-festival' })), undefined);
+  assert.equal(ticketUrlFor(bcc({ eventUrl: 'not a url' })), undefined);
 });
 
 test('an unknown town and a cancelled row do not become a local listing', () => {
