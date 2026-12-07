@@ -334,6 +334,7 @@ export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | 
   const venue = event.venue || (city === 'Countywide' ? 'Bastrop County' : city);
   const summary = event.summary || event.description.slice(0, 240) || event.title;
   const image = event.image && /^https?:\/\//i.test(event.image) ? event.image : undefined;
+  const ticketUrl = ticketUrlFor(event);
   const data: ListedEvent['data'] = {
     title: event.title,
     summary,
@@ -352,6 +353,7 @@ export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | 
     ...(endRaw ? { end: endRaw } : {}),
     ...(event.address ? { address: event.address } : {}),
     ...(image ? { image } : {}),
+    ...(ticketUrl ? { ticketUrl } : {}),
   };
   return { id, collection: 'events', data } as ListedEvent;
 }
@@ -374,6 +376,14 @@ function plainTitle(title: string) {
     .replace(/\b20\d{2}\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** A separate ticket or organizer page. The calendar page itself is not a ticket link. */
+export function ticketUrlFor(event: { url?: string | null; eventUrl?: string | null }): string | undefined {
+  const raw = (event.eventUrl || '').trim();
+  if (!/^https?:\/\//i.test(raw)) return undefined;
+  if (sameUrl(raw, event.url)) return undefined;
+  return raw;
 }
 
 function sameUrl(left?: string | null, right?: string | null) {

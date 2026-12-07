@@ -61,6 +61,11 @@ const tierLabel = featured ? '' : tier === 'lost-pines' ? 'Lost Pines' : tier ==
       <span class="poster-where">{place}</span>
     </span>
   </a>
+  {event.data.ticketUrl && (
+    <p class="poster-tickets">
+      <a href={event.data.ticketUrl} {...offsiteAttrs(event.data.ticketUrl)}>Tickets</a>
+    </p>
+  )}
 </article>
 
 <script>
@@ -104,6 +109,8 @@ const tierLabel = featured ? '' : tier === 'lost-pines' ? 'Lost Pines' : tier ==
     .poster-grid { grid-template-columns: 1fr 1fr 1fr; }
   }
   .poster {
+    display: flex;
+    flex-direction: column;
     background: var(--card);
     border: 1px solid rgba(20, 26, 23, 0.08);
     border-radius: 1rem;
@@ -115,10 +122,21 @@ const tierLabel = featured ? '' : tier === 'lost-pines' ? 'Lost Pines' : tier ==
   .poster.is-spotlight { border-color: var(--river); }
   .poster.is-featured { border-color: var(--sun); box-shadow: 0 0 0 1px var(--sun); }
   .poster.is-lost-pines { border-color: var(--pine); box-shadow: 0 0 0 1px var(--pine); }
-  .poster a {
+  .poster-tickets {
+    margin: 0;
+    padding: 0.15rem 0.85rem 0.75rem;
+    font-size: 0.92rem;
+  }
+  .poster-tickets a {
+    display: inline;
+    color: var(--river-deep);
+    font-weight: 700;
+  }
+  .poster > a {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    flex: 1;
+    height: auto;
     color: inherit;
     text-decoration: none;
   }

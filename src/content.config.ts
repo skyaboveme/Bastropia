@@ -31,6 +31,8 @@ const events = defineCollection({
     attendanceMode: z.enum(['offline', 'online', 'mixed']).optional(),
     sourceUrl: z.string().url().optional(),
     sourceLabel: z.string().optional(),
+    /** Organizer ticket or event page from the BCC eventUrl field. */
+    ticketUrl: z.string().url().optional(),
     streamUrl: z.string().url().optional(),
     image: z.string().optional(),
   }),
