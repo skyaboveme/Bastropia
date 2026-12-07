@@ -35,6 +35,18 @@ test('the HTTPS apex is left alone', () => {
   assert.equal(redirect('https://bastropia.com/news?x=1'), null);
 });
 
+test('a trailing slash and a renamed partner slug fold in the same hop as www', () => {
+  const slash = redirect('https://www.bastropia.com/news/');
+  assert.equal(slash?.status, 301);
+  assert.equal(slash?.headers.get('location'), 'https://bastropia.com/news');
+
+  const partner = redirect('https://bastropia.com/BarronHomes');
+  assert.equal(partner?.headers.get('location'), 'https://bastropia.com/barron');
+
+  const brewery = redirect('http://www.bastropia.com/602-brewing-company');
+  assert.equal(brewery?.headers.get('location'), 'https://bastropia.com/602');
+});
+
 test('local dev hosts are not sent to production', () => {
   assert.equal(redirect('http://127.0.0.1:4321/'), null);
   assert.equal(redirect('http://localhost:4321/news?x=1'), null);

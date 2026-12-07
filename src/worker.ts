@@ -21,6 +21,7 @@ import {
   variesByTown,
 } from './lib/homeCache';
 import { APEX_HOST, HSTS_HEADER, canonicalRedirect } from './lib/httpsRedirect';
+import { normalizedPath } from './lib/siteRedirects';
 import { readTown, townCookie } from './lib/townChoice';
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -158,13 +159,22 @@ async function warmCachedPages(env: Env, ctx: ExecutionContext) {
   }
 }
 
+/** Local preview keeps its own host. Production folds the path in canonicalRedirect. */
+function sameHostPathRedirect(request: Request): Response | null {
+  const url = new URL(request.url);
+  const path = normalizedPath(url.pathname);
+  if (path === url.pathname) return null;
+  url.pathname = path;
+  return new Response(null, { status: 301, headers: { Location: url.toString() } });
+}
+
 function eventsMode(env: unknown): EventsSourceMode {
   return (env as { EVENTS_SOURCE?: string }).EVENTS_SOURCE === 'bcc' ? 'bcc' : 'local';
 }
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const redirect = canonicalRedirect(request);
+    const redirect = canonicalRedirect(request) ?? sameHostPathRedirect(request);
     if (redirect) return redirect;
     return runWithEventsSource(eventsMode(env), () => render(request, env, ctx));
   },

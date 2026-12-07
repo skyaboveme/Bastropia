@@ -1,0 +1,189 @@
+import { eventCrawlMap } from './eventCrawl.ts';
+import { newsArchivePaths } from './newsArchive.ts';
+import type { ListedEvent } from './events.ts';
+
+export type SitemapEntry = { path: string; lastmod?: Date; priority?: string; image?: string };
+
+/** Section pages worth a crawl. Feeds and the HTML sitemap stay off this list. */
+export const pageHubs: SitemapEntry[] = [
+  { path: '/', priority: '1.0' },
+  { path: '/events', priority: '0.9' },
+  { path: '/news', priority: '0.9' },
+  { path: '/guides', priority: '0.8' },
+  { path: '/development', priority: '0.9' },
+  { path: '/coming-to-bastrop', priority: '0.8' },
+  { path: '/this-weekend', priority: '0.9' },
+  { path: '/scores', priority: '0.8' },
+  { path: '/results', priority: '0.8' },
+  { path: '/videos', priority: '0.8' },
+  { path: '/spotify', priority: '0.7' },
+  { path: '/weather', priority: '0.8' },
+  { path: '/now', priority: '0.8' },
+  { path: '/metrics', priority: '0.8' },
+  { path: '/cattle', priority: '0.8' },
+  { path: '/gas', priority: '0.8' },
+  { path: '/heb-specials', priority: '0.7' },
+  { path: '/government', priority: '0.8' },
+  { path: '/government/court-decisions', priority: '0.7' },
+  { path: '/new-here', priority: '0.8' },
+  { path: '/bastrop-county-facts', priority: '0.8' },
+  { path: '/groups', priority: '0.8' },
+  { path: '/schools', priority: '0.8' },
+  { path: '/alerts', priority: '0.8' },
+  { path: '/roads', priority: '0.8' },
+  { path: '/traffic', priority: '0.8' },
+  { path: '/phone-numbers', priority: '0.8' },
+  { path: '/burn-ban', priority: '0.8' },
+  { path: '/about', priority: '0.6' },
+  { path: '/staff', priority: '0.5' },
+  { path: '/authors', priority: '0.4' },
+  { path: '/editorial-policy', priority: '0.5' },
+  { path: '/corrections-policy', priority: '0.5' },
+  { path: '/corrections', priority: '0.5' },
+  { path: '/contact', priority: '0.5' },
+  { path: '/advertise', priority: '0.6' },
+  { path: '/newsletter', priority: '0.7' },
+  { path: '/directory', priority: '0.7' },
+  { path: '/claim', priority: '0.6' },
+  { path: '/eats', priority: '0.7' },
+  { path: '/churches', priority: '0.8' },
+  { path: '/jobs', priority: '0.8' },
+  { path: '/homes', priority: '0.8' },
+  { path: '/directory/submit', priority: '0.6' },
+  { path: '/submit', priority: '0.6' },
+  { path: '/tips', priority: '0.6' },
+  { path: '/press-release', priority: '0.6' },
+  { path: '/upgrade', priority: '0.6' },
+  { path: '/bastrop', priority: '0.8' },
+  { path: '/elgin', priority: '0.8' },
+  { path: '/smithville', priority: '0.8' },
+  { path: '/cedar-creek', priority: '0.8' },
+  { path: '/mcdade', priority: '0.8' },
+  { path: '/paige', priority: '0.8' },
+];
+
+type Story = { id: string; data: { updated?: Date; pubDate: Date; image?: string } };
+type Guide = { id: string; data: { updated: Date; heroImage?: string } };
+type Dated = { id: string; data: { pubDate: Date } };
+
+export type CrawlCollections = {
+  news: Story[];
+  guides: Guide[];
+  events: ListedEvent[];
+  topics: string[];
+  authors: { slug: string }[];
+  partners: { vanity: string; hero?: { src?: string } }[];
+  social: Dated[];
+  updates: Dated[];
+  eats?: { slug: string; photo?: string | null }[];
+  now?: Date;
+};
+
+export type CrawlSitemaps = {
+  stories: SitemapEntry[];
+  pages: SitemapEntry[];
+  events: SitemapEntry[];
+};
+
+function unique(entries: SitemapEntry[]) {
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    if (seen.has(entry.path)) return false;
+    seen.add(entry.path);
+    return true;
+  });
+}
+
+function newest(dates: Date[]) {
+  return dates.reduce<Date | undefined>((latest, date) => (!latest || date > latest ? date : latest), undefined);
+}
+
+/** Stories, section pages, and upcoming events that are not repeats of the same listing. */
+export function crawlSitemaps(input: CrawlCollections): CrawlSitemaps {
+  const now = input.now ?? new Date();
+  const crawl = eventCrawlMap(input.events, now);
+  const stories = input.news.map((story) => ({
+    path: `/news/${story.id}`,
+    lastmod: story.data.updated ?? story.data.pubDate,
+    priority: '0.7',
+    image: story.data.image,
+  }));
+  const guides = input.guides.map((guide) => ({
+    path: `/guides/${guide.id}`,
+    lastmod: guide.data.updated,
+    priority: '0.8',
+    image: guide.data.heroImage,
+  }));
+  const events = input.events.flatMap((event) => {
+    const decision = crawl.get(event.id);
+    if (!decision?.indexable) return [];
+    return [{ path: decision.path, lastmod: event.data.start, priority: '0.6', image: event.data.image }];
+  });
+  const pages = unique([
+    ...pageHubs,
+    ...newsArchivePaths(input.news.length).map((path) => ({ path, priority: '0.5' })),
+    ...input.partners.map((partner) => ({
+      path: `/${partner.vanity}`,
+      priority: '0.7',
+      image: partner.hero?.src,
+    })),
+    ...input.authors.map((author) => ({ path: `/authors/${author.slug}`, priority: '0.4' })),
+    { path: '/news/topics', priority: '0.5' },
+    ...input.topics.map((slug) => ({ path: `/news/topic/${slug}`, priority: '0.5' })),
+    ...guides.map(({ path, lastmod, priority }) => ({ path, lastmod, priority })),
+    ...(input.eats ?? []).filter((place) => place.slug).map((place) => ({
+      path: `/eats/${place.slug}`,
+      priority: '0.6',
+      image: place.photo ? `/images/eats/maps/${place.photo}` : undefined,
+    })),
+    ...input.social.map((item) => ({ path: `/social/${item.id}`, lastmod: item.data.pubDate, priority: '0.5' })),
+    ...input.updates.map((item) => ({ path: `/government/${item.id}`, lastmod: item.data.pubDate, priority: '0.7' })),
+  ]);
+  const home = newest(input.news.map((story) => story.data.updated ?? story.data.pubDate));
+  if (home && pages[0]?.path === '/') pages[0] = { ...pages[0], lastmod: home };
+  return { stories, pages, events };
+}
+
+export function xmlEscape(value: string) {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function stamp(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+export function renderUrlset(entries: SitemapEntry[], siteUrl: string) {
+  const rows = entries.map((entry) => {
+    const loc = xmlEscape(new URL(entry.path, siteUrl).toString());
+    const when = entry.lastmod ? `\n    <lastmod>${stamp(entry.lastmod)}</lastmod>` : '';
+    const rank = entry.priority ? `\n    <priority>${entry.priority}</priority>` : '';
+    const image =
+      entry.image && (entry.image.startsWith('/') || entry.image.startsWith('http'))
+        ? `\n    <image:image>\n      <image:loc>${xmlEscape(new URL(entry.image, siteUrl).toString())}</image:loc>\n    </image:image>`
+        : '';
+    return `  <url>\n    <loc>${loc}</loc>${when}${rank}${image}\n  </url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="${siteUrl}/sitemap.xsl"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${rows.join('\n')}
+</urlset>
+`;
+}
+
+export function renderSitemapIndex(items: { loc: string; lastmod?: Date }[], siteUrl: string) {
+  const rows = items.map((item) => {
+    const when = item.lastmod ? `\n    <lastmod>${stamp(item.lastmod)}</lastmod>` : '';
+    return `  <sitemap>\n    <loc>${xmlEscape(item.loc)}</loc>${when}\n  </sitemap>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="${siteUrl}/sitemap.xsl"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${rows.join('\n')}
+</sitemapindex>
+`;
+}
+
+export function indexLastmod(entries: SitemapEntry[]) {
+  return newest(entries.flatMap((entry) => (entry.lastmod ? [entry.lastmod] : [])));
+}

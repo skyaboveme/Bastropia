@@ -1,3 +1,5 @@
+import { normalizedPath } from './siteRedirects.ts';
+
 export const APEX_HOST = 'bastropia.com';
 export const WWW_HOST = `www.${APEX_HOST}`;
 export const HSTS_HEADER = 'max-age=31536000; includeSubDomains; preload';
@@ -51,10 +53,11 @@ export function canonicalRedirect(request: Request): Response | null {
     return null;
   }
   if (isLocalDevHost(url.hostname)) return null;
+  const path = normalizedPath(url.pathname);
   const http = requestIsHttp(request);
-  if (!http && url.hostname !== WWW_HOST) return null;
+  if (!http && url.hostname !== WWW_HOST && path === url.pathname) return null;
   const headers = new Headers({
-    Location: `https://${APEX_HOST}${url.pathname}${url.search}`,
+    Location: `https://${APEX_HOST}${path}${url.search}`,
   });
   // HSTS is ignored on an HTTP response. A request URL that is already https
   // is served over TLS even when a scheme header says otherwise.

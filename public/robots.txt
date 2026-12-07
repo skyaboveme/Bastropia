@@ -108,5 +108,7 @@ Disallow: /thanks
 Disallow: /search
 
 Sitemap: https://bastropia.com/sitemap.xml
-Sitemap: https://bastropia.com/sitemap-index.xml
+Sitemap: https://bastropia.com/sitemap-stories.xml
+Sitemap: https://bastropia.com/sitemap-pages.xml
+Sitemap: https://bastropia.com/sitemap-events.xml
 Sitemap: https://bastropia.com/news-sitemap.xml
