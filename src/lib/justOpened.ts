@@ -86,3 +86,9 @@ export function newestJustOpenedPath(paths: string[]) {
     .filter((item) => item.date)
     .sort((a, b) => b.date.localeCompare(a.date))[0]?.path || '';
 }
+
+/** Newest dated file that actually lists openings. An empty week keeps the previous card. */
+export function justOpenedPathWithEntries(items: { path: string; entries?: unknown }[]) {
+  const withEntries = items.filter((item) => Array.isArray(item.entries) && item.entries.length > 0);
+  return newestJustOpenedPath(withEntries.map((item) => item.path));
+}
