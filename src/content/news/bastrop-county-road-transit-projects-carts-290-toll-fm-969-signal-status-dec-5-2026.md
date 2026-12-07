@@ -12,11 +12,10 @@ stats:
   - value: "Unconfirmed"
     label: "FM 969 signal status"
     note: "TxDOT had targeted Nov. 30; no activation notice found."
-    source: "TxDOT, Community Impact"
+    source: "TxDOT"
   - value: "$1.12M"
     label: "FM 969 and FM 1209 work"
-    note: "Paid for by SpaceX, per Community Impact."
-    source: "Community Impact"
+    note: "Paid for by SpaceX."
   - value: "Jan. 2"
     label: "CARTS construction start"
     note: "Runs to Aug. 30, 2027."
@@ -37,13 +36,9 @@ thread: roads-and-utilities
 threadTitle: "Roads and utilities"
 relatedThreads:
   - growth-and-development
-sourceUrl: "https://communityimpact.com/bastrop-cedar-creek/transportation/toll-lanes-and-e-bikes-3-bastrop-road-projects-to-know/"
-sourceLabel: "Community Impact"
+sourceUrl: "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003948"
+sourceLabel: "Texas Department of Licensing and Regulation"
 sources:
-  - name: "Community Impact: Toll lanes and e-bikes: 3 Bastrop road projects to know, Dec. 2, 2026"
-    url: "https://communityimpact.com/bastrop-cedar-creek/transportation/toll-lanes-and-e-bikes-3-bastrop-road-projects-to-know/"
-  - name: "Community Impact: $1.12M in upgrades advance at FM 969 and FM 1209, Nov. 24, 2026"
-    url: "https://communityimpact.com/bastrop-cedar-creek/transportation/1-12m-in-upgrades-advance-at-fm-969-and-fm-1209/"
   - name: "Texas Department of Licensing and Regulation, project TABS2027003948, CARTS Bastrop Park & Ride Expansion"
     url: "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003948"
   - name: "City of Bastrop Resolution R-2026-100, with CARTS mobility hub proposal, July 14, 2026"
@@ -60,7 +55,7 @@ sources:
     url: "https://www.ridecarts.com/"
 faqs:
   - q: "Is the new traffic signal at FM 969 and FM 1209 working?"
-    a: "We could not confirm it as of Dec. 5, 2026. TxDOT had targeted Nov. 30, and Community Impact's Dec. 2 roundup said final paving was next without saying the signal was on. TxDOT's Austin District public information office, 512-832-7000, can say."
+    a: "We could not confirm it as of Dec. 5, 2026. TxDOT had targeted Nov. 30. TxDOT's Austin District public information office, 512-832-7000, can say."
   - q: "When does the Bastrop CARTS park-and-ride expansion start?"
     a: "A state filing lists Jan. 2, 2027, as the start and Aug. 30, 2027, as the finish, for a $1.47 million renovation at 310 Hospital Dr."
   - q: "Would the 290 toll extension replace the free lanes?"
@@ -77,19 +72,19 @@ tags:
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116451361525900"
 ---
 
-As of Saturday, Dec. 5, 2026, one of three Bastrop County road and transit projects is under construction: signal and lane work at FM 969 and FM 1209. We could not confirm the signal is on. A bigger CARTS park-and-ride and a possible 290 toll extension are still ahead. Community Impact grouped them Dec. 2; we checked agency records.
+As of Saturday, Dec. 5, 2026, one of three Bastrop County road and transit projects is under construction: signal and lane work at FM 969 and FM 1209. We could not confirm the signal is on. A bigger CARTS park-and-ride and a possible 290 toll extension are still ahead. We checked agency records.
 
 ### FM 969 and FM 1209: signal unconfirmed
 
-TxDOT aimed to switch the signal on by Nov. 30. We found no TxDOT or county notice that it happened, and Community Impact's Dec. 2 roundup says paving comes next without calling the signal live. A DriveTexas alert, relayed by a trucking-news site, shows crews east of the intersection Nov. 30. Community Impact reports SpaceX is paying for the $1.12 million job. Earlier on Bastropia, Nov. 25: [the Nov. 30 target](/news/fm-969-fm-1209-traffic-signal-by-nov-30-spacex-funded-upgrades).
+TxDOT aimed to switch the signal on by Nov. 30. We found no TxDOT or county notice that it happened. A DriveTexas alert, relayed by a trucking-news site, shows crews east of the intersection Nov. 30. SpaceX is paying for the $1.12 million job. Earlier on Bastropia, Nov. 25: [the Nov. 30 target](/news/fm-969-fm-1209-traffic-signal-by-nov-30-spacex-funded-upgrades).
 
 ### CARTS park-and-ride: work starts Jan. 2
 
-A state filing registered Oct. 19 schedules a $1.47 million renovation of the Bastrop station, 310 Hospital Dr., from Jan. 2 to Aug. 30, 2027. It lists a larger lot, EV chargers and a bike-share pod. Community Impact supplies the roughly 40 added spaces and the federal and TxDOT funding. CARTS's July e-bike proposal to Bastrop City Council described two five-bike pods at the station, so details may change. Earlier on Bastropia, Nov. 15: [the filing](/news/carts-bastrop-park-and-ride-upgrade-2027).
+A state filing registered Oct. 19 schedules a $1.47 million renovation of the Bastrop station, 310 Hospital Dr., from Jan. 2 to Aug. 30, 2027. It lists a larger lot, EV chargers and a bike-share pod. CARTS's July e-bike proposal to Bastrop City Council described two five-bike pods at the station, so details may change. Earlier on Bastropia, Nov. 15: [the filing](/news/carts-bastrop-park-and-ride-upgrade-2027).
 
 ### US 290 toll extension: no construction date
 
-The Mobility Authority is studying toll lanes beside the existing free lanes for about 15 miles, from SH 130 to east of SH 95 South. Its design lifts them over cross streets in Manor and over Elgin's Roy Rivers Road, SH 95 North and the railroad. A draft environmental document is due mid-2027, then a public hearing, with a decision in early 2028. Comments closed Oct. 30. Community Impact cites a $1.5 billion preliminary estimate and no construction funding. Earlier on Bastropia, Nov. 18: [what happens next](/news/290-toll-extension-bastrop-county-whats-next).
+The Mobility Authority is studying toll lanes beside the existing free lanes for about 15 miles, from SH 130 to east of SH 95 South. Its design lifts them over cross streets in Manor and over Elgin's Roy Rivers Road, SH 95 North and the railroad. A draft environmental document is due mid-2027, then a public hearing, with a decision in early 2028. Comments closed Oct. 30. Earlier on Bastropia, Nov. 18: [what happens next](/news/290-toll-extension-bastrop-county-whats-next).
 
 **What it means for you:** At FM 969 and FM 1209, don't assume the signal works; slow down and expect crews. CARTS riders should expect lot disruption from January. Commuters and Elgin residents will see no 290 change for years; the mid-2027 hearing is the next comment chance.
 

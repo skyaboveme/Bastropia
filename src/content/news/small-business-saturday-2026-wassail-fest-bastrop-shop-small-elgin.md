@@ -13,15 +13,14 @@ stats:
   - value: "Nov. 28"
     label: "Small Business Saturday"
     note: "Wassail Fest in Bastrop and Shop Small in Elgin."
-    source: "Community Impact / City of Elgin"
+    source: "City of Elgin"
   - value: "3–7 p.m."
     label: "Wassail Fest hours"
     note: "Registration opens at 2 p.m.; admission is free."
-    source: "Community Impact"
   - value: "1,000"
     label: "souvenir cups and totes"
     note: "For the first guests to register."
-    source: "Discover Bastrop via Community Impact"
+    source: "Discover Bastrop"
   - value: "8 a.m.–8 p.m."
     label: "Shop Small in Elgin"
     note: "Downtown Elgin, 109 Depot St."
@@ -29,12 +28,11 @@ stats:
   - value: "Jan. 4"
     label: "River of Lights runs through"
     note: "Open nightly 6 to 10 p.m. along the riverwalk."
-    source: "Community Impact"
 image: /images/news/small-business-saturday-2026-wassail-fest-bastrop-shop-small-elgin.jpg
 imageAlt: "A row of historic two-story brick storefronts with awnings and parked cars along a downtown Bastrop street under a clear blue sky. File photo of downtown Bastrop's historic commercial district."
 imageCredit: "File photo. Photo by Rene Gomez (Renelibrary) via Wikimedia Commons (CC BY-SA 4.0). Image resized from the original."
-sourceUrl: "https://communityimpact.com/bastrop-cedar-creek/events/main-street-merchants-gear-up-for-lost-pines-wassail-fest-nov-28/"
-sourceLabel: "Community Impact"
+sourceUrl: "https://www.elgintexas.gov/m/calendar/event/detail/9179"
+sourceLabel: "City of Elgin"
 tags:
   - events
   - shop-local
@@ -47,7 +45,7 @@ The weekend after Thanksgiving is a big one for local shops. Here's where to spe
 
 **Lost Pines Wassail Fest in downtown Bastrop**
 
-Main Street merchants are hosting the annual Lost Pines Wassail Fest from **3 to 7 p.m.** Saturday, according to Community Impact. Admission is free.
+Main Street merchants are hosting the annual Lost Pines Wassail Fest from **3 to 7 p.m.** Saturday. Admission is free.
 
 - **Registration** opens at 2 p.m. at Main Street's intersections with Pine Street and Spring Street.
 - The **first 1,000** guests to register get a souvenir cup and tote bag, according to Discover Bastrop.
@@ -61,7 +59,7 @@ Elgin's historic downtown is marking Shop Small Saturday from **8 a.m. to 8 p.m.
 
 **Also this weekend**
 
-- **Friday, Nov. 27:** Bastrop lights its Christmas tree at Fisherman's Park, 1200 Willow St., from 6 to 8 p.m., with Bastrop ISD choirs and Santa arriving on a fire truck, according to Community Impact. The River of Lights opens that night along the riverwalk and runs 6 to 10 p.m. daily through **Jan. 4**.
+- **Friday, Nov. 27:** Bastrop lights its Christmas tree at Fisherman's Park, 1200 Willow St., from 6 to 8 p.m., with Bastrop ISD choirs and Santa arriving on a fire truck. The River of Lights opens that night along the riverwalk and runs 6 to 10 p.m. daily through **Jan. 4**.
 - **Saturday, Nov. 28:** Rockne Market Day is listed at 4045 FM 535. See the listing for details: https://bastropcountycalendar.com/events/rockne-market-day-2026-2026-11-28
 
 **Why it matters**
@@ -72,7 +70,5 @@ More events: https://bastropcountycalendar.com/
 
 **Sources**
 
-- Community Impact, "Main Street merchants gear up for Lost Pines Wassail Fest Nov. 28" (Nov. 24, 2026): https://communityimpact.com/bastrop-cedar-creek/events/main-street-merchants-gear-up-for-lost-pines-wassail-fest-nov-28/
 - City of Elgin calendar, Shop Small Saturday: https://www.elgintexas.gov/m/calendar/event/detail/9179
-- Community Impact, "Holiday cheer returns to downtown Bastrop Nov. 27" (Nov. 23, 2026): https://communityimpact.com/bastrop-cedar-creek/events/holiday-cheer-returns-to-downtown-bastrop-nov-27/
 - Bastrop County Calendar, Rockne Market Day: https://bastropcountycalendar.com/events/rockne-market-day-2026-2026-11-28

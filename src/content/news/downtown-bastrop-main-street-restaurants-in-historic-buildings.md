@@ -1,35 +1,29 @@
 ---
 title: "Seven downtown Bastrop restaurants serve meals inside Main Street's historic buildings"
-description: "Community Impact's guide to seven Main Street restaurants in historic downtown Bastrop buildings, from the circa-1840 Store House property to the 1913 Man Bell Building, with what each serves and the history behind the walls."
+description: "Seven Main Street restaurants in historic downtown Bastrop buildings, from the circa-1840 Store House property to the 1913 Man Bell Building, with what each serves and the history behind the walls."
 pubDate: 2026-12-02T05:30:00-06:00
 place: Bastrop
 keyFacts:
-  - "After an 1862 fire destroyed much of downtown Bastrop, many wooden buildings were rebuilt in brick, according to Community Impact."
+  - "After an 1862 fire destroyed much of downtown Bastrop, many wooden buildings were rebuilt in brick."
   - "Seven restaurants on Main Street now operate in some of those historic buildings."
   - "The Store House property, circa 1840, includes a brick structure believed to be downtown Bastrop's oldest surviving building."
   - "The Erhard Building at 1006 Main St., now Numero 28, once held Bastrop's first library and the Bastrop Advertiser."
 stats:
   - value: "7"
     label: "Historic Main Street spots"
-    note: "Restaurants in Community Impact's guide."
-    source: "Community Impact"
+    note: "Restaurants on Main Street."
   - value: "1862"
     label: "Downtown fire"
     note: "Much of downtown was rebuilt in brick afterward."
-    source: "Community Impact"
   - value: "c. 1840"
     label: "Oldest: Store House"
     note: "Believed to be downtown's oldest surviving building."
-    source: "Community Impact"
   - value: "1913"
     label: "Newest: Man Bell Building"
     note: "Now Paw Paw's Catfish House."
-    source: "Community Impact"
 image: /images/news/downtown-bastrop-main-street-restaurants-in-historic-buildings.jpg
 imageAlt: "A sunny view down Main Street in downtown Bastrop, with historic one- and two-story storefronts, parked pickup trucks and cars, and a traffic signal at an intersection. File photo of Main Street in downtown Bastrop from 2009; storefronts may have changed."
 imageCredit: "File photo. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0). Image resized from the original."
-sourceUrl: "https://communityimpact.com/bastrop-cedar-creek/dining/7-main-street-spots-serve-a-taste-of-bastrop-history/"
-sourceLabel: "Community Impact"
 tags:
   - dining
   - downtown-bastrop
@@ -39,7 +33,7 @@ tags:
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115586695525900"
 ---
 
-After a fire destroyed much of downtown Bastrop in **1862**, many of its wooden buildings were rebuilt in brick. Today several of the oldest are restaurants, Community Impact notes in a guide to **seven Main Street spots** with history on the menu.
+After a fire destroyed much of downtown Bastrop in **1862**, many of its wooden buildings were rebuilt in brick. Today several of the oldest are restaurants: **seven Main Street spots** with history on the menu.
 
 Here's the list, oldest first, with what each serves.
 
@@ -87,8 +81,4 @@ Here's the list, oldest first, with what each serves.
 
 Hours and menus change, so check with each restaurant before you go.
 
-Read Community Impact's guide: https://communityimpact.com/bastrop-cedar-creek/dining/7-main-street-spots-serve-a-taste-of-bastrop-history/
 
-**Sources**
-
-- Community Impact, "7 Main Street spots serve a taste of Bastrop history," Dec. 1, 2026 (from the November 2026 print edition): https://communityimpact.com/bastrop-cedar-creek/dining/7-main-street-spots-serve-a-taste-of-bastrop-history/

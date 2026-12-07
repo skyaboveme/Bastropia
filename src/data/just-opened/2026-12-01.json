@@ -89,7 +89,7 @@
       "phone": "(512) 575-3443",
       "website": "http://www.cafeduende.com/",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Duende&query_place_id=ChIJp-i-sZ-BRIYRh2zqr8LDX1w",
-      "openedSignal": "Community Impact, published Nov. 17, 2026: opened Oct. 21 in a renovated space next door to the former Hope Floats Cafe (closed Aug. 30). Owners Regina and Ryan Blackmore, original owners of Hope Floats Cafe. Specializes in sweet and savory croffles.",
+      "openedSignal": "opened Oct. 21 in a renovated space next door to the former Hope Floats Cafe (closed Aug. 30). Owners Regina and Ryan Blackmore, original owners of Hope Floats Cafe. Specializes in sweet and savory croffles.",
       "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcp_FBYLgolja3xha9mT-o_hA_x6bAo2uQIxhsSYO2cffXD3baEnIJgdjwMmSo6dej3TYZVOAVBChx-RoBE2mEhA831-BRIUYZJ3G9SFJZlMNrhMC621puVSMn5yGsQMwh0vrYgpp4Y_y0x=w411-h282-k-no",
       "rating": 4.6,
       "reviewCount": 460,
@@ -97,9 +97,7 @@
       "openedDate": "2026-10-21",
       "confidence": "news-confirmed",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/dining/croffles-and-coffee-caf-duende-debuts-in-smithville/"
-      ],
+      "sources": [],
       "editorNotes": "Google showed 460 reviews, which is unusually high for a cafe that opened Oct. 21. Reviews may have carried over from Hope Floats Cafe. Do not treat the review count as evidence of how long Cafe Duende has been open."
     },
     {
@@ -173,7 +171,7 @@
       "phone": "(512) 412-6081",
       "website": "https://mrbrewcoffee.com/",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Mr.%20Brew%20Coffee&query_place_id=ChIJsw7ltBKbRIYRWbsEiq8Oko0",
-      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Oct. 12 in the former Coffee Dog Roastery & Drive-Thru Cafe space at 49 Loop 150 W. Owner Jaime Astorga brought Mr. Brew back after closing the original Community Gardens spot on Feb. 8, 2025. Already in the Bastropia directory and /eats at this address. Google also still has a permanently closed listing for the old Community Gardens location at 1067 State Hwy 71 W.",
+      "openedSignal": "opened Oct. 12 in the former Coffee Dog Roastery & Drive-Thru Cafe space at 49 Loop 150 W. Owner Jaime Astorga brought Mr. Brew back after closing the original Community Gardens spot on Feb. 8, 2025. Already in the Bastropia directory and /eats at this address. Google also still has a permanently closed listing for the old Community Gardens location at 1067 State Hwy 71 W.",
       "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLd8-djW4G18YyEZ72VAG6r7qv2uZq5MdKejuvCEt86UkHgI8um_nyRckuH1Z7ILsyl5xCgBFq_wzVlF5SRUoKTxIW0Q6vspwHARgzHuhepzrtd2qorhfcD-QRMyt0t12aHpLKFeqVpZw_Y7=w411-h548-k-no",
       "rating": 4.6,
       "reviewCount": 21,
@@ -181,9 +179,7 @@
       "openedDate": "2026-10-12",
       "confidence": "news-confirmed",
       "directoryStatus": "already_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ],
+      "sources": [],
       "editorNotes": "This is a return/reopening in a new space, not a first-time business. Phone is from the existing Bastropia directory listing, not from the Dec. 1 Maps scrape (Maps had no phone on the Loop 150 listing)."
     },
     {
@@ -194,7 +190,7 @@
       "phone": null,
       "website": "https://www.shopmagnoliarow.com",
       "googleMapsUrl": null,
-      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Sept. 5 in the former Tough Cookie Bakery space at the historic Luck Drug Store, 1003 Main St. Owner Nicole Salas. The Bastrop Passport, dated Oct. 15, 2026, citing the Bastrop EDC, said the grand opening was Oct. 3. No matching Google Maps listing was found in this run (a search for the name returned an unrelated boutique).",
+      "openedSignal": "opened Sept. 5 in the former Tough Cookie Bakery space at the historic Luck Drug Store, 1003 Main St. Owner Nicole Salas. The Bastrop Passport, dated Oct. 15, 2026, citing the Bastrop EDC, said the grand opening was Oct. 3. No matching Google Maps listing was found in this run (a search for the name returned an unrelated boutique).",
       "photo": null,
       "rating": null,
       "reviewCount": null,
@@ -203,10 +199,9 @@
       "confidence": "news-confirmed",
       "directoryStatus": "not_in_directory",
       "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/",
         "https://bastroppassport.com/stories/now-open-fall-2026"
       ],
-      "editorNotes": "Community Impact lists opened Sept. 5; Passport lists a grand opening of Oct. 3. Report both. Do not invent a Maps URL, phone, or rating."
+      "editorNotes": "opened Sept. 5; Passport lists a grand opening of Oct. 3. Report both. Do not invent a Maps URL, phone, or rating."
     },
     {
       "name": "Lupita's Kitchen Bar & Grill (887 SH 21)",
@@ -216,7 +211,7 @@
       "phone": "(512) 409-3722",
       "website": null,
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Lupita%E2%80%99s%20kitchen&query_place_id=ChIJnaCy0L-jRIYRwyLa03AxRK4",
-      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Sept. 20 in the former Leo's Italian Grill at 887 SH 21 W., Cedar Creek. Owners Lupita and Maria Reyes; described as a second Cedar Creek location serving scratch-made Mexican dishes.",
+      "openedSignal": "opened Sept. 20 in the former Leo's Italian Grill at 887 SH 21 W., Cedar Creek. Owners Lupita and Maria Reyes; described as a second Cedar Creek location serving scratch-made Mexican dishes.",
       "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLeUStWdEH6pDuVEOVoKOu6h-U52nRvSZu1kinJsgG1rgi6TGTwzou3Pcc4f8_yYs75D_Y4_DJE9AE0OEEd0BDEGdZ1OqiQ_uZcnMN8oJZ-7m8EYu8qT133GGQsFDQM1QvId6NYrqmrfmp9j=w411-h548-k-no",
       "rating": 3.6,
       "reviewCount": 16,
@@ -224,9 +219,7 @@
       "openedDate": "2026-09-20",
       "confidence": "news-confirmed",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ],
+      "sources": [],
       "editorNotes": "Google also returned a separate Lupita's Kitchen at 1525 State Hwy 71, Cedar Creek (23 reviews, (512) 888-3483). That appears to be the earlier location; this entry is only the new 887 SH 21 shop."
     },
     {
@@ -298,7 +291,7 @@
       "phone": "(512) 581-6351",
       "website": null,
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Doug%E2%80%99s%20Boys%20Pig%20%26%20Loaf&query_place_id=ChIJAQAxt4OPRIYRROBVULilE0U",
-      "openedSignal": "Community Impact, published Nov. 12, 2026: opened Aug. 29 at 1148 SH 21, Bastrop. Serves slow-cooked barbecue with a sandwich-first twist; also offers catering and mobile barbecue vending. Google also has a separate mobile-caterer listing at 1800 TX-21 with the same phone.",
+      "openedSignal": "opened Aug. 29 at 1148 SH 21, Bastrop. Serves slow-cooked barbecue with a sandwich-first twist; also offers catering and mobile barbecue vending. Google also has a separate mobile-caterer listing at 1800 TX-21 with the same phone.",
       "photo": null,
       "rating": 5.0,
       "reviewCount": 1,
@@ -306,10 +299,8 @@
       "openedDate": "2026-08-29",
       "confidence": "news-confirmed",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ],
-      "editorNotes": "The Maps image for the 1148 TX-21 listing was a Street View thumbnail and was left out. Community Impact described the business as Black-owned; include that only if you are quoting the source."
+      "sources": [],
+      "editorNotes": "The Maps image for the 1148 TX-21 listing was a Street View thumbnail and was left out. Include the Black-owned description only if you are quoting a remaining source."
     },
     {
       "name": "McDonald's (Sendero)",
@@ -319,7 +310,7 @@
       "phone": "(512) 637-7546",
       "website": "http://mcdonalds.com/",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=McDonald%E2%80%99s&query_place_id=ChIJlSx3OACZRIYRrwTDf33zzTQ",
-      "openedSignal": "Community Impact, published Sept. 4, 2026: Bastrop's second McDonald's opened Aug. 27 in the Sendero mixed-use development at 917 SH 71 W. Chamber ribbon cutting was that morning. A community grand opening event was later listed for Sept. 19. The original Bastrop McDonald's at 496 SH 71 remains in the directory; this Sendero location is not.",
+      "openedSignal": "Bastrop's second McDonald's opened Aug. 27 in the Sendero mixed-use development at 917 SH 71 W. Chamber ribbon cutting was that morning. A community grand opening event was later listed for Sept. 19. The original Bastrop McDonald's at 496 SH 71 remains in the directory; this Sendero location is not.",
       "photo": "https://gz0.googleusercontent.com/grass-proxy/AIM7gW0RSxhkLKBc85nIwHpGCY2xoeBmjuTFUCmyHmFYLeHxqKXdtaYJZ5FWyXEMlecc2AsnThV8dr_Ct-qoqfUiKmfD2EzEBAw7lmfQRlGEVRoG3AalKt_OHr_8zzlGSCWx34z1BiEOmJt6MXLJYdq_7Uriwbodg2-4qwh_XbIRx2-IAh3DqDgpO9ThJw=w411-h328-k-no",
       "rating": 3.3,
       "reviewCount": 28,
@@ -328,7 +319,6 @@
       "confidence": "news-confirmed",
       "directoryStatus": "not_in_directory",
       "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/dining/mcdonalds-brings-big-macs-to-bastrops-west-side/",
         "https://business.bastropchamber.com/events/Details/premium-ribbon-cutting-mcdonald-s-kinney-restaurant-management-inc-1876925?sourceTypeId=Hub"
       ]
     },
@@ -340,7 +330,7 @@
       "phone": null,
       "website": "https://sibabybbq.com/",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Si%20BabyQ%20-%20Hyperloop%20Plaza&query_place_id=ChIJGYT9J6KXRIYRVJz4eIOGWZ4",
-      "openedSignal": "Community Impact, published Nov. 12, 2026, and The Bastrop Passport, dated Oct. 15, 2026: opened Aug. 7 outside the Boring Bodega at Hyperloop Plaza, 865 FM 1209. Owner and pitmaster Jonathan Lagos; Tex-Mex-style barbecue.",
+      "openedSignal": "The Bastrop Passport, dated Oct. 15, 2026: opened Aug. 7 outside the Boring Bodega at Hyperloop Plaza, 865 FM 1209. Owner and pitmaster Jonathan Lagos; Tex-Mex-style barbecue.",
       "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLczqygrpm_yFmPEXtQ5J_Qce0D7tXL3OrBb1JQ3qA5r3gozFL7QiprpNNKsy_Fx3n_VurgflsqhrM_IiAwYvUb6SGXGfzPPSVfiWsiO3jNvs7O3OT1yhhKdywOy_jDQNLjiHlqJn8I8V5pD=w411-h513-k-no",
       "rating": 5.0,
       "reviewCount": 4,
@@ -349,7 +339,6 @@
       "confidence": "news-confirmed",
       "directoryStatus": "not_in_directory",
       "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/",
         "https://bastroppassport.com/stories/now-open-fall-2026"
       ]
     },
@@ -361,7 +350,7 @@
       "phone": "(512) 412-6070",
       "website": "http://bluebonnetscrubsofbastrop.com/",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Bluebonnet%20Scrubs&query_place_id=ChIJNYUkKaabRIYRt_WwBBFkjfM",
-      "openedSignal": "The Bastrop Passport, dated Oct. 15, 2026, citing Community Impact: a Bastrop nurse opened the shop Aug. 3 at 1112 Main St., selling scrubs and work uniforms plus gifts. Already in the Bastropia directory.",
+      "openedSignal": "The Bastrop Passport, dated Oct. 15, 2026: a Bastrop nurse opened the shop Aug. 3 at 1112 Main St., selling scrubs and work uniforms plus gifts. Already in the Bastropia directory.",
       "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLfpNZYXmtfpep4-3e-QAMM1edMVtKGm3iqdYJhOKoSWmmDo4Auzk4LzaaQuDA-t4AqFERp1S8RNKvyqgdFYjStATIbZZXw_peTR7esgsUuv_mQhw2fYW_mI-c1LFIMD5c9pOLGV2RI3AdQ=w411-h411-k-no",
       "rating": 5.0,
       "reviewCount": 4,
@@ -465,13 +454,12 @@
       "phone": null,
       "website": "https://locations.whataburger.com/tx/bastrop/401-tx-71.html",
       "googleMapsUrl": null,
-      "openedSignal": "Community Impact, published Nov. 16, 2026: the rebuilt Bastrop Whataburger opens to the public Dec. 8 at 401 SH 71 W., after the previous building was demolished in July. Bastrop Regional Chamber ribbon cutting is Dec. 7 at 11:30 a.m.; public grand re-opening Dec. 8 at 11:00 a.m. The existing directory /eats listing was hidden as temporarily closed in the Dec. 1 directory update.",
+      "openedSignal": "the rebuilt Bastrop Whataburger opens to the public Dec. 8 at 401 SH 71 W., after the previous building was demolished in July. Bastrop Regional Chamber ribbon cutting is Dec. 7 at 11:30 a.m.; public grand re-opening Dec. 8 at 11:00 a.m. The existing directory /eats listing was hidden as temporarily closed in the Dec. 1 directory update.",
       "photo": null,
       "rating": null,
       "status": "opens-2026-12-08",
       "directoryStatus": "already_in_directory_hidden_as_temporarily_closed",
       "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/dining/whataburger-to-make-its-bastrop-comeback-dec-8/",
         "https://business.bastropchamber.com/chamber-events/Details/whataburger-ribbon-cutting-2009385?sourceTypeId=Website"
       ]
     },
@@ -483,16 +471,14 @@
       "phone": null,
       "website": null,
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Fore%20Fun&query_place_id=ChIJyV5AULiZRIYR_iX3o0YXoJo",
-      "openedSignal": "Community Impact, published Nov. 12, 2026: owner Alexander Valdez is preparing to open Fore Fun Saloon in the former Back 9 Bar space, opening in late 2026; free-membership private club with miniature golf, live music and beer. Google already has a 'Fore Fun' listing at 834 State Hwy 71 with 6 reviews and a 5.0 rating, not marked closed, but that is not proof it has opened.",
+      "openedSignal": "owner Alexander Valdez is preparing to open Fore Fun Saloon in the former Back 9 Bar space, opening in late 2026; free-membership private club with miniature golf, live music and beer. Google already has a 'Fore Fun' listing at 834 State Hwy 71 with 6 reviews and a 5.0 rating, not marked closed, but that is not proof it has opened.",
       "photo": "https://gz0.googleusercontent.com/grass-cs/AABkmLcv-IaFJBtz8LHeZKsU-fw_5Ytsl-irdaApenBRQeZCmG31Mcls3WUwmKQR2YbSikpoN5ATMPgvjKNJfhG5oTPUDhJifb4j4YskmY9_N8EMAretljjg6M-9zeF8yRWTudq33csQyqZGbQY=w411-h548-k-no",
       "rating": 5.0,
       "reviewCount": 6,
       "placeId": "ChIJyV5AULiZRIYR_iX3o0YXoJo",
       "status": "coming-soon-late-2026",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ],
+      "sources": [],
       "editorNotes": "Do not list as open. News on Nov. 12 still said coming soon. Maps reviews could be leftover or a soft opening; unverified."
     },
     {
@@ -503,14 +489,12 @@
       "phone": null,
       "website": "https://www.tacocasatexas.com",
       "googleMapsUrl": null,
-      "openedSignal": "Community Impact, published Nov. 12, 2026: Texas-based chain planned at 1502 Chestnut St.; opening TBD. No Google Maps listing was found in this run.",
+      "openedSignal": "Texas-based chain planned at 1502 Chestnut St.; opening TBD. No Google Maps listing was found in this run.",
       "photo": null,
       "rating": null,
       "status": "opening-TBD",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ]
+      "sources": []
     },
     {
       "name": "Burlington",
@@ -520,14 +504,12 @@
       "phone": null,
       "website": "https://www.burlington.com",
       "googleMapsUrl": null,
-      "openedSignal": "Community Impact, published Nov. 12, 2026: 22,520-square-foot store; construction expected to run Nov. 9–Sept. 1, 2027. Opening TBD, not a 2026 opening.",
+      "openedSignal": "22,520-square-foot store; construction expected to run Nov. 9–Sept. 1, 2027. Opening TBD, not a 2026 opening.",
       "photo": null,
       "rating": null,
       "status": "construction-through-2027",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ]
+      "sources": []
     },
     {
       "name": "Dick's Sporting Goods",
@@ -537,14 +519,12 @@
       "phone": null,
       "website": "https://www.dickssportinggoods.com",
       "googleMapsUrl": null,
-      "openedSignal": "Community Impact, published Nov. 12, 2026: 55,000-square-foot store; construction expected to run Dec. 1–Dec. 31, 2027. Opening TBD, not a 2026 opening.",
+      "openedSignal": "55,000-square-foot store; construction expected to run Dec. 1–Dec. 31, 2027. Opening TBD, not a 2026 opening.",
       "photo": null,
       "rating": null,
       "status": "construction-through-2027",
       "directoryStatus": "not_in_directory",
-      "sources": [
-        "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
-      ]
+      "sources": []
     }
   ],
   "excludedOrWeak": [
@@ -567,20 +547,17 @@
     },
     {
       "name": "The Birdsong Bar & Patio",
-      "reason": "Opened Dec. 30, 2025, according to Community Impact (published Jan. 8, 2026). Too old for this just-opened window. Not in the directory.",
-      "address": "1200 N W Loop 230, Smithville, TX 78957",
-      "source": "https://communityimpact.com/bastrop-cedar-creek/business/the-birdsong-bar-and-patio-brings-laid-back-hangout-to-smithville/"
+      "reason": "Opened Dec. 30, 2025 (published Jan. 8, 2026). Too old for this just-opened window. Not in the directory.",
+      "address": "1200 N W Loop 230, Smithville, TX 78957"
     },
     {
       "name": "Frontier Cellars",
       "reason": "Opened March 7, 2026. Already in the directory. Older than the summer–fall window used for this first package.",
-      "address": "157 Hector Road, Smithville, TX 78957",
-      "source": "https://communityimpact.com/bastrop-cedar-creek/dining/smithville-winery-frontier-cellars-opens-with-texas-wines-small-bites/"
+      "address": "157 Hector Road, Smithville, TX 78957"
     },
     {
       "name": "The Chateau Glow (Elgin)",
-      "reason": "Community Impact said an Elgin location at 191 Hwy. 290 opened March 23, 2026. The directory has Chateau Glow at 113 Lake Drive, Bastrop, not the Elgin address. No Maps hit for the Elgin shop in this run. Older than the summer–fall window.",
-      "source": "https://communityimpact.com/bastrop-cedar-creek/business/the-chateau-glow-brings-beauty-wellness-services-to-elgin/"
+      "reason": "an Elgin location at 191 Hwy. 290 opened March 23, 2026. The directory has Chateau Glow at 113 Lake Drive, Bastrop, not the Elgin address. No Maps hit for the Elgin shop in this run. Older than the summer–fall window."
     },
     {
       "name": "Karla",
@@ -599,8 +576,7 @@
     },
     {
       "name": "Sugar Shack",
-      "reason": "Community Impact listed it as closed Nov. 2 at 114 Loop 150 W., not an opening.",
-      "source": "https://communityimpact.com/bastrop-cedar-creek/business/10-bastrop-business-updates-to-know/"
+      "reason": "listed it as closed Nov. 2 at 114 Loop 150 W., not an opening."
     }
   ],
   "photoCredit": "Google Maps, where a photo URL is present. Street View thumbnails were omitted."

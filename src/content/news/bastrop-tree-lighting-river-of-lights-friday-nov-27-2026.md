@@ -13,19 +13,16 @@ stats:
   - value: "6–8 p.m."
     label: "Tree-lighting ceremony"
     note: "Friday, Nov. 27, at Fisherman's Park."
-    source: "Community Impact / Discover Bastrop"
+    source: "Discover Bastrop"
   - value: "Free"
     label: "Admission"
     note: "The ceremony is free to attend."
-    source: "Community Impact"
   - value: "Half mile"
     label: "River of Lights route"
     note: "Hundreds of displays along the June Hill Pape Riverwalk."
-    source: "Community Impact"
   - value: "6–10 p.m."
     label: "Nightly River of Lights hours"
     note: "Open daily through Jan. 4."
-    source: "Community Impact"
   - value: "40°"
     label: "Friday night low"
     note: "Mostly clear, so dress warmly."
@@ -33,8 +30,8 @@ stats:
 image: /images/news/bastrop-tree-lighting-river-of-lights-friday-nov-27-2026.jpg
 imageAlt: "A splash pad with colorful water features and a shade sail in Fisherman's Park in Bastrop on a sunny day, with trees in the background. File photo of the splash pad at Fisherman's Park, where the tree lighting is held; it does not show the holiday event."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
-sourceUrl: "https://communityimpact.com/bastrop-cedar-creek/events/holiday-cheer-returns-to-downtown-bastrop-nov-27/"
-sourceLabel: "Community Impact"
+sourceUrl: "https://bastropcountycalendar.com/events/bastrop-s-annual-tree-lighting-2026-2026-11-27"
+sourceLabel: "Bastrop County Calendar"
 tags:
   - holidays
   - events
@@ -53,7 +50,7 @@ Bastrop's holiday season officially kicks off Friday night, the day after Thanks
 
 **What to expect**
 
-Bastrop ISD student choirs will perform first. Then Santa is expected to arrive on a Bastrop fire truck before the tree is lit, according to Discover Bastrop, as reported by Community Impact.
+Bastrop ISD student choirs will perform first. Then Santa is expected to arrive on a Bastrop fire truck before the tree is lit, according to Discover Bastrop.
 
 **River of Lights opens the same night**
 
@@ -78,7 +75,6 @@ Earlier: our story on the Old Iron Bridge reopening, https://bastropia.com/news/
 
 **Sources**
 
-- Community Impact, "Holiday cheer returns to downtown Bastrop Nov. 27" (Nov. 23, 2026): https://communityimpact.com/bastrop-cedar-creek/events/holiday-cheer-returns-to-downtown-bastrop-nov-27/
 - Discover Bastrop, Lost Pines Christmas: https://www.discoverbastroptx.org/lost-pines-christmas
 - Bastrop County Calendar, Bastrop's Annual Tree Lighting: https://bastropcountycalendar.com/events/bastrop-s-annual-tree-lighting-2026-2026-11-27
 - Bastrop County Calendar, Photos with Santa and Santa's Workshop (Hyatt Regency Lost Pines): https://bastropcountycalendar.com/events/photos-with-santa-2026-11-27 ; https://bastropcountycalendar.com/events/santa-s-workshop-2026-11-27

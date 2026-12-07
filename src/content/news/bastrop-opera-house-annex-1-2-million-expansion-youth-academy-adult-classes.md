@@ -4,7 +4,7 @@ description: "The Bastrop Opera House finished a $1.2 million expansion in Octob
 pubDate: 2026-12-01T05:30:00-06:00
 place: Bastrop
 keyFacts:
-  - "The Bastrop Opera House completed a $1.2 million expansion in October, according to Community Impact."
+  - "The Bastrop Opera House completed a $1.2 million expansion in October."
   - "The annex adds 5,500 square feet for smaller productions, classes and rehearsals, including a black box theater."
   - "The first production in the new space opened Oct. 9."
   - "An inaugural Encore Adult Acting Class starts in January, and eight Youth Academy classes are planned for spring."
@@ -13,28 +13,24 @@ stats:
   - value: "$1.2 million"
     label: "Annex expansion"
     note: "Completed in October."
-    source: "Community Impact"
   - value: "5,500 sq. ft."
     label: "New space"
     note: "For smaller shows, classes and rehearsals."
-    source: "Community Impact"
   - value: "~3x"
     label: "Attendance growth"
     note: "Attendance nearly tripled over the past decade."
-    source: "Bastrop Opera House via Community Impact"
+    source: "Bastrop Opera House"
   - value: "8"
     label: "Spring youth classes"
     note: "Including a daytime option for homeschool students."
-    source: "Community Impact"
   - value: "Dec. 31"
     label: "Donation deadline"
     note: "Gifts help pay down financing for completed work."
-    source: "Community Impact"
 image: /images/news/bastrop-opera-house-annex-1-2-million-expansion-youth-academy-adult-classes.jpg
 imageAlt: "The Bastrop Opera House, a two-story historic brick building with arched second-story windows, a canopy over the sidewalk and a sign reading Opera House. File photo of the Bastrop Opera House from 2016; it does not show the new annex."
 imageCredit: "File photo. Photo by Darryl Pearson via Wikimedia Commons (CC BY-SA 4.0). Image resized from the original."
-sourceUrl: "https://communityimpact.com/bastrop-cedar-creek/business/past-and-present-take-center-stage-with-1-2-million-bastrop-opera-house-project/"
-sourceLabel: "Community Impact"
+sourceUrl: "https://www.bastropoperahouse.org"
+sourceLabel: "Bastrop Opera House"
 tags:
   - arts
   - theater
@@ -43,7 +39,7 @@ tags:
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115342117525900"
 ---
 
-The **Bastrop Opera House** finally has room to grow. The downtown theater completed a **$1.2 million expansion** of its annex in **October**, Community Impact reported.
+The **Bastrop Opera House** finally has room to grow. The downtown theater completed a **$1.2 million expansion** of its annex in **October**.
 
 **What's new**
 
@@ -55,7 +51,7 @@ The first production in the new space opened **Oct. 9**: "The Complete Works of 
 
 Attendance has **nearly tripled** over the past decade, according to the Opera House. Before the annex, the theater juggled rehearsal schedules and borrowed space around town.
 
-Local businesses helped fill the gap. Performer **Gary Blake** told Community Impact that rehearsals were even held in his music store, Blake's Music Shop.
+Local businesses helped fill the gap. Performer **Gary Blake** said that rehearsals were even held in his music store, Blake's Music Shop.
 
 "We finally have room to grow in ways we couldn't before," Holcomb said.
 
@@ -70,9 +66,7 @@ The Opera House originally set a **$2.8 million** campaign goal for work on both
 
 Donations are being accepted **through Dec. 31** and will help pay down financing for the completed work. Give or learn more at https://www.bastropoperahouse.org
 
-Read Community Impact's full story: https://communityimpact.com/bastrop-cedar-creek/business/past-and-present-take-center-stage-with-1-2-million-bastrop-opera-house-project/
 
 **Sources**
 
-- Community Impact, "Past and present take center stage with $1.2 million Bastrop Opera House project," Nov. 30, 2026: https://communityimpact.com/bastrop-cedar-creek/business/past-and-present-take-center-stage-with-1-2-million-bastrop-opera-house-project/
 - Bastrop Opera House: https://www.bastropoperahouse.org

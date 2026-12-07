@@ -28,15 +28,12 @@ stats:
   - value: "Dec. 12"
     label: "Tour date"
     note: "Saturday, noon to 5 p.m."
-    source: "Community Impact"
   - value: "6"
     label: "Tour stops"
     note: "Five historic homes and Paul Quinn AME Church."
-    source: "Community Impact"
   - value: "60+ years"
     label: "Tour tradition"
     note: "Organizers call it a Bastrop tradition over 60 years strong."
-    source: "Community Impact"
   - value: "1888"
     label: "B. D. Orgain House built"
     note: "One of the grand Victorian homes on this year's tour."
@@ -44,12 +41,11 @@ stats:
   - value: "1952"
     label: "Society founded"
     note: "Founded by members of the Bastrop Ladies Reading Circle."
-    source: "Community Impact"
 image: /images/news/bastrop-historic-homes-tour-dec-12-2026.jpg
 imageAlt: "The B. D. Orgain House in Bastrop, a two-story gray Victorian home with white double galleries, decorative trim, two brick chimneys and a black iron fence, under a clear winter sky. File photo from 2016 of the B. D. Orgain House, one of this year's tour stops; it does not show the home decorated for the tour."
 imageCredit: "File photo. Photo by Darryl Pearson via Wikimedia Commons (CC BY-SA 4.0). Image resized from the original."
-sourceUrl: "https://communityimpact.com/bastrop-cedar-creek/events/bastrop-historic-homes-tour-returns-dec-12/"
-sourceLabel: "Community Impact"
+sourceUrl: "https://www.bastropcountyhistoricalsociety.com/historichomestour"
+sourceLabel: "Bastrop County Historical Society"
 covers: "https://www.bastropcountyhistoricalsociety.com/historichomestour"
 tags:
   - events
@@ -58,7 +54,7 @@ tags:
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122115092277525900"
 ---
 
-One of Bastrop's longest-running holiday traditions is back. The Bastrop County Historical Society's annual **Historic Homes Tour** is **Saturday, Dec. 12, from noon to 5 p.m.**, Community Impact reported.
+One of Bastrop's longest-running holiday traditions is back. The Bastrop County Historical Society's annual **Historic Homes Tour** is **Saturday, Dec. 12, from noon to 5 p.m.**.
 
 Visitors can walk through historic properties decorated for the holidays, while docents share stories about the buildings and the people who lived in them.
 
@@ -71,7 +67,7 @@ Visitors can walk through historic properties decorated for the holidays, while 
 
 **This year's stops**
 
-The tour includes **five historic homes and Paul Quinn AME Church**. According to Community Impact and the historical society:
+The tour includes **five historic homes and Paul Quinn AME Church**. According to the historical society:
 
 - **Sarah Jane Orgain House, 602 Cedar St.** First built as a one-story home before 1858, it got its two-story Victorian front around 1900. Sarah Jane Orgain ran the Colorado Institute, a private school, and helped fund the F.A. Orgain Memorial Hospital. The society says it is the home's first time on the tour.
 - **B. D. Orgain House, 1508 Church St.** Benjamin Darby and Drusilla Orgain built this double-galleried Victorian home in 1888. It has wraparound galleries, stained glass and eight fireplace mantels.
@@ -82,7 +78,7 @@ The tour includes **five historic homes and Paul Quinn AME Church**. According t
 
 The tour also tells the society's own story. A women's study group that met at the Sarah Jane Orgain House led to the **Bastrop Ladies Reading Circle**, whose members founded the historical society in **1952**. The society nears its 75th anniversary in 2027.
 
-"This is a Bastrop tradition over 60 years strong," trustee and tour organizer Lee Ann Calaway told Community Impact.
+"This is a Bastrop tradition over 60 years strong," trustee and tour organizer Lee Ann Calaway said.
 
 **Tips for visitors**
 
@@ -91,6 +87,5 @@ The tour also tells the society's own story. A women's study group that met at t
 
 **Sources**
 
-- Community Impact, "Explore 6 historic Bastrop properties this holiday season," Amanda Cutshall, Nov. 27, 2026: https://communityimpact.com/bastrop-cedar-creek/events/bastrop-historic-homes-tour-returns-dec-12/
 - Bastrop County Historical Society, 2026 Historic Homes Tour page: https://www.bastropcountyhistoricalsociety.com/historichomestour
 - Bastrop County Historical Society, tour tickets: https://www.bastropcountyhistoricalsociety.com/event-details-registration/historic-homes-tour

@@ -19,11 +19,9 @@ stats:
   - value: "Dec. 5"
     label: "Festival of Lights"
     note: "Smithville's 35th, with a 6:30 p.m. parade."
-    source: "Community Impact"
   - value: "$1.2 million"
     label: "Opera House annex"
     note: "Completed in October."
-    source: "Community Impact"
 image: /images/news/bastropia-daily-2026-12-01.jpg
 imageAlt: "Aerial view at dusk of steel truss bridges crossing the Colorado River at Bastrop, with car headlights on the roadway and the lights of town beyond the far bank. File photo of the Colorado River bridges at Bastrop, used as an illustration."
 imageCredit: "File photo. Photo by Toniklemm via Wikimedia Commons (CC BY-SA 4.0). Image resized from the original."
@@ -59,7 +57,5 @@ Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbo
 
 - National Weather Service forecast for Bastrop: https://forecast.weather.gov/MapClick.php?lat=30.11&lon=-97.32
 - The Elgin Courier: https://www.elgincourier.com/article/5067,county-weighs-tax-breaks-amid-public-opposition
-- Community Impact: https://communityimpact.com/bastrop-cedar-creek/events/santa-trolleys-and-more-set-for-smithville-s-festival-of-lights-dec-5/
-- Community Impact: https://communityimpact.com/bastrop-cedar-creek/business/past-and-present-take-center-stage-with-1-2-million-bastrop-opera-house-project/
 - Bastrop County Calendar: https://bastropcountycalendar.com/events/december-5th-holiday-by-the-tracks-2026-12-05
 - Pentecostals of Bastrop YouTube channel: https://www.youtube.com/channel/UCsh-GCAlLiVJs7E8Ags1UDg

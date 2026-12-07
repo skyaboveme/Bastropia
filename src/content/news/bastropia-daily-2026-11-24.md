@@ -15,7 +15,6 @@ stats:
   - value: "Feb. 1, 2027"
     label: "tax payment deadline"
     note: "Last day to pay 2026 property taxes without penalty."
-    source: "Community Impact"
 image: /images/news/bastropia-daily-2026-11-24.jpg
 imageAlt: "A steel truss pedestrian bridge with arched spans crossing the Colorado River at Bastrop, with a park and trees on the near bank under a blue sky. File photo of the Old Iron Bridge, beneath which the River of Lights runs."
 imageCredit: "File photo. Photo by Toniklemm via Wikimedia Commons (CC BY-SA 4.0). Image resized from the original."
