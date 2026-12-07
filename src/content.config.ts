@@ -108,6 +108,22 @@ const news = defineCollection({
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     imageCredit: z.string().optional(),
+    /**
+     * Optional YouTube clip near the top of the story, after the lead photo.
+     * `youtube` is the 11-character id. `vertical` sizes a Short at 9:16.
+     */
+    video: z
+      .object({
+        youtube: z.string().regex(/^[\w-]{11}$/),
+        vertical: z.boolean().optional(),
+        /** Accessible title for the player. Defaults to the story headline. */
+        title: z.string().trim().min(1).optional(),
+        /** Heading above the player. */
+        heading: z.string().trim().min(1).optional(),
+        /** Caption under the player. */
+        caption: z.string().trim().min(1).optional(),
+      })
+      .optional(),
     /** Optional desk tags used to suggest related stories. */
     tags: z.array(z.string().min(1)).optional(),
   }),

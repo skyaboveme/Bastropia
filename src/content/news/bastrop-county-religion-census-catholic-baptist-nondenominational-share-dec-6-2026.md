@@ -74,6 +74,12 @@ faqs:
 image: /images/news/bastrop-county-religion-census-catholic-baptist-nondenominational-share-dec-6-2026.jpg
 imageAlt: "Ascension Catholic Church in Bastrop, a cream brick church with a tall open bell tower topped by a cross, seen from the street on a clear day. File photo used as an illustration of a Bastrop County church; the story covers all faiths."
 imageCredit: "File photo. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0). Image resized from the original."
+video:
+  youtube: qrhLhiW4k4c
+  vertical: true
+  title: "How Bastrop County Worships: 2020 Religion Census"
+  heading: "Watch: the census in 60 seconds"
+  caption: "AI-generated narration. Photos credited on screen."
 tags:
   - religion
   - faith

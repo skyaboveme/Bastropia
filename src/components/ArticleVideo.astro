@@ -1,0 +1,89 @@
+---
+import { isVideoId, videoEmbed } from '../lib/dailyVideoFeed';
+
+interface Props {
+  youtube: string;
+  vertical?: boolean;
+  title?: string;
+  heading?: string;
+  caption?: string;
+}
+
+const { youtube, vertical = false, title, heading, caption } = Astro.props;
+const id = youtube.trim();
+const valid = isVideoId(id);
+const src = valid ? videoEmbed(id) : '';
+const frameTitle = title?.trim() || 'YouTube video';
+const headingText = heading?.trim() || '';
+const captionText = caption?.trim() || '';
+const width = vertical ? 360 : 640;
+const height = vertical ? 640 : 360;
+---
+
+{valid && (
+  <section class:list={['article-video', vertical && 'is-vertical']} aria-labelledby={headingText ? 'story-video-heading' : undefined}>
+    {headingText && <h2 id="story-video-heading" class="article-video-heading">{headingText}</h2>}
+    <div class="article-video-frame">
+      <iframe
+        src={src}
+        title={frameTitle}
+        width={width}
+        height={height}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </div>
+    {captionText && <p class="article-video-caption">{captionText}</p>}
+  </section>
+)}
+
+<style>
+  .article-video {
+    width: min(100%, 42rem);
+    margin: 0.2rem auto 1.25rem;
+  }
+  .article-video.is-vertical {
+    width: min(100%, 360px);
+  }
+  @media (max-width: 480px) {
+    .article-video.is-vertical {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  .article-video-heading {
+    margin: 0 0 0.55rem;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 620;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .article-video-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--pine-deep);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .article-video.is-vertical .article-video-frame {
+    aspect-ratio: 9 / 16;
+  }
+  .article-video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .article-video-caption {
+    margin: 0.45rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+</style>
