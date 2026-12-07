@@ -4,6 +4,8 @@ import { runWeatherPush } from './lib/pushAlertRun';
 import { refreshDailyVideo } from './lib/dailyVideo';
 import { refreshBccEvents, runWithEventsSource, type EventsSourceMode } from './lib/eventSource';
 import { HEB_CRON, refreshHebWeekly } from './lib/hebWeekly';
+import { WAZERUN_CRON } from './lib/wazeTraffic';
+import { refreshWazeTraffic } from './lib/wazeTrafficStore';
 import { refreshSocialFeed } from './lib/socialFeed';
 import type { SessionKv } from './lib/sessionKv';
 import {
@@ -184,6 +186,14 @@ export default {
       ctx.waitUntil(
         runWeatherPush().catch((error) => {
           console.error('weather push failed', error);
+        }),
+      );
+      return;
+    }
+    if (controller.cron === WAZERUN_CRON) {
+      ctx.waitUntil(
+        refreshWazeTraffic().catch((error) => {
+          console.error('waze traffic refresh failed', error);
         }),
       );
       return;
