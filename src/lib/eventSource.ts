@@ -596,9 +596,11 @@ export function listEvents(): Promise<{ events: ListedEvent[]; source: EventSour
 /** 301 target for /events/[id] and /ics/[id] while BCC is actually being served. */
 export async function legacyEventRedirect(id: string, now = new Date()): Promise<string | null> {
   if (eventsSourceMode() !== 'bcc' || !id) return null;
+  const locals = await localEvents();
+  // A desk listing stays on this site. Thin, past, and repeat dates are noindex
+  // on the page itself so a visitor can still open the URL.
+  if (locals.some((event) => event.id === id)) return null;
   const stored = await bccEventsFromStore();
   if (!stored) return null;
-  const locals = await localEvents();
-  const local = locals.find((event) => event.id === id);
-  return redirectForLegacyEvent(id, local, stored, now);
+  return redirectForLegacyEvent(id, undefined, stored, now);
 }

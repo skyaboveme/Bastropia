@@ -131,10 +131,11 @@ function href(overrides: Record<string, string | null>) {
 <BaseLayout
   title="Bastrop County Events Calendar"
   description="Bastrop County events calendar — filter by day, town, and the kind of plans you want."
-  noindex={filtered || page > 1}
+  noindex={filtered || page > 1 || view === 'month'}
   nofollow={false}
+  canonicalPath={filtered || page > 1 || view === 'month' ? '/events' : undefined}
   extra={[
-    ...(filtered || page > 1
+    ...(filtered || page > 1 || view === 'month'
       ? []
       : [
           linkList(
@@ -142,7 +143,7 @@ function href(overrides: Record<string, string | null>) {
             schemaEvents.map((event) => ({ name: event.data.title, path: eventHref(event, source) })),
           ),
         ]),
-    ...(filtered || page > 1 ? [] : schemaEvents.map((event) => eventNode(event, eventHref(event, source)))),
+    ...(filtered || page > 1 || view === 'month' ? [] : schemaEvents.map((event) => eventNode(event, eventHref(event, source)))),
   ]}
 >
   <PageHead

@@ -16,9 +16,12 @@ import { getExternalNews, latestHeadlines } from '../../lib/externalNews';
 import { imageSize } from '../../lib/imageSize';
 import { offsiteAttrs } from '../../lib/links';
 import { linkList } from '../../lib/schema';
+import { newsArchivePaths, newsPageItems } from '../../lib/newsArchive';
 import { formatMedium } from '../../lib/time';
 
-const stories = await getCollection('news');
+const stories = (await getCollection('news')).slice().sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const archive = newsPageItems(stories, 1);
+const older = newsArchivePaths(stories.length);
 const headlines = latestHeadlines(stories, await getExternalNews(24, 6));
 const photos = new Map(
   stories.flatMap((story) => {
@@ -45,6 +48,27 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
   <SponsorBanner placement="news-banner" size="poster" />
   <div class="wrap">
     <p class="meta"><a href="/news/topics">Browse by topic</a></p>
+    <section class="section">
+      <div class="section-head">
+        <h2>All stories</h2>
+        {older[0] && <a href={older[0]}>Older stories</a>}
+      </div>
+      <div class="news-list">
+        {archive.map((story) => (
+          <article class="brief">
+            <p class="kicker">{formatMedium(story.data.pubDate)}</p>
+            <h3><a href={`/news/${story.id}`}>{story.data.title}</a></h3>
+          </article>
+        ))}
+      </div>
+      {older.length > 0 && (
+        <p class="cluster">
+          {older.map((path, index) => (
+            <a class="button button-ghost" href={path}>Page {index + 2}</a>
+          ))}
+        </p>
+      )}
+    </section>
     <div class="news-list news-desk news-read">
       {headlines.map((story) => {
         const photo = photos.get(story.href);

@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 
-import { getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
@@ -11,6 +11,7 @@ import { phoneHref } from '../../lib/format';
 import { googleCalendarUrl } from '../../lib/ics';
 import { offsiteAttrs } from '../../lib/links';
 import { activeUpgrades, resolveTier } from '../../lib/intake';
+import { eventCrawlMap } from '../../lib/eventCrawl';
 import { legacyEventRedirect } from '../../lib/eventSource';
 import { eventNode } from '../../lib/schema';
 import { eventKey, formatLong, whenLabel } from '../../lib/time';
@@ -18,7 +19,9 @@ import { eventKey, formatLong, whenLabel } from '../../lib/time';
 const id = Astro.params.id ?? '';
 const target = await legacyEventRedirect(id);
 if (target) return Astro.redirect(target, 301);
-const event = await getEntry('events', id);
+const events = await getCollection('events');
+const event = events.find((item) => item.id === id);
+const crawl = event ? eventCrawlMap(events).get(event.id) : undefined;
 if (!event) Astro.response.status = 404;
 const rendered = event ? await render(event) : null;
 const upgrades = await activeUpgrades(eventKey(new Date()));
@@ -33,8 +36,10 @@ const calendarHref = event ? googleCalendarUrl(event, pageUrl) : '';
   description={event?.data.summary ?? 'That listing is not on the Bastropia calendar.'}
   image={event?.data.image}
   imageAlt={event?.data.title}
-  noindex={!event}
-  extra={event ? [eventNode(event)] : []}
+  noindex={!event || Boolean(crawl?.noindex)}
+  nofollow={false}
+  canonicalPath={crawl?.canonicalPath}
+  extra={event && !crawl?.noindex ? [eventNode(event)] : []}
 >
   {event && rendered ? (
     <div class="wrap">

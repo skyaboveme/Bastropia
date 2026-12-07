@@ -223,17 +223,20 @@ function contentFile(dir, id) {
 }
 
 function sitemapSource() {
-  const sourcePath = join(root, 'src/pages/sitemap.xml.ts');
-  return existsSync(sourcePath) ? readFileSync(sourcePath, 'utf8') : '';
+  return ['src/pages/sitemap.xml.ts', 'src/lib/crawlSitemap.ts', 'src/lib/loadCrawlSitemaps.ts']
+    .map((file) => {
+      const sourcePath = join(root, file);
+      return existsSync(sourcePath) ? readFileSync(sourcePath, 'utf8') : '';
+    })
+    .join('\n');
 }
 
 function guidesMapped(source) {
-  return (
-    source.includes("getCollection('guides')") &&
-    source.includes('/guides/${guide.id}') &&
-    source.includes('...guides.map(') &&
-    source.includes("path: '/guides'")
-  );
+  return source.includes("getCollection('guides')") && source.includes('/guides/${guide.id}') && source.includes("path: '/guides'");
+}
+
+function newsMapped(source) {
+  return source.includes("getCollection('news')") && source.includes('/news/${story.id}');
 }
 
 function sitemapCoverage(stories, guides) {
@@ -278,7 +281,7 @@ function sitemapCoverage(stories, guides) {
     }
     return `sitemap.xml in the build lists ${locs.length} URLs`;
   }
-  if (!source.includes("getCollection('news')") || !source.includes('/news/${story.id}') || !source.includes('...news.map(')) {
+  if (!newsMapped(source)) {
     failures.push('sitemap.xml is not in the build, and the sitemap route does not map every news story');
   }
   if (!guidesMapped(source)) {

@@ -9,6 +9,7 @@ import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import { authorBySlug, editorSlug, storyAuthor } from '../../data/authors';
+import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
 import { imageSize } from '../../lib/imageSize';
@@ -27,6 +28,7 @@ export async function getStaticPaths() {
 const { story } = Astro.props;
 const { Content } = await render(story);
 const [stories, { events }] = await Promise.all([getCollection('news'), listEvents()]);
+const town = townByName(story.data.place);
 const related = relatedStories(
   story.id,
   stories.map((item) => ({
@@ -123,6 +125,13 @@ const videoTitle = clip?.title || story.data.title;
       )}
     </div>
     <footer class="story-end">
+      <p class="story-next">
+        {town ? (
+          <a href={`/${town.slug}`}>{town.name} news</a>
+        ) : (
+          <a href="/news">Bastrop County news</a>
+        )}
+      </p>
       <p class="story-byline">
         By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
         {editor && writer.slug !== editor.slug && (

@@ -1,0 +1,59 @@
+---
+export const prerender = false;
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { newsArchivePaths, newsPageCount, newsPageItems } from '../../../lib/newsArchive';
+import { formatMedium } from '../../../lib/time';
+
+const requested = Number(Astro.params.page);
+if (requested === 1) return Astro.redirect('/news', 301);
+const stories = (await getCollection('news')).slice().sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const pages = newsPageCount(stories.length);
+const page = Number.isInteger(requested) && requested >= 2 && requested <= pages ? requested : 0;
+if (!page) Astro.response.status = 404;
+const archive = page ? newsPageItems(stories, page) : [];
+const paths = newsArchivePaths(stories.length);
+const prev = page <= 2 ? '/news' : `/news/page/${page - 1}`;
+const next = page && page < pages ? `/news/page/${page + 1}` : '';
+---
+
+<BaseLayout
+  title={page ? `News, page ${page}` : 'News page not found'}
+  description="Older Bastrop County desk stories, in pages, so every story stays a few clicks from the front page."
+  noindex={!page}
+  nofollow={false}
+  canonicalPath={page ? `/news/page/${page}` : '/news'}
+>
+  {page > 1 && <link slot="head" rel="prev" href={prev} />}
+  {next && <link slot="head" rel="next" href={next} />}
+  {page ? (
+    <div class="wrap">
+      <PageHead kicker="Desk" title={`News, page ${page}`} lede="Every Bastropia story, newest first." />
+      <p class="cluster">
+        <a class="button button-ghost" href={prev}>{page === 2 ? 'Newest stories' : 'Newer stories'}</a>
+        {next && <a class="button button-ghost" href={next}>Older stories</a>}
+      </p>
+      <div class="news-list">
+        {archive.map((story) => (
+          <article class="brief">
+            <p class="kicker">{formatMedium(story.data.pubDate)}</p>
+            <h3><a href={`/news/${story.id}`}>{story.data.title}</a></h3>
+          </article>
+        ))}
+      </div>
+      <p class="cluster">
+        <a class="button button-ghost" href="/news">Page 1</a>
+        {paths.map((path, index) => (
+          <a class:list={['button', index + 2 === page ? 'button-dark' : 'button-ghost']} href={path}>Page {index + 2}</a>
+        ))}
+      </p>
+    </div>
+  ) : (
+    <div class="wrap">
+      <PageHead kicker="Desk" title="That news page is not filed" lede="The story list starts on the news page." />
+      <p><a href="/news">News</a></p>
+    </div>
+  )}
+</BaseLayout>
