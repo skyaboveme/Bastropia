@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import './trafficBoard.test.ts';
 import { isTrafficAccident, trafficQuietDetail, trafficReport, type TrafficAlert } from './traffic.ts';
 
 function alert(route: string, detail: string, kind: TrafficAlert['kind']): TrafficAlert {

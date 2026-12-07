@@ -54,7 +54,7 @@ jobs:
       - name: Gas price tests
         run: node --experimental-strip-types --test src/lib/gasPrices.test.ts
       - name: Traffic crash tests
-        run: node --experimental-strip-types --test src/lib/traffic.test.ts src/lib/trafficBoard.test.ts src/lib/wazeTraffic.test.ts src/lib/rainReport.test.ts
+        run: node --experimental-strip-types --test src/lib/traffic.test.ts src/lib/wazeTraffic.test.ts src/lib/rainReport.test.ts
       - name: Jobs board tests
         run: node --experimental-strip-types --test src/lib/jobs.test.ts
       - name: Author byline tests
