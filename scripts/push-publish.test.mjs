@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dueStories, parseNewsFile, publishDueStories, pushNoteForStory } from './push-publish.mjs';
+import { dueStories, loadNewsStories, parseNewsFile, publishDueStories, pushNoteForStory } from './push-publish.mjs';
 
 const sample = `---
 title: "Just opened in Bastrop County: Café Duende"
@@ -52,4 +52,10 @@ test('a publish posts each due story once and skips when the token is missing', 
   assert.equal(calls[0].authorization, 'Bearer test-token');
   assert.equal(calls[0].body.id, 'news:fresh');
   assert.equal(calls[0].body.url, '/news/fresh');
+});
+
+test('the news directory loads when it is passed as a file URL', () => {
+  const stories = loadNewsStories(new URL('../src/content/news/', import.meta.url));
+  assert.ok(stories.length > 10);
+  assert.ok(stories.every((story) => story.slug && story.title && Number.isFinite(story.pubDate)));
 });

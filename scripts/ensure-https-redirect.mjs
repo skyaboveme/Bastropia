@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 /**
  * Point HTTP and www at https://bastropia.com from the zone, using the same
@@ -14,9 +16,36 @@ const APEX = 'https://bastropia.com';
 const RULE_REF = 'bastropia-https-apex';
 const API = 'https://api.cloudflare.com/client/v4';
 
+/** Dashboard permission the ruleset read and update need. Edit covers the GET that is 403 today. */
+export const REDIRECT_PERMISSION = 'Zone → Dynamic Redirect → Edit';
+
+export function rulesetDenied(status, errors) {
+  const list = Array.isArray(errors) ? errors : [];
+  const auth = status === 401 || status === 403 || list.some((error) => error && (error.code === 10000 || error.code === 9109));
+  if (!auth) return '';
+  return [
+    `Skipping the zone redirect rule. Cloudflare returned ${status} on the dynamic redirect ruleset.`,
+    `The deploy token can read the zone, and it cannot edit redirect rules.`,
+    `Add ${REDIRECT_PERMISSION} for bastropia.com on the CLOUDFLARE_API_TOKEN secret.`,
+    'The Worker already sends HTTP and www to https://bastropia.com. This step will not change those redirects.',
+  ].join(' ');
+}
+
+function say(line) {
+  console.log(line);
+  const file = process.env.GITHUB_STEP_SUMMARY;
+  if (!file || !line) return;
+  try {
+    appendFileSync(file, `${line}\n`);
+  } catch {
+    /* a local run has no step summary */
+  }
+}
+
+const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const token = process.env.CLOUDFLARE_API_TOKEN || '';
-if (!token) {
-  console.log('CLOUDFLARE_API_TOKEN is unset. The Worker redirect still applies.');
+if (invoked && !token) {
+  say('CLOUDFLARE_API_TOKEN is unset. The Worker redirect still applies.');
   process.exit(0);
 }
 
@@ -116,6 +145,8 @@ async function installRule(id) {
       }),
     });
     if (!created.response.ok || created.body?.success === false) {
+      const denied = rulesetDenied(created.response.status, created.body?.errors);
+      if (denied) return denied;
       console.log(`Could not create the redirect rule (${created.response.status}).`);
       console.log(JSON.stringify(created.body?.errors || created.body));
       return false;
@@ -124,6 +155,8 @@ async function installRule(id) {
     return true;
   }
   if (!entry.response.ok || entry.body?.success === false) {
+    const denied = rulesetDenied(entry.response.status, entry.body?.errors);
+    if (denied) return denied;
     console.log(`Could not read redirect rules (${entry.response.status}).`);
     console.log(JSON.stringify(entry.body?.errors || entry.body));
     return false;
@@ -137,6 +170,8 @@ async function installRule(id) {
     body: JSON.stringify({ rules: [ours, ...others.map(writableRule)] }),
   });
   if (!updated.response.ok || updated.body?.success === false) {
+    const denied = rulesetDenied(updated.response.status, updated.body?.errors);
+    if (denied) return denied;
     console.log(`Could not update the redirect rule (${updated.response.status}).`);
     console.log(JSON.stringify(updated.body?.errors || updated.body));
     return false;
@@ -189,6 +224,7 @@ async function liveOk() {
   return false;
 }
 
+if (invoked) {
 const id = await zoneId();
 if (!id) process.exit(0);
 
@@ -200,6 +236,10 @@ console.log(
 );
 
 const installed = await installRule(id);
+if (typeof installed === 'string') {
+  say(installed);
+  process.exit(0);
+}
 if (!installed) {
   console.log('The redirect rule is not in place. The Worker redirect is the one that can change the host.');
 }
@@ -225,4 +265,5 @@ const ok = await liveOk();
 if (!ok && before.readable) {
   console.log('Live HTTP redirect missed the apex. Turning Always Use HTTPS on.');
   await writeAlwaysHttps(id, 'on');
+}
 }

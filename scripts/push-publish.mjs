@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const PUSH_WINDOW_MS = 36 * 60 * 60 * 1000;
 
@@ -47,11 +48,18 @@ export function pushNoteForStory(story) {
   };
 }
 
+/** `path.join` rejects a URL. Callers may pass either a directory string or a file URL. */
+export function newsDir(dir) {
+  if (dir instanceof URL) return fileURLToPath(dir);
+  return dir;
+}
+
 export function loadNewsStories(dir) {
+  const root = newsDir(dir);
   const stories = [];
-  for (const name of readdirSync(dir)) {
+  for (const name of readdirSync(root)) {
     if (!/\.mdx?$/.test(name)) continue;
-    const story = storyFromFile(name, readFileSync(join(dir, name), 'utf8'));
+    const story = storyFromFile(name, readFileSync(join(root, name), 'utf8'));
     if (story) stories.push(story);
   }
   return stories;

@@ -196,11 +196,16 @@ const attendanceUrl: Record<string, string> = {
   mixed: 'https://schema.org/MixedEventAttendanceMode',
 };
 
+/** A cost line that says the event is free. Other wording stays off the schema. */
+export function costIsFree(cost: string) {
+  return /^free\b/i.test(cost.trim());
+}
+
 /** Price from the cost line. Vague costs such as "See the listing" stay off the schema. */
 export function eventOffers(cost: string, url: string) {
   const text = cost.trim();
   if (!text || /^see the listing$/i.test(text) || /^included with\b/i.test(text)) return undefined;
-  if (/^free\b/i.test(text)) {
+  if (costIsFree(text)) {
     return {
       '@type': 'Offer',
       price: '0',
@@ -264,19 +269,20 @@ export function eventNode(event: CollectionEntry<'events'>, canonical?: string) 
       name: event.data.venue,
       address,
     },
-    organizer: event.data.organizer
-      ? { '@type': 'Organization', name: event.data.organizer }
-      : { '@id': orgId },
   };
+  const hostName = (event.data.organizer || event.data.venue || '').trim();
+  node.organizer = hostName ? { '@type': 'Organization', name: hostName } : { '@id': orgId };
   if (eventStatusUrl[status]) node.eventStatus = eventStatusUrl[status];
   if (attendanceUrl[attendance]) node.eventAttendanceMode = attendanceUrl[attendance];
   if (event.data.end) node.endDate = schemaDate(event.data.end, allDay);
-  if (event.data.image) node.image = [absolute(event.data.image)];
+  node.image = [absolute(event.data.image || brandedShareImage)];
   const offers = eventOffers(event.data.cost, event.data.sourceUrl || page);
   if (offers) node.offers = offers;
+  if (costIsFree(event.data.cost)) node.isAccessibleForFree = true;
   const performers = performerNames(event.data.performer);
   if (performers.length === 1) node.performer = { '@type': 'Person', name: performers[0] };
   else if (performers.length > 1) node.performer = performers.map((name) => ({ '@type': 'Person', name }));
+  else if (hostName) node.performer = { '@type': 'Organization', name: hostName };
   return node;
 }
 
@@ -356,7 +362,7 @@ export function newsNode(story: CollectionEntry<'news'>, size?: { width: number;
     description: story.data.description,
     ...(abstract ? { abstract } : {}),
     datePublished: schemaDate(story.data.pubDate),
-    ...(story.data.updated ? { dateModified: schemaDate(story.data.updated) } : {}),
+    dateModified: schemaDate(story.data.updated ?? story.data.pubDate),
     articleSection: story.data.place,
     inLanguage: 'en-US',
     isAccessibleForFree: true,

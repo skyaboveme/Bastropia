@@ -369,13 +369,11 @@ function checkPage(file, html) {
     else {
       if (!String(article.headline ?? '').trim()) failures.push(`${path} NewsArticle is missing headline`);
       if (!String(article.datePublished ?? '').trim()) failures.push(`${path} NewsArticle is missing datePublished`);
+      if (!String(article.dateModified ?? '').trim()) failures.push(`${path} NewsArticle is missing dateModified`);
       if (!hasParty(article.author)) failures.push(`${path} NewsArticle is missing author`);
       if (!hasParty(article.publisher)) failures.push(`${path} NewsArticle is missing publisher`);
-      const showsPhoto = /class=["'][^"']*story-photo|class=["'][^"']*event-photo/.test(main);
-      if (!hasImage(article.image) && showsPhoto) failures.push(`${path} shows a photo that is missing from NewsArticle image`);
-      else if (!hasImage(article.image)) {
-        warnings.push(`${path} has no image. Text-only desk notes omit image instead of inventing one.`);
-      }
+      if (!hasImage(article.publisher?.logo)) failures.push(`${path} NewsArticle publisher is missing a logo`);
+      if (!hasImage(article.image)) failures.push(`${path} NewsArticle is missing image`);
     }
   }
 
