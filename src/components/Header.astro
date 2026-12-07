@@ -212,27 +212,36 @@ const statusText = forecast
       data-header-hero={hero.rest.length > 0 ? 'true' : undefined}
       aria-hidden="true"
     >
-      <img
-        class="is-on"
-        src={hero.visible.src}
-        alt=""
-        width={hero.visible.width}
-        height={hero.visible.height}
-        decoding="async"
-        fetchpriority="high"
-        sizes="100vw"
-      />
-      {hero.rest.map((image) => (
+      <picture>
+        <source type="image/avif" srcset={hero.visible.avif} sizes="100vw" />
+        <source type="image/webp" srcset={hero.visible.webp} sizes="100vw" />
         <img
-          src={image.src}
+          class="is-on"
+          src={hero.visible.fallback}
+          srcset={hero.visible.jpeg}
           alt=""
-          width={image.width}
-          height={image.height}
-          decoding="async"
-          fetchpriority="low"
-          loading="lazy"
+          width={hero.visible.width}
+          height={hero.visible.height}
+          fetchpriority="high"
           sizes="100vw"
         />
+      </picture>
+      {hero.rest.map((image) => (
+        <picture>
+          <source type="image/avif" srcset={image.avif} sizes="100vw" />
+          <source type="image/webp" srcset={image.webp} sizes="100vw" />
+          <img
+            src={image.fallback}
+            srcset={image.jpeg}
+            alt=""
+            width={image.width}
+            height={image.height}
+            decoding="async"
+            fetchpriority="low"
+            loading="lazy"
+            sizes="100vw"
+          />
+        </picture>
       ))}
     </div>
     <div class="brand-band">

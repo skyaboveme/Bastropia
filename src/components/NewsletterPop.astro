@@ -50,6 +50,7 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
       </dialog>
     )}
     <script is:inline>
+      window.addEventListener('load', function () {
       (function () {
         var storageKey = 'bastropia-newsletter';
         var sessionKey = 'bastropia-newsletter-pop';
@@ -212,6 +213,7 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
         );
         schedule(minDelay);
       })();
+      });
     </script>
   </>
 )}

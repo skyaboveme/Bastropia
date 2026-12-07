@@ -28,6 +28,7 @@ import { BREAKING_LIMIT, BREAKING_WINDOW_MS } from '../lib/breakingTexas';
         var at = Date.parse(iso);
         return Boolean(at) && at <= Date.now() && Date.now() - at <= windowMs;
       }
+      function loadBreaking() {
       fetch('/api/breaking-texas', { headers: { accept: 'application/json' } })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (data) {
@@ -56,6 +57,9 @@ import { BREAKING_LIMIT, BREAKING_WINDOW_MS } from '../lib/breakingTexas';
           root.hidden = false;
         })
         .catch(function () {});
+      }
+      if (document.readyState === 'complete') loadBreaking();
+      else window.addEventListener('load', loadBreaking);
     })();
   </script>
 </section>

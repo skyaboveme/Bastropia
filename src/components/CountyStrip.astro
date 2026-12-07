@@ -126,6 +126,7 @@ const burn = burnView(new Date());
   </details>
 </section>
 <script is:inline>
+  window.addEventListener('load', function () {
   fetch('/api/now')
     .then((response) => response.json())
     .then((data) => {
@@ -186,6 +187,7 @@ const burn = burnView(new Date());
       }
     })
     .catch(() => {});
+  });
 </script>
 <script>
   import { moonReading } from '../lib/moon';

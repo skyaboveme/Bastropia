@@ -4,6 +4,7 @@
 <script>
   import { VISIT_KEY, VISIT_SESSION, nextVisit, publishedAfter, readVisit } from '../lib/visitNew';
 
+  const start = () => {
   const local = window.localStorage;
   const session = window.sessionStorage;
   let raw: string | null = null;
@@ -32,4 +33,7 @@
   } catch {
     /* private browsing */
   }
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
 </script>

@@ -155,7 +155,15 @@ const robots = noindex
     <meta name="geo.placename" content="Bastrop County" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={themeColor} />
-    <link rel="preload" as="image" href={hero.visible.src} fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href={hero.visible.preload}
+      imagesrcset={hero.visible.avif}
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -167,8 +175,24 @@ const robots = noindex
     <link rel="alternate" type="application/rss+xml" title="Bastropia stories" href="/news/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="Bastropia events" href="/events.xml" />
     {alternateFeeds.map((feed) => <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />)}
-    <!-- Clarity tracking code for https://bastropia.com/ -->
-    <script is:inline set:html={clarity}></script>
+    <!-- Clarity and analytics start after load so they do not compete with the header photo. -->
+    <script is:inline define:vars={{ clarity }}>
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var run = document.createElement('script');
+          run.textContent = clarity;
+          document.head.appendChild(run);
+          var tag = document.createElement('script');
+          tag.async = true;
+          tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-E7PPDYNQ3H';
+          document.head.appendChild(tag);
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-E7PPDYNQ3H');
+        }, 1);
+      });
+    </script>
     <link rel="alternate" type="text/plain" title="LLM site guide" href="/llms.txt" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content="en_US" />
@@ -190,16 +214,7 @@ const robots = noindex
     {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
     {section && <meta property="article:section" content={section} />}
     {published && <meta property="article:author" content={new URL(authorPath, Astro.site).toString()} />}
-    <link rel="preload" href="/fonts/outfit-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/fraunces-600-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" set:html={jsonLd} />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-E7PPDYNQ3H" is:inline></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-E7PPDYNQ3H');
-    </script>
     <slot name="head" />
   </head>
   <body class={hideMetrics ? 'no-metrics' : undefined}>

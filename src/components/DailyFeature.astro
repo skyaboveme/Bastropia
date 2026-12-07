@@ -43,6 +43,7 @@ const episodesHref = `${youtubeChannel}/videos`;
     ></iframe>
   </div>
   <script is:inline>
+    window.addEventListener('load', function () {
     document.querySelectorAll('[data-daily-player]').forEach((frame) => {
       fetch('/api/daily-video', { headers: { accept: 'application/json' } })
         .then((response) => (response.ok ? response.json() : null))
@@ -54,6 +55,7 @@ const episodesHref = `${youtubeChannel}/videos`;
           frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0';
         })
         .catch(() => {});
+    });
     });
   </script>
   <div class="daily-actions">

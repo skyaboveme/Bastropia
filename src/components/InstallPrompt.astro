@@ -26,6 +26,7 @@
 </div>
 
 <script is:inline>
+  window.addEventListener('load', function () {
   (function () {
     var storageKey = 'bastropia-install';
     var quietMs = 14 * 24 * 60 * 60 * 1000;
@@ -231,4 +232,5 @@
       }
     });
   })();
+  });
 </script>

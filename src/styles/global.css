@@ -116,6 +116,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   pointer-events: none;
   z-index: 0;
 }
+.header-hero picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
 .header-hero img {
   position: absolute;
   inset: 0;
