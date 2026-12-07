@@ -18,6 +18,12 @@ const events = defineCollection({
     category: z.enum(categories),
     cost: z.string(),
     tier: z.enum(tiers),
+    /** BCC public-feed flag. 1 and true both count. */
+    featured: z.boolean().optional(),
+    /** BCC public-feed flag. 1 and true both count. */
+    pinned: z.boolean().optional(),
+    /** BCC tier before it is mapped onto community, spotlight, or featured. */
+    bccTier: z.string().optional(),
     organizer: z.string().optional(),
     /** Named act. Omit when the listing does not name one. */
     performer: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional(),

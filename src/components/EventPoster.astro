@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { categoryMeta, type Tier } from '../data/taxonomy';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
+import { isFeaturedListing } from '../lib/events';
 import { listingImage, listingPlace, listingSnippet } from '../lib/eventPoster';
 import { offsiteAttrs } from '../lib/links';
 import { stampParts, whenLabel } from '../lib/time';
@@ -26,7 +27,8 @@ const when = event.data.schedule === 'timed'
   : event.data.schedule === 'agenda'
     ? 'See agenda'
     : 'All day';
-const tierLabel = tier === 'lost-pines' ? 'Lost Pines' : tier === 'community' ? '' : tier;
+const featured = isFeaturedListing(event, () => tier);
+const tierLabel = featured ? '' : tier === 'lost-pines' ? 'Lost Pines' : tier === 'community' ? '' : tier;
 ---
 
 <article class:list={['poster', `is-${tier}`]}>
@@ -52,6 +54,7 @@ const tierLabel = tier === 'lost-pines' ? 'Lost Pines' : tier === 'community' ? 
     </span>
     <span class="poster-copy">
       <span class:list={['poster-cat', `cat-${event.data.category}`]}>{category.label}</span>
+      {featured && <span class="badge badge-featured">Featured</span>}
       {tierLabel && <span class="poster-tier">{tierLabel}</span>}
       <h3>{event.data.title}</h3>
       {snippet && <p>{snippet}</p>}
@@ -200,6 +203,7 @@ const tierLabel = tier === 'lost-pines' ? 'Lost Pines' : tier === 'community' ? 
     gap: 0.35rem 0.4rem;
     padding: 0.8rem 0.95rem 0.95rem;
   }
+  .poster .badge-featured { margin-top: 0; }
   .poster-cat, .poster-tier {
     display: inline-flex;
     align-items: center;

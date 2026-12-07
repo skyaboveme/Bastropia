@@ -14,6 +14,7 @@ import { offsiteAttrs } from '../lib/links';
 import { phoneHref } from '../lib/format';
 import { eventHref, listEvents } from '../lib/eventSource';
 import { linkList } from '../lib/schema';
+import { sortFeaturedFirst } from '../lib/events';
 import { eventKey, formatMedium, labelFromKey } from '../lib/time';
 import { getForecast, weatherLabel } from '../lib/weather';
 import { directoryEntries, entryServesTown } from '../data/directory';
@@ -60,13 +61,13 @@ const events = townBundle ? townBundle[1].events : [];
 const eventSource = townBundle ? townBundle[1].source : 'local';
 const upgrades = townBundle ? townBundle[2] : [];
 const tierOf = (event: (typeof events)[number]) => resolveTier(event.id, event.data.tier, upgrades);
-const weekEvents = events
-  .filter((event) => {
+const weekEvents = sortFeaturedFirst(
+  events.filter((event) => {
     const key = eventKey(event.data.start);
     return event.data.city === town?.name && key >= today && key <= weekEnd;
-  })
-  .sort((a, b) => a.data.start.getTime() - b.data.start.getTime())
-  .slice(0, 8);
+  }),
+  tierOf,
+).slice(0, 8);
 const townNews = townBundle ? townBundle[3].filter((story) => story.data.place === town?.name) : [];
 const localNews = townNews
   .slice()
