@@ -64,6 +64,8 @@
       "*/5 * * * *",
       "*/15 * * * *",
       "20 12 * * *",
+      // Hourly LCRA rain gauges.
+      "17 * * * *",
       // 10:00–00:00 UTC. The worker pays for Waze only when Chicago hour is 5–18.
       "0 0,10-23 * * *"
     ]
