@@ -143,6 +143,52 @@ test('an unknown town and a cancelled row do not become a local listing', () => 
   assert.equal(listed[0].data.city, 'Countywide');
   assert.equal(listed[0].data.venue, 'Bastrop County');
   assert.equal(listed[0].data.tier, 'spotlight');
+  assert.equal(listed[0].data.bccTier, 'featured');
+  assert.equal(listed[0].data.featured, false);
+});
+
+test('featured and pinned pass through, and hidden rows stay off the list', () => {
+  const feed = parsePublicFeed({
+    events: [
+      {
+        ...bcc({
+          id: 'evt_scream',
+          slug: 'scream-hollow',
+          url: 'https://bastropcountycalendar.com/events/scream-hollow',
+          title: 'Scream Hollow Twisted Christmas',
+          tier: 'featured',
+        }),
+        featured: 1,
+        pinned: 0,
+      },
+      {
+        ...bcc({
+          id: 'evt_hidden',
+          slug: 'hidden-row',
+          url: 'https://bastropcountycalendar.com/events/hidden-row',
+          title: 'Hidden row',
+          status: 'hidden',
+        }),
+      },
+      {
+        ...bcc({
+          id: 'evt_inactive',
+          slug: 'inactive-row',
+          url: 'https://bastropcountycalendar.com/events/inactive-row',
+          title: 'Inactive row',
+          status: 'inactive',
+        }),
+      },
+    ],
+  });
+  assert.ok(feed);
+  const listed = toListedEvents(feed.events);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].data.title, 'Scream Hollow Twisted Christmas');
+  assert.equal(listed[0].data.featured, true);
+  assert.equal(listed[0].data.pinned, false);
+  assert.equal(listed[0].data.bccTier, 'featured');
+  assert.equal(listed[0].data.tier, 'featured');
 });
 
 test('legacy urls match source, slug, or title and date', () => {

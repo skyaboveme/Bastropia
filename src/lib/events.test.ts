@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dedupeListings, eventsInWindow, listWindow, type ListedEvent } from './events.ts';
+import { dedupeListings, eventsInWindow, filterEvents, listWindow, sortFeaturedFirst, type ListedEvent } from './events.ts';
 
 function event(overrides: Partial<ListedEvent['data']> & { id?: string } = {}): ListedEvent {
   const { id = 'market', ...data } = overrides;
@@ -52,6 +52,40 @@ test('dedupe of a few hundred distinct listings stays well under a second', () =
   const elapsed = performance.now() - started;
   assert.equal(kept.length, 400);
   assert.ok(elapsed < 1000, `dedupe took ${elapsed.toFixed(0)}ms`);
+});
+
+test('featured listings stay ahead of earlier events, including after a time sort', () => {
+  const early = event({ id: 'early', title: 'Morning market', start: new Date('2026-12-11T15:00:00Z') });
+  const scream = event({
+    id: 'scream',
+    title: 'Scream Hollow Twisted Christmas',
+    start: new Date('2026-12-11T01:00:00Z'),
+    tier: 'spotlight',
+    featured: true,
+    bccTier: 'featured',
+  });
+  const laterPlain = event({
+    id: 'later',
+    title: 'Saturday concert',
+    start: new Date('2026-12-12T01:00:00Z'),
+  });
+  const premium = event({
+    id: 'premium',
+    title: 'Premium night',
+    start: new Date('2026-12-13T01:00:00Z'),
+    bccTier: 'premium',
+  });
+  const pinned = event({
+    id: 'pinned',
+    title: 'Pinned lunch',
+    start: new Date('2026-12-12T18:00:00Z'),
+    pinned: true,
+  });
+  const ordered = sortFeaturedFirst([early, laterPlain, premium, scream, pinned]);
+  assert.deepEqual(ordered.map((item) => item.id), ['scream', 'pinned', 'premium', 'early', 'later']);
+
+  const filtered = filterEvents([laterPlain, scream, early], { when: 'all' }, new Date('2026-12-01T12:00:00Z'));
+  assert.deepEqual(filtered.map((item) => item.id), ['scream', 'early', 'later']);
 });
 
 test('a list page is 45 days and the next page continues', () => {

@@ -2692,6 +2692,7 @@ a.feature-card { color: inherit; text-decoration: none; }
 }
 .date-badge strong { font-family: var(--serif); font-size: 1.35rem; font-weight: 620; }
 .event-slide-copy { display: grid; gap: 0.15rem; min-width: 0; }
+.event-slide-copy .badge-featured { justify-self: start; margin-top: 0; font-style: normal; }
 .event-slide-copy strong {
   font-family: var(--serif);
   font-size: 1.02rem;

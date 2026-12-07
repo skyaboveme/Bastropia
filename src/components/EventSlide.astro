@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
+import { isFeaturedListing } from '../lib/events';
 import { offsiteAttrs } from '../lib/links';
 import { stampParts, whenLabel } from '../lib/time';
 
@@ -20,6 +21,7 @@ const when = whenLabel(event.data.schedule, event.data.start, event.data.end);
     <strong>{stamp.day}</strong>
   </time>
   <span class="event-slide-copy">
+    {isFeaturedListing(event) && <em class="badge badge-featured">Featured</em>}
     <strong>{event.data.title}</strong>
     <span>{stamp.weekday} · {when}{event.data.city ? ` · ${event.data.city}` : ''}</span>
   </span>

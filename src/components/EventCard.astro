@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { categoryMeta, type Tier } from '../data/taxonomy';
 import { siteUrl } from '../data/site';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
+import { isFeaturedListing } from '../lib/events';
 import { phoneHref } from '../lib/format';
 import { googleCalendarUrl } from '../lib/ics';
 import { offsiteAttrs } from '../lib/links';
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const { event, tier = event.data.tier, compact = false } = Astro.props;
+const featured = isFeaturedListing(event, () => tier);
 const stamp = stampParts(event.data.start);
 const category = categoryMeta[event.data.category];
 const href = eventHref(event, eventsSourceMode());
@@ -37,7 +39,8 @@ const calendarHref = googleCalendarUrl(event, pageUrl);
       <p class="kicker">{category.label} · {event.data.city}</p>
       <h3>{event.data.title}</h3>
       <p class="meta">{whenLabel(event.data.schedule, event.data.start, event.data.end)}{compact ? '' : ` · ${event.data.venue}`}</p>
-      {tier !== 'community' && <p class="badge">{tier === 'lost-pines' ? 'Lost Pines' : tier}</p>}
+      {featured && <p class="badge badge-featured">Featured</p>}
+      {!featured && tier !== 'community' && <p class="badge">{tier === 'lost-pines' ? 'Lost Pines' : tier}</p>}
     </div>
   </a>
   <p class="event-actions">

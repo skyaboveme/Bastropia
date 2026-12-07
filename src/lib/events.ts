@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { tierRank, type Tier } from '../data/taxonomy.ts';
+import type { Tier } from '../data/taxonomy.ts';
 import { addDays, chicagoParts, eventKey, thisWeekendKeys } from './time.ts';
 
 export type ListedEvent = CollectionEntry<'events'>;
@@ -213,24 +213,40 @@ export function filterEvents(events: ListedEvent[], query: EventQuery, now = new
       return key >= today;
     });
 
-  return dedupeListings(matched).sort((a, b) => a.data.start.getTime() - b.data.start.getTime());
+  return sortFeaturedFirst(dedupeListings(matched));
+}
+
+/**
+ * BCC featured (true or 1), pinned, or a tier of featured, premium, or sponsored.
+ * A Bastropia featured or Lost Pines tier counts too, including a paid upgrade.
+ */
+export function isFeaturedListing(event: ListedEvent, tierOf?: (event: ListedEvent) => Tier) {
+  if (event.data.featured || event.data.pinned) return true;
+  const raw = (event.data.bccTier ?? '').trim().toLowerCase();
+  if (raw === 'featured' || raw === 'premium' || raw === 'sponsored') return true;
+  const tier = tierOf?.(event) ?? event.data.tier;
+  return tier === 'featured' || tier === 'lost-pines';
+}
+
+/** Featured listings first, then the existing start-time order. Stable for equal times. */
+export function sortFeaturedFirst(events: ListedEvent[], tierOf?: (event: ListedEvent) => Tier) {
+  return events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => {
+      const rank = Number(isFeaturedListing(b.event, tierOf)) - Number(isFeaturedListing(a.event, tierOf));
+      if (rank !== 0) return rank;
+      const time = a.event.data.start.getTime() - b.event.data.start.getTime();
+      if (time !== 0) return time;
+      return a.index - b.index;
+    })
+    .map((item) => item.event);
 }
 
 export function sortByTier(events: ListedEvent[], tierOf: (event: ListedEvent) => Tier) {
-  return [...events].sort((a, b) => {
-    const rank = tierRank[tierOf(b)] - tierRank[tierOf(a)];
-    if (rank !== 0) return rank;
-    return a.data.start.getTime() - b.data.start.getTime();
-  });
+  return sortFeaturedFirst(events, tierOf);
 }
 
-/** Keep calendar order, but pin Spotlight / Featured / Lost Pines to the top of each day. */
+/** Featured listings stay ahead of the whole list. Time order follows, including across days. */
 export function sortByDayThenTier(events: ListedEvent[], tierOf: (event: ListedEvent) => Tier) {
-  return [...events].sort((a, b) => {
-    const day = eventKey(a.data.start).localeCompare(eventKey(b.data.start));
-    if (day !== 0) return day;
-    const rank = tierRank[tierOf(b)] - tierRank[tierOf(a)];
-    if (rank !== 0) return rank;
-    return a.data.start.getTime() - b.data.start.getTime();
-  });
+  return sortFeaturedFirst(events, tierOf);
 }

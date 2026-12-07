@@ -323,8 +323,10 @@ function listingId(event: BccPublicEvent, used: Set<string>): string {
   return id;
 }
 
+const droppedStatuses = new Set(['cancelled', 'canceled', 'hidden', 'inactive', 'draft', 'unpublished']);
+
 export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | null {
-  if (event.status === 'cancelled' || event.status === 'canceled') return null;
+  if (droppedStatuses.has(event.status)) return null;
   const start = chicagoWallToDate(event.start);
   if (!start) return null;
   const endRaw = event.end ? chicagoWallToDate(event.end) : null;
@@ -342,6 +344,9 @@ export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | 
     category: mapCategory(event.categoryKey),
     cost: event.cost?.trim() || 'See the listing',
     tier: mapTier(event),
+    featured: event.featured,
+    pinned: event.pinned,
+    bccTier: event.tier,
     sourceUrl: event.url,
     sourceLabel: SOURCE_LABEL,
     ...(endRaw ? { end: endRaw } : {}),
