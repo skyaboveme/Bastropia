@@ -6,6 +6,8 @@ import { refreshBccEvents, runWithEventsSource, type EventsSourceMode } from './
 import { HEB_CRON, refreshHebWeekly } from './lib/hebWeekly';
 import { RAIN_CRON } from './lib/rainReport';
 import { refreshRainReport } from './lib/rainStore';
+import { WAZERUN_CRON } from './lib/wazeTraffic';
+import { refreshWazeTraffic } from './lib/wazeTrafficStore';
 import { refreshSocialFeed } from './lib/socialFeed';
 import type { SessionKv } from './lib/sessionKv';
 import {
@@ -194,6 +196,14 @@ export default {
       ctx.waitUntil(
         refreshRainReport().catch((error) => {
           console.error('rain refresh failed', error);
+        }),
+      );
+      return;
+    }
+    if (controller.cron === WAZERUN_CRON) {
+      ctx.waitUntil(
+        refreshWazeTraffic().catch((error) => {
+          console.error('waze traffic refresh failed', error);
         }),
       );
       return;
