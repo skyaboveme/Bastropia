@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-07T06:10:00-06:00",
+  "timezone": "America/Chicago",
+  "feature": "Just opened in Bastrop",
+  "published": false,
+  "windowNote": "Weekly scan Dec. 7, 2026. No new openings met the bar (news-confirmed or clear Google Maps opening signal, not repeated from Dec. 1). No story drafted; the site keeps the Dec. 1 card.",
+  "townsSearched": [
+    "Bastrop",
+    "Elgin",
+    "Smithville",
+    "Cedar Creek",
+    "Paige",
+    "McDade",
+    "Red Rock",
+    "Rosanky"
+  ],
+  "apify": {
+    "orgTarget": "1xiW2IWq4t1iL87mU",
+    "orgConfirmed": false,
+    "note": "Connected MCP token's org not exposed by API.",
+    "maxTotalChargeUsdPerRun": 1,
+    "runs": [
+      {
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "runId": "HYEkLbY3mE0F7nbJt",
+        "datasetId": "Ft3KMbI900bm217Aa",
+        "items": 6,
+        "locations": "Bastrop, Elgin, Smithville, Cedar Creek"
+      },
+      {
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "runId": "hV547GneB0OwMXaMQ",
+        "datasetId": "QCtnGS3O0eQFdPEat",
+        "items": 2,
+        "locations": "Paige, McDade, Red Rock, Rosanky (returned Ashburn, VA rows; discarded)"
+      }
+    ],
+    "estimatedCostUsd": 0.02
+  },
+  "counts": {
+    "entries": 0,
+    "radarCandidates": 8,
+    "droppedUnverified": 6
+  },
+  "entries": [],
+  "comingSoon": [
+    {
+      "name": "7 Brew Coffee (Elgin)",
+      "address": "1111 US Hwy 290 W, Elgin, TX 78621",
+      "signal": "Official 7brew.com page lists 'Coming Soon, December 7th, 2026'; no confirmation it has opened. TDLR filing estimated completion Nov. 30.",
+      "status": "watch next week"
+    },
+    {
+      "name": "Whataburger (Bastrop)",
+      "address": "401 SH 71 W",
+      "signal": "Public reopening Dec. 8 (already in Dec. 1 package)",
+      "status": "watch next week"
+    }
+  ],
+  "excludedOrWeak": [
+    {
+      "name": "VASEK GARAGE",
+      "reason": "Maps only: no reviews, hours, phone or photos; no news"
+    },
+    {
+      "name": "Tacos de barbacoa (5595 FM535, Cedar Creek)",
+      "reason": "Maps only: no reviews, hours, phone"
+    },
+    {
+      "name": "Taqueria y panaderia Landaverde (1330 TX-21, Cedar Creek)",
+      "reason": "Maps only: no reviews or hours"
+    },
+    {
+      "name": "Buckin Good Coffee (436 Mundine Rd, Elgin)",
+      "reason": "Maps only: no reviews, photos, hours"
+    },
+    {
+      "name": "7 Brew Coffee (Elgin)",
+      "reason": "Chain; Maps listing has no reviews; official page still says coming soon"
+    },
+    {
+      "name": "El Reyno Backyard; Taqueria Lizana; Carnitas El Compa Chimino",
+      "reason": "Del Valle, Travis County, outside Bastrop County"
+    },
+    {
+      "name": "CureFast Urgent Care (Elgin)",
+      "reason": "Elgin EDC (Oct. 27) says it opened, no date; older than the 7-14 day window; not run as a story this week. Editor may add."
+    }
+  ],
+  "photoCredit": "Google Maps"
+}
