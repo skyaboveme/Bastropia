@@ -19,7 +19,6 @@ stats:
   - value: "Dec. 12"
     label: "Historic Homes Tour"
     note: "Noon to 5 p.m., six stops around Bastrop."
-    source: "Community Impact"
 image: /images/news/bastropia-daily-2026-11-30.jpg
 imageAlt: "A wide view of Lake Bastrop from the north shore, with a grassy bank in the foreground, open water and a densely wooded far shore under a partly cloudy sky. File photo of Lake Bastrop North Shore Park, used as an illustration."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
@@ -53,6 +52,5 @@ Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbo
 **Sources**
 
 - National Weather Service forecast for Bastrop: https://forecast.weather.gov/MapClick.php?lat=30.11&lon=-97.32
-- Community Impact: https://communityimpact.com/bastrop-cedar-creek/events/bastrop-historic-homes-tour-returns-dec-12/
 - Bastrop County Calendar, Christmas on the Katy Line & Lighted Parade 2026: https://bastropcountycalendar.com/events/christmas-on-the-katy-line-lighted-parade-2026-2026-12-05
 - Pentecostals of Bastrop YouTube channel: https://www.youtube.com/channel/UCsh-GCAlLiVJs7E8Ags1UDg

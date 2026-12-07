@@ -19,7 +19,6 @@ stats:
   - value: "$400,000"
     label: "Courthouse parking lot"
     note: "20 paved spaces at 803 Walnut St."
-    source: "Community Impact"
   - value: "1976"
     label: "Unrecorded easement"
     note: "At the center of a Bluebonnet line dispute."
@@ -62,8 +61,6 @@ Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbo
 - National Weather Service forecast for Bastrop: https://forecast.weather.gov/MapClick.php?lat=30.11&lon=-97.32
 - City of Elgin calendar: https://www.elgintexas.gov/Calendar.aspx?EID=17513 and https://www.elgintexas.gov/Calendar.aspx?EID=17519
 - KVUE: https://www.kvue.com/article/news/local/bastrop-county-landowner-power-line-project/269-8c6fc383-3b46-44d1-925c-be9b7ff5d63d
-- Community Impact: https://communityimpact.com/bastrop-cedar-creek/transportation/400k-parking-upgrade-planned-near-bastrop-courthouse/
-- Community Impact: https://communityimpact.com/bastrop-cedar-creek/dining/7-main-street-spots-serve-a-taste-of-bastrop-history/
 - KVUE, Old Iron Bridge reopening: https://www.kvue.com/article/news/local/bastrops-historic-old-iron-bridge-reopen-set-after-renovation/269-5351773a-bceb-4ca4-a735-c4cef953fb8b
 - Bastrop County Calendar: https://bastropcountycalendar.com/events/santa-meet-greet-in-the-vineyard-2026-2026-12-04
 - Pentecostals of Bastrop YouTube channel: https://www.youtube.com/channel/UCsh-GCAlLiVJs7E8Ags1UDg

@@ -15,7 +15,7 @@ stats:
   - value: "6–8 p.m."
     label: "Tree lighting tonight"
     note: "Fisherman's Park; River of Lights opens after."
-    source: "Community Impact / Discover Bastrop"
+    source: "Discover Bastrop"
 image: /images/news/bastropia-daily-2026-11-27.jpg
 imageAlt: "A paved two-lane park road curving through a stand of pine trees in Bastrop State Park under a bright blue sky. File photo of Bastrop State Park, used to illustrate a sunny Friday in the Lost Pines; it was not taken today."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."

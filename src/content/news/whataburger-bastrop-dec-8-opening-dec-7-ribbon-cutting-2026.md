@@ -43,11 +43,11 @@ The restaurant is at **401 TX-71 in Bastrop**, the address used by Whataburger�
 
 ### What’s changing at the familiar site
 
-This is a replacement building, rather than simply a refreshed dining room. Community Impact reported that the 25-year-old restaurant was demolished in July to make way for a project it described as a $2.5 million rebuild. Its November reopening report describes plans for a **3,800-square-foot restaurant** at the existing Highway 71 site. [2]
+This is a replacement building, rather than simply a refreshed dining room. The 25-year-old restaurant was demolished in July to make way for a project described as a $2.5 million rebuild, with plans for a **3,800-square-foot restaurant** at the existing Highway 71 site.
 
-The published plans include **two drive-thru lanes** and updated digital menu boards. They also call for curbside pickup for mobile and online orders, along with new kitchen technology. Those details describe changes to both the customer’s ordering experience and the work taking place behind the counter. [2]
+The published plans include **two drive-thru lanes** and updated digital menu boards. They also call for curbside pickup for mobile and online orders, along with new kitchen technology. Those details describe changes to both the customer’s ordering experience and the work taking place behind the counter.
 
-Operating partner Amy Zamora told Community Impact that the design is intended to make ordering easier and help employees prepare and deliver orders more efficiently. That is the stated purpose of the redesign, rather than a promise of a particular opening-day wait time. [2]
+Operating partner Amy Zamora said that the design is intended to make ordering easier and help employees prepare and deliver orders more efficiently. That is the stated purpose of the redesign, rather than a promise of a particular opening-day wait time.
 
 ### Before making the trip
 
@@ -60,9 +60,7 @@ For now, the practical takeaway is straightforward: Monday is the announced ribb
 **Sources**
 
 - [Bastrop Regional Chamber of Commerce: Ribbon cutting and public reopening announcement][1]
-- [Community Impact: Whataburger to make Bastrop comeback Dec. 8, November 16, 2026][2]
 - [Whataburger: Official Bastrop restaurant locator][3]
 
 [1]: https://business.bastropchamber.com/chamber-events/details/whataburger-ribbon-cutting-2009385 "Bastrop Regional Chamber of Commerce: Whataburger ribbon cutting and public reopening announcement"
-[2]: https://communityimpact.com/bastrop-cedar-creek/dining/whataburger-to-make-its-bastrop-comeback-dec-8/ "Community Impact: Whataburger to make Bastrop comeback Dec. 8, November 16, 2026"
 [3]: https://locations.whataburger.com/tx/bastrop/401-tx-71.html "Whataburger: Official Bastrop restaurant locator at 401 TX-71"

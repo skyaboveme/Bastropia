@@ -47,8 +47,6 @@ sources:
     url: "https://www.texasvikingfestival.com/feast.html"
   - name: "Texas Viking Festival: events"
     url: "https://www.texasvikingfestival.com/events.html"
-  - name: "Community Impact: Texas Viking Festival offers a taste of Nordic life in Paige, Dec. 3, 2026"
-    url: "https://communityimpact.com/bastrop-cedar-creek/events/texas-viking-festival-offers-a-taste-of-nordic-life-in-paige/"
 faqs:
   - q: "When is the Texas Viking Festival in Paige?"
     a: "Dec. 12-13 and Dec. 19-20, 2026, from 10 a.m. to 9 p.m. each day, at Valkyrie Ranch, 2030 FM 2104 in Paige."
@@ -68,17 +66,17 @@ tags:
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116005225525900"
 ---
 
-The **Texas Viking Festival and Skaldic Althing** returns to **Valkyrie Ranch, 2030 FM 2104 in Paige**, on **Dec. 12-13 and Dec. 19-20, 2026**, from **10 a.m. to 9 p.m.** each day, according to the festival's website. Community Impact reported on the event Dec. 3. Bastropia has not covered it before.
+The **Texas Viking Festival and Skaldic Althing** returns to **Valkyrie Ranch, 2030 FM 2104 in Paige**, on **Dec. 12-13 and Dec. 19-20, 2026**, from **10 a.m. to 9 p.m.** each day, according to the festival's website. Bastropia has not covered it before.
 
 ### What is on the schedule
 
-The festival's own pages list live music, craft vendors, food, games, camping and horseback rides, plus Highland games, armored combat, mounted archery and European martial arts demonstrations. Its Yule ceremony is held on the third Saturday of December, which is **Dec. 19**. Community Impact also reported that cast members from the TV series *Vikings* are expected. The festival says guests dress in layers because December is usually cold.
+The festival's own pages list live music, craft vendors, food, games, camping and horseback rides, plus Highland games, armored combat, mounted archery and European martial arts demonstrations. Its Yule ceremony is held on the third Saturday of December, which is **Dec. 19**. also reported that cast members from the TV series *Vikings* are expected. The festival says guests dress in layers because December is usually cold.
 
 Separate feast tickets cover dinners on **Dec. 12 and 19**, each limited to **50 guests**. The festival names Clive Standen, Amy Bailey and Lucy Martin as confirmed guests but says it cannot yet say which weekend each will attend, and guests can change. A feast is an add-on, so you still need a festival ticket for that Saturday.
 
 ### Tickets, and one number to double-check
 
-The festival's ticket page lists a Saturday pass at **$35** for weekend one and **$75** for weekend two, a Sunday pass at **$25**, and a **$100** season pass with camping. Children under 6 are free; children 6-12 are $20 per day and sold only on site. Community Impact's box lists a $15 to $75 range, which does not match the ticket page, so buy from the festival's page.
+The festival's ticket page lists a Saturday pass at **$35** for weekend one and **$75** for weekend two, a Sunday pass at **$25**, and a **$100** season pass with camping. Children under 6 are free; children 6-12 are $20 per day and sold only on site. box lists a $15 to $75 range, which does not match the ticket page, so buy from the festival's page.
 
 **What it means for you:** This is a short drive from Bastrop and a rare chance to see armored combat and a solstice ceremony in the county. Dress warmly, expect a long day and decide early if you want a feast seat.
 

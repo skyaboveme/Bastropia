@@ -58,7 +58,6 @@ Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbo
 - National Weather Service forecast for Bastrop: https://forecast.weather.gov/MapClick.php?lat=30.11&lon=-97.32
 - KVUE: https://www.kvue.com/article/news/local/woman-dies-hit-multiple-vehicles-state-highway-71-bastrop-texas/269-00c7a131-5caf-42e6-9e07-d65a1ffb24a6
 - City of Elgin agendas: https://elgintx.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3597,plainText=false) and https://elgintx.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=3586,plainText=false)
-- Community Impact: https://communityimpact.com/bastrop-cedar-creek/business/bastrop-s-bits-pieces-to-celebrate-20-years-with-sip-shop
 - Bastrop County Calendar: https://bastropcountycalendar.com/events/elgin-isd-elementary-schools-downtown-winter-concert-2026-12-04
 - Bastrop County Clerk, Commissioners Court agendas: https://www.bastropcounty.gov/page/co.county_clerk_Courtagendas
 - Pentecostals of Bastrop YouTube channel: https://www.youtube.com/channel/UCsh-GCAlLiVJs7E8Ags1UDg
