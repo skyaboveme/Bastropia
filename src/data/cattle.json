@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T14:42:17.034Z",
+  "generatedAt": "2026-12-07T14:42:58.635Z",
   "census": {
     "inventoryDate": "2022-12-31",
     "priorInventoryDate": "2017-12-31",
@@ -464,11 +464,6 @@
     "note": "Feedlots with capacity of 1,000 or more head.",
     "points": [
       {
-        "date": "2024-04-01",
-        "us": 11826000,
-        "tx": 2840000
-      },
-      {
         "date": "2024-05-01",
         "us": 11554000,
         "tx": 2770000
@@ -629,16 +624,11 @@
     "cutout": {
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2453.pdf",
       "latest": {
-        "date": "2026-11-27",
-        "choice": 357.23,
-        "select": 347.07
+        "date": "2026-12-04",
+        "choice": 363.59,
+        "select": 348.69
       },
       "monthly": [
-        {
-          "date": "2024-12-31",
-          "choice": 324.22,
-          "select": 294.52
-        },
         {
           "date": "2025-01-31",
           "choice": 327.68,
@@ -750,9 +740,14 @@
           "select": 351.98
         },
         {
-          "date": "2026-11-27",
-          "choice": 357.23,
-          "select": 347.07
+          "date": "2026-11-30",
+          "choice": 361.47,
+          "select": 354.39
+        },
+        {
+          "date": "2026-12-04",
+          "choice": 363.59,
+          "select": 348.69
         }
       ]
     },
@@ -760,10 +755,10 @@
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2477.pdf",
       "basis": "Live FOB, steers, over 80% Choice",
       "latest": {
-        "date": "2026-11-23",
-        "price": 218.49,
-        "head": 30916,
-        "weight": 1630
+        "date": "2026-11-30",
+        "price": 221.31,
+        "head": 11755,
+        "weight": 1614
       },
       "monthly": [
         {
@@ -905,14 +900,21 @@
           "weight": 1592
         },
         {
-          "date": "2026-11-23",
-          "price": 218.49,
-          "head": 30916,
-          "weight": 1630
+          "date": "2026-11-30",
+          "price": 221.31,
+          "head": 11755,
+          "weight": 1614
         }
       ]
     },
-    "texasFeeder": null,
+    "texasFeeder": {
+      "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_1955.pdf",
+      "basis": "Medium and large 1 steers, per cwt",
+      "price": 407.61,
+      "head": 250,
+      "range": "550-598",
+      "week": "2026-11-29/2026-12-05"
+    },
     "groundBeef": {
       "seriesId": "APU0000703112",
       "sourceUrl": "https://data.bls.gov/timeseries/APU0000703112",
@@ -1537,8 +1539,5 @@
       }
     ]
   },
-  "gaps": [
-    "Texas weekly cattle auction summary did not load (403 https://www.ams.usda.gov/mnreports/ams_1955.pdf).",
-    "Texas weekly feeder steer price did not parse."
-  ]
+  "gaps": []
 }
