@@ -39,9 +39,8 @@ const icons: Record<TrafficKind, string> = {
 };
 
 const wazeLive = 'https://www.waze.com/live-map?ll=30.16,-97.37&z=11';
-const driveTexas = 'https://drivetexas.org/?ll=-97.3313,30.0753&z=11&r=t';
 const description =
-  'The newest Waze reports in Bastrop County, a map of those pins and slowdowns, and DriveTexas under More maps.';
+  'The newest Waze reports in Bastrop County and a map of those pins and slowdowns.';
 ---
 
 <BaseLayout title="Bastrop County traffic" description={description}>
@@ -99,20 +98,8 @@ const description =
         <p class="traffic-map-wait">The map loads when you reach it.</p>
       </div>
       <script type="application/json" id="waze-snapshot" set:html={snapshot}></script>
+      <p class="traffic-waze-open"><a class="button" href={wazeLive} {...offsiteAttrs(wazeLive)}>Open Waze live map</a></p>
     </section>
-
-    <details class="home-block traffic-more">
-      <summary>More maps</summary>
-      <p class="dek">DriveTexas is TxDOT’s highway map. Waze is the live crowd map. Both load when this card is opened. Work zones stay on <a href="/roads">highway alerts</a>.</p>
-      <div class="traffic-embed">
-        <iframe title="DriveTexas map of Bastrop County" data-src={driveTexas} loading="lazy" allow="fullscreen" allowfullscreen></iframe>
-      </div>
-      <p class="traffic-more-links"><a href={driveTexas} {...offsiteAttrs(driveTexas)}>Open DriveTexas</a></p>
-      <div class="traffic-embed">
-        <iframe title="Waze live map of Bastrop County" data-src={wazeLive} loading="lazy" allow="fullscreen" allowfullscreen></iframe>
-      </div>
-      <p class="traffic-more-links"><a href={wazeLive} {...offsiteAttrs(wazeLive)}>Open this area in Waze</a></p>
-    </details>
   </div>
 </BaseLayout>
 
@@ -189,24 +176,8 @@ const description =
     transform: scale(1.35);
     box-shadow: 0 0 0 4px rgba(23, 96, 74, 0.35);
   }
-  .traffic-more summary {
-    font-family: var(--serif);
-    font-size: 1.45rem;
-    font-weight: 560;
-    letter-spacing: -0.03em;
-    cursor: pointer;
-  }
-  .traffic-more .dek { margin-top: 0.7rem; }
-  .traffic-embed {
-    height: 280px;
-    margin-top: 0.7rem;
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--paper-2);
-  }
-  .traffic-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .traffic-more-links { margin: 0.45rem 0 0.8rem; }
-  .traffic-more-links a { color: var(--pine); font-weight: 650; }
+  .traffic-waze-open { margin: 0.85rem 0 0; }
+  .traffic-waze-open .button { width: 100%; }
   .traffic-rotator.is-live .traffic-stage { overflow: hidden; }
   .traffic-rotator.is-live .traffic-slide {
     display: none;
@@ -228,8 +199,8 @@ const description =
     .traffic-dots { display: none; }
   }
   @media (min-width: 800px) {
-    .traffic-map,
-    .traffic-embed { height: 420px; }
+    .traffic-map { height: 420px; }
+    .traffic-waze-open .button { width: auto; }
   }
 </style>
 
@@ -314,16 +285,6 @@ const description =
       });
     }
     window.__trafficShow = show;
-
-    const more = document.querySelector('.traffic-more');
-    if (more) {
-      more.addEventListener('toggle', () => {
-        if (!more.open) return;
-        more.querySelectorAll('iframe').forEach((frame) => {
-          if (frame.dataset.src && !frame.getAttribute('src')) frame.setAttribute('src', frame.dataset.src);
-        });
-      });
-    }
 
     const box = document.getElementById('waze-map');
     const raw = document.getElementById('waze-snapshot');
