@@ -1,6 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
 import { authorBySlug, editorSlug, storyAuthor } from '../data/authors.ts';
-import { offerText } from '../data/eatsSpecials.ts';
 import { facebookGroup, facebookPage, instagramProfile, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
 import { isVideoId, videoEmbed } from './dailyVideoFeed.ts';
 import { phoneLinks, type Church } from '../data/churches.ts';
@@ -526,24 +525,6 @@ export function churchDirectory(list: Church[]) {
         },
       };
     }),
-  };
-}
-
-export function eatDealList(
-  name: string,
-  groups: { place: { name: string; city: string; href: string }; offers: Parameters<typeof offerText>[0][] }[],
-) {
-  return {
-    '@type': 'ItemList',
-    name,
-    numberOfItems: groups.length,
-    itemListElement: groups.map((group, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: `${group.place.name}, ${group.place.city}`,
-      description: group.offers.map((offer) => offerText(offer)).join(' '),
-      url: group.place.href,
-    })),
   };
 }
 
