@@ -273,10 +273,9 @@ test('the Dec. 4 snapshot keeps the cash price off the card', () => {
   assert.match(snapshot.lowest?.note ?? '', /card-only/);
 });
 
-test('the Dec. 7 snapshot is the newest file and the card is the unmarked $2.84', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-07');
-  const snapshot = parseGasSnapshot(markdown, date);
+test('the Dec. 7 snapshot keeps the unmarked $2.84 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-07.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-12-07');
   assert.equal(snapshot.checkedAt, 'Monday, Dec. 7, 2026, about 3:54–3:56 AM CT');
   assert.equal(snapshot.card?.value, '$2.84');
   assert.equal(snapshot.card?.label, 'Lowest gas');
@@ -294,4 +293,27 @@ test('the Dec. 7 snapshot is the newest file and the card is the unmarked $2.84'
   assert.equal(snapshot.lowest?.place, 'Bastrop');
   assert.match(snapshot.lowest?.reported ?? '', /2 Days Ago/);
   assert.match(snapshot.lowest?.note ?? '', /Dec\. 5/);
+});
+
+test('the Dec. 8 snapshot is the newest file and the card is the unmarked $2.84', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-08');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Tuesday, Dec. 8, 2026, about 3:54 AM CT');
+  assert.equal(snapshot.card?.value, '$2.84');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'Circle K, Cedar Creek');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, 'Circle K, 2854 SH-71, Cedar Creek');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  const tied = station(snapshot, 'Valero / Refuel, 2850 SH-71, Cedar Creek');
+  assert.equal(tied.regularText, '$2.84');
+  assert.equal(tied.cash, false);
+  assert.equal(snapshot.lowest?.regularText, '$2.79');
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Exxon, 2061 SH-71, Cedar Creek');
+  assert.equal(snapshot.lowest?.place, 'Cedar Creek');
+  assert.match(snapshot.lowest?.reported ?? '', /1 Day Ago/);
+  assert.match(snapshot.lowest?.note ?? '', /Exxon card only/);
 });
