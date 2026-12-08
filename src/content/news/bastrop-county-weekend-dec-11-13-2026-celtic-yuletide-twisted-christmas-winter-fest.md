@@ -73,6 +73,7 @@ tags:
   - smithville
   - bastrop
   - holiday
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116962303525900"
 ---
 
 This weekend, **Friday, Dec. 11, through Sunday, Dec. 13, 2026**, brings a Celtic music festival to **McDade**, holiday haunted attractions near **Smithville** and a busy Saturday in **downtown Bastrop**. The National Weather Service forecasts sun Friday and Saturday, with highs of **68** and **76**, and a 30% chance of showers Sunday afternoon.
