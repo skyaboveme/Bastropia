@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TrafficAlert } from './traffic.ts';
 import {
+  inTrafficCounty,
+  jamInCounty,
   latestTrafficReports,
   townNear,
   trafficCountLine,
@@ -30,6 +32,38 @@ test('a Waze subtype is plain English', () => {
   assert.equal(wazePlainLabel('ACCIDENT', 'ACCIDENT_MAJOR'), 'Major crash');
   assert.equal(wazePlainLabel('POLICE', ''), 'Police');
   assert.equal(wazePlainLabel('HAZARD_ON_SHOULDER_CAR_STOPPED', '').includes('HAZARD_'), false);
+});
+
+test('pins north of the county, including Pflugerville, stay off the map', () => {
+  assert.equal(inTrafficCounty(30.1, -97.31), true);
+  assert.equal(inTrafficCounty(30.45, -97.62), false);
+  assert.equal(inTrafficCounty(29.9, -97.31), false);
+  assert.equal(
+    jamInCounty({
+      street: 'US 290',
+      speedKmh: null,
+      delaySeconds: null,
+      level: 2,
+      line: [
+        [30.1, -97.4],
+        [30.12, -97.35],
+      ],
+    }),
+    true,
+  );
+  assert.equal(
+    jamInCounty({
+      street: 'I-35',
+      speedKmh: null,
+      delaySeconds: null,
+      level: 3,
+      line: [
+        [30.45, -97.62],
+        [30.5, -97.6],
+      ],
+    }),
+    false,
+  );
 });
 
 test('a pin near Bastrop is named and a far pin is not', () => {
