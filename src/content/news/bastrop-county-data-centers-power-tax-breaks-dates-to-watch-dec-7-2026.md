@@ -91,6 +91,7 @@ tags:
   - power
   - spacex
   - county-government
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116638783525900"
 ---
 
 As of **Monday, Dec. 7, 2026**, two data center developments are moving through state records in Cedar Creek, the gas plant meant to power one of them is still waiting on a state air registration, and a 75% county tax break has a **Dec. 31** construction date attached. Five dates before **Jan. 12** will shape what gets built and who pays. The county sets its own tax breaks, the city zones inside its limits, and the state handles air permits, the grid and the sales tax exemption.
