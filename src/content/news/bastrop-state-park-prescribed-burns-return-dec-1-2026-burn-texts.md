@@ -69,6 +69,7 @@ tags:
   - lost-pines
   - tpwd
   - outdoors
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116706127525900"
 ---
 
 Planned fire returned to **Bastrop State Park** on **Tuesday, Dec. 1, 2026**. Texas Parks and Wildlife (TPWD) said it would burn prairie-restoration ground near the park entrance that day, and KVUE aired video of the burn that afternoon. It was the park's first prescribed burn in nearly five years, and TPWD plans more at Bastrop and Buescher state parks **through February** when conditions allow.

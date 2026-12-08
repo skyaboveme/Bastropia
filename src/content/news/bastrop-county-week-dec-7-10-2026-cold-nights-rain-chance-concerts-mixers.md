@@ -71,6 +71,7 @@ tags:
   - bastrop
   - holidays
   - concerts
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116728927525900"
 ---
 
 A cold, mostly dry week is ahead for **Bastrop County, Dec. 7-10, 2026**. The National Weather Service forecast calls for lows near **36** Monday night and **33** Thursday night, with the only real rain chance, **40%**, arriving after midnight Tuesday and lingering into Wednesday morning at **30%**. Evenings fill up with school concerts in Elgin, a free sing-along in Smithville and two holiday mixers Thursday.

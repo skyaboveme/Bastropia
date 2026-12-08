@@ -68,6 +68,7 @@ tags:
   - holidays
   - things-to-do
   - family
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116761447525900"
 ---
 
 Downtown Bastrop has a full Saturday on **Dec. 12, 2026**. **Merry on Main** runs **10 a.m. to 3 p.m.**, and the free **Lost Pines Christmas Parade** rolls south down Main Street at dusk, about **6 p.m.**, with Santa on a Bastrop fire truck as the last entry.
