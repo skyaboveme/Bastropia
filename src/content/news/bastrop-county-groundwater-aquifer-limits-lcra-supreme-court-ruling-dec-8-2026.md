@@ -95,6 +95,7 @@ tags:
   - lcra
   - colorado-river
   - county-government
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116921773525900"
 ---
 
 As of **Tuesday, Dec. 8, 2026**, Bastrop County has a new long-range limit on how far its main aquifers may fall, and a years-old fight over who gets to pump them is back in court. On **Nov. 9**, five regional groundwater districts voted **4-1** to let the deep Simsboro aquifer drop an average **261 feet** by the end of 2079 in the Lost Pines district, which covers Bastrop and Lee counties. On **Dec. 4**, the Texas Supreme Court revived LCRA's challenge over its Bastrop County well permits. Neither decision changes your tap today. Both shape how much water leaves the county over the next 50 years.

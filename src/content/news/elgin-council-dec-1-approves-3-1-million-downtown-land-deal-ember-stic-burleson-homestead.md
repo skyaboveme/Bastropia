@@ -70,6 +70,7 @@ tags:
   - downtown-elgin
   - economic-development
   - historic-preservation
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116893219525900"
 ---
 
 The **Elgin City Council** approved a **$3.1 million** deal on **Tuesday, Dec. 1, 2026**, to buy two downtown tracts from the Elgin Economic Development Corporation (EDC), according to a council wrap-up the **City of Elgin** posted on **Monday, Dec. 7**. The council also approved a business park land sale the city ties to at least **30 jobs**.
