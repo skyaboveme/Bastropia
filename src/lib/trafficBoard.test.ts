@@ -53,6 +53,19 @@ test('pins north of the county, including Pflugerville, stay off the map', () =>
   );
   assert.equal(
     jamInCounty({
+      street: 'US 290',
+      speedKmh: null,
+      delaySeconds: null,
+      level: 2,
+      line: [
+        [30.1, -97.4],
+        [30.45, -97.62],
+      ],
+    }),
+    false,
+  );
+  assert.equal(
+    jamInCounty({
       street: 'I-35',
       speedKmh: null,
       delaySeconds: null,

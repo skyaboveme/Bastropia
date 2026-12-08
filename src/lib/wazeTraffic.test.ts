@@ -17,8 +17,8 @@ const now = new Date('2026-12-07T18:12:00Z');
 
 test('the county query stays inside the actor caps and the cheap memory setting', () => {
   assert.equal(wazeInput.operation, 'alertsAndJams');
-  assert.equal(wazeInput.bottomLeft, '29.85,-97.65');
-  assert.equal(wazeInput.topRight, '30.45,-96.95');
+  assert.equal(wazeInput.bottomLeft, '29.95,-97.65');
+  assert.equal(wazeInput.topRight, '30.35,-96.95');
   assert.equal(wazeInput.maxAlerts, 100);
   assert.ok(wazeInput.maxAlerts <= WAZERUN_MAX);
   assert.ok(wazeInput.maxJams <= WAZERUN_MAX);
@@ -64,6 +64,23 @@ test('alerts and jams keep the fields the map needs', () => {
     },
     { recordType: 'venue', street: 'Ignore me' },
     { recordType: 'alert', alertType: 'HAZARD', street: 'No pin' },
+    {
+      recordType: 'alert',
+      alertType: 'ACCIDENT',
+      street: 'Pflugerville',
+      latitude: 30.45,
+      longitude: -97.62,
+      publishDatetimeUtc: '2026-12-07T18:05:00.000Z',
+    },
+    {
+      recordType: 'jam',
+      street: 'I-35',
+      jamLevel: 3,
+      lineCoordinates: [
+        [30.45, -97.62],
+        [30.5, -97.6],
+      ],
+    },
   ]);
   assert.equal(normalized.alerts.length, 1);
   assert.equal(normalized.alerts[0].type, 'ACCIDENT');

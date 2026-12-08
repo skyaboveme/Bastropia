@@ -42,7 +42,7 @@ const icons: Record<TrafficKind, string> = {
   jam: '<path d="M4 8h16M4 12h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 };
 
-const wazeLive = 'https://www.waze.com/live-map?ll=30.16,-97.37&z=11';
+const wazeLive = 'https://www.waze.com/live-map?ll=30.10,-97.31&z=11';
 const description =
   'The newest Waze reports in Bastrop County and a map of those pins and slowdowns.';
 ---
@@ -53,7 +53,7 @@ const description =
       <p class="kicker">Roads</p>
       <h1>Bastrop County traffic</h1>
       <p class="traffic-updated">{updated || 'Not checked yet'}</p>
-      {counts ? <p class="traffic-counts">{counts}</p> : <p class="traffic-counts">No crashes, police, or slowdowns in the latest check.</p>}
+      {counts ? <p class="traffic-counts">{counts}</p> : <p class="traffic-counts">No reports in Bastrop County right now.</p>}
     </section>
 
     <section class="home-block traffic-map-card" aria-label="Latest reports and map">
@@ -86,7 +86,7 @@ const description =
           ) : (
             <div class="traffic-empty">
               <h2>No reports right now</h2>
-              <p>Nothing from Waze is inside Bastrop County in the latest check.</p>
+              <p>{jams.length ? 'No crashes, hazards, or police stops in Bastrop County. Slowdowns are on the map.' : 'No Waze reports in Bastrop County right now.'}</p>
             </div>
           )}
         </div>
