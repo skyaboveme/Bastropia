@@ -8,6 +8,7 @@ tags:
   - just-opened
   - business
   - directory
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116687665525900"
 ---
 
 A first weekly look at places that have opened around Bastrop, Elgin, Smithville and Cedar Creek since summer, drawn from The Bastrop Passport, chamber ribbon cuttings, and a Google Maps scan on Dec. 1. Later weeks should be shorter; this one covers a longer first pass so the list starts complete.

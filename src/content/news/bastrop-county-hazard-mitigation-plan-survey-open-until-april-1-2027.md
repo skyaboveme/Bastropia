@@ -58,6 +58,7 @@ tags:
   - wildfire
   - flooding
   - county-government
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116742481525900"
 ---
 
 Bastrop County is asking residents where floods, fires and storms hit hardest. As of **Monday, Dec. 7, 2026**, the county's Office of Emergency Management is collecting answers to an **eight-minute online survey** for its updated Hazard Mitigation Action Plan. The survey is open until **April 1, 2027**.
