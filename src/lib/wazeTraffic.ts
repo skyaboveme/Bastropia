@@ -16,10 +16,22 @@ export const WAZERUN_CRON = '0 0,10-23 * * *';
 export const WAZERUN_KV_KEY = 'waze:county';
 export const WAZERUN_MAX = 100;
 
+/** Bastrop County. North of 30.35 is Travis County (Pflugerville and Austin). */
+export const WAZERUN_BOX = { south: 29.95, north: 30.35, west: -97.65, east: -96.95 } as const;
+
+export function inWazeCounty(lat: number, lon: number) {
+  return lat >= WAZERUN_BOX.south && lat <= WAZERUN_BOX.north && lon >= WAZERUN_BOX.west && lon <= WAZERUN_BOX.east;
+}
+
+/** A slowdown counts only when the whole line stays inside the county box. */
+export function jamInWazeCounty(jam: WazeJam) {
+  return jam.line.length > 0 && jam.line.every(([lat, lon]) => inWazeCounty(lat, lon));
+}
+
 export const wazeInput = {
   operation: 'alertsAndJams',
-  bottomLeft: '29.85,-97.65',
-  topRight: '30.45,-96.95',
+  bottomLeft: `${WAZERUN_BOX.south},${WAZERUN_BOX.west}`,
+  topRight: `${WAZERUN_BOX.north},${WAZERUN_BOX.east}`,
   maxAlerts: WAZERUN_MAX,
   maxJams: WAZERUN_MAX,
 } as const;
@@ -137,7 +149,10 @@ export function normalizeWazeItems(items: unknown[]): Pick<WazeSnapshot, 'alerts
     });
   }
   alerts.sort((a, b) => Date.parse(b.reportedAt || '0') - Date.parse(a.reportedAt || '0'));
-  return { alerts: alerts.slice(0, WAZERUN_MAX), jams: jams.slice(0, WAZERUN_MAX) };
+  return {
+    alerts: alerts.filter((alert) => inWazeCounty(alert.lat, alert.lon)).slice(0, WAZERUN_MAX),
+    jams: jams.filter(jamInWazeCounty).slice(0, WAZERUN_MAX),
+  };
 }
 
 export function isWazeSnapshot(value: unknown): value is WazeSnapshot {

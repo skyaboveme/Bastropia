@@ -2,9 +2,10 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCountyNow } from '../lib/countyNow';
 import { offsiteAttrs } from '../lib/links';
 import {
+  inTrafficCounty,
+  jamInCounty,
   latestTrafficReports,
   trafficCountLine,
   trafficCounts,
@@ -14,17 +15,20 @@ import {
 import type { WazeSnapshot } from '../lib/wazeTraffic';
 import { readWazeSnapshot } from '../lib/wazeTrafficStore';
 
-const county = await getCountyNow();
-const traffic = county.traffic;
 const waze = await readWazeSnapshot().catch(() => null as WazeSnapshot | null);
 const now = new Date();
-const alerts = waze?.alerts ?? [];
-const jams = waze?.jams ?? [];
-const txdot = [...(traffic?.crashes ?? []), ...(traffic?.closures ?? [])];
-const slides = latestTrafficReports(alerts, txdot, now);
-const counts = trafficCountLine(trafficCounts(alerts, jams, txdot));
+const alerts = (waze?.alerts ?? []).filter((alert) => inTrafficCounty(alert.lat, alert.lon));
+const jams = (waze?.jams ?? []).filter(jamInCounty);
+const slides = latestTrafficReports(alerts, [], now);
+const pinReports = latestTrafficReports(alerts, [], now, alerts.length);
+const counts = trafficCountLine(trafficCounts(alerts, jams));
 const updated = trafficUpdatedLabel(waze?.fetchedAt);
-const snapshot = JSON.stringify(waze ?? { fetchedAt: null, alerts: [], jams: [] }).replace(/</g, '\\u003c');
+const snapshot = JSON.stringify({
+  fetchedAt: waze?.fetchedAt ?? null,
+  alerts,
+  jams,
+  reports: pinReports,
+}).replace(/</g, '\\u003c');
 
 const icons: Record<TrafficKind, string> = {
   crash:
@@ -38,7 +42,7 @@ const icons: Record<TrafficKind, string> = {
   jam: '<path d="M4 8h16M4 12h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 };
 
-const wazeLive = 'https://www.waze.com/live-map?ll=30.16,-97.37&z=11';
+const wazeLive = 'https://www.waze.com/live-map?ll=30.10,-97.31&z=11';
 const description =
   'The newest Waze reports in Bastrop County and a map of those pins and slowdowns.';
 ---
@@ -49,53 +53,62 @@ const description =
       <p class="kicker">Roads</p>
       <h1>Bastrop County traffic</h1>
       <p class="traffic-updated">{updated || 'Not checked yet'}</p>
-      {counts ? <p class="traffic-counts">{counts}</p> : <p class="traffic-counts">No crashes, police, or slowdowns in the latest check.</p>}
+      {counts ? <p class="traffic-counts">{counts}</p> : <p class="traffic-counts">No reports in Bastrop County right now.</p>}
     </section>
 
-    <section class="home-block" aria-label="Latest reports">
-      <p class="kicker">Latest reports</p>
-      {slides.length ? (
-        <div class="traffic-rotator" data-traffic-rotator>
-          <div class="traffic-stage">
-            {slides.map((slide, index) => (
-              <article
-                class:list={['traffic-slide', { 'is-on': index === 0 }]}
-                data-lat={slide.lat ?? ''}
-                data-lon={slide.lon ?? ''}
-                data-pin={slide.pin ?? ''}
-              >
-                <span class:list={['traffic-icon', `is-${slide.kind}`]} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" set:html={icons[slide.kind]} />
-                </span>
-                <div>
-                  <h2>{slide.label}</h2>
-                  <p>{slide.street}{slide.town ? ` · ${slide.town}` : ''}</p>
-                  {slide.ago && <p class="meta">{slide.ago}</p>}
-                </div>
-              </article>
-            ))}
-          </div>
-          {slides.length > 1 && (
-            <div class="traffic-dots" role="tablist" aria-label="Choose a report">
-              {slides.map((slide, index) => (
-                <button type="button" class:list={[{ 'is-on': index === 0 }]} aria-label={slide.label} data-traffic-dot={index}></button>
-              ))}
+    <section class="home-block traffic-map-card" aria-label="Latest reports and map">
+      <div class="traffic-board">
+        <div class="traffic-side">
+          <p class="kicker">Latest reports</p>
+          {slides.length ? (
+            <div class="traffic-rotator" data-traffic-rotator>
+              <div class="traffic-stage">
+                {slides.map((slide, index) => (
+                  <button
+                    type="button"
+                    class:list={['traffic-slide', { 'is-on': index === 0 }]}
+                    data-lat={slide.lat ?? ''}
+                    data-lon={slide.lon ?? ''}
+                    data-pin={slide.pin ?? ''}
+                  >
+                    <span class:list={['traffic-icon', `is-${slide.kind}`]} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" set:html={icons[slide.kind]} />
+                    </span>
+                    <span>
+                      <span class="traffic-slide-title">{slide.label}</span>
+                      <span class="traffic-slide-where">{slide.street}{slide.town ? ` · ${slide.town}` : ''}</span>
+                      {slide.ago && <span class="meta">{slide.ago}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div class="traffic-empty">
+              <h2>No reports right now</h2>
+              <p>{jams.length ? 'No crashes, hazards, or police stops in Bastrop County. Slowdowns are on the map.' : 'No Waze reports in Bastrop County right now.'}</p>
             </div>
           )}
         </div>
-      ) : (
-        <div class="traffic-empty">
-          <h2>No reports right now</h2>
-          <p>Waze and DriveTexas did not file a crash, hazard, closure, or police stop in the latest check. Slowdowns still draw on the map when Waze has them.</p>
+        <div class="traffic-map-wrap">
+          <div class="traffic-map" id="waze-map" role="img" aria-label="Map of Waze incidents and slowdowns in Bastrop County">
+            <p class="traffic-map-wait">The map loads when you reach it.</p>
+          </div>
+          {slides.length > 0 && (
+            <div class="traffic-controls">
+              {slides.length > 1 && (
+                <div class="traffic-dots" role="tablist" aria-label="Choose a report">
+                  {slides.map((slide, index) => (
+                    <button type="button" class:list={[{ 'is-on': index === 0 }]} aria-label={slide.label} data-traffic-dot={index}></button>
+                  ))}
+                </div>
+              )}
+              {slides.length > 1 && (
+                <button type="button" class="traffic-pause" data-traffic-pause aria-pressed="false">Pause</button>
+              )}
+            </div>
+          )}
         </div>
-      )}
-    </section>
-
-    <section class="home-block traffic-map-card" aria-label="County map">
-      <p class="kicker">Map</p>
-      <h2>Pins and slowdowns</h2>
-      <div class="traffic-map" id="waze-map" role="img" aria-label="Map of Waze incidents and slowdowns in Bastrop County">
-        <p class="traffic-map-wait">The map loads when you reach it.</p>
       </div>
       <script type="application/json" id="waze-snapshot" set:html={snapshot}></script>
       <p class="traffic-waze-open"><a class="button" href={wazeLive} {...offsiteAttrs(wazeLive)}>Open Waze live map</a></p>
@@ -103,7 +116,7 @@ const description =
   </div>
 </BaseLayout>
 
-<style>
+<style is:global>
   .traffic-home { padding-bottom: 1.6rem; }
   .traffic-home h1,
   .traffic-home h2 {
@@ -115,16 +128,35 @@ const description =
   .traffic-head h1 { margin: 0.15rem 0 0; font-size: clamp(1.85rem, 8vw, 2.5rem); }
   .traffic-updated { margin: 0.45rem 0 0; font-weight: 700; color: var(--river-deep); }
   .traffic-counts { margin: 0.35rem 0 0; color: var(--ink-soft); }
-  .traffic-stage { position: relative; min-height: 5.6rem; }
+  .traffic-board { display: grid; gap: 0.75rem; }
+  .traffic-map-wrap { position: relative; }
+  .traffic-stage { display: grid; gap: 0.35rem; }
   .traffic-slide {
     display: grid;
     grid-template-columns: 2.75rem 1fr;
     gap: 0.75rem;
     align-items: center;
-    padding-top: 0.35rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.45rem;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
-  .traffic-slide h2 { margin: 0; font-size: 1.45rem; }
-  .traffic-slide p { margin: 0.15rem 0 0; }
+  .traffic-slide.is-on { background: var(--paper-2); }
+  .traffic-slide-title {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 560;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .traffic-slide-where, .traffic-slide .meta { display: block; margin-top: 0.12rem; }
   .traffic-icon {
     display: grid;
     place-items: center;
@@ -140,7 +172,22 @@ const description =
   .traffic-icon.is-police { color: #1d4e89; background: #e7f0fa; }
   .traffic-icon.is-closure { color: var(--pine-deep); background: #e7f5ec; }
   .traffic-icon.is-jam { color: #c23b22; background: #fde8e1; }
-  .traffic-dots { display: flex; gap: 0.35rem; margin-top: 0.85rem; }
+  .traffic-controls {
+    position: absolute;
+    z-index: 500;
+    left: 0.65rem;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.15rem 0.35rem 0.15rem 0.15rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.12);
+  }
+  .traffic-dots { display: flex; gap: 0; }
   .traffic-dots button {
     width: 2.75rem;
     height: 2.75rem;
@@ -161,136 +208,178 @@ const description =
     background: var(--line);
   }
   .traffic-dots button.is-on::before { background: var(--pine); }
+  .traffic-pause {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--pine-deep);
+    color: #fbfaf6;
+    font: inherit;
+    font-weight: 650;
+  }
   .traffic-empty h2 { margin: 0.25rem 0 0; font-size: 1.55rem; }
   .traffic-empty p { margin: 0.4rem 0 0; color: var(--ink-soft); }
-  .traffic-map-card h2 { margin: 0.15rem 0 0.7rem; font-size: 1.45rem; }
   .traffic-map {
-    height: 280px;
+    height: calc(100dvh - 16rem);
+    min-height: 24rem;
     border-radius: 14px;
     overflow: hidden;
     background: var(--paper-2);
   }
   .traffic-map-wait { margin: 0.85rem; color: var(--ink-soft); }
-  .traffic-map :global(.leaflet-container) { height: 100%; width: 100%; font: inherit; }
+  .traffic-map .leaflet-container { height: 100%; width: 100%; font: inherit; }
   .waze-pin.is-hot {
     transform: scale(1.35);
     box-shadow: 0 0 0 4px rgba(23, 96, 74, 0.35);
   }
   .traffic-waze-open { margin: 0.85rem 0 0; }
   .traffic-waze-open .button { width: 100%; }
-  .traffic-rotator.is-live .traffic-stage { overflow: hidden; }
-  .traffic-rotator.is-live .traffic-slide {
-    display: none;
-    animation: traffic-in 0.45s ease;
+  .traffic-bubble {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.55rem;
+    align-items: center;
+    min-width: 11rem;
   }
-  .traffic-rotator.is-live .traffic-slide.is-on { display: grid; }
-  @keyframes traffic-in {
-    from { opacity: 0; transform: translateX(18px); }
-    to { opacity: 1; transform: none; }
+  .traffic-bubble .traffic-icon { width: 2.2rem; height: 2.2rem; }
+  .traffic-bubble strong { display: block; font-size: 0.98rem; }
+  .traffic-bubble p { margin: 0.05rem 0 0; }
+  .traffic-pop .leaflet-popup-content-wrapper {
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.16);
+  }
+  .traffic-pop .leaflet-popup-content { margin: 0.7rem 0.8rem; }
+  @media (max-width: 767px) {
+    .traffic-side { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .traffic-map-card:has(.traffic-empty) .traffic-side {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+      margin-bottom: 0.35rem;
+    }
+  }
+  @media (min-width: 768px) {
+    .traffic-board { grid-template-columns: 35% minmax(0, 65%); align-items: stretch; }
+    .traffic-controls {
+      position: static;
+      margin-top: 0.7rem;
+      box-shadow: none;
+      background: transparent;
+      padding: 0;
+    }
+    .traffic-map { height: 32rem; min-height: 28rem; }
+    .traffic-waze-open .button { width: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .traffic-rotator.is-live .traffic-slide {
-      display: grid;
-      animation: none;
-      padding-top: 0.7rem;
-      border-top: 1px solid var(--line);
-    }
-    .traffic-rotator.is-live .traffic-slide:first-child { border-top: 0; padding-top: 0.35rem; }
-    .traffic-dots { display: none; }
-  }
-  @media (min-width: 800px) {
-    .traffic-map { height: 420px; }
-    .traffic-waze-open .button { width: auto; }
+    .traffic-pause { display: none; }
   }
 </style>
 
 <script is:inline>
   (function () {
-    const rotator = document.querySelector('[data-traffic-rotator]');
-    const slides = rotator ? [...rotator.querySelectorAll('.traffic-slide')] : [];
-    const dots = rotator ? [...rotator.querySelectorAll('[data-traffic-dot]')] : [];
+    const slides = [...document.querySelectorAll('.traffic-slide')];
+    const dots = [...document.querySelectorAll('[data-traffic-dot]')];
+    const pauseBtn = document.querySelector('[data-traffic-pause]');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
     let index = 0;
     let paused = false;
     let timer = 0;
+    let markers = [];
+    let reports = [];
 
-    function focusPin(slide) {
-      const map = window.__wazeMap;
-      const lat = Number(slide.getAttribute('data-lat'));
-      const lon = Number(slide.getAttribute('data-lon'));
-      document.querySelectorAll('.waze-pin').forEach((pin) => pin.classList.remove('is-hot'));
-      const pinId = slide.getAttribute('data-pin');
-      if (pinId !== '') {
-        const pin = document.querySelector('.waze-pin[data-pin="' + pinId + '"]');
-        if (pin) pin.classList.add('is-hot');
-      }
-      if (!map || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
-      if (reduce) map.setView([lat, lon], 13);
-      else map.flyTo([lat, lon], 13, { duration: 0.7 });
+    function esc(value) {
+      return String(value || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
 
-    function show(next) {
-      index = next;
+    const bubbleIcons = {
+      crash: '<path d="M12 3.4 21.2 20.2H2.8L12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9.2v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      hazard: '<path d="M12 3.2 4.2 18.8h15.6L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      police: '<path d="M12 3.2 19 6.1v5.6c0 4.2-2.8 7-7 8.6-4.2-1.6-7-4.4-7-8.6V6.1l7-2.9Z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+      closure: '<circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 7.4 16.6 16.6" stroke="currentColor" stroke-width="1.8"/>',
+      jam: '<path d="M4 8h16M4 12h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    };
+    function bubble(report) {
+      const kind = esc(report.kind || 'hazard');
+      const where = esc(report.street) + (report.town ? ' · ' + esc(report.town) : '');
+      const icon = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (bubbleIcons[report.kind] || bubbleIcons.hazard) + '</svg>';
+      return '<div class="traffic-bubble"><span class="traffic-icon is-' + kind + '" aria-hidden="true">' + icon + '</span><div><strong>' + esc(report.label) + '</strong><p>' + where + '</p>' + (report.ago ? '<p class="meta">' + esc(report.ago) + '</p>' : '') + '</div></div>';
+    }
+
+    function setPaused(next) {
+      paused = next;
+      window.clearTimeout(timer);
+      if (pauseBtn) {
+        pauseBtn.textContent = paused ? 'Play' : 'Pause';
+        pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      }
+      if (!paused) arm();
+    }
+
+    function show(next, how) {
+      if (!slides.length) return;
+      index = (next + slides.length) % slides.length;
       slides.forEach((slide, item) => slide.classList.toggle('is-on', item === index));
       dots.forEach((dot, item) => {
         const on = item === index;
         dot.classList.toggle('is-on', on);
         dot.setAttribute('aria-selected', on ? 'true' : 'false');
       });
-      if (slides[index]) focusPin(slides[index]);
+      const pin = Number(slides[index].getAttribute('data-pin'));
+      openPin(pin, how);
+    }
+
+    function openPin(pin, how) {
+      if (!Number.isFinite(pin)) return;
+      const map = window.__wazeMap;
+      const marker = markers[pin];
+      document.querySelectorAll('.waze-pin').forEach((el) => el.classList.remove('is-hot'));
+      const hot = document.querySelector('.waze-pin[data-pin="' + pin + '"]');
+      if (hot) hot.classList.add('is-hot');
+      if (!map || !marker) return;
+      const report = reports[pin] || {};
+      marker.bindPopup(bubble(report), { className: 'traffic-pop', closeButton: false, autoPan: how !== 'stay', offset: [0, -6] });
+      marker.openPopup();
+      if (how === 'stay') return;
+      const ll = marker.getLatLng();
+      if (how === 'fly') map.flyTo(ll, Math.max(map.getZoom(), 12), { duration: reduce ? 0 : 0.7 });
+      else map.panTo(ll, { animate: !reduce, duration: 0.6 });
     }
 
     function arm() {
       window.clearTimeout(timer);
       if (paused || reduce || slides.length < 2) return;
       timer = window.setTimeout(() => {
-        show((index + 1) % slides.length);
+        show(index + 1, 'pan');
         arm();
       }, 4000);
     }
 
-    if (rotator && slides.length > 1 && !reduce) {
-      rotator.classList.add('is-live');
-      let holds = 0;
-      const hold = () => {
-        holds += 1;
-        paused = true;
-        window.clearTimeout(timer);
-      };
-      const release = () => {
-        holds = Math.max(0, holds - 1);
-        if (holds > 0) return;
-        paused = false;
-        arm();
-      };
-      rotator.addEventListener('pointerenter', hold);
-      rotator.addEventListener('pointerdown', hold);
-      rotator.addEventListener('pointerleave', release);
-      rotator.addEventListener('pointerup', release);
-      rotator.addEventListener('pointercancel', release);
-      dots.forEach((dot) => {
-        dot.addEventListener('click', () => {
-          show(Number(dot.getAttribute('data-traffic-dot')) || 0);
-          arm();
-        });
+    slides.forEach((slide, item) => {
+      slide.addEventListener('click', () => {
+        setPaused(true);
+        show(item, desktopQuery.matches ? 'fly' : 'pan');
       });
-      arm();
-    } else if (!reduce) {
-      slides.forEach((slide) => {
-        slide.addEventListener('click', () => focusPin(slide));
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        show(Number(dot.getAttribute('data-traffic-dot')) || 0, 'pan');
+        if (!paused) arm();
       });
-    } else {
-      slides.forEach((slide) => {
-        slide.addEventListener('click', () => focusPin(slide));
-      });
-    }
-    window.__trafficShow = show;
+    });
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!paused));
+    if (!reduce && slides.length > 1) arm();
 
     const box = document.getElementById('waze-map');
     const raw = document.getElementById('waze-snapshot');
     if (!box || !raw) return;
-    let data = { alerts: [], jams: [] };
-    try { data = JSON.parse(raw.textContent || '{}'); } catch (error) { data = { alerts: [], jams: [] }; }
+    let data = { alerts: [], jams: [], reports: [] };
+    try { data = JSON.parse(raw.textContent || '{}'); } catch (error) { data = { alerts: [], jams: [], reports: [] }; }
+    reports = {};
+    (data.reports || []).forEach((row) => { reports[row.pin] = row; });
     const start = () => {
       if (box.dataset.ready) return;
       box.dataset.ready = '1';
@@ -324,17 +413,26 @@ const description =
         maxZoom: 16,
         attribution: '&copy; OpenStreetMap',
       }).addTo(map);
-      map.fitBounds([[29.85, -97.65], [30.45, -96.95]]);
-      const colors = { ACCIDENT: '#9b2c2c', HAZARD: '#b86e00', ROAD_CLOSED: '#1f3d34', POLICE: '#1d4e89', CONSTRUCTION: '#6b4c2a' };
+      map.fitBounds([[29.95, -97.65], [30.35, -96.95]], { padding: [18, 18] });
+      const colors = { crash: '#9b2c2c', hazard: '#b86e00', closure: '#1f3d34', police: '#1d4e89', jam: '#c23b22' };
+      markers = [];
       (data.alerts || []).forEach((alert, item) => {
-        const color = colors[String(alert.type || '').toUpperCase()] || '#355c4a';
+        const report = reports.find((row) => row.pin === item) || {};
+        const color = colors[report.kind] || '#355c4a';
         const icon = L.divIcon({
           className: '',
           iconSize: [18, 18],
           iconAnchor: [9, 9],
           html: '<span class="waze-pin" data-pin="' + item + '" style="display:block;width:18px;height:18px;border-radius:50%;background:' + color + ';border:2px solid #fff"></span>',
         });
-        L.marker([alert.lat, alert.lon], { icon }).addTo(map);
+        const marker = L.marker([alert.lat, alert.lon], { icon }).addTo(map);
+        markers[item] = marker;
+        marker.on('click', () => {
+          setPaused(true);
+          const slideIndex = slides.findIndex((slide) => Number(slide.getAttribute('data-pin')) === item);
+          if (slideIndex >= 0) show(slideIndex, 'pan');
+          else openPin(item, 'pan');
+        });
       });
       const jamColors = ['#2f6f4e', '#7d9a3a', '#c4a000', '#e07a00', '#c23b22', '#7a1020'];
       (data.jams || []).forEach((jam) => {
@@ -342,8 +440,8 @@ const description =
         const level = Math.max(0, Math.min(5, Math.round(Number(jam.level) || 0)));
         L.polyline(jam.line, { color: jamColors[level], weight: 5, opacity: 0.9 }).addTo(map);
       });
-      const current = rotator && rotator.querySelector('.traffic-slide.is-on');
-      if (current) focusPin(current);
+      const current = slides[index];
+      if (current) openPin(Number(current.getAttribute('data-pin')), 'stay');
       window.setTimeout(() => map.invalidateSize(), 80);
     }
   })();

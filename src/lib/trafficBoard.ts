@@ -2,9 +2,13 @@ import { TZ } from './time.ts';
 import type { TrafficAlert } from './traffic.ts';
 import { isTrafficAccident } from './traffic.ts';
 import type { WazeAlert, WazeJam } from './wazeTraffic.ts';
-import { wazeAgo } from './wazeTraffic.ts';
+import { inWazeCounty, jamInWazeCounty, wazeAgo } from './wazeTraffic.ts';
 
 export type TrafficKind = 'crash' | 'hazard' | 'police' | 'closure' | 'jam';
+
+export const inTrafficCounty = inWazeCounty;
+export const jamInCounty = jamInWazeCounty;
+export const trafficCountyCenter = { lat: 30.1, lon: -97.31 };
 
 export type TrafficSlide = {
   kind: TrafficKind;
