@@ -10,6 +10,34 @@ export const inTrafficCounty = inWazeCounty;
 export const jamInCounty = jamInWazeCounty;
 export const trafficCountyCenter = { lat: 30.1, lon: -97.31 };
 
+/** Dev-only pins inside the county box, for a local map check when KV is empty. */
+export function trafficSampleSnapshot(now = new Date()): { fetchedAt: string; alerts: WazeAlert[]; jams: WazeJam[] } {
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60000).toISOString();
+  return {
+    fetchedAt: now.toISOString(),
+    alerts: [
+      { type: 'ACCIDENT', subtype: 'ACCIDENT_MINOR', street: 'SH 71', lat: 30.11, lon: -97.32, reportedAt: ago(4), reliability: 8 },
+      { type: 'HAZARD', subtype: 'HAZARD_ON_SHOULDER_CAR_STOPPED', street: 'Main Street', lat: 30.108, lon: -97.318, reportedAt: ago(9), reliability: 6 },
+      { type: 'POLICE', subtype: 'POLICE_VISIBLE', street: 'SH 95', lat: 30.2, lon: -97.37, reportedAt: ago(14), reliability: 7 },
+      { type: 'JAM', subtype: 'JAM_STAND_STILL_TRAFFIC', street: 'US 290', lat: 30.095, lon: -97.4, reportedAt: ago(2), reliability: 5 },
+      { type: 'ROAD_CLOSED', subtype: 'ROAD_CLOSED_EVENT', street: 'SH 21', lat: 30.07, lon: -97.28, reportedAt: ago(20), reliability: 6 },
+    ],
+    jams: [
+      {
+        street: 'SH 71',
+        speedKmh: 12,
+        delaySeconds: 180,
+        level: 3,
+        line: [
+          [30.105, -97.34],
+          [30.11, -97.32],
+          [30.112, -97.3],
+        ],
+      },
+    ],
+  };
+}
+
 export type TrafficSlide = {
   kind: TrafficKind;
   label: string;

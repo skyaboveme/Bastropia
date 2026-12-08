@@ -5,6 +5,7 @@ import {
   inTrafficCounty,
   jamInCounty,
   latestTrafficReports,
+  trafficSampleSnapshot,
   townNear,
   trafficCountLine,
   trafficCounts,
@@ -77,6 +78,13 @@ test('pins north of the county, including Pflugerville, stay off the map', () =>
     }),
     false,
   );
+});
+
+test('the sample snapshot stays inside Bastrop County', () => {
+  const sample = trafficSampleSnapshot(now);
+  assert.equal(sample.alerts.every((alert) => inTrafficCounty(alert.lat, alert.lon)), true);
+  assert.equal(sample.jams.every(jamInCounty), true);
+  assert.equal(sample.alerts.length >= 3, true);
 });
 
 test('a pin near Bastrop is named and a far pin is not', () => {
