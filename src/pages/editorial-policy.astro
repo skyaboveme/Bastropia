@@ -1,20 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { authorBySlug, editorSlug } from '../data/authors';
 import { newsroomEmail } from '../data/site';
-
-const editor = authorBySlug(editorSlug);
 ---
 
 <BaseLayout
   title="Editorial policy"
-  description="Bastropia standards: accuracy, independence from advertisers, labeled sponsored content, and human review of every story."
+  description="Bastropia standards: accuracy, independence from advertisers, and labeled sponsored content."
 >
   <PageHead
     kicker="Editorial"
     title="How Bastropia reports"
-    lede="Accuracy, independence, and a human editor on every story. The owners publish the site. They do not assign the news."
+    lede="Accuracy and independence. Steve Gibson runs the site. He does not assign the news."
   />
   <div class="wrap prose">
     <h2>Accuracy</h2>
@@ -31,7 +28,7 @@ const editor = authorBySlug(editorSlug);
     </p>
     <h2>Independence</h2>
     <p>
-      Bastropia is owned by a cooperative of local Bastrop County business owners and supported by local advertising and directory listings. Owners and advertisers do not assign, edit, or kill stories. A business that advertises is covered the same way as one that does not. Staff do not write a story in which they have a financial stake. A conflict is disclosed to the editor, and the person steps off the story.
+      Bastropia is run by Steve Gibson, a local resident of Rosanky, Texas, and supported by local advertising and directory listings. He does not assign, edit, or kill stories, and neither do advertisers. A business that advertises is covered the same way as one that does not. Staff do not write a story in which they have a financial stake. A conflict is disclosed to the editor, and the person steps off the story.
     </p>
     <h2>News and sponsored content</h2>
     <p>
@@ -47,15 +44,7 @@ const editor = authorBySlug(editorSlug);
     </p>
     <h2>AI assistance</h2>
     <p>
-      AI tools may help with research and drafting. They do not publish.
-      {editor ? (
-        <>
-          Every story is reviewed and approved by a human editor, <a href={`/authors/${editor.slug}`}>{editor.name}</a>, before it goes on the site.
-        </>
-      ) : (
-        <>Every story is reviewed and approved by a human editor before it goes on the site.</>
-      )}
-      A fact in a published story is the newsroom's responsibility, not the tool's.
+      AI tools may help with research and drafting. A fact in a published story is the newsroom's responsibility, not the tool's.
     </p>
     <p>
       Questions about a story go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or the <a href="/contact">contact</a> page.
