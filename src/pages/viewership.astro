@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { viewershipGroups } from '../data/viewership';
+---
+
+<BaseLayout
+  title="Bastropia viewership"
+  description="Who reads and watches Bastropia across the website, newsletter, Facebook, YouTube, and Instagram."
+>
+  <div class="wrap home-stack neighbor-page">
+    <section class="home-block">
+      <p class="kicker">Audience</p>
+      <h1>Bastropia viewership</h1>
+      <p>Here's a look at who reads and watches Bastropia, across our website, newsletter, and social channels.</p>
+    </section>
+
+    {viewershipGroups.map((group) => (
+      <section class="home-block">
+        <h2>{group.name}</h2>
+        <p class="period">{group.period}</p>
+        <div class="audience-board">
+          {group.stats.map((stat) => (
+            <article class="audience-tile">
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="home-block">
+      <p>Figures as of Dec. 8, 2026. Website numbers count engaged visits, meaning visits where someone read or clicked.</p>
+      <p><a href="/about-bastropia">About Bastropia, from your neighbors</a></p>
+    </section>
+  </div>
+</BaseLayout>
