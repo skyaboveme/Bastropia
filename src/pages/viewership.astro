@@ -1,10 +1,16 @@
 ---
+export const prerender = false;
+
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { directoryTowns } from '../data/taxonomy';
 import { analyticsGroups, viewershipGroups } from '../data/viewership';
-import { publishedDirectorySnapshot } from '../lib/directoryFeed';
+import { buildDirectoryCrawl } from '../lib/directoryCrawl';
+import { loadDirectoryEntries } from '../lib/directoryFeed';
+import { entryToIndexRow } from '../lib/directoryIndex';
 
-const listingCount = publishedDirectorySnapshot().length;
+const directoryRows = (await loadDirectoryEntries()).map((entry) => entryToIndexRow(entry));
+const listingCount = buildDirectoryCrawl(directoryRows, directoryTowns).total;
 const now = Date.now();
 const storyCount = (await getCollection('news')).filter((story) => story.data.pubDate.getTime() <= now).length;
 
@@ -41,7 +47,7 @@ function counted(value: number) {
 
     <section class="home-block">
       <h2>On Bastropia</h2>
-      <p class="period">Counted from the directory and the news desk when this page is built.</p>
+      <p class="period">The directory number is the same total the directory page lists. Stories are the news desk.</p>
       <div class="audience-board">
         <a class="audience-tile" href="/directory">
           <strong>{counted(listingCount)}</strong>
