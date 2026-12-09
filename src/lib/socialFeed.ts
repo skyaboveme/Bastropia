@@ -1,11 +1,7 @@
 /**
- * Live social feed. The worker still refreshes it on the alert schedule.
- * /groups, the page that showed it, redirects to the front page.
- *
- * The 15-minute cron fetches public Facebook pages and YouTube RSS, then
- * stores the result in KV under `social:feed`. Nothing on the site reads
- * that copy now. A blocked page is skipped; its previous post stays until a
- * later run replaces it.
+ * Helpers for the public Facebook and YouTube feed once stored at `social:feed`.
+ * The worker no longer refreshes that key. No page reads it. The /social/<id>
+ * highlight pages come from the social content collection.
  */
 import { parseChannelFeed } from './dailyVideoFeed.ts';
 import { TZ } from './time.ts';
