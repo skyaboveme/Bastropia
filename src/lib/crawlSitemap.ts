@@ -28,7 +28,6 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/government/court-decisions', priority: '0.7' },
   { path: '/new-here', priority: '0.8' },
   { path: '/bastrop-county-facts', priority: '0.8' },
-  { path: '/groups', priority: '0.8' },
   { path: '/schools', priority: '0.8' },
   { path: '/alerts', priority: '0.8' },
   { path: '/roads', priority: '0.8' },
