@@ -1,6 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { viewershipGroups } from '../data/viewership';
+import { analyticsGroups, viewershipGroups } from '../data/viewership';
+import { publishedDirectorySnapshot } from '../lib/directoryFeed';
+
+const listingCount = publishedDirectorySnapshot().length;
+const now = Date.now();
+const storyCount = (await getCollection('news')).filter((story) => story.data.pubDate.getTime() <= now).length;
+
+function counted(value: number) {
+  return value.toLocaleString('en-US');
+}
 ---
 
 <BaseLayout
@@ -12,6 +22,36 @@ import { viewershipGroups } from '../data/viewership';
       <p class="kicker">Audience</p>
       <h1>Bastropia viewership</h1>
       <p>Here's a look at who reads and watches Bastropia, across our website, newsletter, and social channels.</p>
+    </section>
+
+    {analyticsGroups.map((group) => (
+      <section class="home-block">
+        <h2>{group.name}</h2>
+        <p class="period">{group.period}</p>
+        <div class="audience-board">
+          {group.stats.map((stat) => (
+            <article class="audience-tile">
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="home-block">
+      <h2>On Bastropia</h2>
+      <p class="period">Counted from the directory and the news desk when this page is built.</p>
+      <div class="audience-board">
+        <a class="audience-tile" href="/directory">
+          <strong>{counted(listingCount)}</strong>
+          <span>listings in the directory</span>
+        </a>
+        <a class="audience-tile" href="/news">
+          <strong>{counted(storyCount)}</strong>
+          <span>stories published</span>
+        </a>
+      </div>
     </section>
 
     {viewershipGroups.map((group) => (

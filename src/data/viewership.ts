@@ -10,6 +10,28 @@ export type ViewershipGroup = {
   stats: ViewershipStat[];
 };
 
+export const analyticsGroups: ViewershipGroup[] = [
+  {
+    name: 'Google Analytics',
+    period: 'All time, since Nov. 4, 2026, Google Analytics',
+    stats: [
+      { value: '9,501', label: 'page views' },
+      { value: '5,092', label: 'sessions' },
+      { value: '4,499', label: 'users' },
+      { value: '26,530', label: 'events' },
+    ],
+  },
+  {
+    name: 'Google Analytics',
+    period: 'Last 30 days, through Dec. 8, 2026, Google Analytics',
+    stats: [
+      { value: '9,290', label: 'page views' },
+      { value: '5,026', label: 'sessions' },
+      { value: '4,455', label: 'users' },
+    ],
+  },
+];
+
 export const viewershipGroups: ViewershipGroup[] = [
   {
     name: 'Website',
