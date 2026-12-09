@@ -41,9 +41,10 @@ export const viewershipGroups: ViewershipGroup[] = [
   },
   {
     name: 'YouTube @Bastropia',
-    period: 'Since the channel started Nov. 10, 2026',
+    period: 'Since the channel started Nov. 10, 2026, YouTube Studio',
     stats: [
       { value: '537', label: 'total views' },
+      { value: '5.4 hours', label: 'watch time' },
       { value: '47', label: 'videos' },
       { value: '18', label: 'subscribers' },
     ],
