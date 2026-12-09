@@ -35,7 +35,6 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/tips', label: 'Send a tip or photo', note: 'Neighbor tips and photos for the site and the Facebook group' },
   { path: '/press-release', label: 'Submit a press release', note: 'Organizations can send a release for Bastrop, Elgin, Smithville, and rural Bastrop County. The newsroom reviews it. It is not published automatically.' },
   { path: '/newsletter', label: 'Newsletter', note: 'One free email: Bastrop County news, weather, and events' },
-  { path: '/groups', label: 'Social', note: 'Latest public posts from the Bastropia Facebook page, then the directory of county groups and pages. /social opens this page' },
   { path: '/rss.xml', label: 'County RSS', note: 'Bastrop County news from this desk, county papers, and Austin newsrooms that name the county' },
   { path: '/events.xml', label: 'Events RSS', note: 'Feed of upcoming listings' },
   { path: '/burn-ban', label: 'Burn ban', note: 'Whether the county lists an outdoor burn ban' },

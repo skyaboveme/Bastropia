@@ -41,7 +41,6 @@ const heroes = {
   rainbow: image('/images/header/weather-rainbow.webp', 434),
   development: image('/images/header/development.webp', 434),
   directory: image('/images/header/directory.webp', 434),
-  groups: image('/images/header/groups.webp', 434),
   government: image('/images/header/government.webp', 434),
   news: image('/images/header/news.webp', 434),
   videos: image('/images/header/videos.webp', 434),
@@ -73,7 +72,6 @@ export function headerHero(pathname: string, options: { night: boolean; scene?: 
   }
   if (path === '/development') return { visible: heroes.development, rest: [], heroClass: 'is-development' };
   if (path === '/directory' || path === '/churches') return { visible: heroes.directory, rest: [], heroClass: 'is-directory' };
-  if (path === '/groups') return { visible: heroes.groups, rest: [], heroClass: 'is-groups' };
   if (path === '/government') return { visible: heroes.government, rest: [], heroClass: 'is-government' };
   if (path === '/news') return { visible: heroes.news, rest: [], heroClass: 'is-news' };
   if (path === '/guides' || path.startsWith('/guides/')) return { visible: heroes.lostPines, rest: [], heroClass: '' };
