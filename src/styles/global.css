@@ -2292,6 +2292,11 @@ body:has(.home-stack) .site-footer { border-top: 0; }
   color: var(--ink-soft);
   line-height: 1.35;
 }
+a.audience-tile {
+  color: inherit;
+  font-weight: 450;
+  text-decoration: none;
+}
 @media (min-width: 520px) {
   .audience-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

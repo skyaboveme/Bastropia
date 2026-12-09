@@ -42,12 +42,19 @@ async function withClaims(list: DirectoryEntry[]) {
   return markOwned(publish(list), keys);
 }
 
+/** The directory list when D1 is not bound. Same filters as the live page's fallback. */
+export function publishedDirectorySnapshot(): DirectoryEntry[] {
+  const partners = directoryEntries.filter((entry) => entry.source === 'partner');
+  const snapshot = directoryEntries.filter((entry) => entry.source !== 'partner');
+  return publish([...partners, ...snapshot]);
+}
+
 export async function loadDirectoryEntries(): Promise<DirectoryEntry[]> {
   const partners = directoryEntries.filter((entry) => entry.source === 'partner');
   const snapshot = directoryEntries.filter((entry) => entry.source !== 'partner');
   try {
     const suppressed = await listSuppressedDirectoryNames();
-    if (!suppressed) return withClaims([...partners, ...snapshot]);
+    if (!suppressed) return withClaims(publishedDirectorySnapshot());
     const partnerNames = new Set(partners.map((entry) => directoryNameKey(entry.name)));
     const listed = (await listLiveBusinesses())
       .map(toDirectoryEntry)
@@ -57,6 +64,6 @@ export async function loadDirectoryEntries(): Promise<DirectoryEntry[]> {
     const rest = snapshot.filter((entry) => !taken.has(directoryNameKey(entry.name)));
     return withClaims([...partners, ...listed, ...rest]);
   } catch {
-    return withClaims([...partners, ...snapshot]);
+    return withClaims(publishedDirectorySnapshot());
   }
 }
