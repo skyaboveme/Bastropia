@@ -8,7 +8,6 @@ import { RAIN_CRON } from './lib/rainReport';
 import { refreshRainReport } from './lib/rainStore';
 import { WAZERUN_CRON } from './lib/wazeTraffic';
 import { refreshWazeTraffic } from './lib/wazeTrafficStore';
-import { refreshSocialFeed } from './lib/socialFeed';
 import type { SessionKv } from './lib/sessionKv';
 import {
   HOME_FRESH_SECONDS,
@@ -224,11 +223,6 @@ export default {
     ctx.waitUntil(
       refreshDailyVideo().catch((error) => {
         console.error('daily video refresh failed', error);
-      }),
-    );
-    ctx.waitUntil(
-      refreshSocialFeed().catch((error) => {
-        console.error('social feed refresh failed', error);
       }),
     );
     ctx.waitUntil(
