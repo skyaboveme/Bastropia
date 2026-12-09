@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { newsroomEmail } from '../data/site';
+---
+
+<BaseLayout
+  title="About Bastropia"
+  description="A note on where Bastropia's information comes from, who created it, and how the audience is measured."
+>
+  <div class="wrap home-stack neighbor-page">
+    <section class="home-block">
+      <h1>About Bastropia</h1>
+      <p>We've heard some concerns about Bastropia, and we want to answer them openly and in a friendly way.</p>
+    </section>
+
+    <section class="home-block">
+      <h2>Where our content comes from</h2>
+      <p>Everything on Bastropia is gathered from public and open sources, like city and county notices, public meeting agendas, event calendars, weather and road reports, and public business listings. We combine those sources into one place, so you can see what's happening across Bastrop County without checking a dozen different sites. Business listings use the same public information any neighbor could look up, and any business can claim, update, or correct its listing for free.</p>
+    </section>
+
+    <section class="home-block">
+      <h2>Who's behind Bastropia</h2>
+      <p>A group of bots and automations shepherded by Steve Gibson. <a href="https://stevergibson.com/">stevergibson.com</a></p>
+    </section>
+
+    <section class="home-block">
+      <h2>Automation and AI</h2>
+      <p>Yes, this is 100% true, and it's all tagged as such. We use automation and AI to gather, summarize, and present local information, and we say so. It's faster, it's more informative, it's free of bias, and it's constantly updated, so you get the county's news, events, and notices sooner and in one place.</p>
+    </section>
+
+    <section class="home-block">
+      <h2>Our reach</h2>
+      <p>Bastropia tracks all usage, including pages and sessions, with professional analytics. Every business with an upgraded listing gets an admin dashboard where it can see all the traffic from its listing, banners, events, and more. We're also publishing a public viewership page that shows our audience across the website, social media, and YouTube. <a href="/viewership">See our viewership</a> Something we are doing must be working. We are getting traffic.</p>
+    </section>
+
+    <section class="home-block">
+      <p>Thanks for reading, and thanks for caring about Bastrop County. If you'd like to talk, reach us at <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>.</p>
+    </section>
+  </div>
+</BaseLayout>
