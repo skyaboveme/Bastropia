@@ -295,10 +295,9 @@ test('the Dec. 7 snapshot keeps the unmarked $2.84 on the card', () => {
   assert.match(snapshot.lowest?.note ?? '', /Dec\. 5/);
 });
 
-test('the Dec. 8 snapshot is the newest file and the card is the unmarked $2.84', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-08');
-  const snapshot = parseGasSnapshot(markdown, date);
+test('the Dec. 8 snapshot keeps the unmarked $2.84 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-08.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-12-08');
   assert.equal(snapshot.checkedAt, 'Tuesday, Dec. 8, 2026, about 3:54 AM CT');
   assert.equal(snapshot.card?.value, '$2.84');
   assert.equal(snapshot.card?.label, 'Lowest gas');
@@ -316,4 +315,27 @@ test('the Dec. 8 snapshot is the newest file and the card is the unmarked $2.84'
   assert.equal(snapshot.lowest?.place, 'Cedar Creek');
   assert.match(snapshot.lowest?.reported ?? '', /1 Day Ago/);
   assert.match(snapshot.lowest?.note ?? '', /Exxon card only/);
+});
+
+test('the Dec. 9 snapshot is the newest file and the card is the unmarked $2.84', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-09');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Wednesday, Dec. 9, 2026, about 3:44 AM CT');
+  assert.equal(snapshot.card?.value, '$2.84');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'Circle K, Cedar Creek');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, 'Circle K, 2854 SH-71, Cedar Creek');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  const tied = station(snapshot, 'Valero / Refuel, 2850 SH-71, Cedar Creek');
+  assert.equal(tied.regularText, '$2.84');
+  assert.equal(tied.cash, false);
+  const bastropCash = station(snapshot, 'Valero, 521 SH-71 W');
+  assert.equal(bastropCash.regularText, '$2.85');
+  assert.equal(bastropCash.cash, true);
+  assert.equal(bastropCash.place, 'Bastrop');
+  const priced = snapshot.groups.flatMap((group) => group.stations).filter((item) => item.regular !== null);
+  assert.equal(priced.some((item) => item.clause.includes('2061 SH-71')), false);
 });
