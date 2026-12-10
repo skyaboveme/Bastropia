@@ -50,7 +50,7 @@ const laterGroups = serviceGroups.filter((group) => !leadIds.includes(group.id))
           <a href="/government/court-decisions">What the court decided</a>
         </p>
       </div>
-      <div class="news-list">
+      <div class="news-list list-cards">
         {updates.map((update) => (
           <article class="update-card">
             <a href={`/government/${update.id}`}>

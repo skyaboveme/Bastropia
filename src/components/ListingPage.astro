@@ -127,19 +127,21 @@ const related = (await loadDirectoryEntries())
     {upcoming.length > 0 && (
       <section class="section">
         <h2>Events</h2>
+        <div class="list-cards">
         {upcoming.map((item) => (
-          <article>
+          <article class="story-card">
             <h3>{item.title}</h3>
             <p class="meta">{item.starts}{item.ends ? ` – ${item.ends}` : ''}{item.venue ? ` · ${item.venue}` : ''}</p>
             {item.details && <p>{item.details}</p>}
           </article>
         ))}
+        </div>
       </section>
     )}
     {related.length > 0 && (
       <section class="section">
         <h2>More {info.subgroup || publicGroup.label}{business.city ? ` in ${business.city}` : ''}</h2>
-        <ul class="listing-related">
+        <ul class="listing-related list-cards">
           {related.map((entry) => (
             <li>
               <a href={entry.href}>{entry.name}</a>
@@ -156,7 +158,7 @@ const related = (await loadDirectoryEntries())
 
 <style>
   .listing-related { list-style: none; margin: 0.4rem 0 0; padding: 0; }
-  .listing-related li { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--line); }
+  .listing-related li { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 0; }
   .listing-related a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-family: var(--serif); font-weight: 600; }
   .listing-upsell { margin-top: 1rem; }
   .listing-upsell a { color: var(--river-deep); font-weight: 700; }

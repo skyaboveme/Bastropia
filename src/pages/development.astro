@@ -44,11 +44,11 @@ function href(next: string) {
       </div>
     </div>
 
-    <div class="card-list" style="margin-top:1rem;">
+    <div class="card-list list-cards" style="margin-top:1rem;">
       {projects.map((project) => (
         <article class="detail-main">
           <p class="kicker">{developmentKindLabel[project.kind]} · {project.place} · {project.status}</p>
-          <h2 style="font-size:1.55rem;">
+          <h2>
             {project.newsPath ? <a class="text-link" href={project.newsPath}>{project.title}</a> : project.title}
           </h2>
           <p>{project.summary}</p>

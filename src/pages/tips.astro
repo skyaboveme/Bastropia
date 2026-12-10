@@ -74,7 +74,7 @@ const tips = await listPublishedTips();
             <h2>Recently posted</h2>
           </div>
         </div>
-        <div class="card-list">
+        <div class="card-list list-cards">
           {tips.map((tip) => (
             <article class="detail-main">
               <p class="kicker">{tip.place} · {formatMedium(new Date(tip.createdAt))}</p>

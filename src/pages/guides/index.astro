@@ -40,7 +40,7 @@ function places(towns: string[]) {
     lede="Practical answers for living here, written from city, county, and state pages. Each guide names the source and the date it was checked."
   />
   <div class="wrap">
-    <div class="news-list">
+    <div class="news-list list-cards">
       {sorted.map((guide) => (
         <article class="story-card">
           <p class="kicker">{places(guide.data.towns)} · Last updated {formatLong(guide.data.updated)}</p>

@@ -20,7 +20,7 @@ import { authors } from '../data/authors';
     {authors.length > 0 ? (
       <>
         <h2>Reporters</h2>
-        <ul>
+        <ul class="list-cards">
           {authors.map((author) => (
             <li>
               <a href={`/authors/${author.slug}`}>{author.name}</a>

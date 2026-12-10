@@ -53,7 +53,7 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
         <h2>All stories</h2>
         {older[0] && <a href={older[0]}>Older stories</a>}
       </div>
-      <div class="news-list">
+      <div class="news-list list-cards">
         {archive.map((story) => (
           <article class="brief">
             <p class="kicker">{formatMedium(story.data.pubDate)}</p>

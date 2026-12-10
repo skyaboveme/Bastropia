@@ -114,7 +114,7 @@ const listed = [...churchesWithTimes, ...churchesWithoutTimes];
       {churchMoreGroups.map((group) => (
         <div class="church-more-town" data-town-section>
           <h3>{group.label}</h3>
-          <ul class="church-more-list">
+          <ul class="church-more-list list-cards">
             {group.churches.map((church) => (
               <ChurchCard church={church} compact />
             ))}

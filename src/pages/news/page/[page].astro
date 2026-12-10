@@ -35,7 +35,7 @@ const next = page && page < pages ? `/news/page/${page + 1}` : '';
         <a class="button button-ghost" href={prev}>{page === 2 ? 'Newest stories' : 'Newer stories'}</a>
         {next && <a class="button button-ghost" href={next}>Older stories</a>}
       </p>
-      <div class="news-list">
+      <div class="news-list list-cards">
         {archive.map((story) => (
           <article class="brief">
             <p class="kicker">{formatMedium(story.data.pubDate)}</p>
