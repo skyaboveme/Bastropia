@@ -45,8 +45,14 @@ const related = relatedStories(
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
 const photo = story.data.image ? imageSize(story.data.image) : undefined;
 const share = articleImage(story.data.image, photo);
-const lede = (story.data.answer || story.data.description || '').trim();
-const faqs = story.data.faqs ?? [];
+const answerText = story.data.answer?.trim() ?? '';
+const answerQuestion = story.data.answerQuestion?.trim() ?? '';
+const showAnswerBox = Boolean(answerText && answerQuestion);
+const lede = (showAnswerBox ? '' : (story.data.answer || story.data.description || '')).trim();
+const faqs = [
+  ...(showAnswerBox ? [{ q: answerQuestion, a: answerText }] : []),
+  ...(story.data.faqs ?? []),
+];
 const blurb = storyBlurb({
   summary: story.data.summary,
   description: story.data.answer ? undefined : story.data.description,
@@ -84,6 +90,12 @@ const videoTitle = clip?.title || story.data.title;
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
       <a class="story-comment" href={facebookHref} target="_blank" rel="noopener">Comment on Facebook</a>
     </p>
+    {showAnswerBox && (
+      <aside class="story-answer" aria-labelledby="story-answer-q">
+        <h2 id="story-answer-q">{answerQuestion}</h2>
+        <p>{answerText}</p>
+      </aside>
+    )}
     {story.data.image && (
       <figure class="story-photo story-hero">
         <img

@@ -1,12 +1,14 @@
 ---
-title: "Bastrop’s Whataburger Comeback: Dec. 8 Opening, Dec. 7 Ribbon Cutting"
-description: "Bastrop’s rebuilt Whataburger is scheduled to reopen to the public at 11 a.m. Tuesday, December 8. A Chamber celebration comes the day before, with the ribbon cutting set for 11:30 a.m. Monday, December 7."
+title: "Bastrop’s Whataburger is open at 401 TX-71 after reopening Dec. 8"
+description: "Yes. Bastrop’s Whataburger at 401 TX-71 reopened to the public Tuesday, Dec. 8, 2026, at 11 a.m. The Chamber ribbon cutting was Monday, Dec. 7, at 11:30 a.m."
+answerQuestion: "Is the Bastrop Whataburger open?"
+answer: "Yes. Bastrop’s Whataburger at 401 TX-71 reopened to the public on Tuesday, Dec. 8, 2026, at 11 a.m. The Chamber ribbon cutting was the day before, Monday, Dec. 7, at 11:30 a.m. The story does not list regular hours, so check Whataburger’s location page for the current schedule."
 pubDate: 2026-12-03T09:52:00-06:00
 place: Bastrop
 author: miriam
 keyFacts:
-  - "The public reopening is scheduled for Tuesday, December 8, at 11 a.m."
-  - "The Chamber celebration runs Monday, December 7, from 11 a.m. to noon Central, with the ribbon cutting at 11:30 a.m."
+  - "The public reopening was Tuesday, December 8, at 11 a.m."
+  - "The Chamber celebration was Monday, December 7, from 11 a.m. to noon Central, with the ribbon cutting at 11:30 a.m."
   - "The restaurant is at 401 TX-71 in Bastrop."
 stats:
   - value: "Dec. 8"
@@ -36,11 +38,11 @@ tags:
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116662861525900"
 ---
 
-Bastrop’s Highway 71 Whataburger has a return date after months away: **Tuesday, December 8, at 11 a.m.** The Bastrop Regional Chamber of Commerce has announced the public grand reopening of the newly rebuilt restaurant, giving residents a specific time to put the familiar stop back on their meal plans. [1]
+Bastrop’s Highway 71 Whataburger reopened to the public on **Tuesday, December 8, at 11 a.m.** The Bastrop Regional Chamber of Commerce announced the public grand reopening of the newly rebuilt restaurant. [1]
 
-There is an important distinction for anyone following the opening announcements. The Chamber’s ribbon-cutting celebration is **Monday, December 7**, not the restaurant’s announced first day back serving the public. Monday’s event runs from **11 a.m. to noon Central**, with the ribbon cutting itself scheduled for **11:30 a.m.** [1]
+The Chamber’s ribbon-cutting celebration was **Monday, December 7**, the day before the restaurant’s first day back serving the public. Monday’s event ran from **11 a.m. to noon Central**, with the ribbon cutting at **11:30 a.m.** [1]
 
-The restaurant is at **401 TX-71 in Bastrop**, the address used by Whataburger’s own locator. As of Thursday morning, December 3, that official page still labels the location “Temporarily Closed.” Residents should not treat the upcoming ceremony as confirmation that regular restaurant service has already resumed. [3]
+The restaurant is at **401 TX-71 in Bastrop**, the address used by Whataburger’s own locator. As of Thursday morning, December 3, that official page still labeled the location “Temporarily Closed.” After the Dec. 8 reopening, use the locator to confirm current hours rather than assuming an older schedule still applies. [3]
 
 ### What’s changing at the familiar site
 
@@ -52,11 +54,11 @@ Operating partner Amy Zamora said that the design is intended to make ordering e
 
 ### Before making the trip
 
-Check the [Chamber’s event listing](https://business.bastropchamber.com/chamber-events/details/whataburger-ribbon-cutting-2009385) for any changes to the ceremony or public reopening announcement. After the restaurant returns, use [Whataburger’s official location page](https://locations.whataburger.com/tx/bastrop/401-tx-71.html) to confirm current hours and available ordering options rather than assuming an older schedule still applies. [1] [3]
+The restaurant reopened Dec. 8. Use [Whataburger’s official location page](https://locations.whataburger.com/tx/bastrop/401-tx-71.html) to confirm current hours and available ordering options rather than assuming an older schedule still applies. The [Chamber’s event listing](https://business.bastropchamber.com/chamber-events/details/whataburger-ribbon-cutting-2009385) is the source for the Dec. 7 ribbon cutting and the Dec. 8 public reopening time. [1] [3]
 
 Questions about the Chamber celebration can go to event contact Jacki Gabryshak at **512-303-0558**. Whataburger’s locator separately lists the restaurant’s number as **512-321-0722**. Keeping those contacts distinct can help residents reach the right team. [1] [3]
 
-For now, the practical takeaway is straightforward: Monday is the announced ribbon-cutting celebration; Tuesday at 11 a.m. is the scheduled public reopening. Anyone planning a lunch stop should build the trip around the second date. [1]
+Monday, Dec. 7, was the ribbon-cutting celebration. Tuesday, Dec. 8, at 11 a.m. was the public reopening. Anyone planning a stop should confirm current hours on Whataburger’s location page. [1]
 
 **Sources**
 

@@ -10,6 +10,9 @@ Stories live in `src/content/news/` as `.md` or `.mdx`. The story page turns the
 ---
 title: "Headline"
 description: "Dek. One or two sentences."
+# Every new story should include both. Two or three plain sentences that answer the question.
+# answerQuestion: "Is the Bastrop Whataburger open?"
+# answer: "Yes. It reopened Tuesday, Dec. 8, 2026, at 11 a.m. The restaurant is at 401 TX-71 in Bastrop."
 pubDate: 2026-11-22T06:00:00-06:00
 # updated: 2026-11-23T09:00:00-06:00 # set when a fact is corrected. The page shows Updated.
 place: Bastrop County
@@ -44,6 +47,12 @@ tags:
   - business
 ---
 ```
+
+## `answer` and `answerQuestion`
+
+Every new story should include both fields. `answerQuestion` is the question a reader would type. `answer` is two or three plain sentences that answer it, using only facts that are also in the story. Do not invent a number, an address, or hours.
+
+When both are present, the story page shows a box under the headline, above the photo and the body, and adds that question and answer to the page’s FAQPage JSON-LD. A story that omits either field builds and renders as it does now. `answer` alone still becomes the lede.
 
 ## `stats`
 
