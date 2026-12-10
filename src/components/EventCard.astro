@@ -29,7 +29,7 @@ const calendarHref = googleCalendarUrl(event, pageUrl);
 <article class:list={['event-card', `tier-${tier}`, { compact }]}>
   <a class:list={[{ 'has-photo': Boolean(event.data.image) }]} href={href} {...offsiteAttrs(href)}>
     {!compact && (
-      <time class="date-stamp" datetime={event.data.start.toISOString()}>
+      <time class="date-badge" datetime={event.data.start.toISOString()}>
         <span>{stamp.month}</span>
         <strong>{stamp.day}</strong>
       </time>
