@@ -3265,6 +3265,52 @@ main > .crumbs + .wrap > .page-head {
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
   background: #fff;
 }
+/* Shared list cards. Same radius, fill, and gap as the homepage event row. */
+.list-cards {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.prose ul.list-cards,
+.prose ol.list-cards {
+  list-style: none;
+  padding-left: 0;
+}
+.list-cards > :is(.story-card, .brief, .event-card, .update-card, .stream, .detail-main, .alert, li, a, p) {
+  margin: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #f4f7f5;
+  box-shadow: none;
+  padding: 0.85rem 0.95rem 0.95rem;
+}
+.list-cards > .brief { border-top: 0; }
+.list-cards > a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.28;
+}
+.list-cards :is(h2, h3) {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.28;
+  margin: 0.15rem 0 0.4rem;
+}
+.list-cards :is(h2, h3) a { text-decoration: none; }
+.list-cards :is(h2, h3) a:hover { text-decoration: underline; text-underline-offset: 0.1em; }
+.list-cards .kicker { display: block; margin: 0 0 0.35rem; }
+.list-cards :is(.meta, .dek, p):not(.kicker) { margin: 0.2rem 0 0; line-height: 1.45; }
+.list-cards .kicker + :is(h2, h3) { margin-top: 0; }
+.author-page { margin-top: 0.85rem; }
+.author-nav { margin: 0 0 1rem; }
+body:has(.author-page) .crumbs { padding-bottom: 0.85rem; }
 .card-list:has(> .event-card) { gap: 0.75rem; }
 .card-list > .event-card {
   border-radius: 14px;

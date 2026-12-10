@@ -145,7 +145,7 @@ const townFeed =
             <h2>Latest Smithville stories</h2>
             <a href="/news">All news</a>
           </div>
-          <div class="news-list">
+          <div class="news-list list-cards">
             {localNews.map((story) => (
               <article class="brief">
                 <p class="kicker">{formatMedium(story.data.pubDate)}</p>
@@ -168,7 +168,7 @@ const townFeed =
           <div class="section-head">
             <h2>Smithville links</h2>
           </div>
-          <ul class="agenda">
+          <ul class="agenda list-cards">
             <li><a href="/news/town/smithville/rss.xml">Smithville story feed</a></li>
             <li><a href="/events?city=Smithville">Smithville events</a></li>
             <li><a href="/directory?town=Smithville">Smithville businesses</a></li>
@@ -201,7 +201,7 @@ const townFeed =
           <p>No November date was on the McDade ISD pages checked November 3. The office number and site are below.</p>
         )}
         {notes.length > 0 && (
-          <ul class="agenda">
+          <ul class="agenda list-cards">
             {notes.map((note) => (
               <li>
                 <a href={note.sourceUrl} {...offsiteAttrs(note.sourceUrl)}>
@@ -248,7 +248,7 @@ const townFeed =
           <h2>{newsHub ? 'Smithville events this week' : 'This week'}</h2>
           <a href={`/events?city=${encodeURIComponent(town.name)}`}>All listings</a>
         </div>
-        <div class="card-list">
+        <div class="card-list list-cards">
           {weekEvents.map((event) => <EventCard event={event} tier={tierOf(event)} />)}
           {!weekEvents.length && <p class="meta">Nothing is listed in {town.name} for the next seven days.</p>}
         </div>
@@ -262,7 +262,7 @@ const townFeed =
             <h2>Headlines</h2>
             <a href="/news">All news</a>
           </div>
-          <div class="news-list">
+          <div class="news-list list-cards">
             {localNews.map((story) => (
               <article class="brief">
                 <p class="kicker">{formatMedium(story.data.pubDate)}</p>
@@ -285,7 +285,7 @@ const townFeed =
             <a href="/videos">Videos</a>
           </div>
           {channels.length ? (
-            <ul class="stream-list">
+            <ul class="stream-list list-cards">
               {channels.map((channel) => (
                 <li class="stream">
                   <h3><a href={channelPage(channel)} {...offsiteAttrs(channelPage(channel))}>{channel.name}</a></h3>
@@ -305,7 +305,7 @@ const townFeed =
           <h2>Guides for {town.name}</h2>
           <a href="/guides">All guides</a>
         </div>
-        <div class="news-list">
+        <div class="news-list list-cards">
           {guides.map((guide) => (
             <article class="brief">
               <h3><a href={`/guides/${guide.id}`}>{guide.data.title}</a></h3>

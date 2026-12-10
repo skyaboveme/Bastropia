@@ -12,7 +12,7 @@ const threads = threadIndex(await getCollection('news'));
     <h1 class="story-name">Topics</h1>
     <p class="dek">Stories grouped by the subject they keep following.</p>
     {threads.length ? (
-      <ul class="topic-index">
+      <ul class="topic-index list-cards">
         {threads.map((topic) => (
           <li>
             <a href={`/news/topic/${topic.slug}`}>{topic.title}</a>

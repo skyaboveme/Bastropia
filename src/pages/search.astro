@@ -51,7 +51,7 @@ const total = events.length + news.length + updates.length + decisions.length + 
       <button class="button" type="submit">Search</button>
     </form>
     {q && (
-      <div class="section card-list">
+      <div class="section card-list list-cards">
         {events.map((event) => (
           <a class="text-link" href={eventHref(event, eventList.source)} {...offsiteAttrs(eventHref(event, eventList.source))}>Event · {formatMedium(event.data.start)} · {event.data.title}</a>
         ))}

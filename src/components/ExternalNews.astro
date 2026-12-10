@@ -37,7 +37,7 @@ const present = newsSources.filter((source) => items.some((item) => item.source.
         ))}
       </ScrollRow>
     ) : (
-      <div class={`ci-grid ci-${columns}`}>
+      <div class={`ci-grid ci-${columns} list-cards`}>
         {items.map((item) => (
           <article class="brief" data-published={item.published.toISOString()}>
             <p class="kicker">{storyLabel(item)} · {formatMedium(item.published)}</p>

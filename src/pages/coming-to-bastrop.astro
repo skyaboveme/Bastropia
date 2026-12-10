@@ -39,11 +39,11 @@ const description =
         ))}
       </div>
     </div>
-    <div class="card-list" style="margin-top:1rem;" id="coming-list">
+    <div class="card-list list-cards" style="margin-top:1rem;" id="coming-list">
       {items.map((item) => (
         <article class="detail-main" data-status={item.status} data-category={item.category}>
           <p class="kicker">{comingStatusLabel(item.status)} · {comingCategoryLabel(item.category)} · {item.town}</p>
-          <h2 style="font-size:1.55rem;"><a class="text-link" href={item.story}>{item.name}</a></h2>
+          <h2><a class="text-link" href={item.story}>{item.name}</a></h2>
           <p>{item.summary}</p>
           <p class="meta">{item.area}. {item.when}.</p>
           <p class="meta">

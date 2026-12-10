@@ -42,9 +42,9 @@ const person = {
   extra={[person]}
 >
   <PageHead kicker={author.jobTitle ?? 'Bastropia'} title={author.name} lede={author.description} />
-  <div class="wrap">
-    <p class="meta"><a href="/authors">Authors</a> · <a href="/staff">Masthead</a></p>
-    <div class="news-list">
+  <div class="wrap author-page">
+    <p class="author-nav meta"><a href="/authors">Authors</a> · <a href="/staff">Masthead</a></p>
+    <div class="news-list list-cards">
       {stories.map((story) => (
         <article class="story-card">
           <p class="kicker">{story.data.place} · {formatLong(story.data.pubDate)}</p>
