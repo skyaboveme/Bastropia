@@ -73,6 +73,7 @@ tags:
   - census
   - housing
   - growth
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117124477525900"
 ---
 
 As of **Wednesday, Dec. 9, 2026**, the latest official estimate puts Bastrop County at **118,908 residents** on July 1, 2025. That is **21,679 more people (22.3%)** than the Census Bureau's April 2020 base of 97,229, or roughly 11 new neighbors a day for five years. The pace eased in the latest year, to **2,971** people. But permits for new homes kept rising, to **2,269 units in 2025**.

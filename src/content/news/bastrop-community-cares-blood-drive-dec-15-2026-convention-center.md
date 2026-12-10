@@ -59,6 +59,7 @@ tags:
   - bastrop-convention-center
   - health
   - holiday
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117162385525900"
 ---
 
 **We Are Blood** holds its **Bastrop Community Cares** blood drive on **Tuesday, Dec. 15, 2026**, from **7 a.m. to 2 p.m.** at the **Bastrop Convention Center**, 1408 Chestnut St. Donors go home with a T-shirt made just for Bastrop.
