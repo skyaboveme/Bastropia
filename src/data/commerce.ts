@@ -91,11 +91,11 @@ export const listingTiers = [
   {
     id: 'spotlight',
     name: 'Spotlight',
-    price: 35,
-    days: 7,
+    price: 19.95,
+    days: 30,
     summary: 'A stronger card when the usual listing is too easy to miss.',
     perks: [
-      'Highlighted card for 7 days',
+      'Highlighted card for 30 days',
       'Sorts above community listings',
       'Included on This Weekend when the date falls there',
     ],
@@ -103,11 +103,11 @@ export const listingTiers = [
   {
     id: 'featured',
     name: 'Featured',
-    price: 89,
-    days: 14,
+    price: 59,
+    days: 30,
     summary: 'Homepage space for fundraisers, festivals, and ticketed nights.',
     perks: [
-      'Featured on the homepage for 14 days',
+      'Featured on the homepage for 30 days',
       'Pinned near the top of its day',
       'Included in the weekend roundup',
     ],
@@ -115,12 +115,13 @@ export const listingTiers = [
   {
     id: 'lost-pines',
     name: 'Lost Pines',
-    price: 189,
+    price: 119,
     days: 30,
     summary: 'The county-wide push for events that fill a street or a park.',
     perks: [
       'Hero treatment on the homepage for 30 days',
       'Pinned to the top of its day',
+      'A banner in the events area',
       'A share in the Bastropia Facebook group',
       'Weekend sponsor treatment while it is coming up',
     ],

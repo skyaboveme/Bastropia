@@ -11,6 +11,7 @@ import { phoneHref } from '../../lib/format';
 import { googleCalendarUrl } from '../../lib/ics';
 import { offsiteAttrs } from '../../lib/links';
 import ListingTrack from '../../components/ListingTrack.astro';
+import LostPinesBanner from '../../components/LostPinesBanner.astro';
 import { activeUpgrades, resolveTier } from '../../lib/intake';
 import { eventCrawlMap } from '../../lib/eventCrawl';
 import { legacyEventRedirect, listedEventFor, listEvents } from '../../lib/eventSource';
@@ -52,6 +53,7 @@ const calendarHref = event ? googleCalendarUrl(event, pageUrl) : '';
 >
   {event ? (
     <div class="wrap">
+      <LostPinesBanner except={event.id} />
       <header class="page-head" style="padding-left:0;padding-right:0;width:auto;">
         <p class="kicker">{categoryMeta[event.data.category].label} · {event.data.city} · {tierName}</p>
         <h1>{event.data.title}</h1>

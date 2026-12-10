@@ -34,7 +34,7 @@ To switch back, set the variable to `local` and deploy again. The KV copy can st
 - Event cards, search, the RSS feed, and `llms-full.txt` link to `/events/{id}` on Bastropia. The calendar stays the feed.
 - Detail pages, ItemList schema, and Event schema use those Bastropia URLs. The canonical is the Bastropia path.
 - Indexable upcoming event URLs are in `sitemap-events.xml` and the HTML sitemap.
-- `/submit` posts to `/api/intake`. `/upgrade` keeps the listing picker and the prices in `src/data/commerce.ts`: Spotlight $35, Featured $89, Lost Pines $189. Pay links send `client_reference_id` for the selected event.
+- `/submit` posts to `/api/intake`. `/upgrade` keeps the listing picker and the prices in `src/data/commerce.ts`: Spotlight $19.95, Featured $59, Lost Pines $119, each for 30 days. Pay links send `client_reference_id` for the selected event.
 
 `categoryKey` maps onto `src/data/taxonomy.ts`. `civic` becomes `government`. `faith` and any other unknown key become `community`. An unknown town becomes `Countywide`. A tier of `sponsored` or `premium`, the featured flag, or pinned becomes `featured`. A tier named `featured` with neither flag becomes `spotlight`. `free` and anything else becomes `community`.
 

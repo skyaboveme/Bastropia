@@ -1,8 +1,8 @@
 /**
  * Live Stripe Checkout links. Copied from the live payment links on the
  * Bastropia Stripe account. Same-tab links use rel="noopener".
- * Event upgrades stay on their existing links. Those links do not accept
- * the member promo code.
+ * Event upgrades are the Dec 10 links. Signed-in members can pass
+ * prefilled_promo_code=BASTROPIAMEMBER.
  */
 export const featuredBusinessPayUrl = 'https://buy.stripe.com/5kQ28s7DGh2SaiQ7VY2B20f';
 export const pageSponsorPayUrl = 'https://buy.stripe.com/8x214o8HKfYOgHe3FI2B20h';
@@ -23,9 +23,9 @@ export const placementPayUrl = {
 } as const;
 
 export const eventPayUrl = {
-  spotlight: 'https://buy.stripe.com/00waEY7DGbIyaiQ6RU2B20c',
-  featured: 'https://buy.stripe.com/fZucN6bTWbIy3Us0tw2B20d',
-  'lost-pines': 'https://buy.stripe.com/5kQ14ocY09Aq1Mkb8a2B20e',
+  spotlight: 'https://buy.stripe.com/fZu5kEcY07si8aI7VY2B20k',
+  featured: 'https://buy.stripe.com/7sYfZi8HK8wm76E6RU2B20l',
+  'lost-pines': 'https://buy.stripe.com/8x2cN6f685ka76E9022B20m',
 } as const;
 
 export const directoryPayUrl = {

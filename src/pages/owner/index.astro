@@ -145,7 +145,7 @@ async function organizerEvents(address: string): Promise<OrganizerEvent[]> {
       pays: eventPlans.map((item) => ({
         name: item.name,
         price: item.price,
-        href: stripePayLink(item.href, address, event.id),
+        href: stripePayLink(item.href, address, event.id, Boolean(member && item.promo)),
       })),
     });
   }
@@ -329,8 +329,8 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
               </li>
             ))}
           </ul>
-          {member && <p class="meta">Ad buttons add the code BASTROPIAMEMBER, 20% off. Event Spotlight, Featured, and Lost Pines stay at full price. Those Stripe links do not accept a promo code. Included Event Spotlight uses left this month: {spotlightsLeft} of {includedSpotlightsPerMonth}. They do not roll over.</p>}
-          {spotlightNote === 'used' && <p class="owner-note">Included Spotlight applied for 7 days. {spotlightsLeft} left this month.</p>}
+          {member && <p class="meta">Buttons add the code BASTROPIAMEMBER, 20% off, including event upgrades. Included Event Spotlight uses left this month: {spotlightsLeft} of {includedSpotlightsPerMonth}, each for 30 days. They do not roll over.</p>}
+          {spotlightNote === 'used' && <p class="owner-note">Included Spotlight applied for 30 days. {spotlightsLeft} left this month.</p>}
           {spotlightNote === 'recorded' && <p class="owner-note">The month’s use was recorded. The public card updates when the upgrade store is available.</p>}
           {spotlightNote === 'limit' && <p class="owner-note">Both included Spotlight upgrades are used this month. They do not roll over.</p>}
           {spotlightNote === 'member' && <p class="owner-note">Included Spotlight upgrades are part of Bastropia Featured Business.</p>}

@@ -76,7 +76,7 @@ Neighbors submit at `/businesses/submit`. Rows land in the Cloudflare D1 databas
 ## Ads and upgrades
 
 - `/advertise` reserves a weekly placement. Prices are calculated on the server.
-- `/upgrade` requests Spotlight ($35), Featured ($89), or Lost Pines ($189) for a listing that is already published.
+- `/upgrade` requests Spotlight ($19.95), Featured ($59), or Lost Pines ($119) for 30 days on a listing that is already published.
 - Nothing is charged on the form. After you invoice and get paid, open `/desk` and place the ad or apply the upgrade. That writes sponsors and upgrades into Cloudflare KV, and the live pages pick them up.
 
 Set `BASTROPIA_DESK_KEY` before the site is on a public server. Without it, the desk only answers on localhost.
