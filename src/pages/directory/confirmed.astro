@@ -1,16 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { charterCheckoutUrl, directoryProducts } from '../../data/directoryAds';
-import { directoryPayUrl, payRel } from '../../data/payments';
+import { directoryProducts } from '../../data/directoryAds';
+import { directoryPayUrl, partnerPagePayUrl, payRel } from '../../data/payments';
 import { money } from '../../lib/format';
 
-const offers = ['featured', 'spotlight', 'charter']
+const offers = ['featured', 'spotlight', 'partner']
   .map((id) => directoryProducts.find((product) => product.id === id))
   .filter((product) => product != null);
 
 function priceLine(product: (typeof offers)[number]) {
   if (product.price == null) return 'Quoted on request';
-  if (product.term === 'year') return `${money(product.price)} for the first year`;
+  if (product.term === 'year') return `${money(product.price)} a year`;
   return `${money(product.price)} / month`;
 }
 ---
@@ -35,19 +35,17 @@ function priceLine(product: (typeof offers)[number]) {
           <p>{product.summary}</p>
           {product.id === 'featured' && (
             <p class="claim-pay">
-              <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Pay {money(product.price ?? 39)}/mo</a>
-              <a class="button" href={directoryPayUrl.featuredFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 25)}/mo founding</a>
+              <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Pay {money(product.price ?? 19.95)}/mo</a>
             </p>
           )}
           {product.id === 'spotlight' && (
             <p class="claim-pay">
               <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
-              <a class="button" href={directoryPayUrl.spotlightFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 69)}/mo founding</a>
             </p>
           )}
-          {product.id === 'charter' && (
+          {product.id === 'partner' && (
             <p class="claim-pay">
-              <a class="button" href={charterCheckoutUrl} rel={payRel()}>Pay {money(product.price ?? 599)} and become a Charter Member</a>
+              <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 199)} a year</a>
             </p>
           )}
         </article>

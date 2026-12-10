@@ -8,30 +8,19 @@
  */
 
 export const directoryFounding = {
-  /** First businesses to book Featured or Spotlight on their own. */
+  /** Kept so older notes can read the retired cap. New sales do not use it. */
   slots: 50,
-  /** Months the founding rate stays locked. */
   months: 12,
 } as const;
-
-/** One payment for a year. Separate from the a-la-carte founding rates. */
-export const directoryCharter = {
-  slots: 25,
-  months: 12,
-  price: 599,
-} as const;
-
-/** Stripe Checkout for the Charter Member year. Collects business name, website, and phone. */
-export const charterCheckoutUrl = 'https://buy.stripe.com/aFacN6cY0aEu8aIfoq2B200';
 
 export type DirectoryProduct = {
-  id: 'free' | 'featured' | 'spotlight' | 'partner' | 'charter';
+  id: 'free' | 'featured' | 'spotlight' | 'partner';
   /** Form value on /advertise. Free listings use /directory/submit instead. */
-  placement: '' | 'directory-featured' | 'directory-spotlight' | 'directory-partner' | 'directory-charter';
+  placement: '' | 'directory-featured' | 'directory-spotlight' | 'directory-partner';
   name: string;
   /** Dollars. Null means the desk quotes it. Monthly products bill this each month. */
   price: number | null;
-  /** A-la-carte founding rate. Charter does not use this. */
+  /** Retired. New sales do not offer a founding rate. */
   foundingPrice: number | null;
   /** month uses the month counter. year is one payment and ignores that counter. */
   term: 'month' | 'year';
@@ -49,29 +38,20 @@ export const directoryProducts: DirectoryProduct[] = [
     summary: 'Name, trade, town, and how to reach you. Reviewed before it is public.',
   },
   {
-    id: 'charter',
-    placement: 'directory-charter',
-    name: 'Charter Member',
-    price: directoryCharter.price,
-    foundingPrice: null,
-    term: 'year',
-    summary: 'Featured listing, Spotlight tile, a Partner page, a front-page banner turn, and a mention in the Daily news video. One payment for the first year.',
-  },
-  {
     id: 'featured',
     placement: 'directory-featured',
-    name: 'Featured',
-    price: 39,
-    foundingPrice: 25,
+    name: 'Bastropia Featured Business',
+    price: 19.95,
+    foundingPrice: null,
     term: 'month',
-    summary: 'Pinned at the top of matching town, category, and search results, with a Featured badge and your logo.',
+    summary: 'Get featured in the Bastrop County directory, upgrade two events a month, and save 20% on every other ad, all from your own dashboard.',
   },
   {
     id: 'spotlight',
     placement: 'directory-spotlight',
     name: 'Spotlight',
     price: 99,
-    foundingPrice: 69,
+    foundingPrice: null,
     term: 'month',
     summary: 'One sponsor tile above results for a category, a town, or both.',
   },
@@ -79,10 +59,10 @@ export const directoryProducts: DirectoryProduct[] = [
     id: 'partner',
     placement: 'directory-partner',
     name: 'Partner page',
-    price: null,
+    price: 199,
     foundingPrice: null,
-    term: 'month',
-    summary: 'A custom branded page. Quoted on request.',
+    term: 'year',
+    summary: 'A custom branded page. $199 a year.',
   },
 ];
 

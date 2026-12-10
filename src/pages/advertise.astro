@@ -5,9 +5,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
-import { charterCheckoutUrl, directoryCharter, directoryFounding, directoryProducts } from '../data/directoryAds';
-import { directoryPayUrl, payRel, placementPayUrl } from '../data/payments';
-import { charterListingsAlone, directoryFoundingNote } from '../lib/directoryAds';
+import { directoryProducts } from '../data/directoryAds';
+import { directoryPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
+import { directoryFoundingNote } from '../lib/directoryAds';
 import { money } from '../lib/format';
 import { offsiteAttrs } from '../lib/links';
 import { addDays, eventKey } from '../lib/time';
@@ -30,16 +30,15 @@ const offers = Object.fromEntries([
       fixed: item.term === 'year',
     }]),
 ]);
-const pageSponsors = placements.filter((item) => item.id !== 'home-banner');
+const pageSponsors = placements.filter((item) => item.id !== 'home-banner' && item.id !== 'anchor');
+const anchor = placements.find((item) => item.id === 'anchor');
 const siteBanner = placements.find((item) => item.id === 'home-banner') ?? placements[0];
 const initial = directoryPick
-  ? { id: directoryPick.placement, rate: directoryPick.price ?? 0, unit: 'month' as const, name: directoryPick.name, page: 'Directory' }
+  ? { id: directoryPick.placement, rate: directoryPick.price ?? 0, unit: directoryPick.term === 'year' ? 'year' as const : 'month' as const, name: directoryPick.name, page: 'Directory' }
   : placements.find((item) => item.id === selected) ?? siteBanner;
 const defaultRate = initial.rate;
 const fixedYear = directoryPick?.term === 'year';
-const listingsAlone = charterListingsAlone();
-const featuredRate = directoryProducts.find((item) => item.id === 'featured')?.price ?? 0;
-const spotlightRate = directoryProducts.find((item) => item.id === 'spotlight')?.price ?? 0;
+const featured = directoryProducts.find((item) => item.id === 'featured');
 const today = eventKey(new Date());
 const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${start}T12:00:00Z`),
@@ -121,7 +120,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
           <h2>Where you can show up</h2>
         </div>
       </div>
-      <p class="ad-book-lede">Charter Member is the year package. Featured and Spotlight can also be booked on their own. A page sponsor is the large banner on one page. The run-of-site banner is the short strip in the body of the section pages. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
+      <p class="ad-book-lede">Bastropia Featured Business is {money(featured?.price ?? 19.95)} a month. A page sponsor is {money(100)} a month for one link, and the form records which page. The run-of-site banner is {money(100)} a month. A partner page is {money(199)} a year. An anchor mention is {money(99)} in that day’s news. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
       <FormError />
       <form id="ad-form" class:list={['form', fixedYear && 'is-year']} action="/api/intake" method="post">
         <input type="hidden" name="type" value="ad" />
@@ -129,61 +128,58 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
         <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <div class="charter-offer">
           <label>
-            <input type="radio" name="placement" value="directory-charter" required checked={directoryPick?.id === 'charter'} />
-            <p class="kicker">Headline offer · first {directoryCharter.slots} businesses</p>
-            <h3>Charter Member</h3>
-            <p class="charter-price">{money(directoryCharter.price)} for the first year</p>
-            <p>One payment, {directoryCharter.months} months. Pay now by card, or select this and reserve below to get an invoice. Nothing is charged on this form.</p>
+            <input type="radio" name="placement" value="directory-featured" required checked={directoryPick?.id === 'featured' || !directoryPick} />
+            <p class="kicker">Membership</p>
+            <h3>{featured?.name}</h3>
+            <p class="charter-price">{money(featured?.price ?? 19.95)} a month</p>
+            <p>{featured?.summary}</p>
             <ul>
-              <li>Featured listing (normally {money(featuredRate)}/mo)</li>
-              <li>Spotlight tile for their category or town (normally {money(spotlightRate)}/mo)</li>
-              <li>A custom Partner page</li>
-              <li>A spot in the front-page sponsor banner rotation</li>
-              <li>A “Brought to you by [business]” mention in the Bastropia Daily news video</li>
+              <li>A featured directory listing</li>
+              <li>2 Event Spotlight upgrades a month at the $35 tier for 7 days, with no rollover</li>
+              <li>20% off all other ads, including newsletter sponsorships</li>
+              <li>A member dashboard</li>
             </ul>
-            <p class="charter-value">Featured and Spotlight alone are {money(listingsAlone)} a year at the regular rates ({money(featuredRate)} + {money(spotlightRate)} × {directoryCharter.months}). That is over $1,600 in listings alone.</p>
           </label>
-          <a class="button charter-pay" href={charterCheckoutUrl} {...offsiteAttrs(charterCheckoutUrl)}>Pay $599 and become a Charter Member</a>
+          <a class="button charter-pay" href={directoryPayUrl.featured} rel={payRel()}>Join for {money(featured?.price ?? 19.95)}/mo</a>
         </div>
         <fieldset class="ad-offer" id="directory">
-          <legend>Directory, a la carte</legend>
-          <p>
-            Book Featured or Spotlight on its own. The first {directoryFounding.slots} of those bookings lock a founding rate for {directoryFounding.months} months: {money(featuredRate)}/mo becomes {money(directoryProducts.find((item) => item.id === 'featured')?.foundingPrice ?? 0)}/mo, and {money(spotlightRate)}/mo becomes {money(directoryProducts.find((item) => item.id === 'spotlight')?.foundingPrice ?? 0)}/mo.
-            Nothing is charged on this form. The desk confirms the dates and sends an invoice.
-          </p>
+          <legend>Directory</legend>
+          <p>Spotlight is still its own tile. The partner page is a year. Nothing is charged on this form. The desk confirms the dates and sends an invoice.</p>
           <div class="place-grid ad-places">
-            {directoryProducts.map((product) => product.placement && product.id !== 'charter' ? (
-              <label class="choice">
-                <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
-                <p class="kicker">{product.price == null ? 'Quote' : `${money(product.price)} / month`}</p>
-                <h3>{product.name}</h3>
-                <p class="meta">{product.summary}</p>
-                {directoryFoundingNote(product) && <p class="ad-place-detail">{directoryFoundingNote(product)}</p>}
-                {product.id === 'featured' && (
-                  <p class="ad-pay">
-                    <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Pay {money(product.price ?? 39)}/mo</a>
-                    <a class="button" href={directoryPayUrl.featuredFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 25)}/mo founding</a>
-                  </p>
-                )}
-                {product.id === 'spotlight' && (
-                  <p class="ad-pay">
-                    <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
-                    <a class="button" href={directoryPayUrl.spotlightFounding} rel={payRel()}>Pay {money(product.foundingPrice ?? 69)}/mo founding</a>
-                  </p>
-                )}
-              </label>
-            ) : (
+            {directoryProducts.map((product) => {
+              if (product.id === 'featured') return null;
+              if (product.id === 'free') return (
               <a class="choice" href="/directory/submit">
                 <p class="kicker">Free</p>
                 <h3>{product.name}</h3>
                 <p class="meta">{product.summary}</p>
               </a>
-            ))}
+              );
+              return (
+              <label class="choice">
+                <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
+                <p class="kicker">{product.price == null ? 'Quote' : `${money(product.price)} / ${product.term === 'year' ? 'year' : 'month'}`}</p>
+                <h3>{product.name}</h3>
+                <p class="meta">{product.summary}</p>
+                {directoryFoundingNote(product) && <p class="ad-place-detail">{directoryFoundingNote(product)}</p>}
+                {product.id === 'spotlight' && (
+                  <p class="ad-pay">
+                    <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
+                  </p>
+                )}
+                {product.id === 'partner' && (
+                  <p class="ad-pay">
+                    <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 199)}/year</a>
+                  </p>
+                )}
+              </label>
+            );
+            })}
           </div>
         </fieldset>
         <fieldset class="ad-offer">
           <legend>Page sponsors</legend>
-          <p>The large banner. On a desktop it runs up to 1000 pixels wide. On a phone it is full width. One advertiser owns the period. Most are billed by the month. This weekend is billed per weekend. If two reserve the same page, they share a short rotation.</p>
+          <p>The large banner is {money(100)} a month, one checkout for every page. Pick the page here so the desk knows where it runs. On a desktop it runs up to 1000 pixels wide. On a phone it is full width.</p>
           <div class="place-grid ad-places">
             {pageSponsors.map((placement) => (
               <label class="choice">
@@ -193,7 +189,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
                 <p class="meta">{placement.where}</p>
                 <p class="ad-place-detail">{placement.detail}</p>
                 <p class="ad-pay">
-                  <a class="button" href={placementPayUrl[placement.id]} rel={payRel()}>Pay {money(placement.rate)}{placement.unit === 'weekend' ? ' this weekend' : '/mo'}</a>
+                  <a class="button" href={pageSponsorPayUrl} rel={payRel()}>Pay {money(placement.rate)}/mo</a>
                 </p>
               </label>
             ))}
@@ -204,7 +200,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
           <p>The same 1200×500 image, shown shorter. On a desktop the strip is about 544 pixels wide and centered. On a phone it is full width. It sits in the body of the section pages, after the opening, not under the title.</p>
           <div class="place-grid ad-places is-single">
             <label class="choice">
-              <input type="radio" name="placement" value={siteBanner.id} required checked={!directoryPick && (selected ? selected === siteBanner.id : true)} />
+              <input type="radio" name="placement" value={siteBanner.id} required checked={!directoryPick && selected === siteBanner.id} />
               <p class="kicker">{siteBanner.page} · {money(siteBanner.rate)} / {siteBanner.unit}</p>
               <h3>{siteBanner.name}</h3>
               <p class="meta">{siteBanner.where}</p>
@@ -215,6 +211,22 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
             </label>
           </div>
         </fieldset>
+        {anchor && (
+          <fieldset class="ad-offer">
+            <legend>Anchor mention</legend>
+            <div class="place-grid ad-places is-single">
+              <label class="choice">
+                <input type="radio" name="placement" value={anchor.id} required checked={!directoryPick && selected === anchor.id} />
+                <p class="kicker">{anchor.page} · {money(anchor.rate)}</p>
+                <h3>{anchor.name}</h3>
+                <p class="meta">{anchor.detail}</p>
+                <p class="ad-pay">
+                  <a class="button" href={placementPayUrl.anchor} rel={payRel()}>Pay {money(anchor.rate)}</a>
+                </p>
+              </label>
+            </div>
+          </fieldset>
+        )}
         <div class="ad-checkout">
           <div class="ad-details">
             <p class="ad-form-note">Required unless a field says optional.</p>

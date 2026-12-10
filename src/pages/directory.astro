@@ -72,9 +72,7 @@ const countyFeed = view.matches.length === 0
   : view.countywide.map((card) => ({ kind: 'card' as const, card }));
 const partners = all.filter((entry) => entry.source === 'partner');
 const featuredProduct = directoryProductById('featured');
-const charterProduct = directoryProductById('charter');
 const featuredRate = featuredProduct?.price ? money(featuredProduct.price) : '';
-const charterRate = charterProduct?.price ? money(charterProduct.price) : '';
 // Plain-HTML list of every listing, only on the unfiltered first page. The JS filter keeps working on top of it.
 const crawl = !filtered && page === 1 ? buildDirectoryCrawl(rows, directoryTowns) : null;
 const facts = crawl ? directoryFacts(crawl) : null;
@@ -237,8 +235,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
             </div>
           )}
           <p class="dir-claim">
-            Is this your business? <a href={directoryInquireHref('featured')}>Claim it / Get Featured{featuredRate ? ` · ${featuredRate}/mo` : ''}</a>
-            or the <a href={directoryInquireHref('charter')}>Charter Member package{charterRate ? `, ${charterRate} for the first year` : ''}</a>.
+            Is this your business? <a href={directoryInquireHref('featured')}>Claim it / Bastropia Featured Business{featuredRate ? ` · ${featuredRate}/mo` : ''}</a>.
           </p>
           <p class="dir-own"><span>Own a business here?</span> <a href="/directory/submit">List it free</a></p>
         </section>

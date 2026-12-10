@@ -14,6 +14,40 @@ export const signatureTolerance = 300;
 
 export const alertEvents = new Set(['checkout.session.completed', 'invoice.paid']);
 
+/**
+ * Stripe Price ids. New Dec 10 prices are first. Older amounts still resolve
+ * in ownerPlans when a past checkout has no price id on the payload.
+ * The old price ids were not stored in this repo, so they cannot be listed here.
+ */
+export const stripePricePlans: Record<string, { plan: string; tier: '' | 'featured' | 'spotlight' }> = {
+  price_1UlBkJJmEhnm916TsI9JY2Ki: { plan: 'featured-business', tier: 'featured' },
+  price_1UlBkMJmEhnm916TmI3paCpM: { plan: 'site-banner', tier: '' },
+  price_1UlBkNJmEhnm916TJGlUiojk: { plan: 'page-sponsor', tier: '' },
+  price_1UlBkOJmEhnm916T7AADHS6E: { plan: 'partner-page', tier: '' },
+  price_1UlBkPJmEhnm916TbPNVzTcn: { plan: 'anchor', tier: '' },
+};
+
+export function planFromStripePrice(priceId: string) {
+  return stripePricePlans[priceId] || null;
+}
+
+export function priceIdsIn(event: unknown): string[] {
+  const e = rec(event);
+  const obj = rec(rec(e.data).object);
+  const ids: string[] = [];
+  const take = (value: unknown) => {
+    const row = rec(value);
+    const price = rec(row.price);
+    const id = str(price.id || rec(row.pricing).price || rec(rec(row.pricing).price_details).price);
+    if (id.startsWith('price_')) ids.push(id);
+  };
+  const lines = rec(obj.lines).data;
+  const items = rec(obj.line_items).data;
+  if (Array.isArray(lines)) lines.forEach(take);
+  if (Array.isArray(items)) items.forEach(take);
+  return ids;
+}
+
 export type AlertEmailMessage = {
   to: string;
   from: { email: string; name: string };

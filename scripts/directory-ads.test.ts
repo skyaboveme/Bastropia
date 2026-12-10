@@ -3,7 +3,6 @@ import test from 'node:test';
 import { directoryFounding, directoryProducts, type DirectoryAdSlot } from '../src/data/directoryAds.ts';
 import { directoryEntries } from '../src/data/directory.ts';
 import {
-  charterListingsAlone,
   composeDirectoryFeed,
   directoryFoundingNote,
   directoryInquireHref,
@@ -64,17 +63,14 @@ const slots: DirectoryAdSlot[] = [
 test('directory prices stay in one list', () => {
   const price = (id: string) => directoryProducts.find((item) => item.id === id);
   assert.equal(price('free')?.price, 0);
-  assert.equal(price('featured')?.price, 39);
-  assert.equal(price('featured')?.foundingPrice, 25);
+  assert.equal(price('featured')?.price, 19.95);
+  assert.equal(price('featured')?.name, 'Bastropia Featured Business');
+  assert.equal(price('featured')?.foundingPrice, null);
   assert.equal(price('spotlight')?.price, 99);
-  assert.equal(price('spotlight')?.foundingPrice, 69);
-  assert.equal(price('partner')?.price, null);
-  assert.equal(price('charter')?.price, 599);
-  assert.equal(price('charter')?.term, 'year');
-  assert.equal(price('charter')?.foundingPrice, null);
-  assert.equal(charterListingsAlone(), 1656);
-  assert.match(directoryFoundingNote(price('featured')!), /A la carte founding rate/);
-  assert.equal(directoryFoundingNote(price('charter')!), '');
+  assert.equal(price('spotlight')?.foundingPrice, null);
+  assert.equal(price('partner')?.price, 199);
+  assert.equal(price('partner')?.term, 'year');
+  assert.equal(directoryFoundingNote(price('featured')!), '');
   assert.equal(directoryFounding.slots, 50);
   assert.equal(directoryFounding.months, 12);
   assert.match(directoryInquireHref('featured', 'Ada Plumbing'), /product=featured/);
