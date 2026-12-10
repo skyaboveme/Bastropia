@@ -122,7 +122,7 @@ export const listingTiers = [
       'Hero treatment on the homepage for 30 days',
       'Pinned to the top of its day',
       'A banner in the events area',
-      'A share in the Bastropia Facebook group',
+      'We advertise your event or business on the Bastropia Facebook page.',
       'Weekend sponsor treatment while it is coming up',
     ],
   },
