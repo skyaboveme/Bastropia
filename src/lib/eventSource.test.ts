@@ -6,6 +6,7 @@ import {
   BCC_EVENTS_KV_KEY,
   chicagoWallToDate,
   eventHref,
+  listedEventFor,
   mapCategory,
   mapTier,
   mapTown,
@@ -114,8 +115,18 @@ test('naive feed times stay on the Chicago calendar day', () => {
   assert.equal(listed[0].data.cost, 'See the listing');
   assert.equal(listed[0].data.sourceUrl, 'https://bastropcountycalendar.com/events/county-festival');
   assert.equal(listed[0].data.sourceLabel, 'Bastrop County Calendar');
-  assert.equal(eventHref(listed[0], 'bcc'), listed[0].data.sourceUrl);
+  assert.equal(eventHref(listed[0], 'bcc'), '/events/county-festival');
   assert.equal(eventHref(listed[0], 'local'), '/events/county-festival');
+  const dated = toListedEvents([
+    bcc({
+      slug: 'scream-hollow-wicked-halloween-thrills-2026-2026-12-11',
+      url: 'https://bastropcountycalendar.com/events/scream-hollow',
+    }),
+  ]);
+  assert.equal(
+    listedEventFor(dated, 'scream-hollow')?.id,
+    'scream-hollow-wicked-halloween-thrills-2026-2026-12-11',
+  );
   assert.equal(listed[0].data.ticketUrl, undefined);
   const tickets = toListedEvents([
     bcc({ eventUrl: 'https://app.hauntpay.com/events/2026-Twisted-Christmas-tickets' }),
@@ -219,7 +230,7 @@ test('legacy urls match source, slug, or title and date', () => {
     }),
   ];
   const bySlug = redirectForLegacyEvent('alive-after-five-2026-11-12', local(), events, new Date('2026-11-01T15:00:00Z'));
-  assert.equal(bySlug, 'https://bastropcountycalendar.com/events/alive-after-five');
+  assert.equal(bySlug, null);
 
   const bySource = redirectForLegacyEvent(
     'breakfast-2026-12-01',
@@ -232,7 +243,7 @@ test('legacy urls match source, slug, or title and date', () => {
     events,
     new Date('2026-11-01T15:00:00Z'),
   );
-  assert.equal(bySource, 'https://bastropcountycalendar.com/events/chamber-breakfast');
+  assert.equal(bySource, null);
 
   const byTitle = redirectForLegacyEvent(
     'custom-id',
@@ -245,7 +256,7 @@ test('legacy urls match source, slug, or title and date', () => {
     [bcc()],
     new Date('2026-11-01T15:00:00Z'),
   );
-  assert.equal(byTitle, 'https://bastropcountycalendar.com/events/county-festival');
+  assert.equal(byTitle, null);
 });
 
 test('unmatched upcoming listings keep their date and past listings go to the calendar', () => {
@@ -267,7 +278,7 @@ test('unmatched upcoming listings keep their date and past listings go to the ca
   assert.equal(redirectForLegacyEvent('missing', undefined, [], new Date('2026-11-22T15:00:00Z')), null);
   assert.equal(
     redirectForLegacyEvent('county-festival', undefined, [bcc()], new Date('2026-11-22T15:00:00Z')),
-    'https://bastropcountycalendar.com/events/county-festival',
+    null,
   );
 });
 
