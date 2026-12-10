@@ -47,6 +47,12 @@ const news = defineCollection({
     seoTitle: z.string().min(1).optional(),
     /** Direct answer shown as the story lede. The description stays the meta. */
     answer: z.string().min(1).optional(),
+    /**
+     * Question the `answer` field replies to, such as "Is the Bastrop Whataburger open?"
+     * When both are set, the story shows an answer box above the body and FAQPage JSON-LD.
+     * Stories that omit either field keep the current layout.
+     */
+    answerQuestion: z.string().min(1).optional(),
     faqs: z
       .array(
         z.object({

@@ -37,7 +37,7 @@ These can later power a county government reference page and automatic agenda-pr
 
 ## News story format
 
-- `../news-format.md` — frontmatter for a news story, including the `stats` infographic cards. Use it on every new story.
+- `../news-format.md` — frontmatter for a news story, including the `stats` infographic cards and the `answer` / `answerQuestion` box. Use it on every new story. Every new story should include both answer fields.
 
 ## Article images
 
