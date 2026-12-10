@@ -1,16 +1,25 @@
 /**
  * Live Stripe Checkout links. Copied from the live payment links on the
- * Bastropia Stripe account (the `url` field). Charter stays in directoryAds.ts.
- * Same-tab links use rel="noopener".
+ * Bastropia Stripe account. Same-tab links use rel="noopener".
+ * Event upgrades stay on their existing links. Those links do not accept
+ * the member promo code.
  */
+export const featuredBusinessPayUrl = 'https://buy.stripe.com/5kQ28s7DGh2SaiQ7VY2B20f';
+export const pageSponsorPayUrl = 'https://buy.stripe.com/8x214o8HKfYOgHe3FI2B20h';
+export const siteBannerPayUrl = 'https://buy.stripe.com/3cI14o0be8wm3Us4JM2B20g';
+export const partnerPagePayUrl = 'https://buy.stripe.com/3cI14o7DG4g6ez6ekm2B20i';
+export const anchorPayUrl = 'https://buy.stripe.com/8x28wQ8HK27Y0Ig6RU2B20j';
+
+/** One checkout for every page. The form still records which page. */
 export const placementPayUrl = {
-  'front-banner': 'https://buy.stripe.com/8x24gAgacaEuaiQ2BE2B205',
-  'news-banner': 'https://buy.stripe.com/aFa00k7DG27Y2Qo5NQ2B206',
-  'scores-banner': 'https://buy.stripe.com/5kQ14o7DG3c21Mkgsu2B207',
-  'event-banner': 'https://buy.stripe.com/8x28wQ4ru6oe4Yw9022B208',
-  'weather-banner': 'https://buy.stripe.com/aFa4gAcY0fYOcqY1xA2B209',
-  'weekend-banner': 'https://buy.stripe.com/eVq3cwcY04g676Ea462B20b',
-  'home-banner': 'https://buy.stripe.com/14AeVe0be6oeez69022B20a',
+  'front-banner': pageSponsorPayUrl,
+  'news-banner': pageSponsorPayUrl,
+  'scores-banner': pageSponsorPayUrl,
+  'event-banner': pageSponsorPayUrl,
+  'weather-banner': pageSponsorPayUrl,
+  'weekend-banner': pageSponsorPayUrl,
+  'home-banner': siteBannerPayUrl,
+  anchor: anchorPayUrl,
 } as const;
 
 export const eventPayUrl = {
@@ -20,10 +29,9 @@ export const eventPayUrl = {
 } as const;
 
 export const directoryPayUrl = {
-  featured: 'https://buy.stripe.com/5kQ7sM4ru6oe76E0tw2B201',
-  featuredFounding: 'https://buy.stripe.com/cNi00k6zC7siez6a462B202',
+  featured: featuredBusinessPayUrl,
   spotlight: 'https://buy.stripe.com/7sYfZie24aEu8aI7VY2B203',
-  spotlightFounding: 'https://buy.stripe.com/5kQ8wQ0be7sicqYb8a2B204',
+  partner: partnerPagePayUrl,
 } as const;
 
 export type PlacementPayId = keyof typeof placementPayUrl;

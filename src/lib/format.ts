@@ -1,8 +1,10 @@
 export function money(dollars: number) {
+  const cents = Math.round(Math.abs(dollars) * 100) % 100;
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: cents ? 2 : 0,
+    maximumFractionDigits: cents ? 2 : 0,
   }).format(dollars);
 }
 

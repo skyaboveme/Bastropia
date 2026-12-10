@@ -207,7 +207,7 @@ export function buildRecord(input: Record<string, string>, id: string, now = new
       count: String(count),
       unit,
       start,
-      until: unit === 'year' ? addMonths(start, 12) : unit === 'month' ? addMonths(start, count) : addDays(start, count * 7),
+      until: unit === 'year' ? addMonths(start, 12) : unit === 'month' ? addMonths(start, count) : unit === 'day' ? start : addDays(start, count * 7),
       business,
       line,
       website: href,

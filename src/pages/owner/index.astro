@@ -4,13 +4,16 @@ export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import { listingTiers } from '../../data/commerce';
+import { analyticsGroups } from '../../data/viewership';
 import { isLocalHost } from '../../lib/auth';
+import { listBizEvents } from '../../lib/businessDb';
 import { listEvents } from '../../lib/eventSource';
 import { activeUpgrades, listIntake, resolveTier } from '../../lib/intake';
 import { metricsSince, metricsSinceLabel, metricWindows, sumCounts, weekBars, chicagoDate } from '../../lib/listingMetrics';
+import { includedSpotlightsPerMonth, spotlightsUsed } from '../../lib/memberSpotlight';
 import { ownerCookieName, ownerSignInMessage } from '../../lib/ownerAuth';
-import { currentPlan, listingSlugOk, ownerPlans, planLabel, showFounding, stripePayLink } from '../../lib/ownerPlans';
-import { countsFor, foundingSold, listingsForEmail, pendingEditFor, purchasesFor, readSessionEmail, type OwnerListing } from '../../lib/ownerStore';
+import { currentPlan, isMember, listingSlugOk, ownerPlans, planLabel, stripePayLink } from '../../lib/ownerPlans';
+import { countsFor, listingsForEmail, pendingEditFor, purchasesFor, readSessionEmail, type OwnerListing } from '../../lib/ownerStore';
 import { eventKey, formatMedium } from '../../lib/time';
 
 const demo = isLocalHost(Astro.url.hostname) && Astro.url.searchParams.get('demo') === '1';
@@ -71,15 +74,20 @@ if (pending) {
     pendingPayload = {};
   }
 }
-const purchases = listing && !demo ? await purchasesFor(listing.slug) : demo ? [{ plan: 'featured', status: 'active', amount: '39.00 USD', created_at: '2026-12-01T00:00:00.000Z' }] : [];
+const purchases = listing && !demo ? await purchasesFor(listing.slug) : demo ? [{ plan: 'featured-business', status: 'active', amount: '19.95 USD', created_at: '2026-12-01T00:00:00.000Z' }] : [];
 const plan = listing ? currentPlan(listing.tier, purchases) : 'free';
-const sold = demo ? 4 : await foundingSold();
-const foundingOpen = showFounding(sold);
+const member = listing ? isMember(listing.tier, purchases) : false;
+const spotlightNote = Astro.url.searchParams.get('spotlight') || '';
+const eventNote = Astro.url.searchParams.get('event') || '';
+const spotlightsLeft = email && member && !demo ? Math.max(0, includedSpotlightsPerMonth - await spotlightsUsed(email)) : member ? includedSpotlightsPerMonth : 0;
+const bizEvents = listing && listing.source === 'business' && !demo ? await listBizEvents(listing.id) : [];
+const sitewide = analyticsGroups.find((group) => group.period.startsWith('Last 30 days')) ?? analyticsGroups[0];
 const value = (field: string, fallback: string) => (pendingPayload[field] !== undefined ? pendingPayload[field] : fallback);
 const number = (value: number) => value.toLocaleString('en-US');
 const eventPlans = ownerPlans.filter((item) => item.id.startsWith('event-'));
 
 type OrganizerEvent = {
+  id: string;
   title: string;
   when: string;
   tier: string;
@@ -126,6 +134,7 @@ async function organizerEvents(address: string): Promise<OrganizerEvent[]> {
       views = number(sumCounts(counted, 'view', metricsSince, '9999-12-31'));
     }
     rows.push({
+      id: event.id,
       title: event.data.title,
       when: formatMedium(event.data.start),
       tier: tierName,
@@ -144,6 +153,7 @@ async function organizerEvents(address: string): Promise<OrganizerEvent[]> {
     const title = (record.fields.title || '').trim();
     if ([...matched.values()].some((event) => event.data.title.trim().toLowerCase() === title.toLowerCase())) continue;
     rows.push({
+      id: '',
       title: title || 'Untitled event',
       when: record.fields.date || 'Date not set',
       tier: 'Community',
@@ -199,6 +209,13 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
               <p class="meta">{item.when} · {item.tier} · {item.status}</p>
               <p class="meta">{/^\d/.test(item.views) ? `${item.views} views` : item.views}</p>
               {item.enhance && <p class="cluster"><a class="button button-dark" href={item.enhance}>Enhance this listing</a></p>}
+              {member && item.id && spotlightsLeft > 0 && (
+                <form action="/api/owner-spotlight" method="post">
+                  <input type="hidden" name="event" value={item.id} />
+                  <button class="button" type="submit">Use included upgrade</button>
+                  <span class="meta">{spotlightsLeft} of {includedSpotlightsPerMonth} Spotlight upgrades left this month. No rollover.</span>
+                </form>
+              )}
               {item.pays.length > 0 && (
                 <p class="cluster">
                   {item.pays.map((pay) => <a class="button" href={pay.href} rel="noopener">{pay.name}</a>)}
@@ -247,6 +264,14 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
           <p class="meta">{bars[0]?.start} to {windows.today}. Bar height is views.</p>
         </section>
 
+        <section id="sitewide" class="owner-card" aria-label="Site-wide audience">
+          <h2>Whole site</h2>
+          <p class="meta">{sitewide.period}. These totals include visitors from outside Bastrop County. The figures are the Google Analytics snapshot in the public viewership page, not this listing’s counter.</p>
+          <ul>
+            {sitewide.stats.map((stat) => <li><strong>{stat.value}</strong> {stat.label}</li>)}
+          </ul>
+        </section>
+
         <section id="edit" class="owner-card">
           <h2>Edit details</h2>
           {pending && <p class="owner-note">Pending review. The public page stays as it is until the desk approves this.</p>}
@@ -266,21 +291,49 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
           </form>
         </section>
 
+        {listing.source === 'business' && (
+          <section id="listing-events" class="owner-card">
+            <h2>Events on this listing</h2>
+            <p class="meta">The same event list as the business login. These show on the business page. County calendar listings stay under Your events.</p>
+            {eventNote === 'saved' && <p class="owner-note">Event list updated.</p>}
+            {eventNote === 'again' && <p class="owner-note">That event did not save. Try again in a minute.</p>}
+            {bizEvents.map((item) => (
+              <form action="/api/owner-events" method="post">
+                <input type="hidden" name="action" value="delete-event" />
+                <input type="hidden" name="slug" value={listing.slug} />
+                <input type="hidden" name="id" value={item.id} />
+                <p><strong>{item.title}</strong> · {item.starts}{item.venue ? ` · ${item.venue}` : ''} <button class="button button-ghost" type="submit">Remove</button></p>
+              </form>
+            ))}
+            <form class="form" action="/api/owner-events" method="post">
+              <input type="hidden" name="action" value="event" />
+              <input type="hidden" name="slug" value={listing.slug} />
+              <label class="field"><span>Title</span><input name="title" required maxlength="120" /></label>
+              <label class="field"><span>Starts</span><input name="starts" type="datetime-local" required /></label>
+              <label class="field"><span>Ends</span><input name="ends" type="datetime-local" /></label>
+              <label class="field"><span>Venue</span><input name="venue" /></label>
+              <label class="field wide"><span>Details</span><textarea name="details" rows="3"></textarea></label>
+              <button class="button" type="submit">Add event</button>
+            </form>
+          </section>
+        )}
+
         <section id="upgrade" class="owner-card">
           <h2>Upgrade</h2>
           <p>Current plan: <strong>{planLabel(plan)}</strong></p>
           <ul class="owner-plans">
-            {ownerPlans.map((item) => {
-              if (item.id === 'featured-founding' && !foundingOpen) return null;
-              return (
-                <li>
-                  <a class="button" href={stripePayLink(item.href, email, listing.slug)} rel="noopener">{item.name}</a>
-                  <span>{item.price}{item.id === 'featured-founding' ? ` · ${sold} of 25 taken` : ''}</span>
-                </li>
-              );
-            })}
+            {ownerPlans.map((item) => (
+              <li>
+                <a class="button" href={stripePayLink(item.href, email, listing.slug, Boolean(member && item.promo))} rel="noopener">{item.name}</a>
+                <span>{member && item.promo && item.memberPrice ? `${item.memberPrice} with ${item.price} before the member code` : item.price}</span>
+              </li>
+            ))}
           </ul>
-          {!foundingOpen && <p class="meta">The $25 founding rate is full.</p>}
+          {member && <p class="meta">Ad buttons add the code BASTROPIAMEMBER, 20% off. Event Spotlight, Featured, and Lost Pines stay at full price. Those Stripe links do not accept a promo code. Included Event Spotlight uses left this month: {spotlightsLeft} of {includedSpotlightsPerMonth}. They do not roll over.</p>}
+          {spotlightNote === 'used' && <p class="owner-note">Included Spotlight applied for 7 days. {spotlightsLeft} left this month.</p>}
+          {spotlightNote === 'recorded' && <p class="owner-note">The month’s use was recorded. The public card updates when the upgrade store is available.</p>}
+          {spotlightNote === 'limit' && <p class="owner-note">Both included Spotlight upgrades are used this month. They do not roll over.</p>}
+          {spotlightNote === 'member' && <p class="owner-note">Included Spotlight upgrades are part of Bastropia Featured Business.</p>}
           <p class="meta"><a href="/advertise">Sponsor packages</a> are on the advertise page.</p>
         </section>
       </>

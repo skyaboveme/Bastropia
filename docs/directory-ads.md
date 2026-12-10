@@ -6,14 +6,14 @@ Nothing is charged on the site. Every paid call to action opens the advertise fo
 
 ## Products
 
-| Product | List price | Founding rate |
-| --- | --- | --- |
-| Free listing | $0 | Goes to `/directory/submit` |
-| Featured | $39/mo | $25/mo |
-| Spotlight | $99/mo | $69/mo |
-| Partner page | Quote | — |
+| Product | List price |
+| --- | --- |
+| Free listing | $0. Goes to `/directory/submit` |
+| Bastropia Featured Business | $19.95/mo |
+| Spotlight | $99/mo |
+| Partner page | $199/year |
 
-The founding rate is the first 50 businesses, locked for 12 months. The form still estimates the list price. The desk applies the founding rate when it invoices. Both numbers are in `directoryProducts` and `directoryFounding`.
+Charter Membership and the Featured founding rate are no longer for sale. A listing that already has the charter tier still shows that badge.
 
 ## What shows on `/directory`
 

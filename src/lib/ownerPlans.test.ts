@@ -4,10 +4,9 @@ import { approvalColumns, approvalSql, changedFields, cleanEdit, editHasChanges 
 import {
   checkoutPurchase,
   currentPlan,
-  featuredFoundingCap,
+  memberPromoCode,
   nextTier,
   planFromAmount,
-  showFounding,
   stripePayLink,
 } from './ownerPlans.ts';
 
@@ -28,6 +27,21 @@ test('checkout matches the listing slug and the payment amount', () => {
   assert.ok(purchase);
   assert.equal(purchase.slug, 'zip-lost-pines');
   assert.equal(purchase.plan, 'featured-founding');
+  const membership = checkoutPurchase({
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_member',
+        payment_status: 'paid',
+        amount_total: 1995,
+        currency: 'usd',
+        client_reference_id: 'sample-bakery',
+        line_items: { data: [{ price: { id: 'price_1UlBkJJmEhnm916TsI9JY2Ki' } }] },
+      },
+    },
+  });
+  assert.equal(membership?.plan, 'featured-business');
+  assert.equal(membership?.tier, 'featured');
   assert.equal(purchase.tier, 'featured');
   assert.equal(purchase.email, 'kish@example.com');
   assert.equal(checkoutPurchase({ type: 'checkout.session.completed', data: { object: { id: 'cs_2', payment_status: 'paid', amount_total: 3900 } } }), null);
@@ -45,13 +59,13 @@ test('payment links carry the owner email and the listing slug', () => {
   const url = new URL(href);
   assert.equal(url.searchParams.get('prefilled_email'), 'owner@example.com');
   assert.equal(url.searchParams.get('client_reference_id'), 'sample-bakery');
+  const memberHref = stripePayLink('https://buy.stripe.com/3cI14o0be8wm3Us4JM2B20g', 'owner@example.com', 'sample-bakery', true);
+  assert.equal(new URL(memberHref).searchParams.get('prefilled_promo_code'), memberPromoCode);
   assert.equal(nextTier('featured', 'spotlight'), 'spotlight');
   assert.equal(nextTier('spotlight', 'featured'), 'spotlight');
   assert.equal(nextTier('charter', 'featured'), 'charter');
   assert.equal(currentPlan('featured', []), 'featured');
   assert.equal(currentPlan('', [{ plan: 'featured-founding', status: 'active' }]), 'featured-founding');
-  assert.equal(showFounding(featuredFoundingCap - 1), true);
-  assert.equal(showFounding(featuredFoundingCap), false);
 });
 
 test('an edit is a diff and does not publish itself', () => {

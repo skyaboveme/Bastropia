@@ -5,7 +5,7 @@ export const placements = [
     page: 'Front page',
     where: 'After the daily video',
     detail: 'Shown large, before the lead story. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 250,
+    rate: 100,
     unit: 'month',
   },
   {
@@ -14,7 +14,7 @@ export const placements = [
     page: 'News',
     where: 'After the daily video, before the headlines',
     detail: 'Shown large. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 150,
+    rate: 100,
     unit: 'month',
   },
   {
@@ -23,7 +23,7 @@ export const placements = [
     page: 'Scores',
     where: 'After the local scoreboard, before the college scores',
     detail: 'Shown large on the Friday night scoreboard. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 175,
+    rate: 100,
     unit: 'month',
   },
   {
@@ -32,7 +32,7 @@ export const placements = [
     page: 'Events',
     where: 'After the first five listings',
     detail: 'Shown large. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 150,
+    rate: 100,
     unit: 'month',
   },
   {
@@ -41,7 +41,7 @@ export const placements = [
     page: 'Weather',
     where: 'After the current conditions, before the seven-day forecast',
     detail: 'Shown large. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 200,
+    rate: 100,
     unit: 'month',
   },
   {
@@ -49,9 +49,9 @@ export const placements = [
     name: 'Weekend sponsor',
     page: 'This weekend',
     where: 'After the first five weekend listings',
-    detail: 'Shown large. One sponsor for the weekend, or a short rotation if two reserve it.',
-    rate: 150,
-    unit: 'weekend',
+    detail: 'Shown large. One page-sponsor checkout covers every page, including this one. Name the page on the form.',
+    rate: 100,
+    unit: 'month',
   },
   {
     id: 'home-banner',
@@ -59,8 +59,17 @@ export const placements = [
     page: 'Section pages',
     where: 'In the body of the section pages',
     detail: 'A short strip after the opening on the front page, weather, scores, news, events, this weekend, videos, government, social, the directory, and development. It is not under the title. It rotates, and it stays off search, the advertise page, the burn ban, thanks, and the forms.',
-    rate: 250,
+    rate: 100,
     unit: 'month',
+  },
+  {
+    id: 'anchor',
+    name: 'Anchor mention',
+    page: "That day's news",
+    where: 'In the day’s news',
+    detail: 'A mention in that day’s news.',
+    rate: 99,
+    unit: 'day',
   },
 ] as const;
 
