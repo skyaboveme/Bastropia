@@ -42,6 +42,23 @@ test('checkout matches the listing slug and the payment amount', () => {
   });
   assert.equal(membership?.plan, 'featured-business');
   assert.equal(membership?.tier, 'featured');
+  const spotlight = checkoutPurchase({
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_spot',
+        payment_status: 'paid',
+        amount_total: 1995,
+        currency: 'usd',
+        client_reference_id: 'mingle-jingle',
+        line_items: { data: [{ price: { id: 'price_1UlBzvJmEhnm916TUI1rpxOe' } }] },
+      },
+    },
+  });
+  assert.equal(spotlight?.plan, 'event-spotlight');
+  assert.equal(planFromAmount(5900), 'event-featured');
+  assert.equal(planFromAmount(11900), 'event-lost-pines');
+  assert.equal(planFromAmount(3500), 'event-spotlight');
   assert.equal(purchase.tier, 'featured');
   assert.equal(purchase.email, 'kish@example.com');
   assert.equal(checkoutPurchase({ type: 'checkout.session.completed', data: { object: { id: 'cs_2', payment_status: 'paid', amount_total: 3900 } } }), null);

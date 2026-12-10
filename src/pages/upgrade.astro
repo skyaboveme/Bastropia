@@ -92,7 +92,7 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
           <textarea name="notes" rows="4" maxlength="1200"></textarea>
         </label>
       </div>
-      <p class="price-line">Total <strong id="upgrade-total">{money(89)}</strong></p>
+      <p class="price-line">Total <strong id="upgrade-total">{money(59)}</strong></p>
       <p class="meta">The listing has to be on the calendar first. <a class="text-link" href="/submit">Submit it</a> if it is not in the menu. Current upgrades: {upgrades.length ? upgrades.map((item) => item.eventId).join(', ') : 'none live'}.</p>
       <label>
         <input type="checkbox" name="terms" value="yes" required /> I understand this upgrade is invoiced by the desk and starts after payment.

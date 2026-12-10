@@ -1,7 +1,7 @@
 import { directoryPayUrl, eventPayUrl, partnerPagePayUrl, placementPayUrl, siteBannerPayUrl } from '../data/payments.ts';
 import { planFromStripePrice, priceIdsIn } from './stripeWebhook.ts';
 
-/** Promo on the new ad links. Event upgrade links do not accept it. */
+/** Promo on the Dec 10 checkout links, including the event upgrades. */
 export const memberPromoCode = 'BASTROPIAMEMBER';
 
 export const ownerPlans = [
@@ -10,9 +10,9 @@ export const ownerPlans = [
   { id: 'site-banner', name: 'Run of Site banner', price: '$100/mo', memberPrice: '$80/mo', href: siteBannerPayUrl, promo: true },
   { id: 'partner-page', name: 'Partner page', price: '$199/year', memberPrice: '$159.20/year', href: partnerPagePayUrl, promo: true },
   { id: 'anchor', name: 'Anchor mention', price: '$99', memberPrice: '$79.20', href: placementPayUrl.anchor, promo: true },
-  { id: 'event-spotlight', name: 'Event Spotlight', price: '7 days · $35', memberPrice: '', href: eventPayUrl.spotlight, promo: false },
-  { id: 'event-featured', name: 'Event Featured', price: '14 days · $89', memberPrice: '', href: eventPayUrl.featured, promo: false },
-  { id: 'event-lost-pines', name: 'Event Lost Pines', price: '30 days · $189', memberPrice: '', href: eventPayUrl['lost-pines'], promo: false },
+  { id: 'event-spotlight', name: 'Event Spotlight', price: '30 days · $19.95', memberPrice: '30 days · $15.96', href: eventPayUrl.spotlight, promo: true },
+  { id: 'event-featured', name: 'Event Featured', price: '30 days · $59', memberPrice: '30 days · $47.20', href: eventPayUrl.featured, promo: true },
+  { id: 'event-lost-pines', name: 'Event Lost Pines', price: '30 days · $119', memberPrice: '30 days · $95.20', href: eventPayUrl['lost-pines'], promo: true },
 ] as const;
 
 export type OwnerPlanId = (typeof ownerPlans)[number]['id'];
@@ -32,6 +32,10 @@ const amountPlan: Record<number, string> = {
   3500: 'event-spotlight',
   8900: 'event-featured',
   18900: 'event-lost-pines',
+  5900: 'event-featured',
+  4720: 'event-featured',
+  11900: 'event-lost-pines',
+  9520: 'event-lost-pines',
 };
 
 const tierRank: Record<string, number> = { '': 0, featured: 1, spotlight: 2, charter: 3 };

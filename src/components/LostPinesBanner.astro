@@ -1,0 +1,33 @@
+---
+import EventSlide from './EventSlide.astro';
+import { listEvents } from '../lib/eventSource';
+import { activeUpgrades } from '../lib/intake';
+import { eventKey } from '../lib/time';
+
+interface Props {
+  except?: string;
+}
+
+const { except = '' } = Astro.props;
+const [{ events }, upgrades] = await Promise.all([
+  listEvents(),
+  activeUpgrades(eventKey(new Date())),
+]);
+const ids = new Set(upgrades.filter((item) => item.tier === 'lost-pines').map((item) => item.eventId));
+const pins = events.filter((event) => ids.has(event.id) && event.id !== except);
+---
+
+{pins.length > 0 && (
+  <section class="lost-pines-banner" aria-label="Lost Pines">
+    {pins.map((event) => <EventSlide event={event} />)}
+  </section>
+)}
+
+<style>
+  .lost-pines-banner {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.85rem 0 1rem;
+  }
+  .lost-pines-banner :global(.event-slide) { width: 100%; }
+</style>

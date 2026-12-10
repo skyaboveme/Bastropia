@@ -42,7 +42,7 @@ export async function useIncludedSpotlight(email: string, eventId: string) {
   } catch {
     return { ok: false as const, reason: 'table' };
   }
-  const until = addDays(eventKey(new Date()), 7);
+  const until = addDays(eventKey(new Date()), 30);
   try {
     await placeUpgrade({ orderId: id, eventId, tier: 'spotlight', until });
   } catch {
