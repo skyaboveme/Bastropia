@@ -1,6 +1,8 @@
 ---
 title: "Bastrop County by the numbers, Dec. 9: 118,908 residents, up 22% since 2020, and new-home permits still climbing"
 description: "Census estimates put Bastrop County at 118,908 people in July 2025, up 22.3% from 2020 and 13th-fastest among Texas counties. Growth slowed in the latest year, but permits for new homes rose to 2,269. Four charts and what it means. Bastropia Feature: By the Numbers."
+answerQuestion: "What is the population of Bastrop County, Texas?"
+answer: "Bastrop County had an estimated 118,908 residents on July 1, 2025, according to the U.S. Census Bureau's Vintage 2025 estimates. That's up 22.3% from the April 2020 estimates base of 97,229 (the 2020 Census counted 97,216)."
 pubDate: 2026-12-09T06:30:00-06:00
 place: Bastrop County
 keyFacts:
@@ -50,11 +52,15 @@ sources:
     url: "https://www2.census.gov/econ/bps/Place/South%20Region/"
   - name: "U.S. Census Bureau: Population Estimates Program"
     url: "https://www.census.gov/programs-surveys/popest.html"
+  - name: "U.S. Census Bureau QuickFacts, Bastrop County"
+    url: "https://www.census.gov/quickfacts/fact/table/bastropcountytexas"
   - name: "U.S. Census Bureau: Building Permits Survey"
     url: "https://www.census.gov/construction/bps/index.html"
   - name: "Bastrop County Development Services"
     url: "https://www.bastropcounty.gov/page/ds.home"
 faqs:
+  - q: "How fast is Bastrop County growing?"
+    a: "Bastrop County's population grew 22.3% from the April 2020 estimates base to July 1, 2025, according to the U.S. Census Bureau's Vintage 2025 estimates."
   - q: "How many people live in Bastrop County?"
     a: "The Census Bureau estimates 118,908 residents as of July 1, 2025, the latest official figure. That is up 22.3% from its April 2020 base of 97,229."
   - q: "Is Bastrop County still growing as fast?"
