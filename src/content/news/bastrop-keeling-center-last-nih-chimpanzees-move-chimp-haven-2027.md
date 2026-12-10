@@ -68,6 +68,7 @@ tags:
   - nih
   - chimpanzees
   - research
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117144571525900"
 ---
 
 The last research chimpanzees the federal government owns are set to leave **Bastrop** for a Louisiana sanctuary, with moves expected to start in **early 2027**. **NIH Director Jay Bhattacharya** announced the decision on **Nov. 18, 2026**.

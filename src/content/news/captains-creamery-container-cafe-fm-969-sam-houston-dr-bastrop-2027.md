@@ -64,6 +64,7 @@ tags:
   - restaurants
   - new-business
   - development
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117189475525900"
 ---
 
 A shipping-container cafe called **Captain's Creamery** is planned at **Sam Houston Drive and FM 969** in Bastrop, according to a state filing registered **Nov. 23, 2026**. No opening date has been announced.

@@ -73,6 +73,7 @@ tags:
   - texas-71
   - subdivisions
   - county-government
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117099133525900"
 ---
 
 **Bastrop County Commissioners Court** meets **Monday, Dec. 14, 2026, at 9 a.m.** in the second-floor courtroom at **804 Pecan St.** in Bastrop. The agenda, filed with the County Clerk on **Tuesday, Dec. 8**, covers land for a new emergency station, a Texas 71 address agreement and several subdivision decisions.
