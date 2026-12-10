@@ -317,10 +317,9 @@ test('the Dec. 8 snapshot keeps the unmarked $2.84 on the card', () => {
   assert.match(snapshot.lowest?.note ?? '', /Exxon card only/);
 });
 
-test('the Dec. 9 snapshot is the newest file and the card is the unmarked $2.84', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-09');
-  const snapshot = parseGasSnapshot(markdown, date);
+test('the Dec. 9 snapshot keeps the unmarked $2.84 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-09.md'), 'utf8');
+  const snapshot = parseGasSnapshot(markdown, '2026-12-09');
   assert.equal(snapshot.checkedAt, 'Wednesday, Dec. 9, 2026, about 3:44 AM CT');
   assert.equal(snapshot.card?.value, '$2.84');
   assert.equal(snapshot.card?.label, 'Lowest gas');
@@ -338,4 +337,27 @@ test('the Dec. 9 snapshot is the newest file and the card is the unmarked $2.84'
   assert.equal(bastropCash.place, 'Bastrop');
   const priced = snapshot.groups.flatMap((group) => group.stations).filter((item) => item.regular !== null);
   assert.equal(priced.some((item) => item.clause.includes('2061 SH-71')), false);
+});
+
+test('the Dec. 10 snapshot is the newest file and the card is the unmarked $2.84', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-10');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Thursday, Dec. 10, 2026, about 3:46-3:49 AM CT');
+  assert.equal(snapshot.card?.value, '$2.84');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'Circle K, Cedar Creek');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, 'Circle K, 2854 SH-71, Cedar Creek');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  const tied = station(snapshot, 'Valero / Refuel, 2850 SH-71, Cedar Creek');
+  assert.equal(tied.regularText, '$2.84');
+  assert.equal(tied.cash, false);
+  for (const clause of ['Shell, 513 SH-71 W', 'Valero, 521 SH-71 W', 'Shell, 212 SH-71 E']) {
+    const cash = station(snapshot, clause);
+    assert.equal(cash.regularText, '$2.85');
+    assert.equal(cash.cash, true);
+    assert.equal(cash.place, 'Bastrop');
+  }
 });
