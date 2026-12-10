@@ -94,9 +94,21 @@ function quotedSlugs(file, key) {
   return [...text.matchAll(new RegExp(`${key}:\\s*['"]([^'"]+)['"]`, 'g'))].map((match) => match[1]);
 }
 
+function eventsFromFeed() {
+  if (process.env.EVENTS_SOURCE === 'bcc') return true;
+  if (process.env.EVENTS_SOURCE === 'local') return false;
+  try {
+    const text = readFileSync(join(root, 'wrangler.jsonc'), 'utf8');
+    return /"EVENTS_SOURCE"\s*:\s*"bcc"/.test(text);
+  } catch {
+    return false;
+  }
+}
+
 function loadRoutes() {
   const exact = new Set(['/']);
   const patterns = [];
+  const feedEvents = eventsFromFeed();
   const pages = join(root, 'src/pages');
   for (const file of walk(pages)) {
     let rel = relative(pages, file).split(sep).join('/');
@@ -106,7 +118,8 @@ function loadRoutes() {
     if (rel === 'index') continue;
     const parts = rel.split('/');
     if (parts.some((part) => part.startsWith('['))) {
-      const open = parts[0] === 'api' || parts[0] === 'go' || parts[0] === 'ics' || parts[0] === 'ad' || parts[0] === 'ads';
+      // Feed listings are server-rendered at /events/[id] and are not markdown files.
+      const open = parts[0] === 'api' || parts[0] === 'go' || parts[0] === 'ics' || parts[0] === 'ad' || parts[0] === 'ads' || (feedEvents && parts[0] === 'events');
       if (open || parts.includes('[token]') || parts.includes('[slug]') && parts[0] !== 'authors') {
         const pattern = parts.map((part) => (part.startsWith('[') ? '[^/]+' : part)).join('/');
         patterns.push(new RegExp(`^/${pattern}$`));
