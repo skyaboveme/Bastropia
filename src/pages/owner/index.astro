@@ -3,11 +3,15 @@ export const prerender = false;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import { listingTiers } from '../../data/commerce';
 import { isLocalHost } from '../../lib/auth';
+import { listEvents } from '../../lib/eventSource';
+import { activeUpgrades, listIntake, resolveTier } from '../../lib/intake';
 import { metricsSince, metricsSinceLabel, metricWindows, sumCounts, weekBars, chicagoDate } from '../../lib/listingMetrics';
 import { ownerCookieName, ownerSignInMessage } from '../../lib/ownerAuth';
-import { currentPlan, ownerPlans, planLabel, showFounding, stripePayLink } from '../../lib/ownerPlans';
+import { currentPlan, listingSlugOk, ownerPlans, planLabel, showFounding, stripePayLink } from '../../lib/ownerPlans';
 import { countsFor, foundingSold, listingsForEmail, pendingEditFor, purchasesFor, readSessionEmail, type OwnerListing } from '../../lib/ownerStore';
+import { eventKey, formatMedium } from '../../lib/time';
 
 const demo = isLocalHost(Astro.url.hostname) && Astro.url.searchParams.get('demo') === '1';
 const check = Astro.url.searchParams.get('check') || '';
@@ -73,6 +77,87 @@ const sold = demo ? 4 : await foundingSold();
 const foundingOpen = showFounding(sold);
 const value = (field: string, fallback: string) => (pendingPayload[field] !== undefined ? pendingPayload[field] : fallback);
 const number = (value: number) => value.toLocaleString('en-US');
+const eventPlans = ownerPlans.filter((item) => item.id.startsWith('event-'));
+
+type OrganizerEvent = {
+  title: string;
+  when: string;
+  tier: string;
+  status: string;
+  views: string;
+  href: string;
+  enhance: string;
+  pays: { name: string; price: string; href: string }[];
+};
+
+async function organizerEvents(address: string): Promise<OrganizerEvent[]> {
+  const wanted = address.trim().toLowerCase();
+  const [{ events }, records, upgrades] = await Promise.all([
+    listEvents(),
+    listIntake().catch(() => []),
+    activeUpgrades(eventKey(new Date())),
+  ]);
+  const same = (value: string | undefined) => (value || '').trim().toLowerCase() === wanted;
+  const submitted = records.filter((record) => record.type === 'event' && same(record.fields.email));
+  const paidIds = records
+    .filter((record) => record.type === 'upgrade' && same(record.fields.email))
+    .map((record) => (record.fields.eventId || '').split('::')[0])
+    .filter(Boolean);
+  const matched = new Map<string, (typeof events)[number]>();
+  for (const record of submitted) {
+    const title = (record.fields.title || '').trim().toLowerCase();
+    const date = record.fields.date || '';
+    const found = events.find((event) => event.data.title.trim().toLowerCase() === title && (!date || eventKey(event.data.start) === date))
+      || events.find((event) => event.data.title.trim().toLowerCase() === title);
+    if (found) matched.set(found.id, found);
+  }
+  for (const id of paidIds) {
+    const found = events.find((event) => event.id === id);
+    if (found) matched.set(found.id, found);
+  }
+  const rows: OrganizerEvent[] = [];
+  for (const event of matched.values()) {
+    const tier = resolveTier(event.id, event.data.tier, upgrades);
+    const live = upgrades.find((item) => item.eventId === event.id);
+    const tierName = listingTiers.find((item) => item.id === tier)?.name ?? 'Community';
+    let views = 'Not recorded. This id is longer than the view counter accepts.';
+    if (listingSlugOk(event.id)) {
+      const counted = await countsFor(event.id, metricsSince);
+      views = number(sumCounts(counted, 'view', metricsSince, '9999-12-31'));
+    }
+    rows.push({
+      title: event.data.title,
+      when: formatMedium(event.data.start),
+      tier: tierName,
+      status: live ? `${tierName} through ${live.until}` : tierName,
+      views,
+      href: `/events/${event.id}`,
+      enhance: `/upgrade?event=${encodeURIComponent(event.id)}`,
+      pays: eventPlans.map((item) => ({
+        name: item.name,
+        price: item.price,
+        href: stripePayLink(item.href, address, event.id),
+      })),
+    });
+  }
+  for (const record of submitted) {
+    const title = (record.fields.title || '').trim();
+    if ([...matched.values()].some((event) => event.data.title.trim().toLowerCase() === title.toLowerCase())) continue;
+    rows.push({
+      title: title || 'Untitled event',
+      when: record.fields.date || 'Date not set',
+      tier: 'Community',
+      status: record.status === 'declined' ? 'Declined' : 'Waiting for the desk',
+      views: 'Not public yet',
+      href: '',
+      enhance: '',
+      pays: [],
+    });
+  }
+  return rows;
+}
+
+const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) : [];
 ---
 
 <BaseLayout title="Your listing" description="Sign in to see visits and send listing updates for review." noindex hideMetrics>
@@ -96,10 +181,33 @@ const number = (value: number) => value.toLocaleString('en-US');
       </form>
     )}
 
-    {email && !listing && (
+    {email && !listing && myEvents.length === 0 && (
       <section class="owner-card">
-        <p>That email is signed in, and it is not on an approved listing right now.</p>
+        <p>That email is signed in, and it is not on an approved listing or an event submission right now.</p>
         <form action="/api/owner-logout" method="post"><button class="button button-ghost" type="submit">Sign out</button></form>
+      </section>
+    )}
+
+    {email && myEvents.length > 0 && (
+      <section id="events" class="owner-card">
+        <h2>Your events</h2>
+        <p class="meta">Views are the listing counter in listing_daily, the same one directory pages use, counted since {metricsSinceLabel}. Event pages send a view when the id fits that counter (80 characters or fewer). Longer ids stay blank, and visits from before this page started sending views are not in the number.</p>
+        <ul class="owner-plans">
+          {myEvents.map((item) => (
+            <li>
+              <strong>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</strong>
+              <p class="meta">{item.when} · {item.tier} · {item.status}</p>
+              <p class="meta">{/^\d/.test(item.views) ? `${item.views} views` : item.views}</p>
+              {item.enhance && <p class="cluster"><a class="button button-dark" href={item.enhance}>Enhance this listing</a></p>}
+              {item.pays.length > 0 && (
+                <p class="cluster">
+                  {item.pays.map((pay) => <a class="button" href={pay.href} rel="noopener">{pay.name}</a>)}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        {!listing && <form action="/api/owner-logout" method="post"><button class="button button-ghost" type="submit">Sign out</button></form>}
       </section>
     )}
 

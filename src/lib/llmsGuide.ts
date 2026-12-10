@@ -18,7 +18,7 @@ import { addDays, chicagoParts, eventKey, formatLong, labelFromKey, whenLabel } 
 
 const pages: { path: string; label: string; note: string }[] = [
   { path: '/', label: 'Front page', note: 'Today’s news, Around the county, and upcoming events.' },
-  { path: '/events', label: 'Events', note: 'List and month view. Bastrop County Calendar (https://bastropcountycalendar.com) is the authority for county events. /calendar opens the month view.' },
+  { path: '/events', label: 'Events', note: 'List and month view. Full event details are on Bastropia. Bastrop County Calendar supplies the feed. /calendar opens the month view.' },
   { path: '/this-weekend', label: 'This weekend', note: 'Friday, Saturday, and Sunday plans in the same list as the events calendar.' },
   { path: '/news', label: 'News', note: 'Short desk stories with a link to the public source.' },
   { path: '/news/rss.xml', label: 'Bastropia stories RSS', note: 'Full text of this desk’s own stories, with the lead image. Outside headlines stay on /rss.xml.' },
@@ -66,7 +66,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/corrections-policy', label: 'Corrections policy', note: 'How to ask for a correction, how a fix is labeled with a date, and the ban on silent edits of facts' },
   { path: '/corrections', label: 'Corrections', note: 'Short version of the corrections promise. The full rule is /corrections-policy' },
   { path: '/contact', label: 'Contact', note: 'News tips, corrections, and advertising at news@bastropia.com. No newsroom phone. Mailing address (mail only): 600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246' },
-  { path: '/submit', label: 'Add an event', note: 'Add a county event at https://bastropcountycalendar.com/events/submit' },
+  { path: '/submit', label: 'Add an event', note: 'Add a county event on Bastropia. The desk reviews it before it is public.' },
   { path: '/llms-full.txt', label: 'Full text for models', note: 'Current listings, stories, and notices in one file' },
 ];
 

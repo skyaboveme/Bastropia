@@ -1,6 +1,6 @@
 # Events from Bastrop County Calendar
 
-Bastrop County Calendar (`https://bastropcountycalendar.com`) is the authority for county events. Bastropia keeps its own Markdown calendar until `EVENTS_SOURCE` is `bcc`.
+Bastropia is the home for event submissions, sales, upgrades, and detail pages. Bastrop County Calendar (`https://bastropcountycalendar.com`) supplies the feed when `EVENTS_SOURCE` is `bcc`. Until then, Bastropia uses its own Markdown calendar.
 
 ## The flag
 
@@ -23,7 +23,7 @@ EVENTS_SOURCE=bcc BCC_EVENTS_FIXTURE=scripts/fixtures/bcc-events.json npm run bu
 2. Leave the flag on `local` through one cron run after that deploy so `bcc:events` is filled. The cron fetches in either mode.
 3. Set `vars.EVENTS_SOURCE` to `"bcc"` in `wrangler.jsonc`.
 4. Deploy that commit from `main` with `npm run deploy`. That builds, then runs `wrangler deploy`. Do not deploy a bot branch.
-5. Check `/events`, a town page, and an old `/events/[id]` address. A matched listing 301s to the calendar event. An unmatched upcoming listing 301s to `/events?date=YYYY-MM-DD`. An unmatched past listing 301s to `/events`. `/ics/[id]` uses the same redirect.
+5. Check `/events`, a town page, and an old `/events/[id]` address. The listing stays on Bastropia at `/events/{id}`. A Bastrop County Calendar slug that is not the id 301s to that Bastropia id. An unmatched upcoming desk listing 301s to `/events?date=YYYY-MM-DD`. An unmatched past desk listing 301s to `/events`. `/ics/[id]` uses the same rule.
 
 The match is the calendar URL against the listing `sourceUrl`, then the slug (including a local id that is the slug plus `-YYYY-MM-DD`), then the same title and date.
 
@@ -31,14 +31,14 @@ To switch back, set the variable to `local` and deploy again. The KV copy can st
 
 ## What `bcc` changes
 
-- Event cards, search, the RSS feed, and `llms-full.txt` link to `https://bastropcountycalendar.com/events/{slug}`.
-- `/events`, the front page, and town pages use ItemList schema pointed at those URLs. They do not emit Event schema for the listings.
-- Individual event URLs come out of `sitemap.xml` and the HTML sitemap. `/events` stays.
-- `/submit`, and the Spotlight, Featured, and Lost Pines choices on `/upgrade`, go to `https://bastropcountycalendar.com/events/submit` with `utm_source=bastropia`, `utm_medium=referral`, and `utm_campaign=add-event`. The prices on `/upgrade` stay the ones in `src/data/commerce.ts`. Move those prices onto the calendar in a later change.
+- Event cards, search, the RSS feed, and `llms-full.txt` link to `/events/{id}` on Bastropia. The calendar stays the feed.
+- Detail pages, ItemList schema, and Event schema use those Bastropia URLs. The canonical is the Bastropia path.
+- Indexable upcoming event URLs are in `sitemap-events.xml` and the HTML sitemap.
+- `/submit` posts to `/api/intake`. `/upgrade` keeps the listing picker and the prices in `src/data/commerce.ts`: Spotlight $35, Featured $89, Lost Pines $189. Pay links send `client_reference_id` for the selected event.
 
 `categoryKey` maps onto `src/data/taxonomy.ts`. `civic` becomes `government`. `faith` and any other unknown key become `community`. An unknown town becomes `Countywide`. A tier of `sponsored` or `premium`, the featured flag, or pinned becomes `featured`. A tier named `featured` with neither flag becomes `spotlight`. `free` and anything else becomes `community`.
 
-The line “Events powered by Bastrop County Calendar” and the button “Add your event on BastropCountyCalendar.com” are on `/events`, `/this-weekend`, the Today and This weekend strip, town pages, and the footer in both modes.
+Add-an-event links go to `/submit`. The credit line says full details are on Bastropia and that Bastrop County Calendar supplies the feed.
 
 ## Retire the scout later
 

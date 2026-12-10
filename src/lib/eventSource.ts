@@ -165,9 +165,27 @@ export function isBccEventUrl(value?: string | null): boolean {
   }
 }
 
-export function eventHref(event: { id: string; data: { sourceUrl?: string | null } }, source: EventSourceKind): string {
-  if (source === 'bcc' && isBccEventUrl(event.data.sourceUrl)) return event.data.sourceUrl!.trim();
+export function eventHref(event: { id: string; data: { sourceUrl?: string | null } }, _source: EventSourceKind): string {
   return `/events/${event.id}`;
+}
+
+/** Match a Bastropia id or a Bastrop County Calendar slug to the listing we serve. */
+export function listedEventFor(events: ListedEvent[], value: string): ListedEvent | undefined {
+  const needle = value.trim();
+  if (!needle) return undefined;
+  const exact = events.find((event) => event.id === needle);
+  if (exact) return exact;
+  const slug = needle.toLowerCase().replace(/\/+$/, '');
+  return events.find((event) => {
+    const source = event.data.sourceUrl;
+    if (!source) return slugMatches(event.id, slug);
+    try {
+      const path = new URL(source).pathname.replace(/\/+$/, '');
+      return path === `/events/${slug}` || path.endsWith(`/${slug}`) || slugMatches(event.id, slug);
+    } catch {
+      return slugMatches(event.id, slug);
+    }
+  });
 }
 
 export function eventListingNodes(name: string, events: ListedEvent[], source: EventSourceKind) {
@@ -187,9 +205,9 @@ export function bccSubmitHref(content: string): string {
   return url.toString();
 }
 
-/** Local intake while the flag is local. BCC's submit form once the flag is bcc. */
-export function addEventHref(content: string): string {
-  return eventsSourceMode() === 'bcc' ? bccSubmitHref(content) : '/submit';
+/** Event submissions stay on Bastropia. BCC remains the feed, not the form. */
+export function addEventHref(_content: string): string {
+  return '/submit';
 }
 
 /** Naive values are America/Chicago wall times. Offset values are real instants. */
@@ -355,6 +373,7 @@ export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | 
     ...(image ? { image } : {}),
     ...(ticketUrl ? { ticketUrl } : {}),
   };
+  if (event.description.trim()) (data as { details?: string }).details = event.description.trim();
   return { id, collection: 'events', data } as ListedEvent;
 }
 
@@ -421,9 +440,10 @@ function findBccMatch(local: ListedEvent, events: BccPublicEvent[]): BccPublicEv
 }
 
 /**
- * Where an old /events/[id] or /ics/[id] address goes once BCC is the source.
- * Unmatched upcoming listings land on that date. Unmatched past listings land
- * on the calendar. Unknown ids return null so the page can 404.
+ * Where an old /events/[id] or /ics/[id] address goes.
+ * A BCC listing stays on Bastropia. Unmatched upcoming desk listings land on
+ * that date. Unmatched past listings land on the calendar. Unknown ids return
+ * null so the page can 404.
  */
 export function redirectForLegacyEvent(
   id: string,
@@ -431,14 +451,13 @@ export function redirectForLegacyEvent(
   events: BccPublicEvent[],
   now = new Date(),
 ): string | null {
+  if (events.some((event) => event.slug === id || event.id === id)) return null;
   if (local) {
-    const match = findBccMatch(local, events);
-    if (match?.url) return match.url;
+    if (findBccMatch(local, events)) return null;
     if (!hasEnded(local, now)) return `/events?date=${eventKey(local.data.start)}`;
     return '/events';
   }
-  const direct = events.find((event) => event.slug === id || event.id === id);
-  return direct?.url || null;
+  return null;
 }
 
 async function fetchPublicFeed(fetchImpl: typeof fetch): Promise<{ events: BccPublicEvent[]; omitted: BccOmittedEvent[] } | null> {
@@ -603,7 +622,7 @@ export function listEvents(): Promise<{ events: ListedEvent[]; source: EventSour
   return pending;
 }
 
-/** 301 target for /events/[id] and /ics/[id] while BCC is actually being served. */
+/** 301 target for an old desk id that is not a listing we can render. BCC events stay here. */
 export async function legacyEventRedirect(id: string, now = new Date()): Promise<string | null> {
   if (eventsSourceMode() !== 'bcc' || !id) return null;
   const locals = await localEvents();

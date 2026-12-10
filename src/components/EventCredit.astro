@@ -1,18 +1,13 @@
 ---
-import { BCC_ORIGIN, bccSubmitHref } from '../lib/eventSource';
-import { offsiteAttrs } from '../lib/links';
-
 interface Props {
   compact?: boolean;
   content?: string;
 }
 
-const { compact = false, content = 'events' } = Astro.props;
-const home = BCC_ORIGIN;
-const submit = bccSubmitHref(content);
+const { compact = false } = Astro.props;
 ---
 
 <p class:list={['event-credit', { compact }]}>
-  <span>Events powered by <a href={home} {...offsiteAttrs(home)}>Bastrop County Calendar</a>.</span>
-  <a class="button" href={submit} {...offsiteAttrs(submit)}>Add your event on BastropCountyCalendar.com</a>
+  <span>Full event details are on Bastropia. Bastrop County Calendar supplies the feed.</span>
+  <a class="button" href="/submit">Add an event</a>
 </p>

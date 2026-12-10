@@ -6,21 +6,25 @@ import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { listingTiers } from '../data/commerce';
 import { eventPayUrl, payRel, type EventPayId } from '../data/payments';
-import { eventsSourceMode, listEvents } from '../lib/eventSource';
+import { listedEventFor, listEvents } from '../lib/eventSource';
 import { filterEvents } from '../lib/events';
 import { money } from '../lib/format';
 import { activeUpgrades } from '../lib/intake';
+import { stripePayLink } from '../lib/ownerPlans';
 import { eventKey, formatMedium } from '../lib/time';
 
-const selectedEvent = Astro.url.searchParams.get('event');
+const requestedEvent = Astro.url.searchParams.get('event') || '';
 const selectedTier = Astro.url.searchParams.get('tier');
 const now = new Date();
-const bcc = eventsSourceMode() === 'bcc';
 const { events: allEvents } = await listEvents();
+const selectedEvent = listedEventFor(allEvents, requestedEvent)?.id || '';
 let events = filterEvents(allEvents, { when: 'upcoming', classes: 'include' }, now);
 if (selectedEvent && !events.some((event) => event.id === selectedEvent)) {
   const selected = allEvents.find((event) => event.id === selectedEvent);
   if (selected) events = [selected, ...events];
+}
+function payHref(tier: EventPayId) {
+  return selectedEvent ? stripePayLink(eventPayUrl[tier], '', selectedEvent) : eventPayUrl[tier];
 }
 const upgrades = await activeUpgrades(eventKey(now));
 const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.price]));
@@ -45,17 +49,6 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
         </article>
       ))}
     </div>
-    {bcc ? (
-      <>
-        <p class="lede">These prices stay on Bastropia. The listing and the upgrade are placed on Bastrop County Calendar.</p>
-        <p class="cluster">
-          {listingTiers.filter((tier) => tier.id !== 'community').map((tier) => (
-            <a class="button" href={eventPayUrl[tier.id as EventPayId]} rel={payRel()}>{tier.name} · {money(tier.price)}</a>
-          ))}
-        </p>
-      </>
-    ) : (
-    <>
     <FormError />
     <form id="upgrade-form" class="form" action="/api/intake" method="post">
       <input type="hidden" name="type" value="upgrade" />
@@ -106,16 +99,14 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
       </label>
       <p class="cluster">
         {listingTiers.filter((tier) => tier.id !== 'community').map((tier) => (
-          <a class="button" href={eventPayUrl[tier.id as EventPayId]} rel={payRel()}>Pay {money(tier.price)} · {tier.name}</a>
+          <a class="button" data-pay={tier.id} href={payHref(tier.id)} rel={payRel()}>Pay {money(tier.price)} · {tier.name}</a>
         ))}
       </p>
       <button class="button" type="submit">Prefer an invoice? Request one</button>
     </form>
-    </>
-    )}
   </div>
 </BaseLayout>
-<script define:vars={{ prices }}>
+<script define:vars={{ prices, payBases: eventPayUrl }}>
   const form = document.querySelector('#upgrade-form');
   const total = document.querySelector('#upgrade-total');
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -123,6 +114,15 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
     if (!(form instanceof HTMLFormElement) || !total) return;
     const data = new FormData(form);
     total.textContent = money.format(prices[String(data.get('tier'))] || 0);
+    const eventId = String(data.get('eventId') || '').split('::')[0];
+    document.querySelectorAll('[data-pay]').forEach((link) => {
+      if (!(link instanceof HTMLAnchorElement)) return;
+      const base = payBases[link.dataset.pay || ''];
+      if (!base || !eventId) return;
+      const url = new URL(base);
+      url.searchParams.set('client_reference_id', eventId);
+      link.href = url.toString();
+    });
   };
   form?.addEventListener('input', update);
   update();
