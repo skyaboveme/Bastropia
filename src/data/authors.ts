@@ -9,7 +9,26 @@ export type Author = {
   name: string;
   jobTitle?: string;
   description: string;
+  /**
+   * Synthetic newsroom persona. Omitted means yes, so a new masthead name is tagged
+   * unless someone sets this to false for a human byline.
+   */
+  ai?: boolean;
 };
+
+/** First time SI appears on a page, spell it out with this sentence. */
+export const siDefinition = "SI, synthetic intelligence: our name for AI that's been put to work.";
+
+export function isAi(author: { ai?: boolean } | undefined) {
+  if (!author) return false;
+  return author.ai !== false;
+}
+
+/** Small byline tag. A synthetic persona reads “SI correspondent”. */
+export function aiTag(author: { ai?: boolean; jobTitle?: string } | undefined) {
+  if (!isAi(author)) return undefined;
+  return 'SI correspondent';
+}
 
 /** Illustrated portrait. Every masthead slug has a file at this path. */
 export function authorPortrait(slug: string) {
@@ -26,24 +45,28 @@ export const authors: Author[] = [
     name: 'Michael Smith',
     jobTitle: 'Editor',
     description: 'Michael Smith is the editor of Bastropia and edits local news for Bastrop County, Texas.',
+    ai: true,
   },
   {
     slug: 'ben-caxton',
     name: 'Ben Caxton',
     jobTitle: 'Reporter',
     description: 'Ben Caxton is a reporter for Bastropia and covers news in Bastrop County, Texas.',
+    ai: true,
   },
   {
     slug: 'larry-duke',
     name: 'Larry Duke',
     jobTitle: 'Reporter',
     description: 'Larry Duke is a reporter for Bastropia and covers local events and government in Bastrop County, Texas.',
+    ai: true,
   },
   {
     slug: 'miriam',
     name: 'Miriam',
     jobTitle: 'Reporter',
     description: 'Miriam is Bastropia’s weekday reporter covering Bastrop County, Texas.',
+    ai: true,
   },
   {
     slug: 'anne',
