@@ -57,5 +57,7 @@ export default defineConfig({
     '/602Brewing': '/602',
     '/602brewing': '/602',
     '/602-brewing-company': '/602',
+    '/news/smithville-vietnam-veterans-honor-flight-austin-memories': '/news',
+    '/news/bastrop-county-judge-executive-assistant-restructured-dock-jackson': '/news',
   },
 });

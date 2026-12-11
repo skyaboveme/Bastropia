@@ -99,9 +99,9 @@ Paige and McDade appear, on that 2022 map, to fall in the Precinct 2 portion of 
 
 ### Nov. 3, 2026, election — current vs. incoming
 
-**Results were still unofficial** as of this morning, pending the Nov. 16 canvass. Media reports (Elgin Courier, Nov. 4 and Nov. 9; Community Impact, Nov. 3–4; Smithville Texas News, Nov. 4) said:
+**Results were still unofficial** as of this morning, pending the Nov. 16 canvass. Media reports (Elgin Courier, Nov. 4 and Nov. 9; Community Impact, Nov. 3–4) said:
 
-- County Judge: Dock Jackson (D) unofficially defeated incumbent Gregory Klaus (R), 18,580 (51.5%) to 17,504 (48.5%), margin 1,076 votes. Turnout reported at 57% of 65,454 registered voters, with 37,000+ ballots. Jackson is a former Bastrop City Council member (Smithville Texas News). Media say he would take office in January.
+- County Judge: Dock Jackson (D) unofficially defeated incumbent Gregory Klaus (R), 18,580 (51.5%) to 17,504 (48.5%), margin 1,076 votes. Turnout reported at 57% of 65,454 registered voters, with 37,000+ ballots. Media say he would take office in January.
 - Commissioner Precinct 2: Clara Beckett (R) reelected, unopposed.
 - Commissioner Precinct 4: David Glass (R) reelected; write-in votes (including challenger Kat Hammer) were reported at about 26%.
 - Several countywide offices ran unopposed, including Criminal District Attorney Bryan Goertz, County Clerk Krista Bartsch, District Clerk Sarah Loucks, Treasurer Brittney Ross, and County Court at Law Judge Benton Eskew (Elgin Courier, Nov. 9).
@@ -314,7 +314,7 @@ These themes show up repeatedly in 2026 agendas and local coverage. They are con
 **Growth and subdivision activity.** Regular agendas are heavy with preliminary plats, final plats, replats, lot-frontage variances (§VI.3.A of the subdivision regulations), accepting roads into county maintenance, and fiscal surety / maintenance bonds. A 2026 update of the subdivision regulations is posted: https://www.bastropcounty.gov/upload/page/0157/docs/Bastrop%20County%20Subdivision%20Regulations%20-%202026%20Update.pdf  
 The county has no general zoning in the unincorporated area, so plat rules, floodplain, OSSF, and road standards are the main county levers.
 
-**Data centers and the Pacifico CCK Energy project.** Resident concern about data-center development, especially around Cedar Creek, has been a live political issue (it also featured in the Precinct 4 race, per Smithville Texas News). On Oct. 13 the court considered asking TCEQ for a public meeting on Pacifico CCK Energy’s proposed electric generating unit. Local TV and other outlets have described a large proposed gas plant tied to data-center load. Follow TCEQ, the county resolution, and any city action separately, and do not collapse “proposed” into “approved.”
+**Data centers and the Pacifico CCK Energy project.** Resident concern about data-center development, especially around Cedar Creek, has been a live political issue. On Oct. 13 the court considered asking TCEQ for a public meeting on Pacifico CCK Energy’s proposed electric generating unit. Local TV and other outlets have described a large proposed gas plant tied to data-center load. Follow TCEQ, the county resolution, and any city action separately, and do not collapse “proposed” into “approved.”
 
 **County land-use authority.** The Sep. 28 agenda included a resolution regarding a bill under Local Government Code Chapter 231 to protect “sensitive areas and the rural areas” of the county — a legislative-ask story, not a new local ordinance by itself.
 
