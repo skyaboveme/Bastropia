@@ -1,0 +1,16 @@
+---
+export const prerender = false;
+
+import { townBySlug } from '../../data/towns';
+
+const town = townBySlug(Astro.params.slug ?? '');
+if (!town) {
+  Astro.response.status = 404;
+} else {
+  return Astro.redirect(`/${town.slug}`, 301);
+}
+---
+
+{!town && (
+  <p>That town page is not on the desk. <a href="/">Front page</a></p>
+)}

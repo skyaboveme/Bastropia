@@ -61,6 +61,46 @@ export const townPages: TownPage[] = [
     channels: [],
     football: [],
   },
+  {
+    slug: 'rosanky',
+    name: 'Rosanky',
+    weather: 'Bastrop',
+    lede: 'Stories, events, jobs, and businesses tagged Rosanky. The forecast is the Bastrop station, the nearest reading on this page.',
+    channels: [],
+    football: [],
+  },
+  {
+    slug: 'red-rock',
+    name: 'Red Rock',
+    weather: 'Bastrop',
+    lede: 'Stories, events, jobs, and businesses tagged Red Rock. The forecast is the Bastrop station, the nearest reading on this page.',
+    channels: [],
+    football: [],
+  },
+  {
+    slug: 'wyldwood',
+    name: 'Wyldwood',
+    weather: 'Cedar Creek',
+    lede: 'Stories, events, jobs, and businesses tagged Wyldwood. The forecast is the Cedar Creek station, the nearest reading on this page.',
+    channels: [],
+    football: [],
+  },
+  {
+    slug: 'dale',
+    name: 'Dale',
+    weather: 'Bastrop',
+    lede: 'Stories, events, jobs, and businesses tagged Dale. The forecast is the Bastrop station, the nearest reading on this page.',
+    channels: [],
+    football: [],
+  },
+  {
+    slug: 'camp-swift',
+    name: 'Camp Swift',
+    weather: 'Bastrop',
+    lede: 'Stories, events, jobs, and businesses tagged Camp Swift. The forecast is the Bastrop station, the nearest reading on this page.',
+    channels: [],
+    football: [],
+  },
 ];
 
 export const townBySlug = (slug: string) => townPages.find((town) => town.slug === slug);

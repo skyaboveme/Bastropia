@@ -5,10 +5,10 @@ import { burnView } from '../lib/burnBanView';
 import { gasSnapshot } from '../lib/gasSnapshot';
 import { moonReading } from '../lib/moon';
 import { getForecast, isTown, weatherLabel } from '../lib/weather';
-import { readTown, townCookie } from '../lib/townChoice';
+import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
 
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
-const savedTown = readTown(Astro.cookies.get(townCookie)?.value);
+const savedTown = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
 const requestedTown = path === '/weather' ? Astro.url.searchParams.get('town') : null;
 const weatherTown =
   path === '/weather'
