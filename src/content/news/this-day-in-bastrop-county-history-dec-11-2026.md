@@ -21,8 +21,8 @@ stats:
 sourceUrl: https://www.tsl.texas.gov/treasures/republic/bexar/cos1.html
 sourceLabel: Texas State Library and Archives Commission
 image: /images/news/this-day-in-bastrop-county-history-dec-11-2026.jpg
-imageAlt: "Bastropia graphic: a green stamp reading DEC 11 above the year 1835 and the headline Burleson signs the surrender of Béxar, on a cream paper background."
-imageCredit: "Bastropia graphic"
+imageAlt: "Bastropia graphic: a green stamp reading DEC 11 above the year 1835 and the headline Burleson signs the surrender of Béxar, beside a sepia scan of the signature page of the surrender terms, showing the words Ratified and approved and Edwd. Burleson's signature."
+imageCredit: "Bastropia graphic, with the signature page of the surrender terms signed by Gen. Cos and Gen. Burleson, Dec. 11, 1835. Texas State Library and Archives Commission (public domain). Image cropped and resized."
 tags:
   - history
   - this-day
@@ -32,7 +32,15 @@ threadTitle: "This Day in Bastrop County"
 
 On **Dec. 11, 1835**, the army that had taken San Antonio de Béxar got its paperwork. Commissioners for Mexican Gen. Martín Perfecto de Cos and for Texan commander **Edward Burleson** signed articles of capitulation. Cos agreed to pull his troops back into Mexico. Arms, money and munitions were counted and handed over to Burleson, and prisoners were to be released. The Texas State Library keeps the signed terms.
 
+![A sepia page of handwriting in Spanish, headed Capitulación celebrada, listing numbered terms of the capitulation between Gen. Cos and Gen. Burleson.](/images/news/this-day-in-bastrop-county-history-dec-11-2026/surrender-terms-page-1.jpg)
+
+*The first page of the surrender terms signed at San Antonio on Dec. 11, 1835, headed as the capitulation agreed by Gen. Martín Perfecto de Cos and Gen. Edward Burleson. Credit: Texas State Library and Archives Commission (public domain). Image not enlarged from the original scan.*
+
 **Why a Bastrop story**
+
+![An early black-and-white portrait of Edward Burleson, a man with short dark hair wearing a dark coat, a white shirt, and a bow tie.](/images/news/this-day-in-bastrop-county-history-dec-11-2026/edward-burleson.jpg)
+
+*Gen. Edward Burleson (1798–1851), who settled in the Bastrop area around 1830 and commanded the Texan volunteers at Béxar in December 1835. Credit: Photographer unknown, before 1851. Texas State Library and Archives Commission, via Wikimedia Commons (public domain). Small original; not enlarged.*
 
 Burleson was no visitor. He had settled in the Bastrop area around 1830, and the Handbook of Texas records that the Mina (Bastrop) committee of safety, one of the first in Texas, named him a member in May 1835. When the fighting ended in December, he was the man in command of the volunteers, a role he had taken over from Stephen F. Austin that fall. Six years later he became vice president of the Republic of Texas. Our [Dec. 4-10 history edition](/news/this-week-in-bastrop-county-history-dec-4-10-2026) told the story of the four days of street fighting before the surrender.
 
