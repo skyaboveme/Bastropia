@@ -291,10 +291,10 @@ export type FeaturedRun = {
 };
 
 /**
- * Upcoming Featured listings that occupy more than one date, either as
- * separate occurrences or as one listing whose start and end are different days.
+ * Every upcoming Featured listing, once. Occurrences of the same event share
+ * one card. A single day is labeled with that date. Several days use a range.
  */
-export function multiDayFeaturedRuns(events: ListedEvent[], tierOf?: (event: ListedEvent) => Tier): FeaturedRun[] {
+export function featuredRuns(events: ListedEvent[], tierOf?: (event: ListedEvent) => Tier): FeaturedRun[] {
   const groups = new Map<string, ListedEvent[]>();
   for (const event of events) {
     if (!isFeaturedListing(event, tierOf)) continue;
@@ -310,7 +310,6 @@ export function multiDayFeaturedRuns(events: ListedEvent[], tierOf?: (event: Lis
       for (const day of datesCovered(event)) dates.add(day);
     }
     const sortedDates = [...dates].sort();
-    if (sortedDates.length < 2) continue;
     const eventsSorted = [...list].sort((a, b) => a.data.start.getTime() - b.data.start.getTime());
     runs.push({ key, events: eventsSorted, dates: sortedDates, range: featuredRangeLabel(sortedDates) });
   }

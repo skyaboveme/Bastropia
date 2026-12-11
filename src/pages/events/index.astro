@@ -19,7 +19,7 @@ import {
   filterEvents,
   isClassListing,
   listWindow,
-  multiDayFeaturedRuns,
+  featuredRuns,
   sortByDayThenTier,
 } from '../../lib/events';
 import { activeUpgrades, resolveTier } from '../../lib/intake';
@@ -52,9 +52,9 @@ const windowed = view === 'list' && !narrow;
 const anchor = query.when === 'all' && visible[0] ? eventKey(visible[0].data.start) : today;
 const dateWindow = windowed ? listWindow(page, anchor) : null;
 const shown = dateWindow ? eventsInWindow(visible, dateWindow.start, dateWindow.end) : visible;
-const featuredRuns = view === 'list' ? multiDayFeaturedRuns(visible, tierOf) : [];
-const featuredIds = new Set(featuredRuns.flatMap((run) => run.events.map((event) => event.id)));
-const featuredCards = featuredRuns.map((run) => {
+const featuredRunList = view === 'list' ? featuredRuns(visible, tierOf) : [];
+const featuredIds = new Set(featuredRunList.flatMap((run) => run.events.map((event) => event.id)));
+const featuredCards = featuredRunList.map((run) => {
   const withImage = run.events.find((event) => event.data.image);
   const withTickets = run.events.find((event) => event.data.ticketUrl);
   const sample = withImage ?? run.events[0];

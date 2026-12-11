@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dedupeListings, eventsInWindow, filterEvents, listWindow, multiDayFeaturedRuns, sortFeaturedFirst, type ListedEvent } from './events.ts';
+import { dedupeListings, eventsInWindow, featuredRuns, filterEvents, listWindow, sortFeaturedFirst, type ListedEvent } from './events.ts';
 
 function event(overrides: Partial<ListedEvent['data']> & { id?: string } = {}): ListedEvent {
   const { id = 'market', ...data } = overrides;
@@ -88,7 +88,7 @@ test('featured listings stay ahead of earlier events, including after a time sor
   assert.deepEqual(filtered.map((item) => item.id), ['scream', 'early', 'later']);
 });
 
-test('a multi-day featured run is one strip and a single day stays out', () => {
+test('every featured event is one strip card, including a single day', () => {
   const scream = (id: string, start: string) =>
     event({
       id,
@@ -109,10 +109,14 @@ test('a multi-day featured run is one strip and a single day stays out', () => {
     start: new Date('2026-12-11T18:00:00-06:00'),
   });
   const plain = event({ id: 'plain', title: 'Scream Hollow Twisted Christmas', venue: 'Scream Hollow', city: 'Smithville', start: new Date('2026-12-13T18:00:00-06:00') });
-  const runs = multiDayFeaturedRuns([friday, saturday, nextFriday, nextSaturday, oneNight, plain]);
-  assert.equal(runs.length, 1);
-  assert.equal(runs[0].range, 'Fri & Sat through Dec 19');
-  assert.deepEqual(runs[0].events.map((item) => item.id), ['fri-11', 'sat-12', 'fri-18', 'sat-19']);
+  const runs = featuredRuns([friday, saturday, nextFriday, nextSaturday, oneNight, plain]);
+  assert.equal(runs.length, 2);
+  const screamRun = runs.find((run) => run.events[0].data.title.startsWith('Scream'));
+  const onceRun = runs.find((run) => run.events[0].id === 'once');
+  assert.equal(screamRun?.range, 'Fri & Sat through Dec 19');
+  assert.deepEqual(screamRun?.events.map((item) => item.id), ['fri-11', 'sat-12', 'fri-18', 'sat-19']);
+  assert.equal(onceRun?.range, 'Dec 11');
+  assert.deepEqual(onceRun?.events.map((item) => item.id), ['once']);
 
   const span = event({
     id: 'span',
@@ -121,8 +125,8 @@ test('a multi-day featured run is one strip and a single day stays out', () => {
     start: new Date('2026-12-11T10:00:00-06:00'),
     end: new Date('2026-12-13T18:00:00-06:00'),
   });
-  assert.equal(multiDayFeaturedRuns([span])[0].range, 'Dec 11–13');
-  assert.equal(multiDayFeaturedRuns([oneNight]).length, 0);
+  assert.equal(featuredRuns([span])[0].range, 'Dec 11–13');
+  assert.equal(featuredRuns([plain]).length, 0);
 });
 
 test('a list page is 45 days and the next page continues', () => {
