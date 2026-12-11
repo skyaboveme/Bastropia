@@ -1,0 +1,65 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { googleSignInReady, memberAuthReady } from '../lib/memberAuth';
+import { directoryTowns } from '../data/taxonomy';
+
+const google = googleSignInReady();
+const ready = memberAuthReady();
+const sent = Astro.url.searchParams.get('sent') === '1';
+const deleted = Astro.url.searchParams.get('deleted') === '1';
+const error = Astro.url.searchParams.get('error');
+---
+
+<BaseLayout title="Member sign-in" description="Sign in to Bastropia with a magic link." noindex>
+  <PageHead kicker="Members" title="Sign in" lede="A free account keeps your town, your tips, and your reviews." />
+  <div class="wrap prose">
+    {deleted && <p>That account is deleted.</p>}
+    {sent && <p>If that address can take mail, a one-time link is on its way. It expires in 20 minutes.</p>}
+    {error === 'config' && <p>Sign-in is not turned on yet.</p>}
+    {error === 'mail' && <p>The sign-in link could not be sent. Try again in a few minutes.</p>}
+    {error === 'form' && <p>Add a first name and a real email address.</p>}
+    {error === 'session' && <p>That link has expired or was already used.</p>}
+    {google && (
+      <form method="post" action="/api/member-google">
+        <input type="hidden" name="provider" value="google" />
+        <input type="hidden" name="callbackURL" value="/api/member-land" />
+        <button class="button" type="submit">Continue with Google</button>
+      </form>
+    )}
+    {ready ? (
+      <form class="form" method="post" action="/api/member-login">
+        <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" />
+        <label class="field">
+          <span>First name</span>
+          <input name="first" required maxlength="40" autocomplete="given-name" />
+        </label>
+        <label class="field">
+          <span>Last name</span>
+          <input name="last" maxlength="40" autocomplete="family-name" />
+        </label>
+        <p class="meta">The public name is your first name, last initial, and town.</p>
+        <label class="field">
+          <span>Town</span>
+          <select name="town">
+            <option value="">Countywide</option>
+            {directoryTowns.map((town) => <option value={town}>{town}</option>)}
+          </select>
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" required autocomplete="email" />
+        </label>
+        <button class="button" type="submit">Email me a sign-in link</button>
+      </form>
+    ) : (
+      <p>The magic link needs the server secret before it can send mail.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .hp { position: absolute; left: -9999px; }
+</style>

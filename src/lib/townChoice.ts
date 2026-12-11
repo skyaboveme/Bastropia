@@ -1,6 +1,6 @@
 import { directoryTowns, type City } from '../data/taxonomy.ts';
 
-/** Hometown cookie. One year. An empty value means the whole county. */
+/** Hometown cookie. One year. An empty value means the whole county. Member accounts write the same cookie. */
 export const townCookie = 'bp_town';
 /** Earlier picker. Still read so a saved town is not forgotten. */
 export const legacyTownCookie = 'bastropia-city';
