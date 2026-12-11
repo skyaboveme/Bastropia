@@ -1,0 +1,351 @@
+---
+import {
+  housingAreas,
+  housingCaption,
+  housingChange,
+  housingHighlight,
+  housingMetrics,
+  housingPeriod,
+  housingShare,
+  housingShortName,
+  housingSource,
+  housingValue,
+} from '../data/housingCompare';
+
+const initial = 'medianPrice';
+---
+
+<figure class="housing-compare" data-housing-compare>
+  <div class="housing-tabs" role="tablist" aria-label="Housing metric">
+    {
+      housingMetrics.map((metric) => (
+        <button
+          type="button"
+          role="tab"
+          id={`housing-tab-${metric.id}`}
+          aria-controls="housing-panel"
+          aria-selected={metric.id === initial ? 'true' : 'false'}
+          tabindex={metric.id === initial ? 0 : -1}
+          data-metric={metric.id}
+        >
+          {metric.label}
+        </button>
+      ))
+    }
+  </div>
+  <p class="housing-period">{housingPeriod}</p>
+  <div id="housing-panel" role="tabpanel" aria-labelledby={`housing-tab-${initial}`}>
+    <p class="sr" data-housing-status aria-live="polite"></p>
+    <ul class="housing-bars" aria-hidden="true">
+      {
+        housingAreas.map((area) => (
+          <li class:list={['housing-row', { 'is-bastrop': housingHighlight(area.name) }]}>
+            <span class="housing-name" title={area.name}>
+              {housingShortName(area.name)}
+            </span>
+            <span class="housing-track">
+              <span class="housing-bar" data-housing-bar style={`width: ${housingShare(initial, area)}%`} />
+            </span>
+            <span class="housing-readout">
+              <span class="housing-value" data-housing-value>
+                {housingValue(initial, area)}
+              </span>
+              <span class="housing-change" data-housing-change>
+                {housingChange(initial, area)}
+              </span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="housing-table-scroll">
+  <table class="housing-table">
+    <caption class="sr">{housingPeriod}. {housingCaption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Area</th>
+        {housingMetrics.map((metric) => <th scope="col">{metric.heading}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        housingAreas.map((area) => (
+          <tr>
+            <th scope="row">{area.name}</th>
+            {housingMetrics.map((metric) => (
+              <td>
+                {housingValue(metric.id, area)}
+                <span>{housingChange(metric.id, area)}</span>
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  </div>
+  <figcaption>
+    {housingCaption}{' '}
+    <a href={housingSource.url}>{housingSource.name}</a>
+  </figcaption>
+</figure>
+
+<script>
+  import {
+    housingAreas,
+    housingChange,
+    housingMetrics,
+    housingShare,
+    housingStatus,
+    housingValue,
+    type HousingMetric,
+  } from '../data/housingCompare';
+
+  const metricIds = new Set(housingMetrics.map((metric) => metric.id));
+
+  function paint(root: HTMLElement, metric: HousingMetric, animate: boolean) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rows = root.querySelectorAll<HTMLElement>('.housing-row');
+    rows.forEach((row, index) => {
+      const area = housingAreas[index];
+      const bar = row.querySelector<HTMLElement>('[data-housing-bar]');
+      const value = row.querySelector('[data-housing-value]');
+      const change = row.querySelector('[data-housing-change]');
+      if (value) value.textContent = housingValue(metric, area);
+      if (change) change.textContent = housingChange(metric, area);
+      if (!bar) return;
+      const width = `${housingShare(metric, area)}%`;
+      if (!animate || reduced) {
+        bar.style.width = width;
+        return;
+      }
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        bar.style.transition = '';
+        requestAnimationFrame(() => {
+          bar.style.width = width;
+        });
+      });
+    });
+    const panel = root.querySelector('#housing-panel');
+    const selected = root.querySelector<HTMLElement>(`[data-metric="${metric}"]`);
+    if (panel && selected?.id) panel.setAttribute('aria-labelledby', selected.id);
+  }
+
+  function select(root: HTMLElement, metric: HousingMetric, announce: boolean) {
+    root.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((tab) => {
+      const on = tab.dataset.metric === metric;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+    paint(root, metric, false);
+    if (!announce) return;
+    const status = root.querySelector('[data-housing-status]');
+    if (status) status.textContent = housingStatus(metric);
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const metric = tab.dataset.metric;
+        if (metric && metricIds.has(metric as HousingMetric)) select(root, metric as HousingMetric, true);
+      });
+      tab.addEventListener('keydown', (event) => {
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        tabs[next].focus();
+        const metric = tabs[next].dataset.metric;
+        if (metric && metricIds.has(metric as HousingMetric)) select(root, metric as HousingMetric, true);
+      });
+    });
+    paint(root, 'medianPrice', true);
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-housing-compare]').forEach(bind);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .housing-compare {
+    margin: 1.25rem 0 1.6rem;
+    padding: 0.95rem 0.95rem 0.85rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .housing-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .housing-tabs button {
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .housing-tabs button[aria-selected='true'] {
+    background: var(--pine);
+    border-color: var(--pine);
+    color: #fbfaf6;
+  }
+  .housing-tabs button:focus-visible {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
+  }
+  .housing-period {
+    margin: 0.7rem 0 0.85rem;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+  }
+  .housing-bars {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .housing-row {
+    display: grid;
+    grid-template-columns: 6.6rem minmax(0, 1fr) auto;
+    gap: 0.35rem 0.65rem;
+    align-items: center;
+  }
+  .housing-name {
+    font-weight: 680;
+  }
+  .housing-track {
+    height: 0.85rem;
+    background: var(--paper-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .housing-bar {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--pine);
+    transition: width 640ms ease;
+  }
+  .is-bastrop .housing-bar {
+    background: var(--sun);
+  }
+  .is-bastrop .housing-name {
+    color: var(--sun-deep);
+  }
+  .housing-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 5.6rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .housing-value {
+    font-weight: 680;
+  }
+  .housing-change {
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+  }
+  .housing-table-scroll {
+    overflow-x: auto;
+  }
+  .housing-table {
+    width: 100%;
+    min-width: 36rem;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .housing-table th,
+  .housing-table td {
+    padding: 0.4rem 0.35rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .housing-table td span {
+    display: block;
+    color: var(--ink-soft);
+  }
+  .housing-compare figcaption {
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+  }
+  .housing-compare figcaption a {
+    color: var(--pine);
+  }
+  @media (max-width: 640px) {
+    .housing-row {
+      grid-template-columns: 1fr auto;
+    }
+    .housing-track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .housing-bar {
+      transition: none;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .housing-compare {
+      background: #1c2822;
+      border-color: #2c4a3d;
+      color: #f4f7f4;
+    }
+    .housing-tabs button {
+      border-color: #2c4a3d;
+      color: #f4f7f4;
+    }
+    .housing-tabs button[aria-selected='true'] {
+      background: var(--sun);
+      border-color: var(--sun);
+      color: #1a1406;
+    }
+    .housing-period,
+    .housing-change,
+    .housing-table td span,
+    .housing-compare figcaption {
+      color: #c5d5cc;
+    }
+    .housing-track {
+      background: #101814;
+    }
+    .housing-bar {
+      background: #3dbe8c;
+    }
+    .is-bastrop .housing-bar {
+      background: var(--sun);
+    }
+    .is-bastrop .housing-name {
+      color: var(--sun);
+    }
+    .housing-table th,
+    .housing-table td {
+      border-bottom-color: #2c4a3d;
+    }
+    .housing-compare figcaption a {
+      color: #9dccb8;
+    }
+  }
+</style>

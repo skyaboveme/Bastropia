@@ -68,6 +68,7 @@ faqs:
     a: "Homes are a bigger share of the value being taxed. Residential property made up 63.6% of the county's taxable value in fiscal 2025, up from 51.7% in fiscal 2016, by Bastropia's math from the county's financial report. Commercial property fell from 20.5% to 11.2%."
   - q: "Are there enough jobs in Bastrop County for the people who live here?"
     a: "Not by headcount. Employers counted an average of 23,427 jobs located in the county in 2025, while 55,921 residents had jobs, about 2.4 working residents per local job. That suggests more than half of working residents commute out of the county or work for themselves."
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117307417525900"
 image: /images/news/bastrop-county-largest-taxpayers-employers-spacex-heb-hyatt-dec-10-2026.jpg
 imageAlt: "A large white industrial building with a sharp glass-and-steel triangular entrance and a concrete plaza, photographed in late-day light. A person stands in front of the doors. File photo of the SpaceX Starlink facility in Bastrop County."
 imageCredit: "File photo by jurvetson via Wikimedia Commons (CC BY 2.0). The SpaceX Starlink facility in Bastrop County. Image cropped and resized from the original."

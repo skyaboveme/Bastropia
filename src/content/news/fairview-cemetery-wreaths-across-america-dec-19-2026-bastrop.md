@@ -57,6 +57,7 @@ faqs:
     a: "Use the Sponsor button on the Fairview Cemetery page at wreathsacrossamerica.org. My Neighborhood News reported wreaths cost $17 each."
   - q: "What if it rains?"
     a: "The ceremony goes on rain or shine, according to the event listing."
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117411655525900"
 image: /images/news/fairview-cemetery-wreaths-across-america-dec-19-2026-bastrop.jpg
 imageAlt: "Small American flags stand in the grass in front of a stone angel statue holding a flag, with headstones and shade trees behind, at Fairview Cemetery in Bastrop. File photo from 2018."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."

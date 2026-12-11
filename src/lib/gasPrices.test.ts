@@ -339,9 +339,9 @@ test('the Dec. 9 snapshot keeps the unmarked $2.84 on the card', () => {
   assert.equal(priced.some((item) => item.clause.includes('2061 SH-71')), false);
 });
 
-test('the Dec. 10 snapshot is the newest file and the card is the unmarked $2.84', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-10');
+test('the Dec. 10 snapshot keeps the unmarked $2.84 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-10.md'), 'utf8');
+  const date = '2026-12-10';
   const snapshot = parseGasSnapshot(markdown, date);
   assert.equal(snapshot.checkedAt, 'Thursday, Dec. 10, 2026, about 3:46-3:49 AM CT');
   assert.equal(snapshot.card?.value, '$2.84');
@@ -360,4 +360,22 @@ test('the Dec. 10 snapshot is the newest file and the card is the unmarked $2.84
     assert.equal(cash.cash, true);
     assert.equal(cash.place, 'Bastrop');
   }
+});
+
+test('the Dec. 11 snapshot is the newest file and the card is the unmarked $2.79', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-11');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Friday, Dec. 11, 2026, about 3:50 AM CT');
+  assert.equal(snapshot.card?.value, '$2.79');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'QuikTrip, Elgin');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, 'QuikTrip, 1222 W US-290');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  assert.equal(snapshot.lowest?.regularText, '$2.64');
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Exxon, 2061 SH-71, Cedar Creek');
+  assert.equal(snapshot.lowest?.place, 'Cedar Creek');
 });
