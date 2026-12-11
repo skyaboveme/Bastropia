@@ -70,7 +70,7 @@ const description =
     <section class="home-block traffic-map-card" aria-label="Latest reports and map">
       <div class="traffic-board">
         <div class="traffic-map-wrap">
-          <div class="traffic-map" id="waze-map" role="img" aria-label="Map of Waze incidents and slowdowns in Bastrop County">
+          <div class="traffic-map is-pending" id="waze-map" role="img" aria-label="Map of Waze incidents and slowdowns in Bastrop County">
             <p class="traffic-map-wait">The map loads when you reach it.</p>
           </div>
           <button type="button" class="traffic-county" data-traffic-county>Whole county</button>
@@ -430,6 +430,7 @@ const description =
       const L = window.L;
       if (!L) return;
       box.textContent = '';
+      box.classList.remove('is-pending');
       const map = L.map(box, { scrollWheelZoom: false });
       window.__wazeMap = map;
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

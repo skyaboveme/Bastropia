@@ -1,7 +1,7 @@
 ---
 ---
 
-<div class="install-pop" id="install-pop" role="dialog" aria-modal="true" aria-labelledby="install-pop-title" hidden>
+<div class="install-pop" id="install-pop" role="dialog" aria-modal="true" aria-labelledby="install-pop-title" hidden transition:persist="install-prompt">
   <div class="install-card">
     <button class="install-dismiss" type="button" data-install-dismiss aria-label="Close">×</button>
     <p class="kicker" data-install-kicker>On your iPhone or iPad</p>
@@ -26,13 +26,15 @@
 </div>
 
 <script is:inline>
-  window.addEventListener('load', function () {
+  document.addEventListener('astro:page-load', function () {
+  if (window.__bpInstallBound) return;
   (function () {
     var storageKey = 'bastropia-install';
     var quietMs = 14 * 24 * 60 * 60 * 1000;
     var pop = document.getElementById('install-pop');
     if (!pop) return;
     if (/^\/directory(\/|$)/.test(location.pathname)) return;
+    window.__bpInstallBound = true;
 
     var deferred = null;
     var iosTimer = 0;
@@ -70,7 +72,33 @@
       return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     }
 
+    function track(name) {
+      window.dataLayer = window.dataLayer || [];
+      if (typeof window.gtag !== 'function') {
+        window.gtag = function () { window.dataLayer.push(arguments); };
+      }
+      window.gtag('event', name);
+    }
+
+    function visitCount() {
+      try {
+        var next = Number(localStorage.getItem('bastropia-visits') || '0');
+        if (sessionStorage.getItem('bastropia-visit-counted') !== '1') {
+          next += 1;
+          localStorage.setItem('bastropia-visits', String(next));
+          sessionStorage.setItem('bastropia-visit-counted', '1');
+        }
+        return next;
+      } catch (error) {
+        return 1;
+      }
+    }
+
+    var visits = visitCount();
+
     function canShow() {
+      if (visits < 2) return false;
+      if (!window.matchMedia('(max-width: 767px)').matches) return false;
       if (isStandalone()) return false;
       var choice = read();
       if (!choice) return true;
@@ -132,6 +160,10 @@
       }
       document.documentElement.classList.add('install-open');
       pop.hidden = false;
+      if (pop.getAttribute('data-tracked') !== '1') {
+        pop.setAttribute('data-tracked', '1');
+        track('pwa_install_prompt');
+      }
       if (card) {
         card.setAttribute('tabindex', '-1');
         try {
@@ -176,6 +208,7 @@
     });
 
     window.addEventListener('appinstalled', function () {
+      track('pwa_installed');
       remember('installed');
       hide();
     });
@@ -202,6 +235,7 @@
             return choice;
           })
           .then(function (result) {
+            if (result && result.outcome === 'accepted') track('pwa_installed');
             remember(result && result.outcome === 'accepted' ? 'installed' : 'dismissed');
             hide();
           })

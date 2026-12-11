@@ -1,0 +1,115 @@
+---
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+function on(href: string) {
+  if (href === '/news') return path === '/news' || path.startsWith('/news/');
+  if (href === '/events') return path === '/events' || path.startsWith('/events/') || path === '/calendar' || path === '/this-weekend';
+  if (href === '/traffic') return path === '/traffic' || path.startsWith('/traffic/');
+  return false;
+}
+const more = [
+  { href: '/weather', label: 'Weather' },
+  { href: '/guides', label: 'Guides' },
+  { href: '/directory', label: 'Directory' },
+  { href: '/eats', label: 'Eats' },
+  { href: '/gas', label: 'Gas' },
+  { href: '/jobs', label: 'Jobs' },
+  { href: '/newsletter', label: 'Newsletter' },
+  { href: '/about', label: 'About' },
+];
+const moreOn = more.some((item) => path === item.href || path.startsWith(`${item.href}/`));
+---
+
+<nav class="app-tabs" aria-label="App" transition:persist="app-tabs">
+  <a class:list={['app-tab', { 'is-on': on('/news') }]} href="/news">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h11a3 3 0 0 1 3 3V19H8a3 3 0 0 0-3 3V5.5Zm0 0A2.5 2.5 0 0 0 7.5 8H16M8.5 12h7M8.5 15.5h5" /></svg>
+    <span>News</span>
+  </a>
+  <a class:list={['app-tab', { 'is-on': on('/events') }]} href="/events">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5h12A1.5 1.5 0 0 1 19.5 7v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7A1.5 1.5 0 0 1 6 5.5ZM4.5 9.5h15M8 4v3m8-3v3" /></svg>
+    <span>Events</span>
+  </a>
+  <a class:list={['app-tab', { 'is-on': on('/traffic') }]} href="/traffic">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5h16M6.5 16.5l1.2-4.2A2 2 0 0 1 9.6 11h4.8a2 2 0 0 1 1.9 1.3l1.2 4.2M7.5 16.5v1.2M16.5 16.5v1.2" /></svg>
+    <span>Traffic</span>
+  </a>
+  <a class:list={['app-tab', { 'is-on': path === '/' }]} href="/#by-town">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" /><circle cx="12" cy="11" r="1.6" /></svg>
+    <span>My town</span>
+  </a>
+  <button class:list={['app-tab', { 'is-on': moreOn }]} type="button" data-app-more aria-expanded="false" aria-controls="app-more-sheet">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+    <span>More</span>
+  </button>
+</nav>
+<div class="app-sheet" id="app-more-sheet" hidden transition:persist="app-sheet">
+  <button class="app-sheet-backdrop" type="button" data-app-more-close aria-label="Close menu"></button>
+  <div class="app-sheet-card" role="dialog" aria-label="More">
+    <p class="kicker">More</p>
+    {more.map((item) => (
+      <a href={item.href}>{item.label}</a>
+    ))}
+  </div>
+</div>
+
+<script>
+  const bar = document.querySelector('.app-tabs');
+  const sheet = document.getElementById('app-more-sheet');
+  const more = document.querySelector('[data-app-more]');
+  if (bar && sheet && more && bar.getAttribute('data-ready') !== '1') {
+    bar.setAttribute('data-ready', '1');
+    const setOpen = (open: boolean) => {
+      sheet.hidden = !open;
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    more.addEventListener('click', () => setOpen(sheet.hidden));
+    sheet.querySelectorAll('[data-app-more-close], a').forEach((node) => {
+      node.addEventListener('click', () => setOpen(false));
+    });
+  }
+
+  const markTabs = () => {
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    document.querySelectorAll('.app-tab').forEach((tab) => {
+      const href = tab.getAttribute('href') || '';
+      const morePaths = ['/weather', '/guides', '/directory', '/eats', '/gas', '/jobs', '/newsletter', '/about'];
+      const on =
+        (href === '/news' && (path === '/news' || path.startsWith('/news/'))) ||
+        (href === '/events' && (path === '/events' || path.startsWith('/events/') || path === '/calendar' || path === '/this-weekend')) ||
+        (href === '/traffic' && (path === '/traffic' || path.startsWith('/traffic/'))) ||
+        (href === '/#by-town' && path === '/') ||
+        (!href && morePaths.some((item) => path === item || path.startsWith(`${item}/`)));
+      tab.classList.toggle('is-on', on);
+      if (tab.tagName === 'A') {
+        if (on) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      }
+    });
+  };
+  document.addEventListener('astro:page-load', () => {
+    markTabs();
+    const openSheet = document.getElementById('app-more-sheet');
+    const moreButton = document.querySelector('[data-app-more]');
+    if (openSheet) openSheet.hidden = true;
+    if (moreButton) moreButton.setAttribute('aria-expanded', 'false');
+  });
+
+  const top = document.querySelector('.topbar');
+  if (top && top.getAttribute('data-scroll') !== '1') {
+    top.setAttribute('data-scroll', '1');
+    let last = window.scrollY;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!window.matchMedia('(max-width: 767px)').matches) {
+          document.documentElement.classList.remove('header-away');
+          return;
+        }
+        const y = window.scrollY;
+        const down = y > last && y > 48;
+        document.documentElement.classList.toggle('header-away', down);
+        last = y;
+      },
+      { passive: true },
+    );
+  }
+</script>

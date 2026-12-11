@@ -1014,7 +1014,7 @@ h1 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); }
 .newsletter-later:hover { color: #fff; }
 
 html.install-open,
-html.install-open body { overflow: hidden; }
+html.install-open body { overflow: visible; }
 .install-pop {
   position: fixed;
   inset: 0;
@@ -4032,4 +4032,128 @@ body:has(.author-page) .crumbs { padding-bottom: 0.85rem; }
   text-transform: uppercase;
   vertical-align: 0.12em;
 }
+
+@keyframes app-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.now-value.is-waiting,
+.traffic-map.is-pending,
+.app-skel span {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--paper-2) 25%, #fff 50%, var(--paper-2) 75%);
+  background-size: 200% 100%;
+  animation: app-shimmer 1.1s linear infinite;
+}
+.now-value.is-waiting { border-radius: 6px; min-height: 1.15rem; }
+.traffic-map.is-pending { min-height: 16rem; }
+.app-skel { display: grid; gap: 0.55rem; margin: 0.8rem 0; }
+.app-skel span { display: block; height: 4.4rem; border-radius: 12px; }
+
+.app-tabs, .app-sheet { display: none; }
+
+@media (max-width: 767px) {
+  .site-head .sections-bar { display: none; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--paper);
+    transition: transform 160ms ease;
+  }
+  html.header-away .topbar { transform: translateY(-110%); }
+  html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+  .app-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 48;
+    margin: 0;
+    padding: 0.15rem 0.2rem calc(0.15rem + env(safe-area-inset-bottom));
+    background: var(--pine-deep);
+    color: #f4f7f4;
+    border-top: 1px solid #2c4a3d;
+  }
+  .app-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 48px;
+    min-width: 44px;
+    padding: 0.35rem 0.1rem;
+    color: #d5e4db;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 0.68rem;
+    line-height: 1.1;
+    text-decoration: none;
+  }
+  .app-tab svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .app-tab.is-on { color: #fff; }
+  .app-sheet { display: block; }
+  .app-sheet[hidden] { display: none; }
+  .app-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 46;
+    border: 0;
+    background: rgba(16, 24, 20, 0.45);
+  }
+  .app-sheet-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(4.4rem + env(safe-area-inset-bottom));
+    z-index: 47;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.85rem 1rem 1rem;
+    background: var(--paper);
+    border-radius: 16px 16px 0 0;
+  }
+  .app-sheet-card a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 650;
+  }
+  .install-pop {
+    inset: auto 0.75rem calc(5rem + env(safe-area-inset-bottom)) 0.75rem;
+    align-items: stretch;
+    background: transparent;
+  }
+  .install-card { width: 100%; }
+  .story-follow, .story-end, .footer { scroll-margin-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-tabs { background: #0c1210; }
+  .app-sheet-card { background: #141c18; color: #f4f7f4; }
+  .app-sheet-card a { color: #f4f7f4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-value.is-waiting,
+  .traffic-map.is-pending,
+  .app-skel span { animation: none; }
+  .topbar { transition: none; }
+  html.header-away .topbar { transform: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 1ms; }
+}
+
+::view-transition-old(root) { animation: 140ms ease both fade-out; }
+::view-transition-new(root) { animation: 140ms ease both fade-in; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
 
