@@ -44,6 +44,8 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/corrections-policy', priority: '0.5' },
   { path: '/corrections', priority: '0.5' },
   { path: '/contact', priority: '0.5' },
+  { path: '/privacy', priority: '0.4' },
+  { path: '/terms', priority: '0.4' },
   { path: '/advertise', priority: '0.6' },
   { path: '/newsletter', priority: '0.7' },
   { path: '/directory', priority: '0.7' },

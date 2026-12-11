@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { newsroomEmail } from '../data/site';
+---
+
+<BaseLayout
+  title="Terms"
+  description="How to use Bastropia: a community news site, not the county, with labeled ads and Stripe checkout. Draft pending legal review."
+  canonicalPath="/terms"
+>
+  <PageHead
+    kicker="Draft"
+    title="Terms"
+    lede="Rules for using this site. They describe how the site works today. A lawyer has not signed off on this draft."
+  />
+  <div class="wrap prose">
+    <p class="legal-draft">Draft pending legal review.</p>
+    <p>
+      Bastropia publishes news, events, weather, and listings for Bastrop County, Texas. Using the site means you accept these terms. Questions go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or <a href="/contact">contact</a>.
+    </p>
+
+    <h2>Not the government</h2>
+    <p>
+      Bastropia is not Bastrop County, a city, a school district, or 911. Burn bans, closures, court dates, prices, and hours are summaries. The official page linked on a story is the authority, and it can change after we publish. Do not use this site for an emergency.
+    </p>
+
+    <h2>The reporting</h2>
+    <p>
+      Stories name a desk and link public sources. The <a href="/editorial-policy">editorial policy</a> and the <a href="/corrections-policy">corrections policy</a> say how a fact is checked and how a wrong fact is fixed. Steve Gibson publishes the site and is responsible for what is published.
+    </p>
+
+    <h2>What you send us</h2>
+    <p>
+      A tip, a photo, an event, a press release, or a listing note can be edited and published. Do not send something you do not have the right to share. Do not send an emergency. The <a href="/privacy">privacy</a> page says what those forms store.
+    </p>
+
+    <h2>Newsletter and alerts</h2>
+    <p>
+      The newsletter is free. Unsubscribe with the link in the email. Browser alerts are optional and can be turned off on the site.
+    </p>
+
+    <h2>Ads and payments</h2>
+    <p>
+      Ads and upgrades are labeled. They are not news. Checkout is Stripe. You pay the price shown on the button. A refund question goes to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>. Card numbers are handled by Stripe, not stored here.
+    </p>
+
+    <h2>Using the pages</h2>
+    <p>
+      You may link to a page and quote a short passage with credit and a link. Do not copy the site and present it as your own, and do not scrape it to rebuild the whole publication. The name Bastropia and the logo are the publisher’s.
+    </p>
+
+    <h2>No warranty</h2>
+    <p>
+      The site is offered as it is. Hours, prices, scores, and road conditions can be wrong or late. We correct a wrong fact when the record shows it. We do not promise the site will be up every minute.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-draft {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.9rem;
+    border: 2px solid #9b2c2c;
+    border-radius: 10px;
+    background: #fde8e1;
+    color: #6b1d1d;
+    font-weight: 700;
+  }
+</style>

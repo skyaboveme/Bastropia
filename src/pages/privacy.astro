@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { newsroomEmail } from '../data/site';
+---
+
+<BaseLayout
+  title="Privacy"
+  description="What Bastropia collects: newsletter email, alerts, analytics, checkout, and forms. Draft pending legal review."
+  canonicalPath="/privacy"
+>
+  <PageHead
+    kicker="Draft"
+    title="Privacy"
+    lede="What this site collects, and what it does not. This page describes the code that is running. It is not a finished legal notice."
+  />
+  <div class="wrap prose">
+    <p class="legal-draft">Draft pending legal review.</p>
+    <p>
+      Bastropia is a community news site for Bastrop County, Texas. Questions go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or the <a href="/contact">contact</a> page. The mailing address on the footer is for mail only.
+    </p>
+
+    <h2>Newsletter</h2>
+    <p>
+      The newsletter form asks for an email address. That address is sent to Kit (kit.com), added to the site newsletter form, and tagged Daily and Weekly. The page you signed up from is sent with it. Signups are active without a confirm click. Kit sends the messages. Each issue has an unsubscribe link. Bastropia does not ask for a name on that form.
+    </p>
+
+    <h2>Alerts</h2>
+    <p>
+      If you turn on browser alerts, the browser gives this site a push subscription: an address for the browser and two keys that let the alert through. Those are stored in Cloudflare so a burn-ban, road, or story alert can be sent. No name or email is required. You can turn alerts off on the site, which deletes that subscription.
+    </p>
+
+    <h2>Analytics</h2>
+    <p>
+      After a page loads, the site starts Google Analytics 4 (measurement ID G-E7PPDYNQ3H) and Microsoft Clarity (project zkwm3l9irv). Google Analytics counts visits and pages. Clarity can record how a page is used, including clicks and scrolling. Both set their own cookies. They start after the page is up so they are not part of the first paint.
+    </p>
+
+    <h2>Facebook</h2>
+    <p>
+      The site links to the public Bastropia Facebook page and group, and story pages link out to comment on Facebook. The site code does not include a Facebook pixel and does not send a list of readers to Facebook. What you do on Facebook is under Facebook’s own terms.
+    </p>
+
+    <h2>Ads and upgrades</h2>
+    <p>
+      Ads, listing upgrades, and event upgrades are paid through Stripe Checkout. The link can prefill the email you are signed in with, and it can send a listing slug or event id so the payment is attached to the right page. Card numbers stay with Stripe. When a payment succeeds, Stripe tells this site, and the site records the purchase against that listing or event. Bastropia does not store card numbers.
+    </p>
+
+    <h2>Forms and logins</h2>
+    <p>
+      Tips, event submissions, press releases, business listings, and ad notes are saved for the desk and copied to Formspree. A tip can include a note, a town, a name, an email, and a photo. A directory claim sends a name, email, and town to Kit and tags the address as a claim. A business login asks for an email and emails a sign-in link. The login request can include the network address. A session cookie keeps you signed in.
+    </p>
+
+    <h2>On your device</h2>
+    <p>
+      The site stores a town choice in a cookie named bastropia-city and in local storage, so the homepage can open on your town. It also remembers, on that device only, whether you closed the newsletter prompt, turned alerts on or off, dismissed the install prompt, which directory cards you opened recently, and whether you have already seen the newest stories this visit.
+    </p>
+
+    <h2>What this code does not do</h2>
+    <p>
+      There is no account password. There is no sale of the newsletter list in this code. There is no Facebook pixel. A lawyer still needs to review this draft before it is treated as the site’s privacy notice.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-draft {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.9rem;
+    border: 2px solid #9b2c2c;
+    border-radius: 10px;
+    background: #fde8e1;
+    color: #6b1d1d;
+    font-weight: 700;
+  }
+</style>
