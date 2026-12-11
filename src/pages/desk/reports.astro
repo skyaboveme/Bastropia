@@ -1,0 +1,49 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { env } from 'cloudflare:workers';
+import { readSecret } from '../../lib/claimKit';
+import { openReports } from '../../lib/memberStore';
+import { reviewAllowed } from '../../lib/ownerAuth';
+import { pushAdminToken } from '../../lib/pushStore';
+
+const allowed = reviewAllowed({
+  hostname: Astro.url.hostname,
+  cookie: Astro.cookies.get('bastropia_desk')?.value,
+  authorization: Astro.request.headers.get('authorization'),
+  deskKey: readSecret((env as { BASTROPIA_DESK_KEY?: string }).BASTROPIA_DESK_KEY, process.env.BASTROPIA_DESK_KEY),
+  pushToken: pushAdminToken(),
+});
+const rows = allowed ? await openReports().catch(() => []) : [];
+---
+
+<BaseLayout title="Report desk" description="Member reports on reviews." noindex hideMetrics>
+  <PageHead kicker="Desk" title="Review reports" lede="A report does not hide the review. You decide what happens." />
+  <div class="wrap">
+    {!allowed && (
+      <form class="form" action="/api/desk" method="post">
+        <input type="hidden" name="action" value="login" />
+        <input type="hidden" name="next" value="/desk/reports" />
+        <label class="field" style="max-width:24rem;">
+          <span>Desk password</span>
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="button" type="submit">Unlock</button>
+      </form>
+    )}
+    {allowed && !rows.length && <p>No reports are waiting.</p>}
+    {allowed && rows.map((row) => (
+      <article class="desk-board">
+        <p><a href={`/directory/${row.business_id}`}>{row.business_id}</a> · review is {row.review_status}</p>
+        <p>{row.body}</p>
+        <p class="meta">Report: {row.reason}</p>
+        <form method="post" action="/api/desk-reports">
+          <input type="hidden" name="id" value={row.id} />
+          <button class="button" type="submit">Mark handled</button>
+        </form>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

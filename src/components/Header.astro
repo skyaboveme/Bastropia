@@ -9,10 +9,11 @@ import { earlyVotingDays, electionDay, electionHours, voteIsLive, voteLiveUntil 
 import { headerHero, headerNight } from '../lib/headerHero';
 import { eventKey, formatLong, labelFromKey } from '../lib/time';
 import { getForecast, isTown } from '../lib/weather';
-import { readTown, townCookie } from '../lib/townChoice';
+import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
+import { directoryTowns } from '../data/taxonomy';
 
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
-const savedTown = readTown(Astro.cookies.get(townCookie)?.value);
+const savedTown = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
 const requestedTown = path === '/weather' ? Astro.url.searchParams.get('town') : null;
 const weatherTown =
   path === '/weather'
@@ -155,6 +156,13 @@ const statusText = forecast
     </div>
     <div id="home-drawer" class="home-drawer">
       <div class="home-drawer-inner">
+        <label class="my-town">
+          <span class="sr">My town</span>
+          <select data-my-town aria-label="My town">
+            <option value="">All county</option>
+            {directoryTowns.map((town) => <option value={town} selected={town === savedTown}>{town}</option>)}
+          </select>
+        </label>
         <form class="nav-search" action="/search" method="get" role="search">
           <label class="sr" for="home-q">Search Bastropia</label>
           <input id="home-q" name="q" type="search" placeholder="Search Bastropia" />
@@ -276,6 +284,13 @@ const statusText = forecast
   </script>
   <div class="sections-bar">
     <div class="sections-inner">
+      <label class="my-town">
+        <span class="sr">My town</span>
+        <select data-my-town aria-label="My town">
+          <option value="">All county</option>
+          {directoryTowns.map((town) => <option value={town} selected={town === savedTown}>{town}</option>)}
+        </select>
+      </label>
       {path !== '/' && (
         <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Sections</button>
       )}
@@ -296,17 +311,34 @@ const statusText = forecast
 )}
 <script is:inline>
   (function () {
-    var key = 'bastropia-city';
+    var key = 'bp_town';
+    var legacy = 'bastropia-city';
+    function readCookie(name) {
+      var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return match ? decodeURIComponent(match[1]) : '';
+    }
     var saved = '';
-    try { saved = localStorage.getItem(key) || ''; } catch (error) { saved = ''; }
-    var match = document.cookie.match(/(?:^|; )bastropia-city=([^;]*)/);
-    var current = match ? decodeURIComponent(match[1]) : '';
+    try { saved = localStorage.getItem(key) || localStorage.getItem(legacy) || ''; } catch (error) { saved = ''; }
+    var current = readCookie(key) || readCookie(legacy);
+    var pickers = document.querySelectorAll('[data-my-town]');
+    pickers.forEach(function (picker) { if (current) picker.value = current; });
     if (current && current !== saved) {
       try { localStorage.setItem(key, current); } catch (error) { /* private browsing */ }
     } else if (saved && !current) {
       document.cookie = key + '=' + encodeURIComponent(saved) + '; path=/; max-age=31536000; SameSite=Lax';
+      document.cookie = legacy + '=' + encodeURIComponent(saved) + '; path=/; max-age=31536000; SameSite=Lax';
       location.reload();
     }
+    pickers.forEach(function (picker) {
+      picker.addEventListener('change', function () {
+        var city = picker.value;
+        var maxAge = city ? '; path=/; max-age=31536000; SameSite=Lax' : '; path=/; max-age=0; SameSite=Lax';
+        try { localStorage.setItem(key, city); } catch (error) { /* private browsing */ }
+        document.cookie = key + '=' + encodeURIComponent(city) + maxAge;
+        document.cookie = legacy + '=' + encodeURIComponent(city) + maxAge;
+        location.reload();
+      });
+    });
   })();
 </script>
 <script>

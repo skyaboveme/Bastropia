@@ -6,6 +6,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import EventCard from '../components/EventCard.astro';
 import { townBySlug } from '../data/towns';
+import { jobViews } from '../lib/jobsData';
+import { townPlace } from '../lib/schema';
 import { districtsFor, notesForTown, schoolWeekChecked } from '../data/schoolWeek';
 import { youtubeChannels, channelPage } from '../data/youtubeChannels';
 import { footballSchools, getFridayScores } from '../lib/fridayScores';
@@ -90,17 +92,19 @@ const wires = townBundle
       .slice(0, 4)
   : [];
 const newsHub = town?.slug === 'smithville';
-const pageTitle = newsHub ? 'Smithville TX news' : `Things to do in ${town?.name} this week`;
-const pageDescription = newsHub
-  ? 'Smithville TX news from the Bastropia desk: the latest Smithville, Texas stories, this week’s events, school dates, and local links.'
-  : `${town?.lede ?? ''} Bastrop County, Texas.`;
+const pageTitle = town ? `${town.name}, Texas: news, events, and jobs` : 'Town';
+const pageDescription = town
+  ? `${town.name}, Texas, in Bastrop County. Local stories, upcoming events, jobs, and directory listings.`
+  : 'Bastrop County town pages.';
 const notes = town ? notesForTown(town.name, today) : [];
 const districts = town ? districtsFor(town.name) : [];
 const channels = youtubeChannels.filter((channel) => town?.channels?.includes(channel.id));
 const scores = townBundle ? townBundle[6] : [];
 const townScores = scores.filter((score) => town?.football.includes(score.id));
 const schools = footballSchools.filter((school) => town?.football?.includes(school.id));
-const directoryCount = town ? directoryEntries.filter((entry) => entryServesTown(entry, town.name)).length : 0;
+const townListings = town ? directoryEntries.filter((entry) => entryServesTown(entry, town.name)) : [];
+const directoryCount = townListings.length;
+const townJobs = town ? jobViews().filter((job) => job.city === town.name).slice(0, 6) : [];
 const townFeed =
   town && feedTowns(townNews.map((story) => story.data.place)).some((item) => item.slug === town.slug)
     ? { title: `${town.name} stories`, href: `/news/town/${town.slug}/rss.xml` }
@@ -115,7 +119,7 @@ const townFeed =
   <AddedListing slug={added.slug} />
 ) : !town ? (
   <BaseLayout title="Page not found" description="That page is not on the Bastropia desk." noindex>
-    <PageHead kicker="404" title="Nothing is filed there" lede="The town pages are Bastrop, Elgin, Smithville, Cedar Creek, McDade, and Paige." />
+    <PageHead kicker="404" title="Nothing is filed there" lede="Town pages cover every community the directory tags, from Bastrop and Elgin to Dale and Camp Swift." />
   </BaseLayout>
 ) : (
   <BaseLayout
@@ -123,6 +127,7 @@ const townFeed =
     description={pageDescription}
     pageType="CollectionPage"
     extra={[
+      townPlace(town),
       linkList(`This week in ${town.name}`, [
         ...weekEvents.map((event) => ({ name: event.data.title, path: eventHref(event, eventSource) })),
         ...localNews.map((story) => ({ name: story.data.title, path: `/news/${story.id}` })),
@@ -136,6 +141,7 @@ const townFeed =
         <button class="button button-dark" type="button" id="use-town" data-town={town.name}>Use {town.name} on the front page</button>
         <a class="button button-ghost" href="/">Front page</a>
         <a class="button button-ghost" href={`/events?city=${encodeURIComponent(town.name)}`}>All {town.name} events</a>
+        <a class="button button-ghost" href={`/jobs?city=${encodeURIComponent(town.name)}`}>Jobs in {town.name}</a>
         <a class="button button-ghost" href={`/directory?town=${encodeURIComponent(town.name)}`}>Businesses in {town.name} ({directoryCount})</a>
       </p>
 
@@ -302,6 +308,42 @@ const townFeed =
 
       <section class="section">
         <div class="section-head">
+          <h2>Jobs in {town.name}</h2>
+          <a href={`/jobs?city=${encodeURIComponent(town.name)}`}>All jobs</a>
+        </div>
+        <ul class="agenda list-cards">
+          {townJobs.map((job) => (
+            <li>
+              <a href={job.url} {...offsiteAttrs(job.url)}>
+                <strong>{job.title}</strong>
+                <span class="where">{job.company}</span>
+              </a>
+            </li>
+          ))}
+          {!townJobs.length && <li><span class="meta">No job in the latest snapshot is tagged {town.name}.</span></li>}
+        </ul>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Directory</h2>
+          <a href={`/directory?town=${encodeURIComponent(town.name)}`}>All {directoryCount}</a>
+        </div>
+        <ul class="agenda list-cards">
+          {townListings.slice(0, 6).map((entry) => (
+            <li>
+              <a href={entry.href}>
+                <strong>{entry.name}</strong>
+                <span class="where">{entry.category}</span>
+              </a>
+            </li>
+          ))}
+          {!townListings.length && <li><span class="meta">No directory listing is tagged {town.name}.</span></li>}
+        </ul>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
           <h2>Guides for {town.name}</h2>
           <a href="/guides">All guides</a>
         </div>
@@ -320,17 +362,19 @@ const townFeed =
       (function () {
         const button = document.querySelector('#use-town');
         if (!button) return;
-        const key = 'bastropia-city';
+        const key = 'bp_town';
+        const legacy = 'bastropia-city';
         const town = button.getAttribute('data-town') || '';
         const mark = () => {
           let saved = '';
-          try { saved = localStorage.getItem(key) || ''; } catch (error) { saved = ''; }
+          try { saved = localStorage.getItem(key) || localStorage.getItem(legacy) || ''; } catch (error) { saved = ''; }
           if (saved === town) button.textContent = town + ' is the front page';
         };
         mark();
         button.addEventListener('click', () => {
           try { localStorage.setItem(key, town); } catch (error) { /* private browsing */ }
           document.cookie = key + '=' + encodeURIComponent(town) + '; path=/; max-age=31536000; SameSite=Lax';
+          document.cookie = legacy + '=' + encodeURIComponent(town) + '; path=/; max-age=31536000; SameSite=Lax';
           button.textContent = town + ' is the front page';
         });
       })();

@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../data/authors.ts';
+import { aiTag, authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../data/authors.ts';
 import { facebookGroup, facebookPage, instagramProfile, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
 import { isVideoId, videoEmbed } from './dailyVideoFeed.ts';
 import { phoneLinks, type Church } from '../data/churches.ts';
@@ -8,6 +8,21 @@ import { eventKey, TZ } from './time.ts';
 
 export const orgId = `${siteUrl}/#organization`;
 export const siteId = `${siteUrl}/#website`;
+
+export function townPlace(town: { name: string; slug: string }) {
+  return {
+    '@type': 'Place',
+    name: `${town.name}, Texas`,
+    url: absolute(`/${town.slug}`),
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: town.name,
+      addressRegion: 'TX',
+      addressCountry: 'US',
+    },
+    containedInPlace: { '@type': 'AdministrativeArea', name: 'Bastrop County, Texas' },
+  };
+}
 
 export function absolute(path: string) {
   return new URL(path, siteUrl).toString();
@@ -285,13 +300,16 @@ export function eventNode(event: CollectionEntry<'events'>, canonical?: string) 
   return node;
 }
 
-function personNode(person: { slug: string; name: string; jobTitle?: string }) {
+function personNode(person: { slug: string; name: string; jobTitle?: string; description?: string; ai?: boolean }) {
+  const tag = aiTag(person);
   return {
     '@type': 'Person',
     name: person.name,
     url: absolute(`/authors/${person.slug}`),
     image: absolute(authorPortrait(person.slug)),
     ...(person.jobTitle ? { jobTitle: person.jobTitle } : {}),
+    ...(person.description ? { description: person.description } : {}),
+    ...(tag ? { disambiguatingDescription: tag } : {}),
   };
 }
 

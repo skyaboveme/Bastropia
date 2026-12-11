@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { authorPortrait, authors, storyAuthorSlug, type Author } from '../../data/authors';
+import { aiTag, authorPortrait, authors, siDefinition, storyAuthorSlug, type Author } from '../../data/authors';
 import { absolute, orgId } from '../../lib/schema';
 import { formatLong } from '../../lib/time';
 
@@ -31,6 +31,7 @@ const person = {
   url: absolute(`/authors/${author.slug}`),
   description: author.description,
   image: absolute(authorPortrait(author.slug)),
+  ...(aiTag(author) ? { disambiguatingDescription: aiTag(author) } : {}),
   ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
   worksFor: { '@id': orgId },
 };
@@ -44,7 +45,11 @@ const person = {
 >
   <PageHead kicker={author.jobTitle ?? 'Bastropia'} title={author.name} lede={author.description} portrait={authorPortrait(author.slug)} />
   <div class="wrap author-page">
-    <p class="author-nav meta"><a href="/authors">Authors</a> · <a href="/staff">Masthead</a></p>
+    <p class="author-nav meta">
+      <a href="/authors">Authors</a> · <a href="/staff">Masthead</a>
+      {aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}
+    </p>
+    {aiTag(author) && <p class="si-note">{siDefinition}</p>}
     <div class="news-list list-cards">
       {stories.map((story) => (
         <article class="story-card">

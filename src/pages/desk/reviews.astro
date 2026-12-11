@@ -1,0 +1,58 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { env } from 'cloudflare:workers';
+import { readSecret } from '../../lib/claimKit';
+import { pendingReviews, profileLabel } from '../../lib/memberStore';
+import { reviewAllowed } from '../../lib/ownerAuth';
+import { pushAdminToken } from '../../lib/pushStore';
+
+const allowed = reviewAllowed({
+  hostname: Astro.url.hostname,
+  cookie: Astro.cookies.get('bastropia_desk')?.value,
+  authorization: Astro.request.headers.get('authorization'),
+  deskKey: readSecret((env as { BASTROPIA_DESK_KEY?: string }).BASTROPIA_DESK_KEY, process.env.BASTROPIA_DESK_KEY),
+  pushToken: pushAdminToken(),
+});
+const rows = allowed ? await pendingReviews().catch(() => []) : [];
+---
+
+<BaseLayout title="Review desk" description="Approve member reviews." noindex hideMetrics>
+  <PageHead kicker="Desk" title="Member reviews" lede="A review stays hidden until you approve it." />
+  <div class="wrap">
+    {!allowed && (
+      <form class="form" action="/api/desk" method="post">
+        <input type="hidden" name="action" value="login" />
+        <input type="hidden" name="next" value="/desk/reviews" />
+        <label class="field" style="max-width:24rem;">
+          <span>Desk password</span>
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="button" type="submit">Unlock</button>
+      </form>
+    )}
+    {allowed && !rows.length && <p>No reviews are waiting.</p>}
+    {allowed && rows.map((row) => (
+      <article class="desk-board">
+        <p><a href={`/directory/${row.business_id}`}>{row.business_id}</a> · {profileLabel(row)}</p>
+        <p>{row.body}</p>
+        <form class="cluster" method="post" action="/api/desk-reviews">
+          <input type="hidden" name="id" value={row.id} />
+          <button class="button" name="action" value="approve" type="submit">Approve</button>
+          <button class="button button-ghost" name="action" value="decline" type="submit">Decline</button>
+        </form>
+        <form class="form" method="post" action="/api/desk-reviews">
+          <input type="hidden" name="id" value={row.id} />
+          <input type="hidden" name="action" value="reply" />
+          <label class="field">
+            <span>One business reply</span>
+            <textarea name="body" rows="3" maxlength="2000"></textarea>
+          </label>
+          <button class="button button-ghost" type="submit">Save reply</button>
+        </form>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

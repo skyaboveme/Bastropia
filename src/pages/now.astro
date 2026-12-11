@@ -9,10 +9,10 @@ import { getCountyNow } from '../lib/countyNow';
 import { getSchoolDays, schoolSummary } from '../lib/interruptions';
 import { gasSnapshot } from '../lib/gasSnapshot';
 import { offsiteAttrs } from '../lib/links';
-import { readTown, townCookie } from '../lib/townChoice';
+import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
 import { getAlerts, getForecast, isTown, weatherLabel } from '../lib/weather';
 
-const saved = readTown(Astro.cookies.get(townCookie)?.value);
+const saved = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
 const town = isTown(saved) ? saved : 'Bastrop';
 const burn = burnView();
 

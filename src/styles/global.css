@@ -459,6 +459,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 .nav a:hover { color: var(--river-deep); }
 .nav a[aria-current="page"] { border-bottom-color: var(--river); }
 .nav-search input { border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; padding: 0.3rem 0.1rem; width: 6.5rem; }
+.my-town select {
+  font: inherit;
+  font-size: 0.85rem;
+  min-height: 34px;
+  max-width: 9.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 0.55rem;
+}
+.sections-bar .my-town { display: inline-flex; margin: 0.15rem 0.4rem 0.15rem 0; vertical-align: middle; }
 @media (max-width: 1100px) {
   .sections-bar .nav { gap: 0.1rem 0.4rem; }
   .sections-bar .nav a,
@@ -1771,6 +1783,26 @@ body.bar-page { --sticky-offset: 60px; }
 .author-card .author-avatar { width: 4.5rem; height: 4.5rem; }
 .author-card p { margin: 0; }
 .story-byline a { color: var(--river-deep); font-weight: 600; }
+.ai-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
+.si-note {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
 .story-dates {
   margin: 0.15rem 0 0;
   color: var(--ink);
@@ -3476,7 +3508,8 @@ main > .crumbs + .wrap > .page-head {
   text-align: center;
 }
 .story-top .story-byline,
-.story-top .story-dates {
+.story-top .story-dates,
+.story-top .si-note {
   color: var(--ink);
   text-shadow: none;
 }

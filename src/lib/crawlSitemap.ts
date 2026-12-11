@@ -66,6 +66,11 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/cedar-creek', priority: '0.8' },
   { path: '/mcdade', priority: '0.8' },
   { path: '/paige', priority: '0.8' },
+  { path: '/rosanky', priority: '0.8' },
+  { path: '/red-rock', priority: '0.8' },
+  { path: '/wyldwood', priority: '0.8' },
+  { path: '/dale', priority: '0.8' },
+  { path: '/camp-swift', priority: '0.8' },
 ];
 
 type Story = { id: string; data: { updated?: Date; pubDate: Date; image?: string } };

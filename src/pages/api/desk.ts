@@ -40,7 +40,8 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
       secure: url.protocol === 'https:',
     });
     const next = String(form.get('next') || '');
-    return bounce(next === '/desk/ads' || next === '/desk/businesses' || next === '/desk/edits' ? next : '/desk');
+    const allowedNext = ['/desk/ads', '/desk/businesses', '/desk/edits', '/desk/reviews', '/desk/reports'];
+    return bounce(allowedNext.includes(next) ? next : '/desk');
   }
 
   if (!deskAuthorized(url.hostname, cookies.get('bastropia_desk')?.value)) {

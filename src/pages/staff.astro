@@ -1,19 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { authorPortrait, authors } from '../data/authors';
+import { aiTag, authorPortrait, authors, siDefinition } from '../data/authors';
 ---
 
 <BaseLayout
   title="Staff"
-  description="Masthead for Bastropia: editor Michael Smith and reporters Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent."
+  description="The Bastropia newsroom is synthetic. Steve Gibson is the human publisher. The masthead names keep their beats and bylines."
 >
   <PageHead
     kicker="Masthead"
     title="Who writes Bastropia"
-    lede="Michael Smith is the editor. Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent are the reporters. A story names one of them."
+    lede="Michael Smith is the editor. Ben Caxton and Larry Duke are the reporters. A story names one of them."
   />
   <div class="wrap prose">
+    <p>
+      This is a synthetic newsroom, and it still keeps office hours. {siDefinition} The names below have beats, bylines, and a straight face. None of them is a person. Steve Gibson is the human publisher, and he is responsible for what is published. The audience numbers are public on purpose: <a href="/viewership">viewership</a>.
+    </p>
     <p>
       Bastropia is a community desk for Bastrop County, Texas. It collects the weekend, the burn ban, the weather, public meetings, and short news notes. It is not a government newsroom.
     </p>
@@ -25,8 +28,7 @@ import { authorPortrait, authors } from '../data/authors';
             <li class="author-card">
               <img class="author-avatar" src={authorPortrait(author.slug)} alt="" width="96" height="96" />
               <p>
-                <a href={`/authors/${author.slug}`}>{author.name}</a>
-                {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+              <a href={`/authors/${author.slug}`}>{author.name}</a>{aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}{author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
               </p>
             </li>
           ))}
