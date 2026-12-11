@@ -1771,6 +1771,7 @@ body.bar-page { --sticky-offset: 60px; }
 .author-card .author-avatar { width: 4.5rem; height: 4.5rem; }
 .author-card p { margin: 0; }
 .story-byline a { color: var(--river-deep); font-weight: 600; }
+.desk-note { display: block; margin-top: 0.35rem; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.4; }
 .story-dates {
   margin: 0.15rem 0 0;
   color: var(--ink);

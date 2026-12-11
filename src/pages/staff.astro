@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { authorPortrait, authors } from '../data/authors';
+import { aiDeskLabel, authorPortrait, authors, isAiDesk } from '../data/authors';
 ---
 
 <BaseLayout
@@ -27,6 +27,7 @@ import { authorPortrait, authors } from '../data/authors';
               <p>
                 <a href={`/authors/${author.slug}`}>{author.name}</a>
                 {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+                {isAiDesk(author) && <span class="desk-note"> {aiDeskLabel}</span>}
               </p>
             </li>
           ))}

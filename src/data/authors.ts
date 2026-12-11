@@ -9,11 +9,23 @@ export type Author = {
   name: string;
   jobTitle?: string;
   description: string;
+  /**
+   * AI reporting desk. Omitted means yes, so a new masthead name is labeled
+   * unless someone sets this to false for a human byline.
+   */
+  aiDesk?: boolean;
 };
 
 /** Illustrated portrait. Every masthead slug has a file at this path. */
 export function authorPortrait(slug: string) {
   return `/images/authors/${slug}.jpg`;
+}
+
+export const aiDeskLabel =
+  'AI reporting desk. Writes from public sources. Publisher Steve Gibson is responsible for what is published.';
+
+export function isAiDesk(author: { aiDesk?: boolean } | undefined) {
+  return author?.aiDesk !== false;
 }
 
 export const editorSlug = 'michael-smith';
@@ -26,24 +38,28 @@ export const authors: Author[] = [
     name: 'Michael Smith',
     jobTitle: 'Editor',
     description: 'Michael Smith is the editor of Bastropia and edits local news for Bastrop County, Texas.',
+    aiDesk: true,
   },
   {
     slug: 'ben-caxton',
     name: 'Ben Caxton',
     jobTitle: 'Reporter',
     description: 'Ben Caxton is a reporter for Bastropia and covers news in Bastrop County, Texas.',
+    aiDesk: true,
   },
   {
     slug: 'larry-duke',
     name: 'Larry Duke',
     jobTitle: 'Reporter',
     description: 'Larry Duke is a reporter for Bastropia and covers local events and government in Bastrop County, Texas.',
+    aiDesk: true,
   },
   {
     slug: 'miriam',
     name: 'Miriam',
     jobTitle: 'Reporter',
     description: 'Miriam is Bastropia’s weekday reporter covering Bastrop County, Texas.',
+    aiDesk: true,
   },
   {
     slug: 'anne',

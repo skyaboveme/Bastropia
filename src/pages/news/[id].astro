@@ -9,7 +9,7 @@ import PlaceName from '../../components/PlaceName.astro';
 import PreferredSource from '../../components/PreferredSource.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
-import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../../data/authors';
+import { aiDeskLabel, authorBySlug, authorPortrait, editorSlug, isAiDesk, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
@@ -158,6 +158,7 @@ const videoTitle = clip?.title || story.data.title;
           {editor && writer.slug !== editor.slug && (
             <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
           )}
+          {(isAiDesk(writer) || isAiDesk(editor)) && <span class="desk-note"> {aiDeskLabel}</span>}
         </span>
       </p>
       <p class="story-dates">
