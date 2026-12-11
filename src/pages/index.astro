@@ -25,7 +25,7 @@ import { siteDescription } from '../data/site';
 import { electionDay } from '../data/vote';
 import { townByName, townPath } from '../data/towns';
 import { footballSchools, getFridayScores, getSportScores, homepageScoreCards } from '../lib/fridayScores';
-import { readTown, townCookie } from '../lib/townChoice';
+import { chosenTown, legacyTownCookie, townCookie, townFirst } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
 import PlaceName from '../components/PlaceName.astro';
 import { imageSize } from '../lib/imageSize';
@@ -40,7 +40,7 @@ import { eventKey, formatMedium, labelFromKey, shortStampLabel, thisWeekendKeys 
 
 const now = new Date();
 const today = eventKey(now);
-const homeTown = readTown(Astro.cookies.get(townCookie)?.value);
+const homeTown = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
 const homePage = homeTown ? townByName(homeTown) : undefined;
 const weekend = thisWeekendKeys(now);
 const [upgrades, eventListing, noticeList, news, externalNews, scores, basketball, dailyVideo] = await Promise.all([
@@ -95,6 +95,7 @@ const firstTime = pageHeadlines[0]?.date.getTime() ?? 0;
 if (pinnedLead && pinnedLead.date.getTime() >= firstTime) {
   pageHeadlines = [pinnedLead, ...pageHeadlines.filter((story) => story.href !== leadHref)];
 }
+if (homeTown) pageHeadlines = townFirst(pageHeadlines, homeTown, (story) => story.place);
 const lead = heroLead(pageHeadlines);
 if (lead) pageHeadlines = [lead, ...pageHeadlines.filter((story) => story.href !== lead.href)];
 const secondary = pageHeadlines.slice(1, 3);
@@ -170,16 +171,19 @@ const leadSrc = leadPhoto || leadMark?.logo || (lead ? HERO_FALLBACK_IMAGE : '')
 const leadAlt = leadPhoto ? leadItem?.data.imageAlt ?? '' : '';
 const leadSize = leadSrc ? imageSize(leadSrc) : undefined;
 const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
-const inTown = (event: (typeof events)[number]) => !homeTown || event.data.city === homeTown;
-const todayShown = todayEvents.filter(inTown);
-const nextUp = capOrganizer(upcoming.filter((event) => inTown(event) && eventKey(event.data.start) > today)).slice(0, 4);
+const byTown = <T,>(items: T[], place: (item: T) => string) => townFirst(items, homeTown, place);
+const todayShown = byTown(todayEvents, (event) => event.data.city);
+const nextUp = capOrganizer(byTown(upcoming.filter((event) => eventKey(event.data.start) > today), (event) => event.data.city)).slice(0, 4);
 const weekendDays = weekend
   .map((day) => ({
     day,
     items: capOrganizer(
-      sortByDayThenTier(
-        weekendEvents.filter((event) => eventKey(event.data.start) === day && inTown(event)),
-        tierOf,
+      byTown(
+        sortByDayThenTier(
+          weekendEvents.filter((event) => eventKey(event.data.start) === day),
+          tierOf,
+        ),
+        (event) => event.data.city,
       ),
     ),
   }))
@@ -325,15 +329,16 @@ const weekendDays = weekend
       ))}
       <script is:inline>
         (function () {
-          const key = 'bastropia-city';
+          const key = 'bp_town';
+          const legacy = 'bastropia-city';
           const homeTown = document.querySelector('#home-town');
           if (!homeTown) return;
           homeTown.addEventListener('change', () => {
             const city = homeTown.value;
+            const maxAge = city ? '; path=/; max-age=31536000; SameSite=Lax' : '; path=/; max-age=0; SameSite=Lax';
             try { localStorage.setItem(key, city); } catch (error) { /* private browsing */ }
-            document.cookie = city
-              ? key + '=' + encodeURIComponent(city) + '; path=/; max-age=31536000; SameSite=Lax'
-              : key + '=; path=/; max-age=0; SameSite=Lax';
+            document.cookie = key + '=' + encodeURIComponent(city) + maxAge;
+            document.cookie = legacy + '=' + encodeURIComponent(city) + maxAge;
             location.reload();
           });
         })();

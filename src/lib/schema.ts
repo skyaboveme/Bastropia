@@ -9,6 +9,21 @@ import { eventKey, TZ } from './time.ts';
 export const orgId = `${siteUrl}/#organization`;
 export const siteId = `${siteUrl}/#website`;
 
+export function townPlace(town: { name: string; slug: string }) {
+  return {
+    '@type': 'Place',
+    name: `${town.name}, Texas`,
+    url: absolute(`/${town.slug}`),
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: town.name,
+      addressRegion: 'TX',
+      addressCountry: 'US',
+    },
+    containedInPlace: { '@type': 'AdministrativeArea', name: 'Bastrop County, Texas' },
+  };
+}
+
 export function absolute(path: string) {
   return new URL(path, siteUrl).toString();
 }

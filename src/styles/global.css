@@ -459,6 +459,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 .nav a:hover { color: var(--river-deep); }
 .nav a[aria-current="page"] { border-bottom-color: var(--river); }
 .nav-search input { border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; padding: 0.3rem 0.1rem; width: 6.5rem; }
+.my-town select {
+  font: inherit;
+  font-size: 0.85rem;
+  min-height: 34px;
+  max-width: 9.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 0.55rem;
+}
+.sections-bar .my-town { display: inline-flex; margin: 0.15rem 0.4rem 0.15rem 0; vertical-align: middle; }
 @media (max-width: 1100px) {
   .sections-bar .nav { gap: 0.1rem 0.4rem; }
   .sections-bar .nav a,

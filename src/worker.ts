@@ -25,7 +25,7 @@ import {
 } from './lib/homeCache';
 import { APEX_HOST, HSTS_HEADER, canonicalRedirect } from './lib/httpsRedirect';
 import { normalizedPath } from './lib/siteRedirects';
-import { readTown, townCookie } from './lib/townChoice';
+import { chosenTown, legacyTownCookie, townCookie } from './lib/townChoice';
 
 const SECURITY_HEADERS: Record<string, string> = {
   'Strict-Transport-Security': HSTS_HEADER,
@@ -70,7 +70,8 @@ function policyFor(request: Request, version: string): CachePolicy | null {
   const kind = cacheKind(url.pathname);
   if (!kind) return null;
   const varyCookie = kind === 'home' || variesByTown(url.pathname);
-  const town = varyCookie ? readTown(cookieValue(request.headers.get('cookie'), townCookie)) : '';
+  const cookies = request.headers.get('cookie');
+  const town = varyCookie ? chosenTown(cookieValue(cookies, townCookie), cookieValue(cookies, legacyTownCookie)) : '';
   const href = kind === 'home' ? homeCacheUrl(request.url, town, version) : eventCacheUrl(request.url, town, version);
   const fresh = kind === 'home' ? HOME_FRESH_SECONDS : PAGE_FRESH_SECONDS;
   const stale = kind === 'home' ? HOME_STALE_SECONDS : PAGE_STALE_SECONDS;
