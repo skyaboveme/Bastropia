@@ -5,9 +5,9 @@ import { facebookGroup, instagramProfile, spotifyShow, youtubeChannel } from '..
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
-import { comingByNewest, comingStatusLabel } from '../data/comingToBastrop';
+import { comingStatusLabel, comingUpcoming } from '../data/comingToBastrop';
 import { loadJustOpened } from '../lib/justOpenedLoad';
-import { latestThisDay } from '../lib/thisDay';
+import { latestThisDay, thisDayCard, thisDayStories } from '../lib/thisDay';
 import { thisDayCardIds } from '../lib/thisDayCards';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
@@ -21,8 +21,10 @@ const { events, scores = [] } = Astro.props;
 const weekend = events.slice(0, 3);
 const source = eventsSourceMode();
 const justOpened = loadJustOpened();
-const coming = comingByNewest().slice(0, 3);
-const thisDay = latestThisDay(await getCollection('news'), thisDayCardIds);
+const coming = comingUpcoming().slice(0, 3);
+const history = await getCollection('news');
+const thisDayCards = thisDayStories(history).map((story) => thisDayCard(story, thisDayCardIds));
+const thisDay = latestThisDay(history, thisDayCardIds);
 const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
 
@@ -108,20 +110,21 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
         ))}
       </ul>
     </section>
-    <section class="feature-card">
+    <section class="feature-card" data-this-day-root>
       <div class="feature-card-head">
         <h2>This day</h2>
         <a href="/this-day">History <span aria-hidden="true">&gt;</span></a>
       </div>
       {thisDay ? (
-        <a class="this-day-card" href={thisDay.href}>
-          {thisDay.image && <img src={thisDay.image} alt={thisDay.alt} width="800" height="800" loading="lazy" decoding="async" />}
-          {thisDay.when && <p class="kicker">{thisDay.when}</p>}
-          <strong>{thisDay.title}</strong>
+        <a class="this-day-card" data-this-day href={thisDay.href}>
+          {thisDay.image && <img data-this-day-image src={thisDay.image} alt={thisDay.alt} width="800" height="800" loading="lazy" decoding="async" />}
+          <p class="kicker" data-this-day-when hidden={!thisDay.when}>{thisDay.when}</p>
+          <strong data-this-day-title>{thisDay.title}</strong>
         </a>
       ) : (
         <p class="feature-empty">No history story is filed yet. <a href="/this-day">Open the archive <span aria-hidden="true">&gt;</span></a></p>
       )}
+      <script type="application/json" data-this-day-cards set:html={JSON.stringify(thisDayCards)} />
     </section>
     <section class="feature-card follow-card">
       <h2>Follow us</h2>
@@ -147,3 +150,41 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
     </section>
   </ScrollRow>
 </div>
+
+<script>
+  import { chicagoDay, pickThisDayCard, type ThisDayCard } from '../lib/thisDay';
+
+  function paint(root: HTMLElement) {
+    const raw = root.querySelector('[data-this-day-cards]')?.textContent;
+    if (!raw) return;
+    let cards: ThisDayCard[] = [];
+    try {
+      cards = JSON.parse(raw) as ThisDayCard[];
+    } catch {
+      return;
+    }
+    const card = pickThisDayCard(cards, new Date());
+    const link = root.querySelector<HTMLAnchorElement>('[data-this-day]');
+    if (!card || !link || link.getAttribute('href') === card.href) return;
+    link.href = card.href;
+    const title = link.querySelector('[data-this-day-title]');
+    if (title) title.textContent = card.title;
+    const when = link.querySelector<HTMLElement>('[data-this-day-when]');
+    if (when) {
+      when.textContent = card.when;
+      when.hidden = !card.when;
+    }
+    const image = link.querySelector<HTMLImageElement>('[data-this-day-image]');
+    if (image && card.image) {
+      image.src = card.image;
+      image.alt = card.alt;
+    }
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-this-day-root]').forEach(paint);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

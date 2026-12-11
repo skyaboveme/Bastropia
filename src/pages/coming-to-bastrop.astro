@@ -2,15 +2,17 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import {
-  comingByNewest,
   comingCategories,
   comingCategoryLabel,
+  comingOpened,
   comingStatusLabel,
   comingStatuses,
+  comingUpcoming,
 } from '../data/comingToBastrop';
 import { formatMedium } from '../lib/time';
 
-const items = comingByNewest();
+const items = comingUpcoming();
+const opened = comingOpened();
 const title = 'Coming to Bastrop County';
 const description =
   'Restaurants, stores, and construction on the way in Bastrop County, taken from Bastropia stories. Whataburger on SH 71 reopened Tuesday, December 8, 2026.';
@@ -55,6 +57,27 @@ const description =
       ))}
     </div>
     <p class="lede" id="coming-empty" hidden>Nothing matches those filters.</p>
+    {opened.length > 0 && (
+      <section class="coming-opened">
+        <h2>Already open</h2>
+        <p class="meta">These opened long enough ago to leave the upcoming list. The story is still linked.</p>
+        <div class="card-list list-cards">
+          {opened.map((item) => (
+            <article class="detail-main">
+              <p class="kicker">{comingStatusLabel(item.status)} · {comingCategoryLabel(item.category)} · {item.town}</p>
+              <h2><a class="text-link" href={item.story}>{item.name}</a></h2>
+              <p>{item.summary}</p>
+              <p class="meta">{item.area}. {item.when}.</p>
+              <p class="meta">
+                Updated {formatMedium(new Date(`${item.updated}T12:00:00`))}.
+                <a href={item.sourceUrl}>Source</a>
+                · <a href={item.story}>Bastropia story</a>
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
   <script is:inline>
     (function () {
@@ -97,4 +120,7 @@ const description =
 <style>
   .coming-filters { display: grid; gap: 0.55rem; }
   .coming-filters .chip { font: inherit; cursor: pointer; }
+  .coming-opened { margin-top: 2rem; }
+  .coming-opened > h2 { margin-bottom: 0.35rem; }
+  .coming-opened > .meta { margin-bottom: 0.85rem; }
 </style>

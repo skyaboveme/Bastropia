@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pinnedLeadHref } from './frontPage.ts';
-import { THIS_DAY_THREAD, thisDayImage, thisDayWhen } from './thisDay.ts';
+import { THIS_DAY_THREAD, latestThisDay, thisDayImage, thisDayWhen } from './thisDay.ts';
 
 const day = (iso: string) => new Date(iso);
 
@@ -24,6 +24,35 @@ test('the card date is the first frontmatter stat that names a year', () => {
     },
   });
   assert.equal(when, 'Dec. 11, 1835');
+});
+
+test('the card matches today in Chicago and never a future story', () => {
+  const stories = [
+    {
+      id: 'dec-12',
+      data: {
+        thread: THIS_DAY_THREAD,
+        pubDate: day('2026-12-12T04:00:00-06:00'),
+        title: 'Dec. 12',
+        image: '/images/news/dec-12.jpg',
+        imageAlt: 'Dec. 12',
+      },
+    },
+    {
+      id: 'dec-11',
+      data: {
+        thread: THIS_DAY_THREAD,
+        pubDate: day('2026-12-11T04:00:00-06:00'),
+        title: 'Dec. 11',
+        image: '/images/news/dec-11.jpg',
+        imageAlt: 'Dec. 11',
+      },
+    },
+  ];
+  assert.equal(latestThisDay(stories, new Set(), day('2026-12-11T12:00:00Z'))?.id, 'dec-11');
+  assert.equal(latestThisDay(stories, new Set(), day('2026-12-12T05:30:00Z'))?.id, 'dec-11');
+  assert.equal(latestThisDay(stories, new Set(), day('2026-12-12T06:00:00Z'))?.id, 'dec-12');
+  assert.equal(latestThisDay(stories.slice(0, 1), new Set(), day('2026-12-11T12:00:00Z')), undefined);
 });
 
 test('a missing card image falls back to the story hero', () => {
