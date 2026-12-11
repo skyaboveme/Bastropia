@@ -1985,6 +1985,28 @@ body.bar-page { --sticky-offset: 60px; }
   line-height: 1.75;
 }
 .story-body p { margin: 0 0 1.05rem; }
+.story-body p:has(> img:only-child) { margin: 0.15rem 0 0.35rem; }
+.story-body p:has(> img:only-child) img,
+.story-body figure img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.story-body p:has(> img:only-child) + p:has(> em:only-child) {
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.story-body figure { margin: 0.15rem 0 1.25rem; }
+.story-body figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
 .story-body > p:has(> strong:only-child),
 .story-body > h2,
 .story-body > h3,
