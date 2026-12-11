@@ -5,6 +5,8 @@ import {
   inTrafficCounty,
   jamInCounty,
   latestTrafficReports,
+  recentTrafficReports,
+  trafficNowSlide,
   trafficSampleSnapshot,
   townNear,
   trafficCountLine,
@@ -148,4 +150,33 @@ test('the rotation keeps the five newest Waze alerts and fills with DriveTexas',
   assert.equal(filled[2].street, 'SH 71');
   assert.equal(filled[2].ago, 'DriveTexas');
   assert.equal(filled[2].pin, null);
+});
+
+test('the board opens with Right now, then only the last 3 hours', () => {
+  const alerts = [
+    alert({ type: 'ACCIDENT', street: 'US 290', reportedAt: new Date(now.getTime() - 20 * 60000).toISOString() }),
+    alert({ type: 'JAM', subtype: 'JAM_HEAVY_TRAFFIC', street: 'US 290', reportedAt: new Date(now.getTime() - 40 * 60000).toISOString() }),
+    alert({ type: 'POLICE', street: 'SH 95', reportedAt: new Date(now.getTime() - 4 * 60 * 60000).toISOString() }),
+    alert({ type: 'HAZARD', street: 'Main Street', reportedAt: new Date(now.getTime() - 2 * 60 * 60000).toISOString() }),
+  ];
+  const jams = [{ street: 'US 290', speedKmh: 8, delaySeconds: 400, level: 4, line: [] as [number, number][] }];
+  const nowSlide = trafficNowSlide(alerts, jams, new Date(now.getTime() - 12 * 60000).toISOString(), now);
+  assert.equal(nowSlide.label, 'Right now');
+  assert.match(nowSlide.street, /1 crash/);
+  assert.match(nowSlide.street, /2 stopped or heavy/);
+  assert.match(nowSlide.street, /1 hazard/);
+  assert.match(nowSlide.street, /1 police/);
+  assert.match(nowSlide.street, /Worst on US 290/);
+  assert.equal(nowSlide.ago, 'Updated 12 min ago');
+  assert.equal(nowSlide.pin, null);
+
+  const recent = recentTrafficReports(alerts, now);
+  assert.deepEqual(recent.slides.map((slide) => slide.street), ['US 290', 'US 290', 'Main Street']);
+  assert.equal(recent.alerts.some((item) => item.street === 'SH 95'), false);
+  assert.deepEqual(recent.slides.map((slide) => slide.pin), [0, 1, 2]);
+
+  const clear = trafficNowSlide([], [], now.toISOString(), now);
+  assert.equal(clear.street, 'Traffic is clear');
+  assert.equal(clear.ago, 'Updated just now');
+  assert.equal(recentTrafficReports([], now).slides.length, 0);
 });

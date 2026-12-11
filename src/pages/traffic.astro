@@ -6,9 +6,11 @@ import { offsiteAttrs } from '../lib/links';
 import {
   inTrafficCounty,
   jamInCounty,
-  latestTrafficReports,
+  recentTrafficReports,
   trafficCountLine,
   trafficCounts,
+  trafficEmptyRecentSlide,
+  trafficNowSlide,
   trafficSampleSnapshot,
   trafficUpdatedLabel,
   type TrafficKind,
@@ -24,18 +26,21 @@ const waze = sample
 const now = new Date();
 const alerts = (waze?.alerts ?? []).filter((alert) => inTrafficCounty(alert.lat, alert.lon));
 const jams = (waze?.jams ?? []).filter(jamInCounty);
-const slides = latestTrafficReports(alerts, [], now);
-const pinReports = latestTrafficReports(alerts, [], now, alerts.length);
+const recent = recentTrafficReports(alerts, now);
+const slides = [
+  trafficNowSlide(alerts, jams, waze?.fetchedAt, now),
+  ...(recent.slides.length ? recent.slides : [trafficEmptyRecentSlide()]),
+];
 const counts = trafficCountLine(trafficCounts(alerts, jams));
 const updated = trafficUpdatedLabel(waze?.fetchedAt);
 const snapshot = JSON.stringify({
   fetchedAt: waze?.fetchedAt ?? null,
-  alerts,
+  alerts: recent.alerts,
   jams,
-  reports: pinReports,
+  reports: recent.slides,
 }).replace(/</g, '\\u003c');
 
-const icons: Record<TrafficKind, string> = {
+const icons: Record<TrafficKind | 'now', string> = {
   crash:
     '<path d="M12 3.4 21.2 20.2H2.8L12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.2v5.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor"/>',
   hazard:
@@ -45,6 +50,7 @@ const icons: Record<TrafficKind, string> = {
   closure:
     '<circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 7.4 16.6 16.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   jam: '<path d="M4 8h16M4 12h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  now: '<circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2V12l2.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 
 const wazeLive = 'https://www.waze.com/live-map?ll=30.10,-97.31&z=11';
@@ -80,7 +86,7 @@ const description =
                     class:list={['traffic-slide', { 'is-on': index === 0 }]}
                     data-lat={slide.lat ?? ''}
                     data-lon={slide.lon ?? ''}
-                    data-pin={slide.pin ?? ''}
+                    data-pin={slide.pin ?? undefined}
                   >
                     <span class:list={['traffic-icon', `is-${slide.kind}`]} aria-hidden="true">
                       <svg viewBox="0 0 24 24" set:html={icons[slide.kind]} />
@@ -181,6 +187,7 @@ const description =
   .traffic-icon.is-police { color: #1d4e89; background: #e7f0fa; }
   .traffic-icon.is-closure { color: var(--pine-deep); background: #e7f5ec; }
   .traffic-icon.is-jam { color: #c23b22; background: #fde8e1; }
+  .traffic-icon.is-now { color: var(--pine-deep); background: #e7f5ec; }
   .traffic-controls {
     display: flex;
     align-items: center;
@@ -310,6 +317,7 @@ const description =
       police: '<path d="M12 3.2 19 6.1v5.6c0 4.2-2.8 7-7 8.6-4.2-1.6-7-4.4-7-8.6V6.1l7-2.9Z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
       closure: '<circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.4 7.4 16.6 16.6" stroke="currentColor" stroke-width="1.8"/>',
       jam: '<path d="M4 8h16M4 12h12M4 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      now: '<circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.2V12l2.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     };
     function bubble(report) {
       const kind = esc(report.kind || 'hazard');
@@ -337,8 +345,9 @@ const description =
         dot.classList.toggle('is-on', on);
         dot.setAttribute('aria-selected', on ? 'true' : 'false');
       });
-      const pin = Number(slides[index].getAttribute('data-pin'));
-      openPin(pin, how);
+      const rawPin = slides[index].getAttribute('data-pin');
+      const pin = rawPin == null || rawPin === '' ? NaN : Number(rawPin);
+      if (Number.isFinite(pin)) openPin(pin, how);
     }
 
     function openPin(pin, how) {
@@ -465,7 +474,9 @@ const description =
       });
       map.invalidateSize();
       const current = slides[index];
-      if (current) openPin(Number(current.getAttribute('data-pin')), 'now');
+      const rawPin = current && current.getAttribute('data-pin');
+      const pin = rawPin == null || rawPin === '' ? NaN : Number(rawPin);
+      if (Number.isFinite(pin)) openPin(pin, 'now');
       else map.fitBounds([[29.95, -97.65], [30.35, -96.95]], { padding: [18, 18] });
       if (!paused) arm();
     }
