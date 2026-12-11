@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dedupeListings, eventsInWindow, featuredRuns, filterEvents, listWindow, nextNotableEvent, sortFeaturedFirst, type ListedEvent } from './events.ts';
+import { dedupeListings, eventsInWindow, featuredRuns, filterEvents, groupEventsByDay, listWindow, nextNotableEvent, sortFeaturedFirst, type ListedEvent } from './events.ts';
 
 function event(overrides: Partial<ListedEvent['data']> & { id?: string } = {}): ListedEvent {
   const { id = 'market', ...data } = overrides;
@@ -127,6 +127,50 @@ test('every featured event is one strip card, including a single day', () => {
   });
   assert.equal(featuredRuns([span])[0].range, 'Dec 11–13');
   assert.equal(featuredRuns([plain]).length, 0);
+});
+
+test('slim mentions share one day heading with that date, and a mention-only date is a single section', () => {
+  const scream = (id: string, start: string) =>
+    event({
+      id,
+      title: 'Scream Hollow Twisted Christmas',
+      venue: 'Scream Hollow',
+      city: 'Smithville',
+      featured: true,
+      start: new Date(start),
+    });
+  const fridayMention = scream('scream-11', '2026-12-11T18:00:00-06:00');
+  const saturdayOnly = scream('scream-12', '2026-12-12T18:00:00-06:00');
+  const fridayMarket = event({
+    id: 'market-11',
+    title: 'Friday market',
+    start: new Date('2026-12-11T16:00:00-06:00'),
+  });
+  const laterConcert = event({
+    id: 'concert-18',
+    title: 'Choir',
+    start: new Date('2026-12-18T19:00:00-06:00'),
+  });
+  const ordered = sortFeaturedFirst([fridayMarket, saturdayOnly, laterConcert, fridayMention]);
+  const mention = (item: ListedEvent) => Boolean(item.data.featured);
+  const groups = groupEventsByDay(ordered, mention);
+
+  assert.deepEqual(
+    groups.map((group) => group.key),
+    ['2026-12-11', '2026-12-12', '2026-12-18'],
+  );
+  assert.equal(new Set(groups.map((group) => group.label)).size, groups.length);
+
+  const friday = groups[0];
+  assert.deepEqual(friday.mentions.map((item) => item.id), ['scream-11']);
+  assert.deepEqual(friday.posters.map((item) => item.id), ['market-11']);
+
+  const saturday = groups[1];
+  assert.deepEqual(saturday.mentions.map((item) => item.id), ['scream-12']);
+  assert.deepEqual(saturday.posters, []);
+
+  assert.deepEqual(groups[2].mentions, []);
+  assert.deepEqual(groups[2].posters.map((item) => item.id), ['concert-18']);
 });
 
 test('a list page is 45 days and the next page continues', () => {

@@ -11,7 +11,7 @@ import HomeBanner from '../components/HomeBanner.astro';
 import WeekendBanner from '../components/WeekendBanner.astro';
 import { eventHref, listEvents } from '../lib/eventSource';
 import { cardImageUrl } from '../lib/eventPoster';
-import { filterEvents, isWorshipListing, selectWeekendFeatures, sortByDayThenTier } from '../lib/events';
+import { filterEvents, groupEventsByDay, isWorshipListing, selectWeekendFeatures, sortByDayThenTier } from '../lib/events';
 import { activeUpgrades, resolveTier } from '../lib/intake';
 import { checkedStamp, weekendAnswer, weekendPickLines, weekendSpan, weatherSentence, withMatinee } from '../lib/pageAnswers';
 import { eventNode, faqPage } from '../lib/schema';
@@ -87,19 +87,17 @@ const faqs = [
     a: 'Sunday worship times are on the churches page. This weekend list leaves those services off.',
   },
 ];
-const groups: { key: string; label: string; banner: boolean; rows: typeof events }[] = [];
-let count = 0;
-const bannerAt = Math.min(5, events.length);
-for (const event of events) {
-  count += 1;
-  const key = eventKey(event.data.start);
-  let group = groups[groups.length - 1];
-  if (!group || group.key !== key) {
-    group = { key, label: labelFromKey(key), banner: false, rows: [] };
-    groups.push(group);
+const groups = groupEventsByDay(events, () => false).map((group) => ({ ...group, banner: false }));
+if (events.length) {
+  let count = 0;
+  const bannerAt = Math.min(5, events.length);
+  for (const group of groups) {
+    count += group.posters.length;
+    if (count >= bannerAt) {
+      group.banner = true;
+      break;
+    }
   }
-  group.rows.push(event);
-  if (count === bannerAt) group.banner = true;
 }
 let posterIndex = 0;
 function posterFlags(image?: string | null) {
@@ -133,7 +131,7 @@ function posterFlags(image?: string | null) {
           <section class="event-day">
             <h2>{group.label}</h2>
             <div class="poster-grid">
-              {group.rows.map((event) => {
+              {group.posters.map((event) => {
                 const flags = posterFlags(event.data.image);
                 return (
                   <EventPoster
