@@ -6,6 +6,7 @@ import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
+import PreferredSource from '../../components/PreferredSource.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../../data/authors';
@@ -89,6 +90,7 @@ const videoTitle = clip?.title || story.data.title;
       <PlaceName name={story.data.place} />
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
       <a class="story-comment" href={facebookHref} target="_blank" rel="noopener">Comment on Facebook</a>
+      <PreferredSource />
     </p>
     {showAnswerBox && (
       <aside class="story-answer" aria-labelledby="story-answer-q">
@@ -159,6 +161,7 @@ const videoTitle = clip?.title || story.data.title;
           <> · <time datetime={story.data.updated.toISOString()}>Updated {formatLong(story.data.updated)}</time></>
         )}
       </p>
+      <PreferredSource />
     </footer>
     <FaqList faqs={faqs} />
     {showSources && (
