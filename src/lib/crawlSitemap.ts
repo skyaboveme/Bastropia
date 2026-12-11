@@ -9,6 +9,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/', priority: '1.0' },
   { path: '/events', priority: '0.9' },
   { path: '/news', priority: '0.9' },
+  { path: '/archive', priority: '0.7' },
   { path: '/guides', priority: '0.8' },
   { path: '/development', priority: '0.9' },
   { path: '/coming-to-bastrop', priority: '0.8' },
