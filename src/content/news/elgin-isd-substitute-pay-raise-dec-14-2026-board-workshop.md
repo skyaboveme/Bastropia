@@ -60,6 +60,7 @@ faqs:
     a: "The Dec. 14 agenda lists discussion of a TxDOT resolution for FM 1704 right of way. On Nov. 30 the board's agenda also listed buying 1 acre at 1949 FM 1704. The agenda does not give more detail."
   - q: "Can I speak at the workshop?"
     a: "Yes. The agenda opens with a public forum on agenda items, with 30 minutes total set aside for public comment."
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117322213525900"
 image: /images/news/elgin-isd-substitute-pay-raise-dec-14-2026-board-workshop.jpg
 imageAlt: "The front of Elgin High School, a modern tan and red-brick building with large letters reading Elgin High School, seen across a lawn under a blue sky. File photo from 2025."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."

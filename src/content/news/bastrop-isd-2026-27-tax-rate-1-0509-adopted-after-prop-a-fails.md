@@ -72,6 +72,7 @@ faqs:
     a: "The district asked voters on Nov. 3 to approve three extra cents for operations. Proposition A failed, with 66.3% voting against, so trustees set the rate without those cents."
   - q: "Where can I see my school tax bill?"
     a: "On your 2026 property tax bill, which lists each taxing unit's rate. Bastrop County's tax office began mailing bills the week of Nov. 23; bill questions go to 512-581-7161 or taxoffice@co.bastrop.tx.us. Questions about the school rate itself go to Bastrop ISD at 512-772-7100."
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117292735525900"
 image: /images/news/bastrop-isd-2026-27-tax-rate-1-0509-adopted-after-prop-a-fails.jpg
 imageAlt: "A one-story office building with a stone monument sign reading Bastrop I.S.D. Service Center, 906 Farm Street, a flagpole and a circular drive under a cloudy sky. File photo from 2014."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
