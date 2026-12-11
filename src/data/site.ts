@@ -12,6 +12,9 @@ export const facebookGroup = 'https://www.facebook.com/groups/bastropia';
 
 export const facebookPage = 'https://www.facebook.com/bastropia';
 
+/** Numeric id of the Bastropia Facebook Page. */
+export const facebookPageId = '1316227381581319';
+
 /** Approximate public member count. Update when the Facebook group page changes. */
 export const facebookGroupMembers = 98;
 

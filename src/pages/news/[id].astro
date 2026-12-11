@@ -19,8 +19,9 @@ import { articleImage, faqPage, newsNode } from '../../lib/schema';
 import { storyBlurb } from '../../lib/storySummary';
 import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
-import { facebookPage } from '../../data/site';
-import { facebookConversationHref } from '../../lib/facebookConversation';
+import { facebookPage, siteUrl } from '../../data/site';
+import { facebookShareHref, facebookStoryLink } from '../../lib/facebookConversation';
+import { offsiteAttrs } from '../../lib/links';
 
 export async function getStaticPaths() {
   const stories = await getCollection('news');
@@ -68,7 +69,9 @@ const thread = topicSlug(story.data.thread);
 const threadName = story.data.threadTitle?.trim() || (thread ? thread.replace(/-/g, ' ') : '');
 const sourceList = (story.data.sources ?? []).filter((item) => item.name.trim() && item.url.trim());
 const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
-const facebookHref = facebookConversationHref(story.data.facebookPostUrl);
+const facebookStory = facebookStoryLink(story.data.facebookPostUrl);
+const shareHref = facebookShareHref(new URL(`/news/${story.id}`, siteUrl).href);
+const hasThread = facebookStory.href !== 'https://www.facebook.com/bastropia';
 const clip = story.data.video;
 const videoTitle = clip?.title || story.data.title;
 ---
@@ -90,7 +93,10 @@ const videoTitle = clip?.title || story.data.title;
     <p class="story-place kicker">
       <PlaceName name={story.data.place} />
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
-      <a class="story-comment" href={facebookHref} target="_blank" rel="noopener">Comment on Facebook</a>
+      <span class="story-facebook">
+        <a class="story-comment" href={shareHref} {...offsiteAttrs(shareHref)}>Share on Facebook</a>
+        <a class="story-comment" href={facebookStory.href} {...offsiteAttrs(facebookStory.href)}>{facebookStory.label}</a>
+      </span>
       <PreferredSource />
     </p>
     {showAnswerBox && (
@@ -182,8 +188,11 @@ const videoTitle = clip?.title || story.data.title;
       </section>
     )}
     <aside class="story-talk">
-      <p>Talk about this story with your neighbors on Facebook.</p>
-      <a class="button" href={facebookHref} target="_blank" rel="noopener">Comment on Facebook</a>
+      <p>{hasThread ? 'Talk about this story with your neighbors on Facebook.' : 'This story does not have a Facebook thread yet.'}</p>
+      <span class="story-facebook-actions">
+        <a class="button" href={shareHref} {...offsiteAttrs(shareHref)}>Share on Facebook</a>
+        <a class="button button-ghost" href={facebookStory.href} {...offsiteAttrs(facebookStory.href)}>{facebookStory.label}</a>
+      </span>
     </aside>
     <MoreFromBastrop stories={related} events={upcoming} />
     <NewsletterSignup />
