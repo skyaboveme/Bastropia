@@ -3359,12 +3359,25 @@ a.feature-card { color: inherit; text-decoration: none; }
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
+  color: var(--ink);
   text-decoration: none;
   font-weight: 650;
   font-size: 0.92rem;
 }
-.home-drawer-links a:hover { border-color: rgba(23, 96, 74, 0.45); color: var(--pine); }
-.home-drawer-links a[aria-current="page"] {
+.home-drawer-links a:visited { color: var(--ink); }
+.home-drawer-links a:hover,
+.home-drawer-links a:visited:hover { border-color: rgba(23, 96, 74, 0.45); color: var(--pine); }
+.home-drawer-links a:focus-visible,
+.home-drawer-links a:visited:focus-visible {
+  border-color: rgba(23, 96, 74, 0.45);
+  color: var(--pine);
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+.home-drawer-links a[aria-current="page"],
+.home-drawer-links a[aria-current="page"]:visited,
+.home-drawer-links a[aria-current="page"]:hover,
+.home-drawer-links a[aria-current="page"]:focus-visible {
   border-color: var(--pine);
   color: var(--pine);
   background: rgba(23, 96, 74, 0.08);
