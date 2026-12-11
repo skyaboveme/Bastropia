@@ -175,6 +175,8 @@ const reservedSlugs = new Set([
   'advertise',
   'search',
   'about',
+  'privacy',
+  'terms',
   'desk',
   'business',
   'businesses',
