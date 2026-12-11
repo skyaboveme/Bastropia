@@ -39,16 +39,19 @@ export function trafficSampleSnapshot(now = new Date()): { fetchedAt: string; al
 }
 
 export type TrafficSlide = {
-  kind: TrafficKind;
+  kind: TrafficKind | 'now';
   label: string;
   street: string;
   town: string;
   ago: string;
   lat: number | null;
   lon: number | null;
-  /** Index into the Waze alert list, when this slide is a pin on the map. */
+  /** Index into the recent alert list, when this slide is a pin on the map. */
   pin: number | null;
 };
+
+/** Individual report slides and map pins older than this stay off the board. */
+export const TRAFFIC_RECENT_MS = 3 * 60 * 60 * 1000;
 
 const phrases: Record<string, string> = {
   ACCIDENT: 'Crash',
@@ -233,4 +236,136 @@ export function latestTrafficReports(
     });
   }
   return slides;
+}
+
+export function isRecentTrafficReport(iso: string, now: Date, windowMs = TRAFFIC_RECENT_MS) {
+  const time = Date.parse(iso);
+  if (!Number.isFinite(time)) return false;
+  const age = now.getTime() - time;
+  return age >= -60_000 && age <= windowMs;
+}
+
+function isStoppedOrHeavyAlert(alert: WazeAlert) {
+  const subtype = `${alert.type} ${alert.subtype}`.toUpperCase();
+  if (!subtype.includes('JAM') && wazeKind(alert.type) !== 'jam') return false;
+  return subtype.includes('HEAVY') || subtype.includes('STAND_STILL') || subtype.includes('STANDSTILL');
+}
+
+function isStoppedOrHeavyJam(jam: WazeJam) {
+  return (jam.level ?? 0) >= 3;
+}
+
+export type TrafficNowCounts = {
+  crashes: number;
+  stopped: number;
+  hazards: number;
+  police: number;
+  closures: number;
+};
+
+/** Active reports in the latest pull, including ones older than three hours. */
+export function trafficNowCounts(alerts: WazeAlert[], jams: WazeJam[]): TrafficNowCounts {
+  const counts: TrafficNowCounts = { crashes: 0, stopped: 0, hazards: 0, police: 0, closures: 0 };
+  for (const alert of alerts) {
+    const kind = wazeKind(alert.type);
+    if (kind === 'crash') counts.crashes += 1;
+    else if (kind === 'police') counts.police += 1;
+    else if (kind === 'closure') counts.closures += 1;
+    else if (isStoppedOrHeavyAlert(alert)) counts.stopped += 1;
+    else if (kind === 'jam') continue;
+    else counts.hazards += 1;
+  }
+  for (const jam of jams) {
+    if (isStoppedOrHeavyJam(jam)) counts.stopped += 1;
+  }
+  return counts;
+}
+
+export function trafficNowLine(counts: TrafficNowCounts) {
+  const parts: string[] = [];
+  if (counts.crashes) parts.push(`${counts.crashes} ${counts.crashes === 1 ? 'crash' : 'crashes'}`);
+  if (counts.stopped) parts.push(`${counts.stopped} stopped or heavy`);
+  if (counts.hazards) parts.push(`${counts.hazards} ${counts.hazards === 1 ? 'hazard' : 'hazards'}`);
+  if (counts.police) parts.push(`${counts.police} police`);
+  if (counts.closures) parts.push(`${counts.closures} ${counts.closures === 1 ? 'closure' : 'closures'}`);
+  return parts.join(', ');
+}
+
+/** The street with the heaviest mix of crashes, closures, and stopped traffic. */
+export function worstCorridor(alerts: WazeAlert[], jams: WazeJam[]) {
+  const scores = new Map<string, { score: number; label: string; n: number }>();
+  const add = (street: string, score: number) => {
+    const label = street.trim();
+    if (!label || label.toLowerCase() === 'bastrop county') return;
+    const key = label.toLowerCase().replace(/\s+/g, ' ');
+    const row = scores.get(key) ?? { score: 0, label, n: 0 };
+    row.score += score;
+    row.n += 1;
+    if (label.length > row.label.length) row.label = label;
+    scores.set(key, row);
+  };
+  for (const alert of alerts) {
+    const kind = wazeKind(alert.type);
+    const score = kind === 'closure' ? 5 : kind === 'crash' ? 4 : isStoppedOrHeavyAlert(alert) ? 3 : kind === 'hazard' ? 2 : 1;
+    add(alert.street, score);
+  }
+  for (const jam of jams) add(jam.street, isStoppedOrHeavyJam(jam) ? 3 : 1);
+  let best: { score: number; label: string; n: number } | null = null;
+  for (const row of scores.values()) {
+    if (!best || row.score > best.score || (row.score === best.score && row.n > best.n)) best = row;
+  }
+  return best?.label ?? '';
+}
+
+export function trafficNowSlide(alerts: WazeAlert[], jams: WazeJam[], fetchedAt: string | null | undefined, now: Date): TrafficSlide {
+  const counts = trafficNowCounts(alerts, jams);
+  const line = trafficNowLine(counts);
+  const corridor = worstCorridor(alerts, jams);
+  const relative = fetchedAt ? wazeAgo(fetchedAt, now) : '';
+  const ago = relative ? `Updated ${relative}` : '';
+  const clear = !alerts.length && !jams.length;
+  const summary = clear ? 'Traffic is clear' : line || (jams.length ? 'Slow traffic' : 'Traffic is clear');
+  return {
+    kind: 'now',
+    label: 'Right now',
+    street: corridor && !clear ? `${summary}. Worst on ${corridor}` : summary,
+    town: '',
+    ago,
+    lat: null,
+    lon: null,
+    pin: null,
+  };
+}
+
+/** Waze alerts from the last three hours, newest first. The pin index matches this list. */
+export function recentTrafficReports(alerts: WazeAlert[], now: Date): { alerts: WazeAlert[]; slides: TrafficSlide[] } {
+  const recent = alerts
+    .filter((alert) => isRecentTrafficReport(alert.reportedAt, now))
+    .sort((a, b) => Date.parse(b.reportedAt || '0') - Date.parse(a.reportedAt || '0'));
+  return {
+    alerts: recent,
+    slides: recent.map((alert, index) => ({
+      kind: wazeKind(alert.type),
+      label: wazePlainLabel(alert.type, alert.subtype),
+      street: alert.street || 'Bastrop County',
+      town: townNear(alert.lat, alert.lon),
+      ago: wazeAgo(alert.reportedAt, now),
+      lat: alert.lat,
+      lon: alert.lon,
+      pin: index,
+    })),
+  };
+}
+
+export function trafficEmptyRecentSlide(): TrafficSlide {
+  return {
+    kind: 'now',
+    label: 'No reports in the last 3 hours',
+    street: '',
+    town: '',
+    ago: '',
+    lat: null,
+    lon: null,
+    pin: null,
+  };
 }
