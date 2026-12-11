@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { newsroomEmail } from '../data/site';
+---
+
+<BaseLayout
+  title="Accessibility"
+  description="Bastropia aims for WCAG 2.1 AA. Report a barrier to news@bastropia.com."
+  canonicalPath="/accessibility"
+>
+  <PageHead
+    kicker="Access"
+    title="Accessibility"
+    lede="The goal is WCAG 2.1 level AA, so a reader can use the site with a keyboard, a screen reader, and ordinary text settings."
+  />
+  <div class="wrap prose">
+    <h2>The goal</h2>
+    <p>
+      Bastropia aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. Pages should have a text alternative for a meaningful image, labels on forms, a way to skip to the content, and text that can be resized.
+    </p>
+    <h2>Known limits</h2>
+    <ul>
+      <li>Some header photos carry white type. A shadow is behind the words. Contrast still depends on the photo.</li>
+      <li>Maps, YouTube, and Stripe Checkout are other companies’ pages inside or beside ours. Their controls are not ours.</li>
+      <li>Google Analytics and Microsoft Clarity load after the page. They do not change the story text. Clarity can record a session.</li>
+      <li>This is not a finished audit. A barrier can exist on a page we have not checked.</li>
+    </ul>
+    <h2>Report a barrier</h2>
+    <p>
+      Email <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or use the <a href="/contact">contact</a> page. Name the page, what you were trying to do, and the tool you were using (keyboard, screen reader, phone, or browser). We read every note.
+    </p>
+  </div>
+</BaseLayout>
