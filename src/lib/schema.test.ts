@@ -90,7 +90,10 @@ test('a guide byline stays the desk, and a news byline defaults by story type', 
   assert.equal(regular.author['@type'], 'Person');
   assert.equal(regular.author.name, 'Ben Caxton');
   assert.equal(regular.author.url, 'https://bastropia.com/authors/ben-caxton');
-  assert.match(regular.author.description, /AI reporting desk/);
+  assert.match(regular.author.description, /reporter for Bastropia/);
+  assert.equal(regular.author.jobTitle, 'Reporter');
+  assert.equal(regular.author.disambiguatingDescription, 'AI reporter');
+  assert.equal(regular.editor.disambiguatingDescription, 'AI editor');
   assert.equal(regular.editor.name, 'Michael Smith');
   assert.equal(regular.isAccessibleForFree, true);
   assert.equal(regular.publisher.name, 'Bastropia');

@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { aiDeskLabel, authorPortrait, authors, isAiDesk } from '../../data/authors';
+import { aiTag, authors } from '../../data/authors';
+import { authorPortrait } from '../../data/authors';
 ---
 
 <BaseLayout
   title="Authors"
-  description="Author pages for the Bastropia masthead: Michael Smith, Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent."
+  description="Author pages for Michael Smith, Bastropia editor, and reporters Ben Caxton and Larry Duke."
 >
   <PageHead
     kicker="Masthead"
@@ -20,9 +21,9 @@ import { aiDeskLabel, authorPortrait, authors, isAiDesk } from '../../data/autho
           <li class="author-card">
             <img class="author-avatar" src={authorPortrait(author.slug)} alt="" width="96" height="96" />
             <p>
-              <a href={`/authors/${author.slug}`}>{author.name}</a>
-              {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
-              {isAiDesk(author) && <span class="desk-note"> {aiDeskLabel}</span>}
+            <a href={`/authors/${author.slug}`}>{author.name}</a>
+            {aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}
+            {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
             </p>
           </li>
         ))}

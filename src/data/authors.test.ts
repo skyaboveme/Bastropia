@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isAiDesk, storyAuthor, storyAuthorSlug } from './authors.ts';
+import { aiTag, isAi, storyAuthor, storyAuthorSlug } from './authors.ts';
 
 test('an explicit masthead slug wins, and an omitted or unknown slug falls back', () => {
   assert.equal(storyAuthorSlug('some-story', 'larry-duke'), 'larry-duke');
@@ -18,8 +18,12 @@ test('an explicit masthead slug wins, and an omitted or unknown slug falls back'
   assert.equal(storyAuthorSlug('some-story', 'not-a-person'), 'ben-caxton');
   assert.equal(storyAuthorSlug('bastropia-daily-2026-11-29', 'not-a-person'), 'michael-smith');
 
-  assert.equal(isAiDesk(storyAuthor('some-story', 'ben-caxton')), true);
-  assert.equal(isAiDesk(storyAuthor('some-story', 'miriam')), true);
-  assert.equal(isAiDesk({ aiDesk: false }), false);
-  assert.equal(isAiDesk({}), true);
+  assert.equal(isAi(storyAuthor('some-story', 'ben-caxton')), true);
+  assert.equal(aiTag(storyAuthor('some-story', 'ben-caxton')), 'AI reporter');
+  assert.equal(aiTag(storyAuthor('bastropia-daily-2026-11-29', undefined)), 'AI editor');
+  assert.equal(isAi({}), true);
+  assert.equal(aiTag({}), 'AI reporter');
+  assert.equal(isAi({ ai: false }), false);
+  assert.equal(aiTag({ ai: false, jobTitle: 'Editor' }), undefined);
+  assert.equal(isAi(undefined), false);
 });

@@ -10,22 +10,26 @@ export type Author = {
   jobTitle?: string;
   description: string;
   /**
-   * AI reporting desk. Omitted means yes, so a new masthead name is labeled
+   * AI newsroom persona. Omitted means yes, so a new masthead name is tagged
    * unless someone sets this to false for a human byline.
    */
-  aiDesk?: boolean;
+  ai?: boolean;
 };
+
+export function isAi(author: { ai?: boolean } | undefined) {
+  if (!author) return false;
+  return author.ai !== false;
+}
+
+/** Small byline tag. The editor reads “AI editor”. Every other persona reads “AI reporter”. */
+export function aiTag(author: { ai?: boolean; jobTitle?: string } | undefined) {
+  if (!isAi(author)) return undefined;
+  return author?.jobTitle === 'Editor' ? 'AI editor' : 'AI reporter';
+}
 
 /** Illustrated portrait. Every masthead slug has a file at this path. */
 export function authorPortrait(slug: string) {
   return `/images/authors/${slug}.jpg`;
-}
-
-export const aiDeskLabel =
-  'AI reporting desk. Writes from public sources. Publisher Steve Gibson is responsible for what is published.';
-
-export function isAiDesk(author: { aiDesk?: boolean } | undefined) {
-  return author?.aiDesk !== false;
 }
 
 export const editorSlug = 'michael-smith';
@@ -38,46 +42,28 @@ export const authors: Author[] = [
     name: 'Michael Smith',
     jobTitle: 'Editor',
     description: 'Michael Smith is the editor of Bastropia and edits local news for Bastrop County, Texas.',
-    aiDesk: true,
+    ai: true,
   },
   {
     slug: 'ben-caxton',
     name: 'Ben Caxton',
     jobTitle: 'Reporter',
     description: 'Ben Caxton is a reporter for Bastropia and covers news in Bastrop County, Texas.',
-    aiDesk: true,
+    ai: true,
   },
   {
     slug: 'larry-duke',
     name: 'Larry Duke',
     jobTitle: 'Reporter',
     description: 'Larry Duke is a reporter for Bastropia and covers local events and government in Bastrop County, Texas.',
-    aiDesk: true,
+    ai: true,
   },
   {
     slug: 'miriam',
     name: 'Miriam',
     jobTitle: 'Reporter',
     description: 'Miriam is Bastropia’s weekday reporter covering Bastrop County, Texas.',
-    aiDesk: true,
-  },
-  {
-    slug: 'anne',
-    name: 'Anne',
-    jobTitle: 'Reporter',
-    description: 'Anne is a reporter for Bastropia and covers the weekend in Bastrop County, Texas.',
-  },
-  {
-    slug: 'dorcas',
-    name: 'Dorcas',
-    jobTitle: 'Reporter',
-    description: 'Dorcas is a reporter for Bastropia and covers the weather in Bastrop County, Texas.',
-  },
-  {
-    slug: 'dawn-ardent',
-    name: 'Dawn Ardent',
-    jobTitle: 'Government Reporter',
-    description: 'Dawn Ardent is the government reporter for Bastropia and covers county, city, school board, election, and public-notice news in Bastrop County, Texas.',
+    ai: true,
   },
 ];
 

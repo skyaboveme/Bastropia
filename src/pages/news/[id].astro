@@ -6,10 +6,11 @@ import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
-import PreferredSource from '../../components/PreferredSource.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
-import { aiDeskLabel, authorBySlug, authorPortrait, editorSlug, isAiDesk, storyAuthor } from '../../data/authors';
+import PreferredSource from '../../components/PreferredSource.astro';
+import { aiTag, authorBySlug, editorSlug, storyAuthor } from '../../data/authors';
+import { authorPortrait } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
@@ -154,20 +155,20 @@ const videoTitle = clip?.title || story.data.title;
       <p class="story-byline">
         <img class="author-avatar" src={authorPortrait(writer.slug)} alt="" width="64" height="64" />
         <span>
-          By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
-          {editor && writer.slug !== editor.slug && (
-            <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
-          )}
-          {(isAiDesk(writer) || isAiDesk(editor)) && <span class="desk-note"> {aiDeskLabel}</span>}
+        By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
+        {aiTag(writer) && <span class="ai-tag">{aiTag(writer)}</span>}
+        {editor && writer.slug !== editor.slug && (
+          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a>{aiTag(editor) && <span class="ai-tag">{aiTag(editor)}</span>}</>
+        )}
         </span>
       </p>
+      <PreferredSource />
       <p class="story-dates">
         <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>
         {story.data.updated && (
           <> · <time datetime={story.data.updated.toISOString()}>Updated {formatLong(story.data.updated)}</time></>
         )}
       </p>
-      <PreferredSource />
     </footer>
     <FaqList faqs={faqs} />
     {showSources && (

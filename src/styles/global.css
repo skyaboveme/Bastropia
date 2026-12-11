@@ -1771,7 +1771,20 @@ body.bar-page { --sticky-offset: 60px; }
 .author-card .author-avatar { width: 4.5rem; height: 4.5rem; }
 .author-card p { margin: 0; }
 .story-byline a { color: var(--river-deep); font-weight: 600; }
-.desk-note { display: block; margin-top: 0.35rem; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.4; }
+.ai-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
 .story-dates {
   margin: 0.15rem 0 0;
   color: var(--ink);
