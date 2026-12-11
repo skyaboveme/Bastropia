@@ -45,13 +45,14 @@ const { next, name, town, zip, schoolDistrict, schoolNote, workLocation, powerCo
   </fieldset>
   <fieldset>
     <legend>Optional</legend>
-    <p class="meta">Schools, work, and power company stay on this account. They are not published.</p>
+    <p class="meta">Add any of these to personalize your Bastropia My Page. Everything here stays private on your account and is never published or sold.</p>
     <label class="field">
       <span>Local schools <em>Optional</em></span>
       <select name="school_district">
         <option value="">Choose a district</option>
         {schoolChoices.map((choice) => <option value={choice} selected={schoolDistrict === choice}>{choice}</option>)}
       </select>
+      <p class="field-note">Surfaces district news, board updates, and weather closures for your schools.</p>
     </label>
     <label class="field">
       <span>School or note <em>Optional</em></span>
@@ -60,6 +61,7 @@ const { next, name, town, zip, schoolDistrict, schoolNote, workLocation, powerCo
     <label class="field">
       <span>Work location <em>Optional</em></span>
       <input name="work_location" maxlength="160" value={workLocation} placeholder="Address, town, or intersection" />
+      <p class="field-note">Adds a one-tap commute and driving directions card with live Bastrop County traffic.</p>
     </label>
     <label class="field">
       <span>Power company <em>Optional</em></span>
@@ -67,6 +69,7 @@ const { next, name, town, zip, schoolDistrict, schoolNote, workLocation, powerCo
         <option value="">Choose a company</option>
         {powerCompanies.map((company) => <option value={company.id} selected={powerCompany === company.id}>{company.id}</option>)}
       </select>
+      <p class="field-note">Puts your utility's live outage map and outage reporting link right on your My Page.</p>
     </label>
   </fieldset>
   <button class="button" type="submit">{showProgress ? 'Save and continue' : 'Save details'}</button>
@@ -79,8 +82,9 @@ const { next, name, town, zip, schoolDistrict, schoolNote, workLocation, powerCo
   .onboard-steps .is-current { background: var(--ink); color: #fbfaf6; border-color: var(--ink); }
   .onboard fieldset { margin: 0; padding: 1.2rem 1.25rem 1.35rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
   .onboard legend { padding: 0 0.35rem; font-family: var(--serif); font-size: 1.55rem; }
-  .onboard .meta { margin: 0.15rem 0 0.85rem; line-height: 1.45; }
-  .onboard .field { margin-top: 0.85rem; }
+  .onboard .meta { margin: 0.2rem 0 1.15rem; max-width: 38rem; line-height: 1.5; }
+  .onboard .field { margin-top: 1.2rem; }
+  .onboard .field-note { margin: 0.55rem 0 0; max-width: 38rem; color: var(--ink-soft); font-size: 0.95rem; font-weight: 450; line-height: 1.5; }
   .onboard .field span em { margin-left: 0.35rem; color: var(--ink-soft); font-style: normal; font-weight: 500; }
   .onboard input, .onboard select { min-height: 48px; font-size: 1rem; }
   .onboard .button { min-height: 48px; padding-inline: 1.2rem; }
