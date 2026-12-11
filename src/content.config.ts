@@ -75,6 +75,10 @@ const news = defineCollection({
      * (commissioners court, city council, school board, agendas, elections, taxes, public-body decisions).
      * Daily stays Michael Smith. Weather, sports, business, crime, and the history feature stay Ben Caxton
      * unless the story itself is an event or government story.
+     * author: anne covers the weekend (WeekEnd and this-weekend stories).
+     * author: dorcas covers weather.
+     * author: dawn-ardent is Dawn Ardent, Government Reporter, for county, city, school board,
+     * election, and public-notice stories.
      * A Reporter package that leaves the field off still builds.
      */
     author: z.string().min(1).optional(),

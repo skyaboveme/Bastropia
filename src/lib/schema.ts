@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { authorBySlug, editorSlug, storyAuthor } from '../data/authors.ts';
+import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../data/authors.ts';
 import { facebookGroup, facebookPage, instagramProfile, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
 import { isVideoId, videoEmbed } from './dailyVideoFeed.ts';
 import { phoneLinks, type Church } from '../data/churches.ts';
@@ -290,6 +290,7 @@ function personNode(person: { slug: string; name: string; jobTitle?: string }) {
     '@type': 'Person',
     name: person.name,
     url: absolute(`/authors/${person.slug}`),
+    image: absolute(authorPortrait(person.slug)),
     ...(person.jobTitle ? { jobTitle: person.jobTitle } : {}),
   };
 }

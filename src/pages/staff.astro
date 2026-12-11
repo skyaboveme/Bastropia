@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { authors } from '../data/authors';
+import { authorPortrait, authors } from '../data/authors';
 ---
 
 <BaseLayout
   title="Staff"
-  description="Masthead for Bastropia: editor Michael Smith and reporters Ben Caxton and Larry Duke, the newsroom for Bastrop County."
+  description="Masthead for Bastropia: editor Michael Smith and reporters Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent."
 >
   <PageHead
     kicker="Masthead"
     title="Who writes Bastropia"
-    lede="Michael Smith is the editor. Ben Caxton and Larry Duke are the reporters. A story names one of them."
+    lede="Michael Smith is the editor. Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent are the reporters. A story names one of them."
   />
   <div class="wrap prose">
     <p>
@@ -22,9 +22,12 @@ import { authors } from '../data/authors';
         <h2>Reporters</h2>
         <ul class="list-cards">
           {authors.map((author) => (
-            <li>
-              <a href={`/authors/${author.slug}`}>{author.name}</a>
-              {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+            <li class="author-card">
+              <img class="author-avatar" src={authorPortrait(author.slug)} alt="" width="96" height="96" />
+              <p>
+                <a href={`/authors/${author.slug}`}>{author.name}</a>
+                {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+              </p>
             </li>
           ))}
         </ul>

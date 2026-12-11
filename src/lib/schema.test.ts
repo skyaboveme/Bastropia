@@ -75,6 +75,7 @@ test('a guide byline stays the desk, and a news byline defaults by story type', 
   });
   assert.equal(articleAuthor('not-a-person')['@type'], 'Organization');
   assert.equal(articleAuthor('ben-caxton').name, 'Ben Caxton');
+  assert.equal(articleAuthor('ben-caxton').image, 'https://bastropia.com/images/authors/ben-caxton.jpg');
 
   const story = {
     id: 'bridge',

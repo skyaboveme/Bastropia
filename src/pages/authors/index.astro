@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { authors } from '../../data/authors';
+import { authorPortrait, authors } from '../../data/authors';
 ---
 
 <BaseLayout
   title="Authors"
-  description="Author pages for Michael Smith, Bastropia editor, and reporters Ben Caxton and Larry Duke."
+  description="Author pages for the Bastropia masthead: Michael Smith, Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent."
 >
   <PageHead
     kicker="Masthead"
@@ -17,9 +17,12 @@ import { authors } from '../../data/authors';
     {authors.length > 0 ? (
       <ul class="list-cards">
         {authors.map((author) => (
-          <li>
-            <a href={`/authors/${author.slug}`}>{author.name}</a>
-            {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+          <li class="author-card">
+            <img class="author-avatar" src={authorPortrait(author.slug)} alt="" width="96" height="96" />
+            <p>
+              <a href={`/authors/${author.slug}`}>{author.name}</a>
+              {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+            </p>
           </li>
         ))}
       </ul>

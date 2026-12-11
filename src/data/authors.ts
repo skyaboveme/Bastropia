@@ -11,6 +11,11 @@ export type Author = {
   description: string;
 };
 
+/** Illustrated portrait. Every masthead slug has a file at this path. */
+export function authorPortrait(slug: string) {
+  return `/images/authors/${slug}.jpg`;
+}
+
 export const editorSlug = 'michael-smith';
 export const reporterSlug = 'ben-caxton';
 export const dailyStoryPrefix = 'bastropia-daily-';
@@ -39,6 +44,24 @@ export const authors: Author[] = [
     name: 'Miriam',
     jobTitle: 'Reporter',
     description: 'Miriam is Bastropia’s weekday reporter covering Bastrop County, Texas.',
+  },
+  {
+    slug: 'anne',
+    name: 'Anne',
+    jobTitle: 'Reporter',
+    description: 'Anne is a reporter for Bastropia and covers the weekend in Bastrop County, Texas.',
+  },
+  {
+    slug: 'dorcas',
+    name: 'Dorcas',
+    jobTitle: 'Reporter',
+    description: 'Dorcas is a reporter for Bastropia and covers the weather in Bastrop County, Texas.',
+  },
+  {
+    slug: 'dawn-ardent',
+    name: 'Dawn Ardent',
+    jobTitle: 'Government Reporter',
+    description: 'Dawn Ardent is the government reporter for Bastropia and covers county, city, school board, election, and public-notice news in Bastrop County, Texas.',
   },
 ];
 

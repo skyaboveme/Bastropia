@@ -10,6 +10,11 @@ test('an explicit masthead slug wins, and an omitted or unknown slug falls back'
   assert.equal(storyAuthorSlug('bastropia-daily-2026-11-29', undefined), 'michael-smith');
   assert.equal(storyAuthorSlug('some-story', undefined), 'ben-caxton');
 
+  assert.equal(storyAuthor('weekend-story', 'anne').name, 'Anne');
+  assert.equal(storyAuthor('weather-story', 'dorcas').jobTitle, 'Reporter');
+  assert.equal(storyAuthor('court-story', 'dawn-ardent').name, 'Dawn Ardent');
+  assert.equal(storyAuthor('court-story', 'dawn-ardent').jobTitle, 'Government Reporter');
+
   assert.equal(storyAuthorSlug('some-story', 'not-a-person'), 'ben-caxton');
   assert.equal(storyAuthorSlug('bastropia-daily-2026-11-29', 'not-a-person'), 'michael-smith');
 });

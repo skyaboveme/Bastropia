@@ -8,7 +8,7 @@ import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
-import { authorBySlug, editorSlug, storyAuthor } from '../../data/authors';
+import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
@@ -145,10 +145,13 @@ const videoTitle = clip?.title || story.data.title;
         )}
       </p>
       <p class="story-byline">
-        By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
-        {editor && writer.slug !== editor.slug && (
-          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
-        )}
+        <img class="author-avatar" src={authorPortrait(writer.slug)} alt="" width="64" height="64" />
+        <span>
+          By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
+          {editor && writer.slug !== editor.slug && (
+            <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
+          )}
+        </span>
       </p>
       <p class="story-dates">
         <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>

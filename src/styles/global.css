@@ -1739,11 +1739,36 @@ body.bar-page { --sticky-offset: 60px; }
 }
 .story-top .meta { margin-top: 0.55rem; }
 .story-byline {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   margin: 0.7rem 0 0;
   color: var(--ink);
   font-size: 1.05rem;
   line-height: 1.45;
 }
+.author-avatar,
+.page-portrait {
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.author-avatar { width: 2.5rem; height: 2.5rem; }
+.page-portrait {
+  width: 5.5rem;
+  height: 5.5rem;
+  display: block;
+  margin: 0 auto 0.45rem;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+.author-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.author-card .author-avatar { width: 4.5rem; height: 4.5rem; }
+.author-card p { margin: 0; }
 .story-byline a { color: var(--river-deep); font-weight: 600; }
 .story-dates {
   margin: 0.15rem 0 0;
