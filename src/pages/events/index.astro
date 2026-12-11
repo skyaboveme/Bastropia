@@ -7,6 +7,7 @@ import EventBanner from '../../components/EventBanner.astro';
 import EventCredit from '../../components/EventCredit.astro';
 import LostPinesBanner from '../../components/LostPinesBanner.astro';
 import EventPoster from '../../components/EventPoster.astro';
+import FeaturedRunStrip from '../../components/FeaturedRunStrip.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { categories, categoryMeta, cities } from '../../data/taxonomy';
@@ -18,12 +19,13 @@ import {
   filterEvents,
   isClassListing,
   listWindow,
+  multiDayFeaturedRuns,
   sortByDayThenTier,
 } from '../../lib/events';
 import { activeUpgrades, resolveTier } from '../../lib/intake';
 import { offsiteAttrs } from '../../lib/links';
 import { eventNode, linkList } from '../../lib/schema';
-import { addDays, eventKey, labelFromKey, monthGrid, monthTitle } from '../../lib/time';
+import { addDays, eventKey, labelFromKey, monthGrid, monthTitle, whenLabel } from '../../lib/time';
 
 const params = Astro.url.searchParams;
 const query = {
@@ -50,6 +52,21 @@ const windowed = view === 'list' && !narrow;
 const anchor = query.when === 'all' && visible[0] ? eventKey(visible[0].data.start) : today;
 const dateWindow = windowed ? listWindow(page, anchor) : null;
 const shown = dateWindow ? eventsInWindow(visible, dateWindow.start, dateWindow.end) : visible;
+const featuredRuns = view === 'list' ? multiDayFeaturedRuns(visible, tierOf) : [];
+const featuredIds = new Set(featuredRuns.flatMap((run) => run.events.map((event) => event.id)));
+const featuredCards = featuredRuns.map((run) => {
+  const withImage = run.events.find((event) => event.data.image);
+  const withTickets = run.events.find((event) => event.data.ticketUrl);
+  const sample = withImage ?? run.events[0];
+  return {
+    title: sample.data.title,
+    city: sample.data.city,
+    range: run.range,
+    href: eventHref(sample, source),
+    image: sample.data.image,
+    ticketUrl: withTickets?.data.ticketUrl,
+  };
+});
 const hasLater = dateWindow ? visible.some((event) => eventKey(event.data.start) >= dateWindow.end) : false;
 const rangeLabel = dateWindow ? `${labelFromKey(dateWindow.start)} through ${labelFromKey(addDays(dateWindow.end, -1))}` : '';
 const groups: {
@@ -234,28 +251,50 @@ function href(overrides: Record<string, string | null>) {
     {classesOn && <p class="lede">Rec-center fitness and wellness classes. One-off events stay on the main calendar.</p>}
     {shown.length ? (
       <>
-        {groups.map((group) => (
+        <FeaturedRunStrip runs={featuredCards} />
+        {groups.map((group) => {
+          const mentions = group.rows.filter((event) => featuredIds.has(event.id));
+          const posters = group.rows.filter((event) => !featuredIds.has(event.id));
+          return (
           <>
             <section class="event-day">
               <h2>{group.label}</h2>
-              <div class="poster-grid">
-                {group.rows.map((event) => {
-                  const flags = posterFlags(event.data.image);
-                  return (
-                    <EventPoster
-                      event={event}
-                      tier={tierOf(event)}
-                      href={eventHref(event, source)}
-                      eager={flags.eager}
-                      priority={flags.priority}
-                    />
-                  );
-                })}
-              </div>
+              {mentions.length > 0 && (
+                <ul class="featured-mentions">
+                  {mentions.map((event) => {
+                    const href = eventHref(event, source);
+                    const when = whenLabel(event.data.schedule, event.data.start, event.data.end);
+                    return (
+                      <li class="featured-mention">
+                        <a href={href} {...offsiteAttrs(href)}>{event.data.title}</a>
+                        <span class="meta">{when}</span>
+                        <a class="badge badge-featured" href={href} {...offsiteAttrs(href)}>Featured</a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {posters.length > 0 && (
+                <div class="poster-grid">
+                  {posters.map((event) => {
+                    const flags = posterFlags(event.data.image);
+                    return (
+                      <EventPoster
+                        event={event}
+                        tier={tierOf(event)}
+                        href={eventHref(event, source)}
+                        eager={flags.eager}
+                        priority={flags.priority}
+                      />
+                    );
+                  })}
+                </div>
+              )}
             </section>
             {group.banner && <EventBanner />}
           </>
-        ))}
+          );
+        })}
         {(page > 1 || hasLater) && (
           <p class="cluster">
             {page > 1 && <a class="button button-ghost" href={href({ page: page > 2 ? String(page - 1) : null })}>Previous dates</a>}
