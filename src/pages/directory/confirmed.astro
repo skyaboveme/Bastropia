@@ -1,5 +1,7 @@
 ---
+import Conversion from '../../components/Conversion.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { claimVerifiedConversion } from '../../lib/conversions';
 import { directoryProducts } from '../../data/directoryAds';
 import { directoryPayUrl, partnerPagePayUrl, payRel } from '../../data/payments';
 import { money } from '../../lib/format';
@@ -23,6 +25,7 @@ function priceLine(product: (typeof offers)[number]) {
   hideMetrics
   crumb="Claim confirmed"
 >
+  <Conversion hit={claimVerifiedConversion()} />
   <div class="wrap confirm-home">
     <h1>Thank you for confirming your listing!</h1>
     <p class="dek">We review the claim before any changes go public. The listing stays as it is until a person verifies it, and we email you.</p>

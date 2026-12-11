@@ -1,17 +1,26 @@
 ---
 export const prerender = false;
 
+import Conversion from '../../../components/Conversion.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHead from '../../../components/PageHead.astro';
 import { claimReceipt } from '../../../lib/businessDb';
+import { claimSubmitConversion } from '../../../lib/conversions';
 
-const receipt = await claimReceipt(Astro.url.searchParams.get('id') || '');
+const claimId = Astro.url.searchParams.get('id') || '';
+const receipt = await claimReceipt(claimId);
+const claimHit = claimSubmitConversion({
+  id: claimId,
+  found: Boolean(receipt),
+  source: Astro.url.searchParams.get('utm_source') || '',
+});
 const description = receipt
   ? `Your claim for ${receipt.name} is pending. The public listing stays as it is until it is verified.`
   : 'If this was a real directory claim, it is pending review.';
 ---
 
 <BaseLayout title="Claim received" description={description} crumb={receipt?.name || 'Claim received'} noindex stickyBar>
+  <Conversion hit={claimHit} />
   <PageHead
     kicker="Directory"
     title={receipt ? `Claim received for ${receipt.name}` : 'Claim received'}

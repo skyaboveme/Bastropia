@@ -29,17 +29,28 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
-function redirect(error?: string) {
-  const location = error ? `/thanks?error=${encodeURIComponent(error)}` : '/thanks';
+function listParam(value: string) {
+  return value === 'daily' || value === 'weekly' ? value : '';
+}
+
+function redirect(location: string) {
   return new Response(null, {
     status: 303,
     headers: { Location: location, 'cache-control': 'no-store' },
   });
 }
 
+function thanksLocation(kind: '' | 'newsletter', error = '', list = '') {
+  if (error) return `/thanks?error=${encodeURIComponent(error)}`;
+  if (kind !== 'newsletter') return '/thanks';
+  const query = new URLSearchParams({ kind: 'newsletter' });
+  if (list) query.set('list', list);
+  return `/thanks?${query}`;
+}
+
 export const POST: APIRoute = async ({ request }) => {
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 20_000) return wantsJson(request) ? json({ ok: false, error: 'send' }, 413) : redirect('send');
+  if (length > 20_000) return wantsJson(request) ? json({ ok: false, error: 'send' }, 413) : redirect(thanksLocation('', 'send'));
   let fields: NewsletterFields = {};
   try {
     const form = await request.formData();
@@ -52,15 +63,16 @@ export const POST: APIRoute = async ({ request }) => {
       tags,
     };
   } catch {
-    return wantsJson(request) ? json({ ok: false, error: 'send' }, 400) : redirect('send');
+    return wantsJson(request) ? json({ ok: false, error: 'send' }, 400) : redirect(thanksLocation('', 'send'));
   }
   const parsed = parseNewsletterFields(fields);
-  if (parsed.skip) return wantsJson(request) ? json({ ok: true }) : redirect();
+  const list = listParam(typeof fields.list === 'string' ? fields.list : '');
+  if (parsed.skip) return wantsJson(request) ? json({ ok: true }) : redirect(thanksLocation(''));
   const result = await subscribeNewsletter(parsed, kitKey());
   if (!result.ok) {
     if (result.error === 'config') console.warn('newsletter signup skipped because KIT_API_KEY is not set');
     const status = result.error === 'email' ? 400 : result.error === 'config' ? 503 : 502;
-    return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(result.error);
+    return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(thanksLocation('', result.error));
   }
-  return wantsJson(request) ? json({ ok: true }) : redirect();
+  return wantsJson(request) ? json({ ok: true, kind: 'newsletter', list }) : redirect(thanksLocation('newsletter', '', list));
 };

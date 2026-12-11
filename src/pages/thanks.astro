@@ -2,16 +2,24 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Conversion from '../components/Conversion.astro';
 import PageHead from '../components/PageHead.astro';
+import { purchasePlan, purchaseThanks } from '../config/tracking';
 import { facebookPage, instagramProfile, newsletterDoubleOptIn, youtubeChannel } from '../data/site';
+import { deskConversion, newsletterConversion, purchaseConversion } from '../lib/conversions';
 import { money } from '../lib/format';
 import { getIntake } from '../lib/intake';
 import { offsiteAttrs } from '../lib/links';
 
-const list = Astro.url.searchParams.get('list');
-const error = Astro.url.searchParams.get('error');
+const list = Astro.url.searchParams.get('list') ?? '';
+const error = Astro.url.searchParams.get('error') ?? '';
 const id = Astro.url.searchParams.get('id') ?? '';
 const kind = Astro.url.searchParams.get('kind') ?? '';
+const planSlug = Astro.url.searchParams.get('plan') ?? '';
+const sessionId = Astro.url.searchParams.get('session_id') ?? '';
+const purchase = kind === 'purchase';
+const purchaseHit = purchase ? purchaseConversion({ plan: planSlug, sessionId }) : null;
+const purchaseCopy = purchasePlan(planSlug) ? purchaseThanks(planSlug) : purchaseThanks('');
 const newsletterError = error === '1' || error === 'email' || error === 'send' || error === 'config';
 const desk = Boolean(id || (kind && kind !== 'newsletter'));
 const newsletter = !desk || list === 'daily' || list === 'weekly' || newsletterError;
@@ -21,8 +29,10 @@ const failCopy = error === 'email'
   : error === 'config'
     ? 'Signup is unavailable right now. Nothing was added. Try again in a little while.'
     : 'That didn’t send. Nothing was added. Try the form again in a moment.';
-const record = newsletter ? null : id ? await getIntake(id) : null;
+const record = purchase || newsletter ? null : id ? await getIntake(id) : null;
 const type = record?.type || kind;
+const newsletterHit = newsletter && !failed ? newsletterConversion({ error, id, kind, list }) : null;
+const deskHit = !purchase && !newsletter ? deskConversion({ id, kind, record }) : null;
 const expect = 'You’re in. Bastrop County news, weather, and events will land in your inbox.';
 const follow = [
   { label: 'Facebook', href: facebookPage },
@@ -44,13 +54,26 @@ const copy: Record<string, string> = {
 };
 ---
 
-{newsletter ? (
+{purchase ? (
+  <BaseLayout title={purchaseHit ? purchaseCopy.title : 'Thank you'} description={purchaseHit ? purchaseCopy.message : 'If a payment just went through, the receipt is in your email from Stripe.'} noindex nofollow={false}>
+    <Conversion hit={purchaseHit} />
+    <PageHead kicker="Bastropia" title={purchaseHit ? purchaseCopy.title : 'Thank you'} lede={purchaseHit ? purchaseCopy.message : 'If a payment just went through, the receipt is in your email from Stripe.'} />
+    <div class="wrap thanks-note">
+      <p class="thanks-expect">{purchaseHit ? purchaseCopy.message : 'If a payment just went through, the receipt is in your email from Stripe.'}</p>
+      <p class="cluster">
+        <a class="button" href="/">Back to Bastropia</a>
+        <a class="button button-ghost" href="/advertise">Advertising</a>
+      </p>
+    </div>
+  </BaseLayout>
+) : newsletter ? (
   <BaseLayout
     title={failed ? 'Try the signup again' : "You're in"}
     description={failed ? 'The newsletter signup did not go through.' : expect}
     noindex
     nofollow={false}
   >
+    <Conversion hit={newsletterHit} />
     <PageHead
       kicker="Newsletter"
       title={failed ? 'That didn’t send' : "You're in!"}
@@ -86,6 +109,7 @@ const copy: Record<string, string> = {
   </BaseLayout>
 ) : (
   <BaseLayout title="Received" description="Your note is on the Bastropia desk." noindex>
+    <Conversion hit={deskHit} />
     <PageHead
       kicker="Desk"
       title={record || id ? 'The desk has it' : 'Received'}
