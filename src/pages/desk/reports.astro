@@ -1,0 +1,98 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FormError from '../../components/FormError.astro';
+import { deskAuthorized, deskKeyConfigured } from '../../lib/auth';
+import { listSubmissionFiles, listSubmissions } from '../../lib/reportStore';
+import { formatMedium } from '../../lib/time';
+
+const allowed = deskAuthorized(Astro.url.hostname, Astro.cookies.get('bastropia_desk')?.value);
+const rows = allowed ? await listSubmissions() : [];
+const files = new Map<string, Awaited<ReturnType<typeof listSubmissionFiles>>>();
+if (allowed && rows) {
+  for (const row of rows) files.set(row.id, await listSubmissionFiles(row.id));
+}
+const saved = Astro.url.searchParams.get('saved');
+---
+
+<BaseLayout title="Reports" description="Community reports waiting on the desk." noindex>
+  <PageHead
+    kicker="Publisher"
+    title="Reports"
+    lede="Notes, photos, and video from neighbors. Nothing here is published until you say so."
+  />
+  <div class="wrap">
+    {!allowed && (
+      <form class="form" action="/api/desk" method="post">
+        <FormError />
+        <input type="hidden" name="action" value="login" />
+        <input type="hidden" name="next" value="/desk/reports" />
+        <label class="field"><span>Desk password</span><input name="password" type="password" required /></label>
+        <button class="button" type="submit">Unlock</button>
+      </form>
+    )}
+    {!allowed && !deskKeyConfigured() && <p>Set BASTROPIA_DESK_KEY before this page is public.</p>}
+    {allowed && rows === null && <p>The submissions table is not on this database yet. Apply migration 0013.</p>}
+    {allowed && rows && (
+      <>
+        <p><a class="button button-ghost" href="/desk">Back to the desk</a></p>
+        {saved && <p>Saved.</p>}
+        <FormError />
+        {rows.length === 0 && <p>No reports yet.</p>}
+        <div class="card-list">
+          {rows.map((row) => (
+            <article class="detail-main">
+              <p class="kicker">{row.town} · {row.status} · {formatMedium(new Date(row.created_at))}</p>
+              <p>{row.what}</p>
+              {row.happened_at && <p class="meta">When: {row.happened_at.replace('T', ' ')}</p>}
+              <p class="meta">{row.email}{row.phone ? ` · ${row.phone}` : ''}</p>
+              {row.link && <p class="meta"><a href={row.link}>{row.link}</a></p>}
+              <form class="form" action="/api/desk-reports" method="post">
+                <input type="hidden" name="id" value={row.id} />
+                <label class="field wide">
+                  <span>Credit name</span>
+                  <input name="credit_name" value={row.credit_name} maxlength="80" />
+                </label>
+                <button class="button button-ghost" name="action" value="credit" type="submit">Save credit</button>
+              </form>
+              <p class="meta">{row.correspondent ? 'Asked for a community correspondent credit.' : 'Did not ask for a correspondent credit.'} Rights confirmed.</p>
+              <div class="report-files">
+                {(files.get(row.id) || []).map((file) => (
+                  <figure>
+                    {file.kind === 'photo' ? (
+                      <img src={`/api/report-file?id=${file.id}`} alt={file.name} />
+                    ) : (
+                      <video src={`/api/report-file?id=${file.id}`} controls></video>
+                    )}
+                    <figcaption>
+                      {file.name}
+                      {file.kind === 'photo' && file.exif_stripped ? ' · location removed' : ''}
+                      {file.kind === 'photo' && !file.exif_stripped ? ' · location still in the file' : ''}
+                      {file.clean_key ? <a href={`/api/report-file?id=${file.id}&clean=1`}> Clean copy</a> : null}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <form class="cluster" action="/api/desk-reports" method="post">
+                <input type="hidden" name="id" value={row.id} />
+                <button class="button button-ghost" name="action" value="verifying" type="submit">Verifying</button>
+                <button class="button" name="action" value="approved" type="submit">Approve</button>
+                <button class="button" name="action" value="published" type="submit">Published</button>
+                <button class="button button-ghost" name="action" value="declined" type="submit">Decline</button>
+              </form>
+            </article>
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .report-files { display: grid; gap: 0.8rem; margin: 0.8rem 0; }
+  .report-files img,
+  .report-files video { max-width: 100%; height: auto; border-radius: 12px; }
+  .cluster { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

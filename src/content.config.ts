@@ -127,6 +127,18 @@ const news = defineCollection({
     imageAlt: z.string().optional(),
     imageCredit: z.string().optional(),
     /**
+     * Community correspondent who reported the story.
+     * Renders “Reported by Jane D., Rosanky, community correspondent”.
+     */
+    correspondent: z
+      .object({
+        name: z.string().trim().min(1).max(80),
+        town: z.string().trim().min(1).max(40).optional(),
+      })
+      .optional(),
+    /** Community correspondent photo credit. Renders “Photo by Jane D., community correspondent”. */
+    imageCorrespondent: z.string().trim().min(1).max(80).optional(),
+    /**
      * Optional YouTube clip near the top of the story, after the lead photo.
      * `youtube` is the 11-character id. `vertical` sizes a Short at 9:16.
      */

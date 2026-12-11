@@ -1,0 +1,15 @@
+---
+import { photoByLine, reportedByLine } from '../lib/report';
+
+interface Props {
+  name?: string;
+  town?: string;
+  kind: 'story' | 'photo';
+}
+
+const { name = '', town = '', kind } = Astro.props;
+const line = kind === 'photo' ? photoByLine(name) : reportedByLine(name, town);
+---
+
+{line && kind === 'photo' && <figcaption class="photo-credit">{line}</figcaption>}
+{line && kind === 'story' && <p class="correspondent-credit">{line}</p>}

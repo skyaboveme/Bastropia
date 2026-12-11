@@ -56,7 +56,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/homes', priority: '0.8' },
   { path: '/directory/submit', priority: '0.6' },
   { path: '/submit', priority: '0.6' },
-  { path: '/tips', priority: '0.6' },
+  { path: '/report', priority: '0.6' },
   { path: '/press-release', priority: '0.6' },
   { path: '/upgrade', priority: '0.6' },
   { path: '/bastrop', priority: '0.8' },

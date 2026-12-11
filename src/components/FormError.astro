@@ -28,6 +28,14 @@ const messages: Record<string, string> = {
   username: 'Usernames are at least 3 letters or numbers.',
   password: 'Passwords need at least 8 characters.',
   photo: 'Use a JPEG, PNG, or WebP under 4 MB, or send a link instead.',
+  what: 'Tell us what happened, in at least a sentence and under 2,000 characters.',
+  town: 'Choose a town.',
+  when: 'That time could not be read. Leave it blank or pick a date and time.',
+  rights: 'Confirm you can share the photo or video before sending.',
+  files: 'Send up to 3 files that finished uploading. Photos are JPEG, PNG, WebP, or HEIC under 10 MB. Video is MP4 or MOV under 100 MB.',
+  rate: 'That is a lot of reports from this network or email. Wait a bit and try again.',
+  store: 'Reports are not being saved yet. The submissions table or the file bucket is not connected.',
+  exif: 'A photo still has its camera location, so it was not marked published.',
   image: 'Use a JPEG, PNG, or WebP logo under 1.5 MB.',
 };
 const error = Astro.url.searchParams.get('error');

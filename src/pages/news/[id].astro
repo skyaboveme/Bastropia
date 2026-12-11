@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleVideo from '../../components/ArticleVideo.astro';
+import CorrespondentCredit from '../../components/CorrespondentCredit.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
@@ -109,7 +110,11 @@ const videoTitle = clip?.title || story.data.title;
           height={photo?.height}
           decoding="async"
         />
-        {story.data.imageCredit && <figcaption class="photo-credit">{story.data.imageCredit}</figcaption>}
+        {story.data.imageCorrespondent ? (
+          <CorrespondentCredit kind="photo" name={story.data.imageCorrespondent} />
+        ) : (
+          story.data.imageCredit && <figcaption class="photo-credit">{story.data.imageCredit}</figcaption>
+        )}
       </figure>
     )}
     {clip && story.data.image && (
@@ -160,6 +165,7 @@ const videoTitle = clip?.title || story.data.title;
           )}
         </span>
       </p>
+      <CorrespondentCredit kind="story" name={story.data.correspondent?.name} town={story.data.correspondent?.town} />
       <p class="story-dates">
         <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>
         {story.data.updated && (

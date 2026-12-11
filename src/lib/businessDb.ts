@@ -181,6 +181,7 @@ const reservedSlugs = new Set([
   'business',
   'businesses',
   'tips',
+  'report',
   'thanks',
   'alerts',
   'now',
