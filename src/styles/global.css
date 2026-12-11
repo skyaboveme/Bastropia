@@ -3263,7 +3263,24 @@ a.feature-card { color: inherit; text-decoration: none; }
 }
 .drawer-card svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .drawer-card-title { font-weight: 720; font-size: 0.98rem; line-height: 1.15; }
-.drawer-card-text { color: var(--ink-soft); font-size: 0.78rem; font-weight: 450; line-height: 1.3; }
+.drawer-card-text {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 450;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  .home-drawer { background: #141c18; color: #f4f7f4; border-top-color: #2c4a3d; }
+  .drawer-card { background: #1c2822; border-color: #2c4a3d; color: #f4f7f4; }
+  .drawer-card-title { color: #f4f7f4; }
+  .drawer-card-text { color: #c5d5cc; }
+  .drawer-local-heading { color: #c5d5cc; }
+  .home-drawer .nav-search input { background: #101814; color: #f4f7f4; border-color: #2c4a3d; }
+}
 .drawer-card:hover { border-color: rgba(23, 96, 74, 0.45); }
 .drawer-card[aria-current="page"] {
   border-color: var(--pine);
@@ -3289,6 +3306,9 @@ a.feature-card { color: inherit; text-decoration: none; }
   border-radius: 999px;
   background: #fff;
   padding: 0.65rem 0.95rem;
+}
+@media (prefers-color-scheme: dark) {
+  .home-drawer .nav-search input { background: #101814; color: #f4f7f4; border-color: #2c4a3d; }
 }
 .home-drawer .nav-search input:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
 .home-drawer-links { display: flex; flex-wrap: wrap; gap: 0.45rem; }

@@ -419,6 +419,13 @@ export function getForecast(town: TownName): Promise<Forecast | null> {
   return pending;
 }
 
+/** Alerts already in memory. Starts a refresh when the cache is cold, and does not wait on it. */
+export function peekAlerts(): WeatherAlert[] | null {
+  const fresh = alertCache && Date.now() - alertCache.at < 10 * 60 * 1000;
+  if (!fresh) void getAlerts();
+  return fresh ? alertCache!.value : null;
+}
+
 export async function getAlerts(): Promise<WeatherAlert[] | null> {
   if (alertCache && Date.now() - alertCache.at < 10 * 60 * 1000) return alertCache.value;
   try {
