@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dedupeListings, eventsInWindow, filterEvents, listWindow, sortFeaturedFirst, type ListedEvent } from './events.ts';
+import { dedupeListings, eventsInWindow, featuredRuns, filterEvents, listWindow, sortFeaturedFirst, type ListedEvent } from './events.ts';
 
 function event(overrides: Partial<ListedEvent['data']> & { id?: string } = {}): ListedEvent {
   const { id = 'market', ...data } = overrides;
@@ -86,6 +86,47 @@ test('featured listings stay ahead of earlier events, including after a time sor
 
   const filtered = filterEvents([laterPlain, scream, early], { when: 'all' }, new Date('2026-12-01T12:00:00Z'));
   assert.deepEqual(filtered.map((item) => item.id), ['scream', 'early', 'later']);
+});
+
+test('every featured event is one strip card, including a single day', () => {
+  const scream = (id: string, start: string) =>
+    event({
+      id,
+      title: 'Scream Hollow Twisted Christmas',
+      venue: 'Scream Hollow',
+      city: 'Smithville',
+      featured: true,
+      start: new Date(start),
+    });
+  const friday = scream('fri-11', '2026-12-11T18:00:00-06:00');
+  const saturday = scream('sat-12', '2026-12-12T18:00:00-06:00');
+  const nextFriday = scream('fri-18', '2026-12-18T18:00:00-06:00');
+  const nextSaturday = scream('sat-19', '2026-12-19T18:00:00-06:00');
+  const oneNight = event({
+    id: 'once',
+    title: 'One night market',
+    featured: true,
+    start: new Date('2026-12-11T18:00:00-06:00'),
+  });
+  const plain = event({ id: 'plain', title: 'Scream Hollow Twisted Christmas', venue: 'Scream Hollow', city: 'Smithville', start: new Date('2026-12-13T18:00:00-06:00') });
+  const runs = featuredRuns([friday, saturday, nextFriday, nextSaturday, oneNight, plain]);
+  assert.equal(runs.length, 2);
+  const screamRun = runs.find((run) => run.events[0].data.title.startsWith('Scream'));
+  const onceRun = runs.find((run) => run.events[0].id === 'once');
+  assert.equal(screamRun?.range, 'Fri & Sat through Dec 19');
+  assert.deepEqual(screamRun?.events.map((item) => item.id), ['fri-11', 'sat-12', 'fri-18', 'sat-19']);
+  assert.equal(onceRun?.range, 'Dec 11');
+  assert.deepEqual(onceRun?.events.map((item) => item.id), ['once']);
+
+  const span = event({
+    id: 'span',
+    title: 'Holiday market',
+    featured: true,
+    start: new Date('2026-12-11T10:00:00-06:00'),
+    end: new Date('2026-12-13T18:00:00-06:00'),
+  });
+  assert.equal(featuredRuns([span])[0].range, 'Dec 11–13');
+  assert.equal(featuredRuns([plain]).length, 0);
 });
 
 test('a list page is 45 days and the next page continues', () => {

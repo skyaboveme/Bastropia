@@ -1,0 +1,119 @@
+---
+import ScrollRow from './ScrollRow.astro';
+import { listingImage } from '../lib/eventPoster';
+import { offsiteAttrs } from '../lib/links';
+
+interface Run {
+  title: string;
+  city: string;
+  range: string;
+  href: string;
+  image?: string;
+  ticketUrl?: string;
+}
+
+interface Props {
+  runs: Run[];
+}
+
+const { runs } = Astro.props;
+---
+
+{runs.length > 0 && (
+  <section class="featured-runs" aria-label="Featured">
+    <h2>Featured</h2>
+    <ScrollRow label="Featured">
+      {runs.map((run) => {
+        const photo = listingImage(run.image);
+        return (
+          <article class="featured-run">
+            <a href={run.href} {...offsiteAttrs(run.href)}>
+              {!photo.fallback && (
+                <img src={photo.src} alt="" width="640" height="360" loading="lazy" decoding="async" />
+              )}
+              <span class="featured-run-copy">
+                <span class="badge badge-featured">Featured</span>
+                <strong>{run.title}</strong>
+                <span>{run.city}</span>
+                <span>{run.range}</span>
+              </span>
+            </a>
+            {run.ticketUrl && (
+              <p class="featured-run-tickets">
+                <a href={run.ticketUrl} {...offsiteAttrs(run.ticketUrl)}>Tickets</a>
+              </p>
+            )}
+          </article>
+        );
+      })}
+    </ScrollRow>
+  </section>
+)}
+
+<style is:global>
+  .featured-runs { margin: 1.1rem 0 0.4rem; }
+  .featured-runs h2 {
+    margin: 0 0 0.55rem;
+    font-size: clamp(1.4rem, 2vw, 1.75rem);
+    padding-bottom: 0.32rem;
+    border-bottom: 3px solid var(--ink);
+  }
+  .featured-run {
+    display: flex;
+    flex-direction: column;
+    width: min(78vw, 16rem);
+    background: var(--card);
+    border: 1px solid rgba(20, 26, 23, 0.08);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.05);
+  }
+  .featured-run > a {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+  }
+  .featured-run img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    max-width: none;
+  }
+  .featured-run-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.65rem 0.75rem 0.75rem;
+  }
+  .featured-run-copy .badge { margin-top: 0; align-self: start; }
+  .featured-run strong {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 620;
+    line-height: 1.2;
+  }
+  .featured-run-copy span:not(.badge) { color: var(--ink-soft); font-size: 0.88rem; }
+  .featured-run-tickets { margin: 0; padding: 0 0.75rem 0.7rem; }
+  .featured-run-tickets a { color: var(--river-deep); font-weight: 700; text-decoration: none; }
+  .featured-mentions { list-style: none; margin: 0.55rem 0 0; padding: 0; }
+  .featured-mention {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.7rem;
+    margin: 0;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .featured-mention a:not(.badge) {
+    color: inherit;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .featured-mention a:not(.badge):hover { text-decoration: underline; text-underline-offset: 0.08em; }
+  .featured-mention .meta { color: var(--ink-soft); }
+  .featured-mention .badge { margin-top: 0; text-decoration: none; }
+</style>

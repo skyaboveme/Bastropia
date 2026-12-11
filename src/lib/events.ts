@@ -228,6 +228,95 @@ export function isFeaturedListing(event: ListedEvent, tierOf?: (event: ListedEve
   return tier === 'featured' || tier === 'lost-pines';
 }
 
+function seriesKey(event: ListedEvent) {
+  return `${plainTitle(event.data.title)}|${event.data.city}|${event.data.venue.toLowerCase().trim()}`;
+}
+
+function datesCovered(event: ListedEvent) {
+  const dates = new Set<string>([eventKey(event.data.start)]);
+  if (!event.data.end) return dates;
+  let cursor = eventKey(event.data.start);
+  const last = eventKey(event.data.end);
+  for (let guard = 0; cursor < last && guard < 62; guard += 1) {
+    cursor = addDays(cursor, 1);
+    dates.add(cursor);
+  }
+  return dates;
+}
+
+function shortKey(key: string) {
+  const [year, month, day] = key.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  const label = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(date);
+  return label.replace(',', '').replace(/\s+/g, ' ').trim();
+}
+
+function weekdayOfKey(key: string) {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+}
+
+function consecutiveDates(dates: string[]) {
+  for (let i = 1; i < dates.length; i += 1) {
+    if (addDays(dates[i - 1], 1) !== dates[i]) return false;
+  }
+  return true;
+}
+
+/** "Dec 11–20" for a solid run, or "Fri & Sat through Dec 20" when days are skipped. */
+export function featuredRangeLabel(dates: string[]) {
+  if (!dates.length) return '';
+  const sorted = [...dates].sort();
+  if (sorted.length === 1) return shortKey(sorted[0]);
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  if (consecutiveDates(sorted)) {
+    if (first.slice(0, 7) === last.slice(0, 7)) {
+      const month = shortKey(first).replace(/ \d+$/, '');
+      return `${month} ${Number(first.slice(-2))}–${Number(last.slice(-2))}`;
+    }
+    return `${shortKey(first)}–${shortKey(last)}`;
+  }
+  const order = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const days = [...new Set(sorted.map(weekdayOfKey))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const names = days.length <= 1 ? days[0] ?? '' : days.length === 2 ? `${days[0]} & ${days[1]}` : `${days.slice(0, -1).join(', ')} & ${days[days.length - 1]}`;
+  return `${names} through ${shortKey(last)}`;
+}
+
+export type FeaturedRun = {
+  key: string;
+  events: ListedEvent[];
+  dates: string[];
+  range: string;
+};
+
+/**
+ * Every upcoming Featured listing, once. Occurrences of the same event share
+ * one card. A single day is labeled with that date. Several days use a range.
+ */
+export function featuredRuns(events: ListedEvent[], tierOf?: (event: ListedEvent) => Tier): FeaturedRun[] {
+  const groups = new Map<string, ListedEvent[]>();
+  for (const event of events) {
+    if (!isFeaturedListing(event, tierOf)) continue;
+    const key = seriesKey(event);
+    const list = groups.get(key);
+    if (list) list.push(event);
+    else groups.set(key, [event]);
+  }
+  const runs: FeaturedRun[] = [];
+  for (const [key, list] of groups) {
+    const dates = new Set<string>();
+    for (const event of list) {
+      for (const day of datesCovered(event)) dates.add(day);
+    }
+    const sortedDates = [...dates].sort();
+    const eventsSorted = [...list].sort((a, b) => a.data.start.getTime() - b.data.start.getTime());
+    runs.push({ key, events: eventsSorted, dates: sortedDates, range: featuredRangeLabel(sortedDates) });
+  }
+  runs.sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.events[0].data.title.localeCompare(b.events[0].data.title));
+  return runs;
+}
+
 /** Featured listings first, then the existing start-time order. Stable for equal times. */
 export function sortFeaturedFirst(events: ListedEvent[], tierOf?: (event: ListedEvent) => Tier) {
   return events
