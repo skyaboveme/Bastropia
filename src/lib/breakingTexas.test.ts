@@ -6,6 +6,7 @@ import {
   BREAKING_SIGNALS,
   BREAKING_WINDOW_MS,
   isBreakingCandidate,
+  decodeFeedText,
   parseNwsAlerts,
   parseRssItems,
   publishedInstant,
@@ -44,6 +45,22 @@ const rss = `<?xml version="1.0"?>
   <pubDate>Fri, 04 Dec 2026 17:00:00 GMT</pubDate>
 </item>
 </channel></rss>`;
+
+test('feed text decodes html entities before it is shown', () => {
+  assert.equal(decodeFeedText("&#039;Serious&#039; &amp; &#8220;road&#8221; &#8217; &quot;closed&quot;"), `'Serious' & “road” ’ "closed"`);
+  assert.equal(decodeFeedText('&amp;#039;Serious&amp;#039;'), "'Serious'");
+  const encoded = `<?xml version="1.0"?>
+<rss><channel>
+<item>
+  <title>&#039;Serious&#039; crash closes SH 71</title>
+  <link>https://www.kxan.com/news/serious-crash</link>
+  <pubDate>Fri, 04 Dec 2026 16:40:00 GMT</pubDate>
+</item>
+</channel></rss>`;
+  const parsed = parseRssItems(encoded, 'KXAN', 'https://www.kxan.com/feed/');
+  assert.equal(parsed[0]?.title, "'Serious' crash closes SH 71");
+  assert.deepEqual(selectBreaking(parsed, now).map((story) => story.title), ["'Serious' crash closes SH 71"]);
+});
 
 test('a date-only DPS stamp is noon Central', () => {
   assert.equal(publishedInstant('December 4, 2026'), '2026-12-04T18:00:00.000Z');

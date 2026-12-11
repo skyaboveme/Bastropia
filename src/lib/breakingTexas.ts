@@ -75,8 +75,27 @@ export type BreakingStory = {
   published: string;
 };
 
+const namedEntities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+function fromEntityCode(code: number) {
+  if (!Number.isInteger(code) || code < 32 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '';
+  return String.fromCodePoint(code);
+}
+
+/** RSS titles often arrive as &#039; or &amp;. Decode before the headline is shown or matched. */
+export function decodeFeedText(value: string) {
+  let text = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  for (let pass = 0; pass < 2; pass += 1) {
+    text = text
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => fromEntityCode(parseInt(hex, 16)))
+      .replace(/&#(\d+);/g, (_, num: string) => fromEntityCode(Number(num)))
+      .replace(/&([a-z]+);/gi, (match, name: string) => namedEntities[name.toLowerCase()] ?? match);
+  }
+  return text;
+}
+
 function clean(value: string) {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return decodeFeedText(value).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function tagText(block: string, name: string) {
