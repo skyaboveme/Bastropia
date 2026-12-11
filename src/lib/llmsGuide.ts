@@ -20,6 +20,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/', label: 'Front page', note: 'Today’s news, Around the county, and upcoming events.' },
   { path: '/events', label: 'Events', note: 'List and month view. Full event details are on Bastropia. Bastrop County Calendar supplies the feed. /calendar opens the month view.' },
   { path: '/this-weekend', label: 'This weekend', note: 'Friday, Saturday, and Sunday plans in the same list as the events calendar.' },
+  { path: '/this-day', label: 'This day', note: "A short story from Bastrop County's past, every day. Newest first." },
   { path: '/news', label: 'News', note: 'Short desk stories with a link to the public source.' },
   { path: '/news/rss.xml', label: 'Bastropia stories RSS', note: 'Full text of this desk’s own stories, with the lead image. Outside headlines stay on /rss.xml.' },
   { path: '/bastrop-county-facts', label: 'Bastrop County facts', note: 'Population, towns, county seat, school districts, county offices, burn ban, property tax, and emergency numbers, each with a source.' },

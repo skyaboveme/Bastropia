@@ -2,9 +2,14 @@
  * Homepage lead and wire-duplicate hiding, both driven by news frontmatter.
  * The lead is the story with the newest publish time. `lead: true` only
  * breaks a tie at that exact time. An older pin does not stay on top.
+ * A this-day history story never takes the lead slot.
  */
 
-type Dated = { id: string; data: { pubDate: Date; lead?: boolean } };
+type Dated = { id: string; data: { pubDate: Date; lead?: boolean; thread?: string | null } };
+
+function isThisDayLead(story: Dated) {
+  return (story.data.thread || '').trim().toLowerCase() === 'this-day';
+}
 
 type CoverFields = {
   sourceUrl?: string;
@@ -22,8 +27,9 @@ export function heroLead<T extends { image?: string }>(stories: T[]): T | undefi
 }
 
 export function pinnedLeadHref(stories: Dated[]): string | undefined {
-  if (!stories.length) return undefined;
-  const ranked = [...stories].sort((a, b) => {
+  const eligible = stories.filter((story) => !isThisDayLead(story));
+  if (!eligible.length) return undefined;
+  const ranked = [...eligible].sort((a, b) => {
     const byDate = b.data.pubDate.getTime() - a.data.pubDate.getTime();
     if (byDate) return byDate;
     const pin = Number(b.data.lead === true) - Number(a.data.lead === true);

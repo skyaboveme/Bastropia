@@ -194,6 +194,7 @@ const reservedSlugs = new Set([
   'results',
   'calendar',
   'this-weekend',
+  'this-day',
   'burn-ban',
   'sitemap',
   'api',

@@ -2346,6 +2346,25 @@ a.feature-card { color: inherit; text-decoration: none; }
 .feature-list { display: grid; gap: 0.45rem; margin-top: 0.15rem; }
 .feature-list a { display: grid; gap: 0.05rem; text-decoration: none; }
 .feature-list strong { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; line-height: 1.2; }
+.this-day-card {
+  display: grid;
+  gap: 0.4rem;
+  color: inherit;
+  text-decoration: none;
+}
+.this-day-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.this-day-card .kicker { margin: 0.1rem 0 0; }
+.this-day-card strong {
+  font-family: var(--serif);
+  font-weight: 650;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
 .feature-list span, .feature-empty { color: var(--ink-soft); font-size: 0.86rem; }
 .feature-empty { margin-top: 0.35rem; }
 .feature-empty a { color: var(--pine); font-weight: 650; text-decoration: none; }
