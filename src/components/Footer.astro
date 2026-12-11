@@ -1,5 +1,6 @@
 ---
 import EventCredit from './EventCredit.astro';
+import PreferredSource from './PreferredSource.astro';
 import SocialIcons from './SocialIcons.astro';
 import { facebookGroupReason } from '../data/site';
 
@@ -48,6 +49,7 @@ const { slim = false } = Astro.props;
       <p class="legal">Mailing address: 600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246</p>
       <EventCredit content="footer" />
       <SocialIcons class="footer-social" />
+      <PreferredSource />
       <p class="meta">{facebookGroupReason}</p>
     </div>
     <div>
