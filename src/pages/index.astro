@@ -29,13 +29,14 @@ import { readTown, townCookie } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
 import PlaceName from '../components/PlaceName.astro';
 import { imageSize } from '../lib/imageSize';
-import { eventListingNodes, listEvents } from '../lib/eventSource';
+import { eventHref, eventListingNodes, listEvents } from '../lib/eventSource';
 import { dailyVideoNode, newsNode } from '../lib/schema';
 import { categoryMeta, cities } from '../data/taxonomy';
+import { townTile } from '../data/townTiles';
 import { streams } from '../data/streams';
-import { capOrganizer, filterEvents, sortByDayThenTier, sortByTier } from '../lib/events';
+import { capOrganizer, filterEvents, nextNotableEvent, sortByDayThenTier, sortByTier, sortFeaturedFirst } from '../lib/events';
 import { activeUpgrades, resolveTier } from '../lib/intake';
-import { eventKey, formatMedium, labelFromKey, thisWeekendKeys } from '../lib/time';
+import { eventKey, formatMedium, labelFromKey, shortStampLabel, thisWeekendKeys } from '../lib/time';
 
 const now = new Date();
 const today = eventKey(now);
@@ -125,7 +126,26 @@ const featuredNews = [
 ];
 const townCounts = cities
   .filter((city) => city !== 'Countywide')
-  .map((city) => ({ city, count: upcoming.filter((event) => event.data.city === city).length }));
+  .map((city) => {
+    const mine = upcoming.filter((event) => event.data.city === city);
+    return { city, count: mine.length, next: nextNotableEvent(mine, tierOf), art: townTile(city) };
+  });
+const categoryCounts = Object.entries(categoryMeta)
+  .map(([id, item]) => ({ id, label: item.label, count: upcoming.filter((event) => event.data.category === id).length }))
+  .filter((item) => item.count > 0);
+const weekendTop = sortFeaturedFirst(weekendEvents, tierOf).slice(0, 3);
+const categoryIcon: Record<string, string> = {
+  music: 'M9 18V5l10-2v13M9 18a3 3 0 1 1-2-2.83A3 3 0 0 1 9 18Zm10-2a3 3 0 1 1-2-2.83A3 3 0 0 1 19 16Z',
+  markets: 'M4 9h16l-1.2 9.5a1 1 0 0 1-1 .8H6.2a1 1 0 0 1-1-.8L4 9Zm2.2-3.2 1.3 3.2M17.8 5.8 16.5 9M9 5.5h6',
+  outdoors: 'M12 20s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z',
+  family: 'M8 11a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 8 11Zm8 0a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 16 11ZM4.8 18.5c.4-2 1.8-3.2 3.2-3.2s2.8 1.2 3.2 3.2M12.8 18.5c.4-2 1.8-3.2 3.2-3.2s2.8 1.2 3.2 3.2',
+  community: 'M5 10.5 12 5l7 5.5V19a1 1 0 0 1-1 1h-4.2v-5.2H10.2V20H6a1 1 0 0 1-1-1v-8.5Z',
+  arts: 'M5 16.5 8.2 6.8a1 1 0 0 1 1.3-.6L12 7.2l2.5-1a1 1 0 0 1 1.3.6L19 16.5M7 16.5h10',
+  food: 'M8 4v7a2 2 0 0 0 4 0V4M10 4v15M16 4c1.6 1.8 2.2 3.4 2.2 5.4 0 1.6-.7 2.8-2.2 3.4V19',
+  government: 'M4 19h16M6 19V10m4 9V10m4 9V10m4 9V10M3.5 10 12 4.5 20.5 10',
+  education: 'M4 10 12 6l8 4-8 4-8-4Zm4 2.4V16c1.2.8 2.6 1.2 4 1.2s2.8-.4 4-1.2v-3.6',
+  health: 'M12 5v14M5 12h14',
+};
 const weekendShown = weekend.flatMap((day) =>
   capOrganizer(weekendEvents.filter((event) => eventKey(event.data.start) === day)),
 );
@@ -369,17 +389,59 @@ const weekendDays = weekend
         </div>
         <ScrollRow label="Towns">
           {townCounts.map((item) => (
-            <a class="town-slide" href={townPath(item.city)}>
-              <strong>{item.city}</strong>
-              <span>{item.count ? `${item.count} upcoming` : 'No public calendar yet'}</span>
-            </a>
+            <article class="town-slide" style={`--town-color:${item.art.color}`}>
+              {item.art.image && (
+                <img
+                  class="town-photo"
+                  src={item.art.image}
+                  alt={item.art.credit ?? ''}
+                  data-credit={item.art.credit}
+                />
+              )}
+              <a class="town-slide-fill" href={`/events?city=${encodeURIComponent(item.city)}`}>
+                <strong>{item.city}</strong>
+                <span>{item.count ? `${item.count} upcoming` : 'No public calendar yet'}</span>
+              </a>
+              {item.next && (
+                <a class="town-next" href={eventHref(item.next, eventSource)}>
+                  Next: {item.next.data.title} · {shortStampLabel(item.next.data.start)}
+                </a>
+              )}
+            </article>
           ))}
         </ScrollRow>
-        <p class="meta topics">
-          {Object.entries(categoryMeta).map(([id, item]) => (
-            <a class="text-link" href={`/events?category=${id}`}>{item.label}</a>
-          ))}
-        </p>
+        {categoryCounts.length > 0 && (
+          <p class="cat-pills">
+            {categoryCounts.map((item) => (
+              <a class="cat-pill" href={`/events?category=${item.id}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={categoryIcon[item.id]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                {item.label} · {item.count}
+              </a>
+            ))}
+          </p>
+        )}
+        {weekendTop.length > 0 && (
+          <div class="weekend-mini">
+            <h3>This weekend</h3>
+            <ul>
+              {weekendTop.map((event) => (
+                <li>
+                  <a href={eventHref(event, eventSource)}>
+                    {event.data.image ? (
+                      <img src={event.data.image} alt="" />
+                    ) : (
+                      <span class="weekend-fallback" aria-hidden="true">{event.data.city.slice(0, 1)}</span>
+                    )}
+                    <span>
+                      <strong>{event.data.title}</strong>
+                      <span>{event.data.city} · {shortStampLabel(event.data.start)}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
     </div>
 

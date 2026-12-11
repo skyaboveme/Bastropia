@@ -216,6 +216,14 @@ export function filterEvents(events: ListedEvent[], query: EventQuery, now = new
   return sortFeaturedFirst(dedupeListings(matched));
 }
 
+/** Soonest featured listing, or the soonest listing when none are featured. */
+export function nextNotableEvent<T extends ListedEvent>(events: T[], tierOf?: (event: T) => Tier): T | undefined {
+  if (!events.length) return undefined;
+  const featured = events.filter((event) => isFeaturedListing(event, tierOf));
+  const pool = featured.length ? featured : events;
+  return [...pool].sort((a, b) => a.data.start.getTime() - b.data.start.getTime() || a.id.localeCompare(b.id))[0];
+}
+
 /**
  * BCC featured (true or 1), pinned, or a tier of featured, premium, or sponsored.
  * A Bastropia featured or Lost Pines tier counts too, including a paid upgrade.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dedupeListings, eventsInWindow, featuredRuns, filterEvents, listWindow, sortFeaturedFirst, type ListedEvent } from './events.ts';
+import { dedupeListings, eventsInWindow, featuredRuns, filterEvents, listWindow, nextNotableEvent, sortFeaturedFirst, type ListedEvent } from './events.ts';
 
 function event(overrides: Partial<ListedEvent['data']> & { id?: string } = {}): ListedEvent {
   const { id = 'market', ...data } = overrides;
@@ -141,4 +141,12 @@ test('a list page is 45 days and the next page continues', () => {
   const late = event({ id: 'late', title: 'Later', start: new Date('2027-02-01T18:00:00-06:00') });
   assert.deepEqual(eventsInWindow([early, late], first.start, first.end).map((item) => item.id), ['early']);
   assert.deepEqual(eventsInWindow([early, late], second.start, second.end).map((item) => item.id), ['late']);
+});
+
+test('the next town event is the soonest featured listing, otherwise the soonest', () => {
+  const soon = event({ id: 'soon', title: 'Yard sale', start: new Date('2026-12-12T15:00:00Z'), tier: 'community' });
+  const laterFeatured = event({ id: 'fest', title: 'Festival', start: new Date('2026-12-13T15:00:00Z'), tier: 'featured' });
+  const picked = nextNotableEvent([soon, laterFeatured]);
+  assert.equal(picked?.id, 'fest');
+  assert.equal(nextNotableEvent([soon])?.id, 'soon');
 });
