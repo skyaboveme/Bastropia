@@ -77,9 +77,11 @@ tags:
   - bastrop-county
 ---
 
+import HousingCompare from '../../components/HousingCompare.astro';
+
 Bastrop County's median home price was **$344,994 in November 2026**, down **3.5%** from a year earlier, according to the **November Central Texas Housing Report** that [Unlock MLS](https://www.unlockmls.com/) released on **Thursday, Dec. 10**. Sales fell harder than prices: **68** homes closed, down **22.7%**.
 
-{/* WIDGET: housing-compare. Interactive county comparison (bars, metric toggle). Spec and data: housing-compare-2026-11.json in the package notes. Site Designer wires it as an Astro component on astro:page-load. Remove this comment when wired. */}
+<HousingCompare />
 
 ### How Bastrop compares
 
