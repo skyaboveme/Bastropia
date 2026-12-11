@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+---
+
+<BaseLayout title="Offline" description="Bastropia is open, and this page is not on this device yet." noindex>
+  <PageHead
+    kicker="Offline"
+    title="You are offline"
+    lede="Stories you already opened on this phone are still here. Anything new waits for a connection."
+  />
+  <div class="wrap prose">
+    <p><a href="/">Try the front page</a> or <a href="/news">the news list</a>. If a story does not open, it has not been read on this device yet.</p>
+  </div>
+</BaseLayout>

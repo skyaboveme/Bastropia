@@ -1,6 +1,36 @@
-/* Install shell, plus Web Push. Caching stays network-first. */
-const CACHE = 'bastropia-shell-v3';
-const SHELL = ['/', '/site.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+/* App shell, offline stories, and Web Push. Push handlers stay in this file. */
+const CACHE = 'bastropia-shell-v4';
+const SHELL = ['/', '/offline', '/site.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-192-maskable.png', '/icons/icon-512-maskable.png'];
+
+function blockedPath(pathname) {
+  return (
+    pathname.startsWith('/desk') ||
+    pathname.startsWith('/my') ||
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/members') ||
+    pathname.startsWith('/owner') ||
+    pathname.startsWith('/business') ||
+    pathname.startsWith('/purchase') ||
+    pathname.includes('checkout') ||
+    pathname.startsWith('/auth')
+  );
+}
+
+function isHtml(request, url) {
+  if (request.mode === 'navigate') return true;
+  const accept = request.headers.get('accept') || '';
+  return accept.includes('text/html');
+}
+
+function isStatic(url) {
+  return (
+    url.pathname.startsWith('/_astro/') ||
+    url.pathname.startsWith('/fonts/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/brand/') ||
+    /\.(?:css|js|mjs|png|jpe?g|webp|avif|svg|gif|woff2?|ico)$/i.test(url.pathname)
+  );
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -13,19 +43,49 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()),
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  /* Never claim a POST, including /api/newsletter. A claimed request would hide the real response. */
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin) return;
+  if (blockedPath(url.pathname)) return;
+
+  if (isHtml(event.request, url)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => undefined);
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((hit) => hit || caches.match('/offline') || caches.match('/'))),
+    );
+    return;
+  }
+
+  if (!isStatic(url)) return;
+
   event.respondWith(
-    fetch(event.request)
-      .then((response) => response)
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match('/'))),
+    caches.match(event.request).then((cached) => {
+      const fresh = fetch(event.request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => undefined);
+          }
+          return response;
+        })
+        .catch(() => cached);
+      return cached || fresh;
+    }),
   );
 });
 

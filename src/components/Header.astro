@@ -152,7 +152,7 @@ const statusText = forecast
     <strong>Go Vote.</strong> {voteBanner}
   </a>
 )}
-<div class="topbar">
+<div class="topbar" transition:persist="site-topbar">
     <div class="topbar-row">
       <div class="topbar-left">
         <a class="topbar-logo" href="/" aria-label="Bastropia">
@@ -369,27 +369,36 @@ const statusText = forecast
     if (element.dataset.expires && chicagoToday >= element.dataset.expires) element.remove();
   });
 
+  const bindHeader = () => {
   const nav = document.querySelector('#site-nav');
   const drawer = document.querySelector<HTMLElement>('#home-drawer');
   const homeMenu = document.querySelector<HTMLButtonElement>('.home-menu');
   document.querySelectorAll<HTMLButtonElement>('.menu').forEach((button) => {
+    if (button.dataset.bound === '1') return;
+    button.dataset.bound = '1';
     button.addEventListener('click', (event) => {
       event.stopPropagation();
-      const target = button.classList.contains('home-menu') ? drawer : nav;
+      const drawerNow = document.querySelector<HTMLElement>('#home-drawer');
+      const navNow = document.querySelector('#site-nav');
+      const target = button.classList.contains('home-menu') ? drawerNow : navNow;
       const open = target?.classList.toggle('is-open');
       button.setAttribute('aria-expanded', String(Boolean(open)));
     });
   });
-  drawer?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      drawer.classList.remove('is-open');
-      homeMenu?.setAttribute('aria-expanded', 'false');
+  if (drawer && drawer.dataset.bound !== '1') {
+    drawer.dataset.bound = '1';
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        drawer.classList.remove('is-open');
+        homeMenu?.setAttribute('aria-expanded', 'false');
+      });
     });
-  });
+  }
 
   const local = document.querySelector<HTMLElement>('[data-nav-local]');
   const localButton = local?.querySelector<HTMLButtonElement>('.nav-local-btn');
-  if (local && localButton) {
+  if (local && localButton && local.dataset.bound !== '1') {
+    local.dataset.bound = '1';
     const menu = local.querySelector<HTMLElement>('.nav-local-menu');
     const placeLocalMenu = () => {
       if (!menu || !document.querySelector('.site-head')) return;
@@ -453,12 +462,17 @@ const statusText = forecast
       }
     });
   }
+  };
+  bindHeader();
+  document.addEventListener('astro:page-load', bindHeader);
   document.addEventListener('click', (event) => {
-    if (!drawer || !homeMenu || !drawer.classList.contains('is-open')) return;
+    const drawerNow = document.querySelector<HTMLElement>('#home-drawer');
+    const homeNow = document.querySelector<HTMLButtonElement>('.home-menu');
+    if (!drawerNow || !homeNow || !drawerNow.classList.contains('is-open')) return;
     const target = event.target;
-    if (target instanceof Node && !drawer.contains(target) && !homeMenu.contains(target)) {
-      drawer.classList.remove('is-open');
-      homeMenu.setAttribute('aria-expanded', 'false');
+    if (target instanceof Node && !drawerNow.contains(target) && !homeNow.contains(target)) {
+      drawerNow.classList.remove('is-open');
+      homeNow.setAttribute('aria-expanded', 'false');
     }
   });
 </script>
