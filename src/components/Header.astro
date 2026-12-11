@@ -8,7 +8,9 @@ import { burnView } from '../lib/burnBanView';
 import { earlyVotingDays, electionDay, electionHours, voteIsLive, voteLiveUntil } from '../data/vote';
 import { headerHero, headerNight } from '../lib/headerHero';
 import { eventKey, formatLong, labelFromKey } from '../lib/time';
-import { getForecast, isTown } from '../lib/weather';
+import { loadMenuPreviews } from '../lib/loadMenuPreviews';
+import { weatherMenuLine } from '../lib/menuPreviews';
+import { getForecast, isTown, peekAlerts, weatherLabel } from '../lib/weather';
 import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
 import { directoryTowns } from '../data/taxonomy';
 
@@ -23,8 +25,27 @@ const weatherTown =
     : isTown(savedTown)
       ? savedTown
       : 'Bastrop';
-const forecast = await getForecast(weatherTown);
 const now = new Date();
+peekAlerts();
+const [forecast, loadedLines] = await Promise.all([
+  getForecast(weatherTown),
+  loadMenuPreviews(savedTown, now),
+]);
+const menuLines = { ...loadedLines };
+const todayForecast = forecast?.daily.find((day) => day.date === eventKey(now)) ?? forecast?.daily[0];
+const alert = peekAlerts()?.[0]?.event;
+if (forecast && todayForecast) {
+  menuLines['/weather'] = weatherMenuLine({
+    temp: forecast.temp,
+    condition: weatherLabel(forecast.code).toLowerCase(),
+    high: todayForecast.high,
+    low: todayForecast.low,
+    alert: alert || undefined,
+  });
+}
+function menuText(href: string, fallback: string) {
+  return menuLines[href] || fallback;
+}
 const today = formatLong(now);
 const dayKey = eventKey(now);
 const burn = burnView(now);
@@ -180,7 +201,7 @@ const statusText = forecast
               <a class="drawer-card" href={link.href} aria-current={current(link.href) ? 'page' : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
                 <span class="drawer-card-title">{link.label}</span>
-                <span class="drawer-card-text">{link.text}</span>
+                <span class="drawer-card-text" data-menu-slot={link.href}>{menuText(link.href, link.text)}</span>
               </a>
             ))}
           </div>
@@ -190,7 +211,7 @@ const statusText = forecast
               <a class="drawer-card" href={link.href} aria-current={current(link.href) ? 'page' : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
                 <span class="drawer-card-title">{link.label}</span>
-                <span class="drawer-card-text">{link.text}</span>
+                <span class="drawer-card-text" data-menu-slot={link.href}>{menuText(link.href, link.text)}</span>
               </a>
             ))}
           </div>
@@ -199,7 +220,7 @@ const statusText = forecast
               <a class="drawer-card" href={link.href} aria-current={current(link.href) ? 'page' : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
                 <span class="drawer-card-title">{link.label}</span>
-                <span class="drawer-card-text">{link.text}</span>
+                <span class="drawer-card-text" data-menu-slot={link.href}>{menuText(link.href, link.text)}</span>
               </a>
             ))}
           </div>
@@ -440,4 +461,78 @@ const statusText = forecast
       homeMenu.setAttribute('aria-expanded', 'false');
     }
   });
+</script>
+<script is:inline>
+  (function () {
+    if (window.__bpMenuLive) return;
+    window.__bpMenuLive = true;
+    function town() {
+      var match = document.cookie.match(/(?:^|; )bp_town=([^;]*)/) || document.cookie.match(/(?:^|; )bastropia-city=([^;]*)/);
+      if (!match) return '';
+      try { return decodeURIComponent(match[1].replace(/\+/g, ' ')); } catch (error) { return ''; }
+    }
+    function setSlot(href, text) {
+      if (!text) return;
+      document.querySelectorAll('[data-menu-slot="' + href + '"]').forEach(function (node) {
+        node.textContent = text;
+      });
+    }
+    function scoreLine(score) {
+      if (score.live && score.live.opponent) {
+        var home = score.live.schoolScore == null ? '–' : score.live.schoolScore;
+        var away = score.live.opponentScore == null ? '–' : score.live.opponentScore;
+        return 'Live ' + home + '–' + away + ' ' + score.live.opponent;
+      }
+      if (score.last && score.last.opponent) {
+        var mark = score.last.result === 'won' ? 'W' : score.last.result === 'lost' ? 'L' : 'T';
+        return mark + ' ' + score.last.schoolScore + '–' + score.last.opponentScore + ' ' + score.last.opponent;
+      }
+      if (score.next && score.next.opponent) {
+        return (score.next.side === 'Away' ? 'at ' : 'vs ') + score.next.opponent + (score.next.when ? ', ' + score.next.when : '');
+      }
+      return '';
+    }
+    function fill() {
+      var place = town();
+      fetch('/api/rain').then(function (response) { return response.json(); }).then(function (report) {
+        var gauges = (report.gauges || []).filter(function (gauge) { return gauge.inCounty && typeof gauge.hours24 === 'number'; });
+        var local = place ? gauges.filter(function (gauge) { return gauge.town === place; }) : [];
+        var pool = local.length ? local : gauges;
+        if (!pool.length) return;
+        pool.sort(function (a, b) { return b.hours24 - a.hours24; });
+        var top = pool[0];
+        setSlot('/rain', top.hours24 < 0.005 ? '0.00 in today' : top.hours24.toFixed(2) + ' in at ' + top.name);
+      }).catch(function () {});
+      fetch('/api/scores').then(function (response) { return response.json(); }).then(function (board) {
+        var rows = (board.basketball || []).concat(board.football || []);
+        var preferred = place ? rows.filter(function (row) { return row.school === place; }) : [];
+        var pool = preferred.length ? preferred : rows;
+        var picked = pool.find(function (row) { return row.live; }) || pool.find(function (row) { return row.last; }) || pool.find(function (row) { return row.next; });
+        if (!picked) return;
+        var line = scoreLine(picked);
+        if (line) setSlot('/scores', picked.school + ', ' + line);
+      }).catch(function () {});
+      fetch('/api/traffic').then(function (response) { return response.json(); }).then(function (snap) {
+        if (!snap || !snap.fetchedAt) return;
+        var reports = (snap.alerts || []).length;
+        var jams = (snap.jams || []).length;
+        if (!reports && !jams) setSlot('/traffic', 'No reports in the county');
+        else setSlot('/traffic', reports + (reports === 1 ? ' report' : ' reports') + (jams ? ', ' + jams + (jams === 1 ? ' slowdown' : ' slowdowns') : ''));
+      }).catch(function () {});
+      fetch('/api/now').then(function (response) { return response.json(); }).then(function (data) {
+        var line = data && data.closureLine;
+        if (!line || !line.label || line.label === '—') return;
+        setSlot('/roads', line.detail ? line.label + '. ' + line.detail : line.label);
+      }).catch(function () {});
+      fetch('/api/daily-video').then(function (response) { return response.json(); }).then(function (video) {
+        if (video && video.title) setSlot('/videos', video.title);
+      }).catch(function () {});
+    }
+    function start() {
+      if (window.requestIdleCallback) window.requestIdleCallback(fill, { timeout: 1500 });
+      else window.setTimeout(fill, 1);
+    }
+    start();
+    document.addEventListener('astro:page-load', start);
+  })();
 </script>
