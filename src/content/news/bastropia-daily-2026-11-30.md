@@ -1,6 +1,6 @@
 ---
-title: "Bastropia Daily, Monday, Nov. 30: A warm week, storms Thursday, a county staffing vote and the Historic Homes Tour"
-description: "A chilly start, then highs in the 70s before a 90% chance of storms Thursday. Today: the week's forecast, the county judge's assistant job split before Dock Jackson takes office, the Dec. 12 Historic Homes Tour, and three Smithville veterans' Honor Flight."
+title: "Bastropia Daily, Monday, Nov. 30: A warm week, storms Thursday, and the Historic Homes Tour"
+description: "A chilly start, then highs in the 70s before a 90% chance of storms Thursday. Today: the week's forecast and the Dec. 12 Historic Homes Tour."
 pubDate: 2026-11-30T05:05:00-06:00
 place: Bastrop County
 stats:
@@ -12,10 +12,6 @@ stats:
     label: "Thursday storm chance"
     note: "A few storms could be strong ahead of a cold front."
     source: "National Weather Service"
-  - value: "5-0"
-    label: "County staffing vote"
-    note: "Commissioners split the judge's executive assistant job."
-    source: "Smithville Texas News"
   - value: "Dec. 12"
     label: "Historic Homes Tour"
     note: "Noon to 5 p.m., six stops around Bastrop."

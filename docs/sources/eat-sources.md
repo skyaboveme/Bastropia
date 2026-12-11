@@ -159,7 +159,6 @@ Every venue below should be rechecked on future Eats Beat updates, even if no sp
 
 - Charlie's — the former location is now The Birdsong Bar & Patio.
 - Mexico Lindo — appears permanently closed.
-- Sweet Tea Cafe — closed (Smithville Texas News).
 - Hope Floats Cafe (the previous full cafe operation) — closed Aug. 30, 2026; see the ice cream shop note above rather than listing the old cafe as current.
 
 ## Bastrop and other towns
