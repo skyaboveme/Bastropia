@@ -30,7 +30,7 @@ const burn = burnView(new Date());
   </button>
   <ul class="now-grid">
     <li>
-      <a class="now-card is-lead" href={`/weather?town=${encodeURIComponent(weatherTown)}`}>
+      <a class="now-card is-lead now-weather" href={`/weather?town=${encodeURIComponent(weatherTown)}`}>
         <strong class="now-value">{forecast ? `${forecast.temp}°` : 'Weather'}</strong>
         <span class="now-moon" data-moon title={moon.aria} aria-label={moon.aria}>
           <svg class="now-moon-icon" viewBox="0 0 32 32" aria-hidden="true">
@@ -48,7 +48,7 @@ const burn = burnView(new Date());
     </li>
     {gasSnapshot.card && (
     <li>
-      <a class="now-card" href={gasSnapshot.card.href} title={gasSnapshot.card.title}>
+      <a class="now-card now-gas" href={gasSnapshot.card.href} title={gasSnapshot.card.title}>
         <strong class="now-value">{gasSnapshot.card.value}</strong>
         <span class="now-label">{gasSnapshot.card.label}</span>
         <span class="now-detail">{gasSnapshot.card.detail}</span>
@@ -57,7 +57,7 @@ const burn = burnView(new Date());
     </li>
     )}
     <li>
-      <a class="now-card" href="/rain">
+      <a class="now-card now-rain" href="/rain">
         <strong class="now-value is-waiting" data-now="rain">—</strong>
         <span class="now-label">Rain</span>
         <span class="now-detail" data-now="rain-detail">County average</span>
@@ -65,7 +65,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class="now-card" href="/traffic" title="DriveTexas crashes on SH 71, SH 21, SH 95, and US 290">
+      <a class="now-card now-traffic" href="/traffic" title="DriveTexas crashes on SH 71, SH 21, SH 95, and US 290">
         <strong class="now-value is-waiting" data-now="traffic">—</strong>
         <span class="now-label">Traffic</span>
         <span class="now-detail" data-now="traffic-detail">DriveTexas</span>
@@ -73,7 +73,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class="now-card" href="https://www.bluebonnet.coop/outages">
+      <a class="now-card now-power" href="https://www.bluebonnet.coop/outages">
         <strong class="now-value is-waiting" data-now="power">—</strong>
         <span class="now-label">Power</span>
         <span class="now-detail" data-now="power-detail">Bluebonnet</span>
@@ -81,7 +81,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class:list={['now-card', burn.tone === 'stop' && 'is-alert', burn.tone === 'stale' && 'is-stale']} href="/burn-ban" aria-label={burn.aria}>
+      <a class:list={['now-card', 'now-burn', burn.tone === 'stop' && 'is-alert', burn.tone === 'stale' && 'is-stale']} href="/burn-ban" aria-label={burn.aria}>
         <strong class:list={['now-value', 'is-phrase', 'burn-word', `is-${burn.tone}`]}>{burn.status}</strong>
         <span class="now-label">Burn ban</span>
         <span class:list={['now-detail', { 'is-stale': burn.stale }]}>{burn.sub}</span>
@@ -89,7 +89,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class="now-card" href="/schools">
+      <a class="now-card now-schools" href="/schools">
         <strong class="now-value is-waiting" data-now="schools">—</strong>
         <span class="now-label">Schools</span>
         <span class="now-detail" data-now="schools-detail">Four districts</span>
@@ -97,7 +97,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class="now-card" href="https://waterdata.usgs.gov/monitoring-location/08159200/">
+      <a class="now-card now-river" href="https://waterdata.usgs.gov/monitoring-location/08159200/">
         <strong class="now-value is-waiting" data-now="river">—</strong>
         <span class="now-label">Colorado River</span>
         <span class="now-detail" data-now="river-detail">Bastrop gauge</span>
@@ -105,7 +105,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class="now-card" href="https://www.tceq.texas.gov/cgi-bin/compliance/monops/daily_summary.pl?cams=1612">
+      <a class="now-card now-air" href="https://www.tceq.texas.gov/cgi-bin/compliance/monops/daily_summary.pl?cams=1612">
         <strong class="now-value is-waiting" data-now="air">—</strong>
         <span class="now-label">Air</span>
         <span class="now-detail" data-now="air-detail">Bastrop</span>
@@ -113,7 +113,7 @@ const burn = burnView(new Date());
       </a>
     </li>
     <li>
-      <a class="now-card" href="https://www.ams.usda.gov/mnreports/ams_1955.pdf">
+      <a class="now-card now-beef" href="https://www.ams.usda.gov/mnreports/ams_1955.pdf">
         <strong class="now-value is-waiting" data-now="beef">—</strong>
         <span class="now-label">Beef</span>
         <span class="now-detail" data-now="beef-detail">Texas auctions</span>
