@@ -17,6 +17,8 @@ export type ComingItem = {
   /** ISO date of the Bastropia story this row was taken from. */
   updated: string;
   story: string;
+  /** Open long enough to leave the upcoming list. The tracker keeps it under Already open. */
+  archive?: boolean;
 };
 
 /**
@@ -59,6 +61,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: '/news/bastrop-opera-house-annex-1-2-million-expansion-youth-academy-adult-classes',
     updated: '2026-12-01',
     story: '/news/bastrop-opera-house-annex-1-2-million-expansion-youth-academy-adult-classes',
+    archive: true,
   },
   {
     name: "Dick's Sporting Goods",
@@ -196,6 +199,14 @@ export const comingItems: ComingItem[] = [
 
 export function comingByNewest(items: ComingItem[] = comingItems) {
   return [...items].sort((a, b) => b.updated.localeCompare(a.updated) || a.name.localeCompare(b.name));
+}
+
+export function comingUpcoming(items: ComingItem[] = comingItems) {
+  return comingByNewest(items.filter((item) => !item.archive));
+}
+
+export function comingOpened(items: ComingItem[] = comingItems) {
+  return comingByNewest(items.filter((item) => item.archive));
 }
 
 const categoryLabel: Record<ComingCategory, string> = {
