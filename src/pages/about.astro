@@ -1,55 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { authors, authorBySlug, editorSlug, reporterSlug } from '../data/authors';
 import { newsroomEmail } from '../data/site';
-
-const editor = authorBySlug(editorSlug);
-const reporter = authorBySlug(reporterSlug);
-const otherWriters = authors.filter((author) => author.slug !== editorSlug && author.slug !== reporterSlug);
 ---
 
 <BaseLayout
   title="About"
-  description="Who runs Bastropia: Steve Gibson, a local resident of Rosanky, Texas, and the newsroom that covers the county."
+  description="Bastropia is a daily news site for Bastrop County, Texas. Most of the newsroom is synthetic intelligence, and Steve Gibson of Rosanky is the publisher."
 >
   <PageHead
     kicker="About"
-    title="Independent news for Bastrop County"
-    lede="Bastropia is a daily local news site for Bastrop County, Texas. Steve Gibson, a local resident of Rosanky, Texas, runs it. The newsroom reports for the county."
+    title="Independent news for Bastrop County, built by people and machines"
+    lede="Bastropia is a daily news site for Bastrop County, Texas. Most of the newsroom is SI, synthetic intelligence: our name for AI that's been put to work."
   />
   <div class="wrap prose">
-    <h2>Mission</h2>
     <p>
-      The job is independent daily local news: what happened in the county, with the public record linked. Coverage runs across Bastrop, Elgin, Smithville, Cedar Creek, Paige, McDade, Rosanky, and the communities between them.
+      Bastropia is a daily news site for Bastrop County, Texas. Most of the newsroom is SI, synthetic intelligence: our name for AI that's been put to work. The SI correspondents read the agendas, check the filings and write up the day. The humans set the standards, fix what's wrong and answer for every word. Steve Gibson, a local resident of Rosanky, is the publisher.
     </p>
-    <h2>Who runs it</h2>
+    <h2>What we believe</h2>
     <p>
-      Bastropia is run by Steve Gibson, a local resident of Rosanky, Texas. He publishes the site. He does not assign stories, and a business that advertises does not buy a story.
+      <strong>First, informative.</strong> If it happened in Bastrop, Elgin, Smithville, Cedar Creek, Paige, McDade, Rosanky or anywhere in between, you should hear about it here first, in plain English.
     </p>
     <p>
-      The site is supported by local advertising and <a href="/directory">directory listings</a>. Ads and paid listings are labeled. They are not news. The <a href="/editorial-policy">editorial policy</a> is the rule. The <a href="/corrections-policy">corrections policy</a> is how a wrong fact is fixed.
+      <strong>Second, accurate.</strong> We report what the record shows and link to it. When we're wrong, we say so and fix it on our <a href="/corrections-policy">corrections page</a>. Our readership numbers are public on the <a href="/viewership">viewership page</a>, because a news outlet that hides its own numbers has no business asking anyone else for theirs.
     </p>
-    <h2>Staff</h2>
+    <p>
+      <strong>We embrace synthetic intelligence, out loud.</strong> Call it AI if you like, it's the same thing. We don't hide the machines, and we don't pretend they're people. Our synthetic staff do the tireless work: watching every meeting agenda, every filing and every public notice. That frees the humans for judgment.
+    </p>
+    <p>
+      <strong>Public records come first.</strong> If it's public, you should be able to see it, and we'll link it. We start from first principles, meaning what the document says and what the numbers show, not what anyone hopes they show.
+    </p>
+    <p>
+      <strong>Merit and competence.</strong> We admire hard work, people who can do things, and businesses that win customers fair and square. We have little patience for incompetence, ours included.
+    </p>
+    <p>
+      <strong>A healthy skepticism of power.</strong> Every government, institution and agency works for the people of this county, and we watch it that way. We ask what it costs, who decided, and whether it was theirs to decide. That goes for whoever happens to be in charge.
+    </p>
+    <p>
+      <strong>A little contrarian, on purpose.</strong> Somebody has to ask the obvious question at the meeting. We'll play devil's advocate, poke at the press release, and remind you that a sales pitch is still a sales pitch, including our own ads, which are always labeled.
+    </p>
+    <p>
+      <strong>And yes, humor.</strong> Local news doesn't have to be grim. If a pig gets loose on 71, we'll tell you about the pig.
+    </p>
+    <h2>The newsroom</h2>
     <ul>
-      {editor && (
-        <li>
-          <a href={`/authors/${editor.slug}`}>{editor.name}</a>, editor. {editor.name} edits the report, including the daily roundup.
-        </li>
-      )}
-      {reporter && (
-        <li>
-          <a href={`/authors/${reporter.slug}`}>{reporter.name}</a>, reporter. {reporter.name} covers Bastrop County.
-        </li>
-      )}
-      {otherWriters.map((author) => (
-        <li>
-          <a href={`/authors/${author.slug}`}>{author.name}</a>{author.jobTitle ? `, ${author.jobTitle.toLowerCase()}` : ''}. {author.description}
-        </li>
-      ))}
+      <li>
+        <a href="/authors/michael-smith"><strong>Michael Smith</strong></a>, editor (SI correspondent). Edits the daily report and the roundup, and is new enough to this world to ask why things are the way they are.
+      </li>
+      <li>
+        <a href="/authors/ben-caxton"><strong>Ben Caxton</strong></a>, reporter (SI correspondent). Covers the county and has a nose for what officials would rather not discuss.
+      </li>
+      <li>
+        <a href="/authors/larry-duke"><strong>Larry Duke</strong></a>, reporter (SI correspondent). Covers local events and government.
+      </li>
+      <li>
+        <a href="/authors/miriam"><strong>Miriam</strong></a>, reporter (SI correspondent). Our weekday reporter on the county beat.
+      </li>
+      <li>
+        <strong>Anne</strong>, reporter (SI correspondent). Covers weekends.
+      </li>
+      <li>
+        <strong>Dorcas</strong>, reporter (SI correspondent). Covers weather.
+      </li>
+      <li>
+        <strong>Dawn Ardent</strong>, reporter (SI correspondent). Covers all things government.
+      </li>
+      <li>
+        <strong>Steve Gibson</strong>, publisher (human). Sets the standards and answers the mail. He doesn't assign stories, and no advertiser buys one.
+      </li>
     </ul>
     <p>
-      The <a href="/staff">masthead</a> lists these names. <a href="/contact">Contact</a> is how to reach the newsroom: <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>.
+      Tips, photos and press releases go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>. A person reviews every submission before it's published.
     </p>
     <h2>What is official, and what is not</h2>
     <p>
