@@ -5,8 +5,11 @@
  */
 ---
 
-<aside class="alert-subscribe">
-  <p><strong>Severe weather and major breaking alerts.</strong> On iPhone, alerts work after you add Bastropia to the Home Screen.</p>
+<aside class="alert-subscribe" data-alert-row hidden>
+  <div class="alert-subscribe-copy">
+    <p>Get severe weather &amp; breaking alerts</p>
+    <p class="alert-ios" data-alert-ios hidden>On iPhone, add Bastropia to the Home Screen.</p>
+  </div>
   <p class="alert-subscribe-actions">
     <button class="button" type="button" data-push-open>Turn on alerts</button>
     <button class="button button-ghost" type="button" data-push-off hidden>Turn off</button>
@@ -16,6 +19,34 @@
 <script is:inline>
   (function () {
     var key = 'bastropia-push';
+    var script = document.currentScript;
+    var card = script && script.closest('[data-notice-card]');
+    var row = card ? card.querySelector('[data-alert-row]') : script && script.previousElementSibling;
+    function readChoice() {
+      try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (error) { return null; }
+    }
+    function isIos() {
+      var ua = navigator.userAgent || '';
+      if (/iphone|ipad|ipod/i.test(ua)) return true;
+      return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    }
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    }
+    function pushSupported() {
+      return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+    }
+    if (row && row.hasAttribute('data-alert-row')) {
+      var choice = readChoice();
+      var subscribed = Boolean(choice && choice.status === 'subscribed');
+      var iosHint = isIos() && !isStandalone();
+      if (!subscribed && (pushSupported() || iosHint)) {
+        row.hidden = false;
+        var note = row.querySelector('[data-alert-ios]');
+        if (note && iosHint) note.hidden = false;
+        if (card) card.hidden = false;
+      }
+    }
     document.querySelectorAll('[data-push-off]').forEach(function (button) {
       var choice = null;
       try { choice = JSON.parse(localStorage.getItem(key) || 'null'); } catch (error) { choice = null; }
@@ -41,15 +72,6 @@
 </script>
 
 <style>
-  .alert-subscribe {
-    margin: 0.8rem 0 1rem;
-    padding: 0.75rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-  }
-  .alert-subscribe p { margin: 0; }
-  .alert-subscribe-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.55rem; }
-  .alert-subscribe .button { margin: 0; }
+  .alert-subscribe[hidden],
   .alert-subscribe [hidden] { display: none !important; }
 </style>

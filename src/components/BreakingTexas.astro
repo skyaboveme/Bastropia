@@ -55,6 +55,8 @@ import { BREAKING_LIMIT, BREAKING_WINDOW_MS } from '../lib/breakingTexas';
           });
           if (!list.children.length) return;
           root.hidden = false;
+          var card = root.closest('[data-notice-card]');
+          if (card) card.hidden = false;
         })
         .catch(function () {});
       }
