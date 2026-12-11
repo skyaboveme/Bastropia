@@ -1,0 +1,63 @@
+---
+import { createMemberAuth } from '../lib/memberAuth';
+import { profileLabel, publicReviews } from '../lib/memberStore';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const note = Astro.url.searchParams.get('review');
+const reviews = await publicReviews(slug);
+const auth = createMemberAuth(Astro.request);
+const session = auth ? await auth.api.getSession({ headers: Astro.request.headers }).catch(() => null) : null;
+---
+
+<section class="member-reviews" aria-labelledby="member-reviews-title">
+  <h2 id="member-reviews-title">Neighbor reviews</h2>
+  {note === 'saved' && <p class="meta">Thanks. The desk reads it before it shows here.</p>}
+  {note === 'exists' && <p class="meta">You already reviewed this business.</p>}
+  {note === 'reported' && <p class="meta">Reported. The review stays up while the desk looks at it.</p>}
+  {note === 'signin' && <p class="meta"><a href="/members">Sign in</a> to review or report.</p>}
+  {reviews.length ? (
+    <ul class="member-review-list">
+      {reviews.map((review) => (
+        <li>
+          <p>{review.body}</p>
+          <p class="meta">{profileLabel(review)}</p>
+          {review.reply && <p class="member-reply"><strong>Business reply.</strong> {review.reply}</p>}
+          {session && (
+            <form method="post" action="/api/member-review">
+              <input type="hidden" name="action" value="report" />
+              <input type="hidden" name="business" value={slug} />
+              <input type="hidden" name="review" value={review.id} />
+              <input type="hidden" name="reason" value="Reported from the listing" />
+              <button class="button button-ghost" type="submit">Report</button>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="meta">No approved reviews yet.</p>
+  )}
+  {session ? (
+    <form class="form" method="post" action="/api/member-review">
+      <input type="hidden" name="business" value={slug} />
+      <label class="field">
+        <span>Your review</span>
+        <textarea name="body" required minlength="8" maxlength="2000" rows="4"></textarea>
+      </label>
+      <button class="button" type="submit">Send for review</button>
+    </form>
+  ) : (
+    <p><a href="/members">Sign in</a> to leave a review.</p>
+  )}
+</section>
+
+<style>
+  .member-reviews { margin-top: 1.4rem; }
+  .member-review-list { list-style: none; margin: 0.6rem 0 1rem; padding: 0; display: grid; gap: 0.8rem; }
+  .member-review-list li { padding: 0.75rem 0.85rem; background: var(--paper-2); border-radius: 12px; }
+  .member-reply { margin-top: 0.45rem; }
+</style>

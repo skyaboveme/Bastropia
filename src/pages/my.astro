@@ -1,0 +1,108 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { createMemberAuth } from '../lib/memberAuth';
+import { profileLabel, profileFor, reviewsForMember, submissionsForEmail, suggestionsFor } from '../lib/memberStore';
+import { directoryTowns } from '../data/taxonomy';
+
+const auth = createMemberAuth(Astro.request);
+const session = auth ? await auth.api.getSession({ headers: Astro.request.headers }).catch(() => null) : null;
+if (!session) return Astro.redirect('/members');
+const profile = await profileFor(session.user.id);
+const suggestions = await suggestionsFor(session.user.id);
+const reviews = await reviewsForMember(session.user.id);
+const submissions = await submissionsForEmail(session.user.email);
+const label = profile ? profileLabel(profile) : session.user.name;
+const note = Astro.url.searchParams.get('saved')
+  ? 'Saved.'
+  : Astro.url.searchParams.get('town')
+    ? 'Town saved on this account and this browser.'
+    : Astro.url.searchParams.get('error') === 'confirm'
+      ? 'Check the box to delete the account.'
+      : Astro.url.searchParams.get('error') === 'short'
+        ? 'Write a little more than that.'
+        : '';
+---
+
+<BaseLayout title="My Bastropia" description="Your tips, suggestions, reviews, and submission status." noindex>
+  <PageHead kicker="Members" title="My Bastropia" lede={label} />
+  <div class="wrap">
+    {note && <p class="meta">{note}</p>}
+    <p class="meta">Shown in public as {label}. Your email stays off the public page.</p>
+    <form class="form" method="post" action="/api/member-town">
+      <label class="field">
+        <span>Hometown</span>
+        <select name="town">
+          {directoryTowns.map((town) => <option value={town} selected={profile?.town === town}>{town}</option>)}
+        </select>
+      </label>
+      <button class="button" type="submit">Save town</button>
+    </form>
+
+    <h2>Send a tip or suggestion</h2>
+    <form class="form" method="post" action="/api/member-suggestion">
+      <label class="field">
+        <span>Kind</span>
+        <select name="kind">
+          <option value="tip">Tip</option>
+          <option value="suggestion">Suggestion</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Town</span>
+        <select name="town">
+          <option value="">Countywide</option>
+          {directoryTowns.map((town) => <option value={town}>{town}</option>)}
+        </select>
+      </label>
+      <label class="field">
+        <span>What happened</span>
+        <textarea name="body" required minlength="8" maxlength="2000" rows="4"></textarea>
+      </label>
+      <button class="button" type="submit">Send</button>
+    </form>
+
+    <h2>Tips and suggestions</h2>
+    {suggestions.length ? (
+      <ul>
+        {suggestions.map((item) => (
+          <li><strong>{item.kind}</strong> · {item.status}{item.town ? ` · ${item.town}` : ''} — {item.body}</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="meta">None yet.</p>
+    )}
+
+    <h2>Reviews</h2>
+    {reviews.length ? (
+      <ul>
+        {reviews.map((review) => (
+          <li><a href={`/directory/${review.business_id}`}>{review.business_id}</a> · {review.status} — {review.body}</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="meta">None yet. A review stays pending until the desk approves it.</p>
+    )}
+
+    <h2>Submissions</h2>
+    {submissions.length ? (
+      <ul>
+        {submissions.map((item) => (
+          <li>{item.status}{item.town ? ` · ${item.town}` : ''} — {item.what}</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="meta">No report is tied to this email yet.</p>
+    )}
+
+    <h2>Delete this account</h2>
+    <form class="form" method="post" action="/api/member-delete">
+      <label class="field">
+        <span><input type="checkbox" name="confirm" value="delete" /> Delete my account, reviews, tips, and sign-in.</span>
+      </label>
+      <button class="button button-ghost" type="submit">Delete account</button>
+    </form>
+  </div>
+</BaseLayout>

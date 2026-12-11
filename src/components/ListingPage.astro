@@ -14,6 +14,7 @@ import { specialsForSlug, type ListingSpecial } from '../data/listingSpecials';
 import { listingIsFeatured } from '../lib/directoryAds';
 import { partnerLinkFor } from '../data/partners';
 import DirectoryDetail from './DirectoryDetail.astro';
+import MemberReviews from './MemberReviews.astro';
 import ListingTrack from './ListingTrack.astro';
 
 interface Props {
@@ -151,6 +152,7 @@ const related = (await loadDirectoryEntries())
         </ul>
       </section>
     )}
+    <MemberReviews slug={business.slug} />
     <p class="listing-upsell"><a href="/business">Update this listing</a> if you already have a login. <a href={directoryInquireHref('featured', business.name)}>Bastropia Featured Business</a> is $19.95 a month. <a href={directoryInquireHref('partner', business.name)}>A partner page</a> is $199 a year.</p>
   </DirectoryDetail>
   <ListingTrack slug={business.slug} />
