@@ -103,6 +103,18 @@ export function stampParts(date: Date) {
   };
 }
 
+const shortStamp = new Intl.DateTimeFormat('en-US', {
+  timeZone: TZ,
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+});
+
+/** “Sat Dec 12”, Chicago time. */
+export function shortStampLabel(date: Date) {
+  return shortStamp.format(date).replace(',', '');
+}
+
 export function labelFromKey(key: string) {
   const [year, month, day] = key.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day, 12));
