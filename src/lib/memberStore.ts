@@ -1,14 +1,22 @@
 import { env } from 'cloudflare:workers';
-import { publicName } from './memberGate.ts';
+import { publicName, splitDisplayName } from './memberGate.ts';
+import type { ProfileInput } from './memberProfile.ts';
 import type { SqlDb } from './ownerAuth.ts';
 
 function database() {
   return (env as { DB?: SqlDb }).DB;
 }
 
+function errorText(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
 function missingTable(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  return /no such table/i.test(message);
+  return /no such table/i.test(errorText(error));
+}
+
+function missingColumn(error: unknown) {
+  return /no such column/i.test(errorText(error));
 }
 
 export type MemberProfile = {
@@ -16,6 +24,16 @@ export type MemberProfile = {
   first_name: string;
   last_initial: string;
   town: string;
+  display_name: string;
+  zip: string;
+  school_district: string;
+  school_note: string;
+  work_location: string;
+  power_company: string;
+  /** False when this database does not have the onboarding columns yet. */
+  fieldsReady: boolean;
+  /** The name shown in the form. Falls back to the public first name. */
+  name: string;
 };
 
 export type MemberReview = {
@@ -74,16 +92,98 @@ export async function applySignupProfile(
   if (fresh) await db.prepare('DELETE FROM member_signups WHERE email = ?').bind(user.email).run();
 }
 
+function emptyPrivate(row: { user_id: string; first_name: string; last_initial: string; town: string }, fieldsReady: boolean): MemberProfile {
+  return {
+    ...row,
+    display_name: '',
+    zip: '',
+    school_district: '',
+    school_note: '',
+    work_location: '',
+    power_company: '',
+    fieldsReady,
+    name: row.first_name,
+  };
+}
+
 export async function profileFor(userId: string) {
   const db = database();
   if (!db) return null;
   try {
-    return await db
-      .prepare('SELECT user_id, first_name, last_initial, town FROM member_profiles WHERE user_id = ?')
+    const row = await db
+      .prepare(
+        `SELECT user_id, first_name, last_initial, town,
+                COALESCE(display_name, '') AS display_name,
+                COALESCE(zip, '') AS zip,
+                COALESCE(school_district, '') AS school_district,
+                COALESCE(school_note, '') AS school_note,
+                COALESCE(work_location, '') AS work_location,
+                COALESCE(power_company, '') AS power_company
+         FROM member_profiles WHERE user_id = ?`,
+      )
       .bind(userId)
-      .first<MemberProfile>();
+      .first<{
+        user_id: string;
+        first_name: string;
+        last_initial: string;
+        town: string;
+        display_name: string;
+        zip: string;
+        school_district: string;
+        school_note: string;
+        work_location: string;
+        power_company: string;
+      }>();
+    if (!row) return null;
+    return { ...row, fieldsReady: true, name: row.display_name || row.first_name };
   } catch (error) {
     if (missingTable(error)) return null;
+    if (!missingColumn(error)) throw error;
+  }
+  try {
+    const row = await db
+      .prepare('SELECT user_id, first_name, last_initial, town FROM member_profiles WHERE user_id = ?')
+      .bind(userId)
+      .first<{ user_id: string; first_name: string; last_initial: string; town: string }>();
+    if (!row) return null;
+    return emptyPrivate(row, false);
+  } catch (error) {
+    if (missingTable(error)) return null;
+    throw error;
+  }
+}
+
+export async function saveMemberProfile(userId: string, fields: ProfileInput) {
+  const db = database();
+  if (!db) return 'missing' as const;
+  const current = await profileFor(userId);
+  if (current && !current.fieldsReady) return 'unavailable' as const;
+  const parts = splitDisplayName(fields.name);
+  const initial = parts.last.replace(/[^A-Za-z]/g, '').charAt(0).toUpperCase();
+  const now = new Date().toISOString();
+  try {
+    await db.prepare('UPDATE user SET name = ? WHERE id = ?').bind(publicName(parts.first, initial), userId).run();
+    await db
+      .prepare(
+        `INSERT INTO member_profiles (
+           user_id, first_name, last_initial, town, created_at, display_name, zip, school_district, school_note, work_location, power_company
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user_id) DO UPDATE SET
+           first_name = excluded.first_name,
+           last_initial = excluded.last_initial,
+           town = excluded.town,
+           display_name = excluded.display_name,
+           zip = excluded.zip,
+           school_district = excluded.school_district,
+           school_note = excluded.school_note,
+           work_location = excluded.work_location,
+           power_company = excluded.power_company`,
+      )
+      .bind(userId, parts.first, initial, fields.town, now, fields.name, fields.zip, fields.school_district, fields.school_note, fields.work_location, fields.power_company)
+      .run();
+    return 'saved' as const;
+  } catch (error) {
+    if (missingColumn(error)) return 'unavailable' as const;
     throw error;
   }
 }

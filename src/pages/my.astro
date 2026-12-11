@@ -3,14 +3,29 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import MemberProfileForm from '../components/MemberProfileForm.astro';
 import { createMemberAuth } from '../lib/memberAuth';
+import { offsiteAttrs } from '../lib/links';
+import {
+  commuteLinks,
+  memberCoverage,
+  onboardingComplete,
+  powerChoice,
+  profileErrorMessage,
+  profileNamePrefill,
+  schoolChoice,
+  shouldOnboard,
+} from '../lib/memberProfile';
 import { profileLabel, profileFor, reviewsForMember, submissionsForEmail, suggestionsFor } from '../lib/memberStore';
+import { getPower } from '../lib/interruptions';
 import { directoryTowns } from '../data/taxonomy';
 
 const auth = createMemberAuth(Astro.request);
 const session = auth ? await auth.api.getSession({ headers: Astro.request.headers }).catch(() => null) : null;
 if (!session) return Astro.redirect('/members');
 const profile = await profileFor(session.user.id);
+const errorCode = Astro.url.searchParams.get('error');
+if (shouldOnboard(profile) && errorCode !== 'profile') return Astro.redirect('/my/onboarding');
 const suggestions = await suggestionsFor(session.user.id);
 const reviews = await reviewsForMember(session.user.id);
 const submissions = await submissionsForEmail(session.user.email);
@@ -19,27 +34,115 @@ const note = Astro.url.searchParams.get('saved')
   ? 'Saved.'
   : Astro.url.searchParams.get('town')
     ? 'Town saved on this account and this browser.'
-    : Astro.url.searchParams.get('error') === 'confirm'
-      ? 'Check the box to delete the account.'
-      : Astro.url.searchParams.get('error') === 'short'
-        ? 'Write a little more than that.'
-        : '';
+    : profileErrorMessage(errorCode);
+const ready = profile ? onboardingComplete(profile) : false;
+const coverage = profile && ready ? memberCoverage(profile) : null;
+const school = profile ? schoolChoice(profile.school_district) : null;
+const power = profile ? powerChoice(profile.power_company) : null;
+const trip = profile && ready ? commuteLinks(profile) : null;
+const livePower = power?.live ? await getPower().catch(() => null) : null;
+const name = profileNamePrefill(profile, session.user.name || '');
 ---
 
 <BaseLayout title="My Bastropia" description="Your tips, suggestions, reviews, and submission status." noindex>
   <PageHead kicker="Members" title="My Bastropia" lede={label} />
   <div class="wrap">
-    {note && <p class="meta">{note}</p>}
-    <p class="meta">Shown in public as {label}. Your email stays off the public page.</p>
-    <form class="form" method="post" action="/api/member-town">
-      <label class="field">
-        <span>Hometown</span>
-        <select name="town">
-          {directoryTowns.map((town) => <option value={town} selected={profile?.town === town}>{town}</option>)}
-        </select>
-      </label>
-      <button class="button" type="submit">Save town</button>
-    </form>
+    {note && <p class={errorCode ? 'form-error' : 'meta'}>{note}</p>}
+    <p class="meta">Shown in public as {label}. Your email, ZIP code, schools, work location, and power company stay off the public page.</p>
+
+    {coverage && (
+      <section class="cover-grid" aria-label="Your county">
+        <article class="cover-card">
+          <p class="kicker">Your city</p>
+          <h2>{coverage.city}{coverage.zip ? ` · ${coverage.zip}` : ''}</h2>
+          <p>Stories and events for this city come first.</p>
+          <p class="cluster">
+            <a class="button" href={coverage.newsHref}>{coverage.townHref ? `${coverage.city} page` : 'News'}</a>
+            <a class="button button-ghost" href={coverage.eventsHref}>Events</a>
+          </p>
+        </article>
+        <article class="cover-card">
+          <p class="kicker">Power</p>
+          {power && power.href ? (
+            <>
+              <h2>{livePower?.label || power.id}</h2>
+              <p>{livePower ? `${livePower.detail}. The count is Bluebonnet’s outage list.` : 'Open the outage map or the report page for this company.'}</p>
+              <p class="cluster">
+                <a class="button" href={power.href} {...offsiteAttrs(power.href)}>{power.live ? 'Outage map' : 'Report an outage'}</a>
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>{profile?.power_company || 'Not added'}</h2>
+              <p>{profile?.power_company === 'Other' ? 'Bastropia does not have an outage map for that company.' : 'Add a power company below if you want the outage link here.'}</p>
+            </>
+          )}
+        </article>
+        <article class="cover-card">
+          <p class="kicker">Schools</p>
+          {school ? (
+            <>
+              <h2>{school.id}</h2>
+              {profile?.school_note && <p>{profile.school_note}</p>}
+              <p class="cluster">
+                <a class="button" href="/schools">Today’s status</a>
+                <a class="button button-ghost" href={school.href} {...offsiteAttrs(school.href)}>District page</a>
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>{profile?.school_district === 'None / not applicable' ? 'Not applicable' : 'Not added'}</h2>
+              <p><a href="/schools">School status</a> covers the four county districts.</p>
+            </>
+          )}
+        </article>
+        <article class="cover-card">
+          <p class="kicker">Commute</p>
+          {trip ? (
+            <>
+              <h2>{trip.destination}</h2>
+              <p>Directions start from {trip.origin}. Local slowdowns stay on the traffic page.</p>
+              <p class="cluster">
+                <a class="button" href={trip.trafficHref}>Traffic</a>
+                <a class="button button-ghost" href={trip.googleHref} {...offsiteAttrs(trip.googleHref)}>Google Maps</a>
+                <a class="button button-ghost" href={trip.appleHref} {...offsiteAttrs(trip.appleHref)}>Apple Maps</a>
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>No work location yet</h2>
+              <p>Add an address, town, or intersection below for driving directions. <a href="/traffic">Traffic</a> is the county map.</p>
+            </>
+          )}
+        </article>
+      </section>
+    )}
+
+    {profile?.fieldsReady === false ? (
+      <form class="form" method="post" action="/api/member-town">
+        <label class="field">
+          <span>Hometown</span>
+          <select name="town">
+            {directoryTowns.map((town) => <option value={town} selected={profile.town === town}>{town}</option>)}
+          </select>
+        </label>
+        <button class="button" type="submit">Save town</button>
+      </form>
+    ) : (
+      <>
+        <h2>Your details</h2>
+        <MemberProfileForm
+          next="my"
+          name={name}
+          town={profile?.town || ''}
+          zip={profile?.zip || ''}
+          schoolDistrict={profile?.school_district || ''}
+          schoolNote={profile?.school_note || ''}
+          workLocation={profile?.work_location || ''}
+          powerCompany={profile?.power_company || ''}
+        />
+      </>
+    )}
 
     <h2>Send a tip or suggestion</h2>
     <form class="form" method="post" action="/api/member-suggestion">
@@ -53,8 +156,8 @@ const note = Astro.url.searchParams.get('saved')
       <label class="field">
         <span>Town</span>
         <select name="town">
-          <option value="">Countywide</option>
-          {directoryTowns.map((town) => <option value={town}>{town}</option>)}
+          <option value="" selected={!profile?.town || profile.town === 'Countywide'}>Countywide</option>
+          {directoryTowns.map((town) => <option value={town} selected={profile?.town === town}>{town}</option>)}
         </select>
       </label>
       <label class="field">
@@ -100,9 +203,20 @@ const note = Astro.url.searchParams.get('saved')
     <h2>Delete this account</h2>
     <form class="form" method="post" action="/api/member-delete">
       <label class="field">
-        <span><input type="checkbox" name="confirm" value="delete" /> Delete my account, reviews, tips, and sign-in.</span>
+        <span><input type="checkbox" name="confirm" value="delete" /> Delete my account, profile, reviews, tips, and sign-in.</span>
       </label>
       <button class="button button-ghost" type="submit">Delete account</button>
     </form>
   </div>
 </BaseLayout>
+
+<style>
+  .cover-grid { display: grid; gap: 1rem; margin: 1.2rem 0 1.6rem; }
+  .cover-card { padding: 1.15rem 1.25rem 1.3rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+  .cover-card h2 { margin: 0.15rem 0 0.45rem; font-size: 1.7rem; line-height: 1.15; }
+  .cover-card p { margin: 0.35rem 0 0; line-height: 1.45; }
+  .cover-card .cluster { margin-top: 0.85rem; }
+  @media (min-width: 800px) {
+    .cover-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>

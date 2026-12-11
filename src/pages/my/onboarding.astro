@@ -1,0 +1,40 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import MemberProfileForm from '../../components/MemberProfileForm.astro';
+import { createMemberAuth } from '../../lib/memberAuth';
+import { profileErrorMessage, profileNamePrefill } from '../../lib/memberProfile';
+import { profileFor } from '../../lib/memberStore';
+
+const auth = createMemberAuth(Astro.request);
+const session = auth ? await auth.api.getSession({ headers: Astro.request.headers }).catch(() => null) : null;
+if (!session) return Astro.redirect('/members');
+const profile = await profileFor(session.user.id);
+if (profile && !profile.fieldsReady) return Astro.redirect('/my?error=profile');
+const error = profileErrorMessage(Astro.url.searchParams.get('error'));
+const name = profileNamePrefill(profile, session.user.name || '');
+---
+
+<BaseLayout title="Finish your Bastropia profile" description="Add your name, city, and ZIP. The rest is optional and stays private." noindex>
+  <PageHead
+    kicker="Members"
+    title="Welcome"
+    lede="A name, a city, and a ZIP code. Schools, work, and your power company are optional, and they stay on this account."
+  />
+  <div class="wrap">
+    {error && <p class="form-error">{error}</p>}
+    <MemberProfileForm
+      next="onboarding"
+      showProgress
+      name={name}
+      town={profile?.town || ''}
+      zip={profile?.zip || ''}
+      schoolDistrict={profile?.school_district || ''}
+      schoolNote={profile?.school_note || ''}
+      workLocation={profile?.work_location || ''}
+      powerCompany={profile?.power_company || ''}
+    />
+  </div>
+</BaseLayout>

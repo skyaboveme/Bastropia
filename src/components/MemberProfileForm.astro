@@ -1,0 +1,87 @@
+---
+import { cities } from '../data/taxonomy';
+import { powerCompanies, schoolChoices } from '../lib/memberProfile';
+
+interface Props {
+  next: 'my' | 'onboarding';
+  name: string;
+  town: string;
+  zip: string;
+  schoolDistrict: string;
+  schoolNote: string;
+  workLocation: string;
+  powerCompany: string;
+  showProgress?: boolean;
+}
+const { next, name, town, zip, schoolDistrict, schoolNote, workLocation, powerCompany, showProgress = false } = Astro.props;
+---
+
+<form class="form onboard" method="post" action="/api/member-profile">
+  <input type="hidden" name="next" value={next} />
+  {showProgress && (
+    <ol class="onboard-steps" aria-label="Progress">
+      <li class="is-current">1. Required</li>
+      <li>2. Optional</li>
+    </ol>
+  )}
+  <fieldset>
+    <legend>Required</legend>
+    <p class="meta">Name, city, and ZIP. A review or tip still shows only your first name, last initial, and city.</p>
+    <label class="field">
+      <span>Name</span>
+      <input name="name" required maxlength="80" autocomplete="name" value={name} />
+    </label>
+    <label class="field">
+      <span>City</span>
+      <select name="town" required>
+        <option value="">Choose a city</option>
+        {cities.map((city) => <option value={city} selected={town === city}>{city}</option>)}
+      </select>
+    </label>
+    <label class="field">
+      <span>ZIP code</span>
+      <input name="zip" required inputmode="numeric" autocomplete="postal-code" minlength="5" maxlength="5" pattern="[0-9]{5}" placeholder="78602" value={zip} />
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Optional</legend>
+    <p class="meta">Schools, work, and power company stay on this account. They are not published.</p>
+    <label class="field">
+      <span>Local schools <em>Optional</em></span>
+      <select name="school_district">
+        <option value="">Choose a district</option>
+        {schoolChoices.map((choice) => <option value={choice} selected={schoolDistrict === choice}>{choice}</option>)}
+      </select>
+    </label>
+    <label class="field">
+      <span>School or note <em>Optional</em></span>
+      <input name="school_note" maxlength="160" value={schoolNote} placeholder="Campus, grade, or a short note" />
+    </label>
+    <label class="field">
+      <span>Work location <em>Optional</em></span>
+      <input name="work_location" maxlength="160" value={workLocation} placeholder="Address, town, or intersection" />
+    </label>
+    <label class="field">
+      <span>Power company <em>Optional</em></span>
+      <select name="power_company">
+        <option value="">Choose a company</option>
+        {powerCompanies.map((company) => <option value={company.id} selected={powerCompany === company.id}>{company.id}</option>)}
+      </select>
+    </label>
+  </fieldset>
+  <button class="button" type="submit">{showProgress ? 'Save and continue' : 'Save details'}</button>
+</form>
+
+<style>
+  .onboard { gap: 1.35rem; max-width: 40rem; }
+  .onboard-steps { display: flex; flex-wrap: wrap; gap: 0.55rem; list-style: none; margin: 0; padding: 0; }
+  .onboard-steps li { padding: 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-soft); }
+  .onboard-steps .is-current { background: var(--ink); color: #fbfaf6; border-color: var(--ink); }
+  .onboard fieldset { margin: 0; padding: 1.2rem 1.25rem 1.35rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+  .onboard legend { padding: 0 0.35rem; font-family: var(--serif); font-size: 1.55rem; }
+  .onboard .meta { margin: 0.15rem 0 0.85rem; line-height: 1.45; }
+  .onboard .field { margin-top: 0.85rem; }
+  .onboard .field span em { margin-left: 0.35rem; color: var(--ink-soft); font-style: normal; font-weight: 500; }
+  .onboard input, .onboard select { min-height: 48px; font-size: 1rem; }
+  .onboard .button { min-height: 48px; padding-inline: 1.2rem; }
+</style>
