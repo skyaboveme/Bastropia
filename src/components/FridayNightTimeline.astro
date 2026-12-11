@@ -1,0 +1,370 @@
+---
+import {
+  eventCost,
+  eventWhen,
+  eventWindow,
+  formatClock,
+  fridayNightCaption,
+  fridayNightOfficial,
+  fridayNightPastNote,
+  fridayNightRoad,
+  fridayNightTimes,
+  fridayNightTitle,
+  fridayNightTowns,
+  sortedFridayNightEvents,
+} from '../data/fridayNight';
+
+const events = sortedFridayNightEvents();
+---
+
+<section class="friday-night" data-friday-night aria-labelledby="friday-night-title">
+  <h2 id="friday-night-title">{fridayNightTitle}</h2>
+  <p class="friday-past" data-friday-past hidden>{fridayNightPastNote}</p>
+  <div class="friday-filters">
+    <div class="friday-filter" role="group" aria-label="Town" data-filter="town">
+      {
+        fridayNightTowns.map((town) => (
+          <button type="button" data-town={town} aria-pressed={town === 'All' ? 'true' : 'false'}>
+            {town}
+          </button>
+        ))
+      }
+    </div>
+    <div class="friday-filter" role="group" aria-label="When" data-filter="when">
+      {
+        fridayNightTimes.map((item) => (
+          <button type="button" data-when={item.id} aria-pressed={item.id === 'all' ? 'true' : 'false'}>
+            {item.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <p class="friday-empty" data-friday-empty hidden>Nothing in that window.</p>
+  <ol class="friday-list">
+    {
+      events.map((event) => (
+        <li
+          class="friday-card"
+          data-event
+          data-town={event.town}
+          data-when={eventWindow(event)}
+          data-start={event.start}
+          data-end={event.end ?? ''}
+        >
+          <p class="friday-time">
+            <span class="friday-now" data-now-badge hidden>
+              Happening now
+            </span>
+            {eventWhen(event)}
+          </p>
+          <h3>{event.title}</h3>
+          <p class="friday-place">
+            {event.venue}, {event.town}
+          </p>
+          {event.address && <p class="friday-address">{event.address}</p>}
+          <p class="friday-cost">{eventCost(event)}</p>
+          <p class="friday-note">{event.note}</p>
+          <a href={event.url} target="_blank" rel="noopener noreferrer">
+            {fridayNightOfficial}
+            <span class="sr">: {event.urlLabel}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <aside class="friday-road">
+    <h3>On the road</h3>
+    <p>{fridayNightRoad.note}</p>
+    <ul>
+      {
+        fridayNightRoad.games.map((game) => (
+          <li>
+            <span>{formatClock(game.start)}</span>
+            <span>
+              {game.team}, {game.opponent}
+            </span>
+            <a href={game.url} target="_blank" rel="noopener noreferrer">
+              Schedule
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
+  <p class="friday-caption">{fridayNightCaption}</p>
+</section>
+
+<script>
+  import { isAfterGuide, isHappening } from '../data/fridayNight';
+
+  function pressed(root: HTMLElement, group: string) {
+    return root.querySelector<HTMLButtonElement>(`[data-filter="${group}"] [aria-pressed="true"]`);
+  }
+
+  function apply(root: HTMLElement) {
+    const town = pressed(root, 'town')?.dataset.town ?? 'All';
+    const when = pressed(root, 'when')?.dataset.when ?? 'all';
+    let shown = 0;
+    root.querySelectorAll<HTMLElement>('[data-event]').forEach((row) => {
+      const townOk = town === 'All' || row.dataset.town === town;
+      const whenOk = when === 'all' || row.dataset.when === when;
+      const on = townOk && whenOk;
+      row.hidden = !on;
+      if (on) shown += 1;
+    });
+    const empty = root.querySelector<HTMLElement>('[data-friday-empty]');
+    if (empty) empty.hidden = shown > 0;
+  }
+
+  function markNow(root: HTMLElement) {
+    const now = new Date();
+    const past = root.querySelector<HTMLElement>('[data-friday-past]');
+    if (past) past.hidden = !isAfterGuide(now);
+    root.querySelectorAll<HTMLElement>('[data-now-badge]').forEach((badge) => {
+      const row = badge.closest<HTMLElement>('[data-event]');
+      if (!row?.dataset.start) return;
+      badge.hidden = !isHappening({ start: row.dataset.start, end: row.dataset.end || null }, now);
+    });
+  }
+
+  function choose(root: HTMLElement, button: HTMLButtonElement) {
+    const group = button.closest('[data-filter]');
+    group?.querySelectorAll<HTMLButtonElement>('button').forEach((item) => {
+      item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+    });
+    apply(root);
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    root.querySelectorAll<HTMLElement>('[data-filter]').forEach((group) => {
+      const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => choose(root, button));
+        button.addEventListener('keydown', (event) => {
+          let next = index;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % buttons.length;
+          else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = buttons.length - 1;
+          else return;
+          event.preventDefault();
+          buttons[next].focus();
+          choose(root, buttons[next]);
+        });
+      });
+    });
+    apply(root);
+    markNow(root);
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-friday-night]').forEach(bind);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .friday-night {
+    margin: 1.3rem 0 1.7rem;
+    color: var(--ink);
+  }
+  .friday-night h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.55rem;
+  }
+  .friday-past {
+    margin: 0 0 0.85rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+  .friday-filters {
+    display: grid;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+  }
+  .friday-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .friday-filter button {
+    min-height: 44px;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .friday-filter button[aria-pressed='true'] {
+    background: var(--pine);
+    border-color: var(--pine);
+    color: #fbfaf6;
+  }
+  .friday-filter button:focus-visible {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
+  }
+  .friday-empty {
+    margin: 0 0 0.8rem;
+    color: var(--ink-soft);
+  }
+  .friday-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .friday-card {
+    margin: 0;
+    padding: 1.1rem 1.2rem 1.15rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    line-height: 1.5;
+  }
+  .friday-time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.7rem;
+    align-items: center;
+    margin: 0;
+    color: var(--pine);
+    font-weight: 700;
+  }
+  .friday-now[hidden],
+  .friday-past[hidden],
+  .friday-empty[hidden],
+  .friday-card[hidden] {
+    display: none;
+  }
+  .friday-now {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.6rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--sun);
+    color: #1a1406;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .friday-card h3 {
+    margin: 0.35rem 0 0.25rem;
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+  .friday-place,
+  .friday-address,
+  .friday-cost,
+  .friday-note {
+    margin: 0.15rem 0 0;
+  }
+  .friday-address,
+  .friday-cost,
+  .friday-note {
+    color: var(--ink-soft);
+  }
+  .friday-card a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.35rem;
+    color: var(--pine);
+    font-weight: 680;
+  }
+  .friday-road {
+    margin-top: 1.15rem;
+    padding: 1rem 1.15rem 1.05rem;
+    border-radius: 18px;
+    background: var(--paper-2);
+    line-height: 1.5;
+  }
+  .friday-road h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+  }
+  .friday-road p {
+    margin: 0 0 0.7rem;
+    color: var(--ink-soft);
+  }
+  .friday-road ul {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .friday-road li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+  }
+  .friday-road li span:first-child {
+    min-width: 4.6rem;
+    font-weight: 700;
+  }
+  .friday-caption {
+    margin: 0.85rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .friday-card {
+      animation: friday-in 480ms ease both;
+    }
+  }
+  @keyframes friday-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .friday-night {
+      color: #f4f7f4;
+    }
+    .friday-past,
+    .friday-empty,
+    .friday-address,
+    .friday-cost,
+    .friday-note,
+    .friday-road p,
+    .friday-caption {
+      color: #c5d5cc;
+    }
+    .friday-filter button {
+      border-color: #2c4a3d;
+      color: #f4f7f4;
+    }
+    .friday-filter button[aria-pressed='true'] {
+      background: var(--sun);
+      border-color: var(--sun);
+      color: #1a1406;
+    }
+    .friday-card {
+      background: #1c2822;
+      box-shadow: none;
+    }
+    .friday-time,
+    .friday-card a {
+      color: #9dccb8;
+    }
+    .friday-road {
+      background: #141c18;
+    }
+  }
+</style>
