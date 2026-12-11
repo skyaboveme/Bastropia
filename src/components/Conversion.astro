@@ -1,0 +1,14 @@
+---
+import type { ConversionHit } from '../lib/conversions';
+
+interface Props {
+  hit: ConversionHit | null;
+}
+
+const { hit } = Astro.props;
+const params = hit ? JSON.stringify({ ga: hit.ga, fb: hit.fb }) : '';
+---
+
+{hit && (
+  <meta name="bp-conversion" content={hit.event} data-meta={hit.meta} data-id={hit.id} data-params={params} />
+)}

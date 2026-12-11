@@ -66,7 +66,9 @@ export const POST: APIRoute = async ({ request }) => {
       heardFrom: attr?.heardFrom,
     });
     await Promise.all([notifyFormspree(claimDeskNotice(listing, payload)).catch(() => false), alert]);
-    return bounce(`/directory/claim/thanks?id=${encodeURIComponent(id)}`);
+    const thanks = new URLSearchParams({ id });
+    if (attr?.utmSource) thanks.set('utm_source', attr.utmSource);
+    return bounce(`/directory/claim/thanks?${thanks}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (message === 'claim columns missing') return back('columns');

@@ -6,6 +6,7 @@ import InstallPrompt from '../components/InstallPrompt.astro';
 import VisitNew from '../components/VisitNew.astro';
 import PushOptIn from '../components/PushOptIn.astro';
 import NewsletterPop from '../components/NewsletterPop.astro';
+import { metaPixelId } from '../config/tracking';
 import { siteDescription, siteName } from '../data/site';
 import { headerHero, headerNight } from '../lib/headerHero';
 import { breadcrumb, graph, organization, stringify, webPage, website } from '../lib/schema';
@@ -174,8 +175,10 @@ const robots = noindex
     <link rel="alternate" type="application/rss+xml" title="Bastropia stories" href="/news/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="Bastropia events" href="/events.xml" />
     {alternateFeeds.map((feed) => <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />)}
-    <!-- Clarity and analytics start after load so they do not compete with the header photo. -->
-    <script is:inline define:vars={{ clarity }}>
+    <!-- Clarity, Analytics, and the Meta pixel start after load so they do not compete with the header photo. gtag is global first so a later script can queue an event. -->
+    <script is:inline define:vars={{ clarity, metaPixelId }}>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
       window.addEventListener('load', function () {
         setTimeout(function () {
           var run = document.createElement('script');
@@ -185,10 +188,44 @@ const robots = noindex
           tag.async = true;
           tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-E7PPDYNQ3H';
           document.head.appendChild(tag);
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-E7PPDYNQ3H');
+          window.gtag('js', new Date());
+          window.gtag('config', 'G-E7PPDYNQ3H');
+          (function (f, b, e, v, n, t, s) {
+            if (f.fbq) return;
+            n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+            if (!f._fbq) f._fbq = n;
+            n.push = n;
+            n.loaded = true;
+            n.version = '2.0';
+            n.queue = [];
+            t = b.createElement(e);
+            t.async = true;
+            t.src = v;
+            s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s);
+          })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+          window.fbq('init', metaPixelId);
+          window.fbq('track', 'PageView');
+          var node = document.querySelector('meta[name="bp-conversion"]');
+          if (!node) return;
+          var eventName = node.getAttribute('content') || '';
+          var metaName = node.getAttribute('data-meta') || '';
+          var eventId = node.getAttribute('data-id') || '';
+          if (!eventName || !metaName || !eventId) return;
+          var packed = {};
+          try { packed = JSON.parse(node.getAttribute('data-params') || '{}'); } catch (error) { return; }
+          var key = 'bp-conversion:' + eventId;
+          var store = null;
+          try { store = eventName === 'purchase' ? window.localStorage : window.sessionStorage; } catch (error) { store = null; }
+          if (store) {
+            try { if (store.getItem(key)) return; } catch (error) { store = null; }
+          }
+          var sent = false;
+          try { window.gtag('event', eventName, packed.ga || {}); sent = true; } catch (error) {}
+          try { window.fbq('track', metaName, packed.fb || {}, { eventID: eventId }); sent = true; } catch (error) {}
+          if (sent && store) {
+            try { store.setItem(key, '1'); } catch (error) {}
+          }
         }, 1);
       });
     </script>
@@ -294,12 +331,18 @@ const robots = noindex
                     : 'That didn’t send. Try again in a moment.');
                 return;
               }
+              if (result.data.kind !== 'newsletter') {
+                location.assign('/thanks');
+                return;
+              }
               try {
                 localStorage.setItem(storageKey, JSON.stringify({ status: 'subscribed', at: Date.now() }));
               } catch (error) {
                 /* private browsing */
               }
-              location.assign('/thanks');
+              var next = '/thanks?kind=newsletter';
+              if (result.data.list === 'daily' || result.data.list === 'weekly') next += '&list=' + encodeURIComponent(result.data.list);
+              location.assign(next);
             })
             .catch(function () {
               fail('That didn’t send. Check the connection and try again.');
