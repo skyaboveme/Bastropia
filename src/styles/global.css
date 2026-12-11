@@ -1822,7 +1822,8 @@ body.bar-page { --sticky-offset: 60px; }
   text-transform: none;
 }
 .thread-chip:hover { text-decoration: underline; text-underline-offset: 0.12em; }
-.story-talk {
+.story-talk,
+.story-follow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1830,15 +1831,27 @@ body.bar-page { --sticky-offset: 60px; }
   gap: 0.75rem 1rem;
   margin: 1.4rem 0 0;
   padding: 0.9rem 1rem;
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
   border-radius: 18px;
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
 }
-.story-talk p { margin: 0; flex: 1 1 16rem; line-height: 1.4; }
-.story-talk .button { min-height: 44px; }
+.story-follow {
+  gap: 0.55rem 0.85rem;
+  margin: 1rem 0 0;
+  padding: 0.65rem 0.85rem;
+}
+.story-talk p,
+.story-follow p { margin: 0; flex: 1 1 16rem; line-height: 1.4; }
+.story-follow p { flex-basis: 12rem; font-size: 0.98rem; }
+.story-talk .button,
+.story-follow .button { min-height: 44px; }
+.story-follow .button { padding: 0.5rem 0.85rem; }
 @media (max-width: 640px) {
-  .story-talk { align-items: stretch; }
-  .story-talk .button { width: 100%; }
+  .story-talk,
+  .story-follow { align-items: stretch; }
+  .story-talk .button,
+  .story-follow .button { width: 100%; }
 }
 .story-source-list { margin: 1.4rem 0 0; }
 .story-source-list h2 { font-size: 1.25rem; margin: 0 0 0.4rem; }

@@ -19,6 +19,7 @@ import { articleImage, faqPage, newsNode } from '../../lib/schema';
 import { storyBlurb } from '../../lib/storySummary';
 import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
+import { facebookPage } from '../../data/site';
 import { facebookConversationHref } from '../../lib/facebookConversation';
 
 export async function getStaticPaths() {
@@ -138,6 +139,10 @@ const videoTitle = clip?.title || story.data.title;
         <p class="story-credit">Source: <a href={story.data.sourceUrl}>{story.data.sourceLabel ?? 'Public source'}</a></p>
       )}
     </div>
+    <aside class="story-follow">
+      <p>Get Bastrop County news in your feed every day.</p>
+      <a class="button" href={facebookPage} target="_blank" rel="noopener">Follow on Facebook</a>
+    </aside>
     <footer class="story-end">
       <p class="story-next">
         {town ? (
