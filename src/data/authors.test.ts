@@ -19,10 +19,10 @@ test('an explicit masthead slug wins, and an omitted or unknown slug falls back'
   assert.equal(storyAuthorSlug('bastropia-daily-2026-11-29', 'not-a-person'), 'michael-smith');
 
   assert.equal(isAi(storyAuthor('some-story', 'ben-caxton')), true);
-  assert.equal(aiTag(storyAuthor('some-story', 'ben-caxton')), 'AI reporter');
-  assert.equal(aiTag(storyAuthor('bastropia-daily-2026-11-29', undefined)), 'AI editor');
+  assert.equal(aiTag(storyAuthor('some-story', 'ben-caxton')), 'SI correspondent');
+  assert.equal(aiTag(storyAuthor('bastropia-daily-2026-11-29', undefined)), 'SI correspondent');
   assert.equal(isAi({}), true);
-  assert.equal(aiTag({}), 'AI reporter');
+  assert.equal(aiTag({}), 'SI correspondent');
   assert.equal(isAi({ ai: false }), false);
   assert.equal(aiTag({ ai: false, jobTitle: 'Editor' }), undefined);
   assert.equal(isAi(undefined), false);

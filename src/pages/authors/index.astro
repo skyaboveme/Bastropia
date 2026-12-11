@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { aiTag, authors } from '../../data/authors';
-import { authorPortrait } from '../../data/authors';
+import { aiTag, authorPortrait, authors, siDefinition } from '../../data/authors';
 ---
 
 <BaseLayout
@@ -15,15 +14,14 @@ import { authorPortrait } from '../../data/authors';
     lede="A story names a writer on this list. When it does not, the daily roundup is Michael Smith and every other story is Ben Caxton. Each name links to the stories filed under it."
   />
   <div class="wrap prose">
+    {authors.some((author) => aiTag(author)) && <p>{siDefinition}</p>}
     {authors.length > 0 ? (
       <ul class="list-cards">
         {authors.map((author) => (
           <li class="author-card">
             <img class="author-avatar" src={authorPortrait(author.slug)} alt="" width="96" height="96" />
             <p>
-            <a href={`/authors/${author.slug}`}>{author.name}</a>
-            {aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}
-            {author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
+            <a href={`/authors/${author.slug}`}>{author.name}</a>{aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}{author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
             </p>
           </li>
         ))}

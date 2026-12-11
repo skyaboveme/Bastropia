@@ -9,8 +9,7 @@ import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import PreferredSource from '../../components/PreferredSource.astro';
-import { aiTag, authorBySlug, editorSlug, storyAuthor } from '../../data/authors';
-import { authorPortrait } from '../../data/authors';
+import { aiTag, authorBySlug, authorPortrait, editorSlug, siDefinition, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
@@ -162,6 +161,7 @@ const videoTitle = clip?.title || story.data.title;
         )}
         </span>
       </p>
+      {(aiTag(writer) || (editor && writer.slug !== editor.slug && aiTag(editor))) && <p class="si-note">{siDefinition}</p>}
       <PreferredSource />
       <p class="story-dates">
         <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>

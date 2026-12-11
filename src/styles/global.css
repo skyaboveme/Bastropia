@@ -1785,6 +1785,12 @@ body.bar-page { --sticky-offset: 60px; }
   vertical-align: 0.15em;
   white-space: nowrap;
 }
+.si-note {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
 .story-dates {
   margin: 0.15rem 0 0;
   color: var(--ink);
@@ -3490,7 +3496,8 @@ main > .crumbs + .wrap > .page-head {
   text-align: center;
 }
 .story-top .story-byline,
-.story-top .story-dates {
+.story-top .story-dates,
+.story-top .si-note {
   color: var(--ink);
   text-shadow: none;
 }
