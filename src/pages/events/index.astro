@@ -20,6 +20,7 @@ import {
   isClassListing,
   listWindow,
   featuredRuns,
+  groupEventsByDay,
   sortByDayThenTier,
 } from '../../lib/events';
 import { activeUpgrades, resolveTier } from '../../lib/intake';
@@ -69,25 +70,19 @@ const featuredCards = featuredRunList.map((run) => {
 });
 const hasLater = dateWindow ? visible.some((event) => eventKey(event.data.start) >= dateWindow.end) : false;
 const rangeLabel = dateWindow ? `${labelFromKey(dateWindow.start)} through ${labelFromKey(addDays(dateWindow.end, -1))}` : '';
-const groups: {
-  key: string;
-  label: string;
-  banner: boolean;
-  rows: (typeof shown)[number][];
-}[] = [];
-if (view === 'list') {
+const groups =
+  view === 'list'
+    ? groupEventsByDay(shown, (event) => featuredIds.has(event.id)).map((group) => ({ ...group, banner: false }))
+    : [];
+if (view === 'list' && shown.length) {
   let count = 0;
   const bannerAt = Math.min(5, shown.length);
-  for (const event of shown) {
-    count += 1;
-    const key = eventKey(event.data.start);
-    let group = groups[groups.length - 1];
-    if (!group || group.key !== key) {
-      group = { key, label: labelFromKey(key), banner: false, rows: [] };
-      groups.push(group);
+  for (const group of groups) {
+    count += group.mentions.length + group.posters.length;
+    if (count >= bannerAt) {
+      group.banner = true;
+      break;
     }
-    group.rows.push(event);
-    if (count === bannerAt) group.banner = true;
   }
 }
 const [todayYear, todayMonth] = today.split('-').map(Number);
@@ -256,15 +251,13 @@ function href(overrides: Record<string, string | null>) {
       <>
         <FeaturedRunStrip runs={featuredCards} />
         {groups.map((group) => {
-          const mentions = group.rows.filter((event) => featuredIds.has(event.id));
-          const posters = group.rows.filter((event) => !featuredIds.has(event.id));
           return (
           <>
             <section class="event-day">
               <h2>{group.label}</h2>
-              {mentions.length > 0 && (
+              {group.mentions.length > 0 && (
                 <ul class="featured-mentions">
-                  {mentions.map((event) => {
+                  {group.mentions.map((event) => {
                     const href = eventHref(event, source);
                     const when = whenLabel(event.data.schedule, event.data.start, event.data.end);
                     return (
@@ -277,9 +270,9 @@ function href(overrides: Record<string, string | null>) {
                   })}
                 </ul>
               )}
-              {posters.length > 0 && (
+              {group.posters.length > 0 && (
                 <div class="poster-grid">
-                  {posters.map((event) => {
+                  {group.posters.map((event) => {
                     const flags = posterFlags(event.data.image);
                     return (
                       <EventPoster

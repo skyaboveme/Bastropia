@@ -1,6 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import type { Tier } from '../data/taxonomy.ts';
-import { addDays, chicagoParts, eventKey, thisWeekendKeys } from './time.ts';
+import { addDays, chicagoParts, eventKey, labelFromKey, thisWeekendKeys } from './time.ts';
 
 export type ListedEvent = CollectionEntry<'events'>;
 
@@ -346,4 +346,38 @@ export function sortByTier(events: ListedEvent[], tierOf: (event: ListedEvent) =
 /** Featured listings stay ahead of the whole list. Time order follows, including across days. */
 export function sortByDayThenTier(events: ListedEvent[], tierOf: (event: ListedEvent) => Tier) {
   return sortFeaturedFirst(events, tierOf);
+}
+
+export type EventDay<T extends ListedEvent = ListedEvent> = {
+  key: string;
+  label: string;
+  mentions: T[];
+  posters: T[];
+};
+
+/**
+ * One section per Chicago calendar day, in date order.
+ * Featured listings are sorted ahead of the whole list, so merging only
+ * consecutive rows would open a second heading when that day comes around again.
+ * Slim mentions for a day sit above that day's poster grid.
+ */
+export function groupEventsByDay<T extends ListedEvent>(
+  events: T[],
+  isMention: (event: T) => boolean,
+): EventDay<T>[] {
+  const buckets = new Map<string, { mentions: T[]; posters: T[] }>();
+  for (const event of events) {
+    const key = eventKey(event.data.start);
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { mentions: [], posters: [] };
+      buckets.set(key, bucket);
+    }
+    if (isMention(event)) bucket.mentions.push(event);
+    else bucket.posters.push(event);
+  }
+  return [...buckets.keys()].sort().map((key) => {
+    const bucket = buckets.get(key) ?? { mentions: [], posters: [] };
+    return { key, label: labelFromKey(key), mentions: bucket.mentions, posters: bucket.posters };
+  });
 }
