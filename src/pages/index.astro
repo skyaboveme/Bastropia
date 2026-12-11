@@ -19,6 +19,7 @@ import BreakingTexas from '../components/BreakingTexas.astro';
 import { getExternalNews, latestHeadlines } from '../lib/externalNews';
 import { latestChannelVideos } from '../lib/youtubeLatest';
 import { coveredWire, HERO_FALLBACK_IMAGE, heroLead, pinnedLeadHref } from '../lib/frontPage';
+import { isThisDayStory } from '../lib/thisDay';
 import { sourceMark } from '../data/sourceLogos';
 import { offsiteAttrs } from '../lib/links';
 import { siteDescription } from '../data/site';
@@ -75,9 +76,12 @@ const headlines = latestHeadlines(news, externalNews);
 const shownEvents = new Set([...todayEvents, ...weekendEvents, ...picks].map((event) => event.id));
 const hiddenStories = new Set(['/news/burn-ban-clear']);
 if (shownEvents.has('boo-bash')) hiddenStories.add('/news/boo-bash-halloween');
+const thisDayHrefs = new Set(news.filter(isThisDayStory).map((story) => `/news/${story.id}`));
 const leadHref = pinnedLeadHref(news);
 const coveredElsewhere = (href: string) => coveredWire(href, news);
-let pageHeadlines = headlines.filter((story) => !hiddenStories.has(story.href) && !coveredElsewhere(story.href));
+let pageHeadlines = headlines.filter(
+  (story) => !hiddenStories.has(story.href) && !coveredElsewhere(story.href) && !thisDayHrefs.has(story.href),
+);
 if (today <= electionDay) {
   const election = pageHeadlines.find((story) => story.href === '/news/election-day-tuesday');
   if (election) pageHeadlines = [election, ...pageHeadlines.filter((story) => story.href !== election.href)];

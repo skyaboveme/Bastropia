@@ -24,7 +24,7 @@ const reserved = new Set([
   'groups', 'development', 'advertise', 'search', 'about', 'desk', 'business', 'businesses',
   'tips', 'thanks', 'alerts', 'now', 'newsletter', 'submit', 'upgrade', 'phone-numbers',
   'new-here', 'schools', 'roads', 'go-vote', 'election-night', 'results', 'calendar',
-  'this-weekend', 'burn-ban', 'sitemap', 'api', 'go', 'ics', 'social',
+  'this-weekend', 'this-day', 'burn-ban', 'sitemap', 'api', 'go', 'ics', 'social',
   'barronhomes', 'stringprairieheatingandair', 'barefootflowerfarms', 'lostpinestoyota', 'rosatexlandscaping',
 ]);
 const towns = {

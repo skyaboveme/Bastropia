@@ -7,6 +7,9 @@ import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
 import { comingByNewest, comingStatusLabel } from '../data/comingToBastrop';
 import { loadJustOpened } from '../lib/justOpenedLoad';
+import { latestThisDay } from '../lib/thisDay';
+import { thisDayCardIds } from '../lib/thisDayCards';
+import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -19,6 +22,7 @@ const weekend = events.slice(0, 3);
 const source = eventsSourceMode();
 const justOpened = loadJustOpened();
 const coming = comingByNewest().slice(0, 3);
+const thisDay = latestThisDay(await getCollection('news'), thisDayCardIds);
 const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
 
@@ -103,6 +107,21 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
           </li>
         ))}
       </ul>
+    </section>
+    <section class="feature-card">
+      <div class="feature-card-head">
+        <h2>This day</h2>
+        <a href="/this-day">History <span aria-hidden="true">&gt;</span></a>
+      </div>
+      {thisDay ? (
+        <a class="this-day-card" href={thisDay.href}>
+          {thisDay.image && <img src={thisDay.image} alt={thisDay.alt} width="800" height="800" loading="lazy" decoding="async" />}
+          {thisDay.when && <p class="kicker">{thisDay.when}</p>}
+          <strong>{thisDay.title}</strong>
+        </a>
+      ) : (
+        <p class="feature-empty">No history story is filed yet. <a href="/this-day">Open the archive <span aria-hidden="true">&gt;</span></a></p>
+      )}
     </section>
     <section class="feature-card follow-card">
       <h2>Follow us</h2>
