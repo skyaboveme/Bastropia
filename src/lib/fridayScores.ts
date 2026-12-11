@@ -12,6 +12,8 @@ export type GameResult = {
   kickoff: string;
   place: string;
   side: 'Home' | 'Away' | '';
+  /** ISO timestamp of the final, when the feed has one. */
+  at?: string;
 };
 
 export type UpcomingGame = {
@@ -19,6 +21,8 @@ export type UpcomingGame = {
   when: string;
   kickoff: string;
   side: 'Home' | 'Away' | '';
+  /** ISO timestamp from the schedule, used to order the next games. */
+  at: string;
 };
 
 export type GameHighlight = {
@@ -123,6 +127,8 @@ type GlanceTeam = {
   schoolName: string;
   score: number | null;
   result: string | null;
+  mascotUrl?: string;
+  schoolColor?: string;
 };
 
 type GlanceGame = {
@@ -172,27 +178,111 @@ function fromGlance(game: GlanceGame, schoolId: string): { us: GlanceTeam; opp: 
   return { us, opp };
 }
 
-function parseNextData(html: string) {
-  const match = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
-  if (!match) return null;
-  try {
-    return JSON.parse(match[1]) as {
-      props?: {
-        pageProps?: {
-          schoolId?: string;
-          teamContext?: { data?: { schoolMascotUrl?: string; schoolColor1?: string } };
-          featuredGameData?: {
-            date?: string;
-            hasResult?: boolean;
-            teams?: { teamId: string; name: string; homeAwayType: number }[];
-          };
-          wallCards?: { schedule?: { data?: GlanceGame[] } };
-        };
+type NextPage = {
+  props?: {
+    pageProps?: {
+      schoolId?: string;
+      teamContext?: { data?: { schoolMascotUrl?: string; schoolColor1?: string } };
+      featuredGameData?: {
+        date?: string;
+        hasResult?: boolean;
+        teams?: { teamId: string; name: string; homeAwayType: number }[];
       };
+      wallCards?: { schedule?: { data?: GlanceGame[] } };
     };
-  } catch {
-    return null;
+  };
+};
+
+function parseNextData(html: string): NextPage | null {
+  const match = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+  if (match) {
+    try {
+      const classic = JSON.parse(match[1]) as NextPage;
+      if (classic.props?.pageProps?.wallCards?.schedule?.data?.length) return classic;
+    } catch {
+      /* The current MaxPreps page keeps the same schedule object in the flight payload. */
+    }
   }
+  const flight = pagePropsFromFlight(html);
+  return flight ? { props: { pageProps: flight } } : null;
+}
+
+function decodeFlightString(html: string) {
+  const marker = 'self.__next_f.push([1,"';
+  const start = html.indexOf(marker);
+  if (start < 0) return '';
+  let out = '';
+  for (let i = start + marker.length; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '\\') {
+      const next = html[i + 1];
+      if (next === 'n') out += '\n';
+      else if (next === 'r') out += '\r';
+      else if (next === 't') out += '\t';
+      else if (next === 'u') {
+        out += String.fromCharCode(Number.parseInt(html.slice(i + 2, i + 6), 16));
+        i += 4;
+      } else out += next ?? '';
+      i += 1;
+      continue;
+    }
+    if (ch === '"') break;
+    out += ch;
+  }
+  return out;
+}
+
+function jsonObjectAt(text: string, start: number) {
+  let depth = 0;
+  let quote = false;
+  let escape = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (escape) escape = false;
+      else if (ch === '\\') escape = true;
+      else if (ch === '"') quote = false;
+      continue;
+    }
+    if (ch === '"') quote = true;
+    else if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          return JSON.parse(text.slice(start, i + 1)) as { data?: GlanceGame[] };
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function pagePropsFromFlight(html: string): NonNullable<NonNullable<NextPage['props']>['pageProps']> | null {
+  const text = decodeFlightString(html);
+  const titleAt = text.indexOf('"title":"Schedule at a Glance"');
+  const scheduleAt = titleAt >= 0 ? text.lastIndexOf('"schedule":', titleAt) : text.indexOf('"schedule":');
+  if (scheduleAt < 0) return null;
+  const brace = text.indexOf('{', scheduleAt);
+  const schedule = brace >= 0 ? jsonObjectAt(text, brace) : null;
+  const games = schedule?.data?.filter((game) => game?.teams?.length && game.timestamp);
+  if (!games?.length) return null;
+  const schoolId = html.match(/maxpreps_school_id" content="([^"]+)"/)?.[1]
+    || games[0].teams.find((team) => team.teamId)?.teamId
+    || '';
+  const us = games.flatMap((game) => game.teams).find((team) => team.teamId === schoolId);
+  return {
+    schoolId,
+    teamContext: {
+      data: {
+        schoolMascotUrl: us?.mascotUrl,
+        schoolColor1: us?.schoolColor || html.match(/"mpacolor1":"([0-9A-Fa-f]+)"/)?.[1],
+      },
+    },
+    wallCards: { schedule: { data: games } },
+  };
 }
 
 function decodeHtml(value: string) {
@@ -284,6 +374,7 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
       kickoff: stamp.kickoff,
       place: '',
       side: sideOf(game.homeAwayType),
+      at: game.timestamp,
     };
     break;
   }
@@ -316,6 +407,7 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
         when: stamp.when,
         kickoff: stamp.kickoff,
         side: sideOf(upcoming.homeAwayType),
+        at: upcoming.timestamp,
       };
     }
   } else if (page.featuredGameData && !page.featuredGameData.hasResult && page.featuredGameData.teams?.length) {
@@ -329,6 +421,7 @@ export function parseTeamBoard(html: string, school: (typeof footballSchools)[nu
         when: stamp.when,
         kickoff: stamp.kickoff,
         side: sideOf(us.homeAwayType),
+        at: featured.date,
       };
     }
   }
@@ -405,6 +498,54 @@ export async function getSportScores(sport: 'football' | 'basketball', maxAgeMs 
 
 export function scoreboardHasLive(groups: SchoolScore[][]) {
   return groups.some((group) => group.some((score) => score.live));
+}
+
+type ScoreCardSource = Pick<SchoolScore, 'school' | 'live' | 'last' | 'next'>;
+
+export function scoreCardLine(score: ScoreCardSource) {
+  if (score.live) {
+    return `Live ${score.live.schoolScore ?? '–'}–${score.live.opponentScore ?? '–'} ${score.live.opponent}`;
+  }
+  if (score.last) {
+    const mark = score.last.result === 'won' ? 'W' : score.last.result === 'lost' ? 'L' : 'T';
+    return `${mark} ${score.last.schoolScore}–${score.last.opponentScore} ${score.last.opponent}`;
+  }
+  if (score.next) return `${score.next.side === 'Away' ? '@' : 'vs'} ${score.next.opponent}`;
+  return '';
+}
+
+/** Earliest scheduled games already on the scoreboard, matchup plus date and time. */
+export function nextScheduledGames(groups: ScoreCardSource[][], limit = 3) {
+  const rows = groups.flatMap((group) =>
+    group.flatMap((score) => {
+      const next = score.next;
+      if (!next?.opponent) return [];
+      const matchup = `${next.side === 'Away' ? '@' : 'vs'} ${next.opponent}`;
+      const when = [next.when, next.kickoff].filter(Boolean).join(', ');
+      return [{ school: score.school, line: [matchup, when].filter(Boolean).join(' · '), at: next.at || next.when }];
+    }),
+  );
+  rows.sort((a, b) => a.at.localeCompare(b.at) || a.school.localeCompare(b.school));
+  return rows.slice(0, limit).map(({ school, line }) => ({ school, line }));
+}
+
+/**
+ * Homepage scores card. Listed results stay as they are. When none of those
+ * lines exist, the next scheduled games from the same scoreboard data fill the card.
+ */
+export function homepageScoreCards(primary: ScoreCardSource[], schedules: ScoreCardSource[][] = [primary]) {
+  const results = schedules.flatMap((group) =>
+    group.flatMap((score) => {
+      if (!score.live && !score.last) return [];
+      const line = scoreCardLine({ ...score, next: null });
+      if (!line) return [];
+      const at = score.live ? '9999-99-99' : score.last?.at || score.last?.when || '';
+      return [{ school: score.school, line, at }];
+    }),
+  );
+  results.sort((a, b) => b.at.localeCompare(a.at) || a.school.localeCompare(b.school));
+  const listed = results.slice(0, 3).map(({ school, line }) => ({ school, line }));
+  return listed.length ? listed : nextScheduledGames(schedules.length ? schedules : [primary], 3);
 }
 
 export async function getFridayScores(): Promise<SchoolScore[]> {

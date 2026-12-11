@@ -24,7 +24,7 @@ import { offsiteAttrs } from '../lib/links';
 import { siteDescription } from '../data/site';
 import { electionDay } from '../data/vote';
 import { townByName, townPath } from '../data/towns';
-import { footballSchools, getFridayScores } from '../lib/fridayScores';
+import { footballSchools, getFridayScores, getSportScores, homepageScoreCards } from '../lib/fridayScores';
 import { readTown, townCookie } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
 import PlaceName from '../components/PlaceName.astro';
@@ -42,13 +42,14 @@ const today = eventKey(now);
 const homeTown = readTown(Astro.cookies.get(townCookie)?.value);
 const homePage = homeTown ? townByName(homeTown) : undefined;
 const weekend = thisWeekendKeys(now);
-const [upgrades, eventListing, noticeList, news, externalNews, scores, dailyVideo] = await Promise.all([
+const [upgrades, eventListing, noticeList, news, externalNews, scores, basketball, dailyVideo] = await Promise.all([
   activeUpgrades(today),
   listEvents(),
   getCollection('updates'),
   getCollection('news'),
   getExternalNews(20, 5),
   getFridayScores().catch(() => []),
+  getSportScores('basketball').catch(() => []),
   currentDailyVideo(),
   latestChannelVideos().catch(() => []),
 ]);
@@ -319,16 +320,7 @@ const weekendDays = weekend
 
     <HomeFeatureRow
       events={weekendDays.flatMap((column) => column.items)}
-      scores={scores.slice(0, 3).flatMap((score) => {
-        const line = score.live
-          ? `Live ${score.live.schoolScore ?? '–'}–${score.live.opponentScore ?? '–'} ${score.live.opponent}`
-          : score.last
-            ? `${score.last.result === 'won' ? 'W' : score.last.result === 'lost' ? 'L' : 'T'} ${score.last.schoolScore}–${score.last.opponentScore} ${score.last.opponent}`
-            : score.next
-              ? `${score.next.side === 'Away' ? '@' : 'vs'} ${score.next.opponent}`
-              : '';
-        return line ? [{ school: score.school, line }] : [];
-      })}
+      scores={homepageScoreCards(scores, [scores, basketball])}
     />
     <SponsorBanner placement="front-banner" size="poster" />
 
