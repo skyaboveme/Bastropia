@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { authors, storyAuthorSlug, type Author } from '../../data/authors';
+import { authorPortrait, authors, storyAuthorSlug, type Author } from '../../data/authors';
 import { absolute, orgId } from '../../lib/schema';
 import { formatLong } from '../../lib/time';
 
@@ -30,6 +30,7 @@ const person = {
   name: author.name,
   url: absolute(`/authors/${author.slug}`),
   description: author.description,
+  image: absolute(authorPortrait(author.slug)),
   ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
   worksFor: { '@id': orgId },
 };
@@ -41,7 +42,7 @@ const person = {
   pageType="ProfilePage"
   extra={[person]}
 >
-  <PageHead kicker={author.jobTitle ?? 'Bastropia'} title={author.name} lede={author.description} />
+  <PageHead kicker={author.jobTitle ?? 'Bastropia'} title={author.name} lede={author.description} portrait={authorPortrait(author.slug)} />
   <div class="wrap author-page">
     <p class="author-nav meta"><a href="/authors">Authors</a> · <a href="/staff">Masthead</a></p>
     <div class="news-list list-cards">
