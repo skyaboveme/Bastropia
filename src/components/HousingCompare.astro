@@ -183,9 +183,9 @@ const initial = 'medianPrice';
   .housing-compare {
     margin: 1.25rem 0 1.6rem;
     padding: 0.95rem 0.95rem 0.85rem;
-    background: var(--card);
-    border: 1px solid var(--line);
-    color: var(--ink);
+    background: #fff;
+    border: 1px solid #e4ddd0;
+    color: #141a17;
   }
   .housing-tabs {
     display: flex;
@@ -195,10 +195,10 @@ const initial = 'medianPrice';
   .housing-tabs button {
     min-height: 44px;
     padding: 0.35rem 0.75rem;
-    border: 1px solid var(--line);
+    border: 1px solid #d9d4c6;
     border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
+    background: #fff;
+    color: #141a17;
     font-size: 0.92rem;
     cursor: pointer;
   }
@@ -305,47 +305,6 @@ const initial = 'medianPrice';
   @media (prefers-reduced-motion: reduce) {
     .housing-bar {
       transition: none;
-    }
-  }
-  @media (prefers-color-scheme: dark) {
-    .housing-compare {
-      background: #1c2822;
-      border-color: #2c4a3d;
-      color: #f4f7f4;
-    }
-    .housing-tabs button {
-      border-color: #2c4a3d;
-      color: #f4f7f4;
-    }
-    .housing-tabs button[aria-selected='true'] {
-      background: var(--sun);
-      border-color: var(--sun);
-      color: #1a1406;
-    }
-    .housing-period,
-    .housing-change,
-    .housing-table td span,
-    .housing-compare figcaption {
-      color: #c5d5cc;
-    }
-    .housing-track {
-      background: #101814;
-    }
-    .housing-bar {
-      background: #3dbe8c;
-    }
-    .is-bastrop .housing-bar {
-      background: var(--sun);
-    }
-    .is-bastrop .housing-name {
-      color: var(--sun);
-    }
-    .housing-table th,
-    .housing-table td {
-      border-bottom-color: #2c4a3d;
-    }
-    .housing-compare figcaption a {
-      color: #9dccb8;
     }
   }
 </style>
