@@ -171,12 +171,15 @@ const events = sortedFridayNightEvents();
 <style>
   .friday-night {
     margin: 1.3rem 0 1.7rem;
-    color: var(--ink);
+    color: #141a17;
   }
-  .friday-night h2 {
+  .friday-night h2,
+  .friday-night h3 {
     margin: 0 0 0.85rem;
+    color: #141a17;
     font-size: 1.55rem;
   }
+  .friday-night h3 { font-size: 1.15rem; }
   .friday-past {
     margin: 0 0 0.85rem;
     color: var(--ink-soft);
@@ -195,10 +198,10 @@ const events = sortedFridayNightEvents();
   .friday-filter button {
     min-height: 44px;
     padding: 0.35rem 0.85rem;
-    border: 1px solid var(--line);
+    border: 1px solid #d9d4c6;
     border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
+    background: #fff;
+    color: #141a17;
     cursor: pointer;
   }
   .friday-filter button[aria-pressed='true'] {
@@ -258,6 +261,7 @@ const events = sortedFridayNightEvents();
   }
   .friday-card h3 {
     margin: 0.35rem 0 0.25rem;
+    color: #141a17;
     font-size: 1.35rem;
     line-height: 1.25;
   }
@@ -289,6 +293,7 @@ const events = sortedFridayNightEvents();
   }
   .friday-road h3 {
     margin: 0 0 0.35rem;
+    color: #141a17;
     font-size: 1.15rem;
   }
   .friday-road p {
@@ -331,40 +336,6 @@ const events = sortedFridayNightEvents();
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-  @media (prefers-color-scheme: dark) {
-    .friday-night {
-      color: #f4f7f4;
-    }
-    .friday-past,
-    .friday-empty,
-    .friday-address,
-    .friday-cost,
-    .friday-note,
-    .friday-road p,
-    .friday-caption {
-      color: #c5d5cc;
-    }
-    .friday-filter button {
-      border-color: #2c4a3d;
-      color: #f4f7f4;
-    }
-    .friday-filter button[aria-pressed='true'] {
-      background: var(--sun);
-      border-color: var(--sun);
-      color: #1a1406;
-    }
-    .friday-card {
-      background: #1c2822;
-      box-shadow: none;
-    }
-    .friday-time,
-    .friday-card a {
-      color: #9dccb8;
-    }
-    .friday-road {
-      background: #141c18;
     }
   }
 </style>

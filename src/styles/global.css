@@ -3539,25 +3539,6 @@ body.no-metrics { --metrics: 0rem; }
   .site-head .now-board .now-grid { scroll-behavior: auto; }
   .site-head .now-card { transition: none; }
 }
-@media (prefers-color-scheme: dark) {
-  .site-head .now-card {
-    background: #1c2822;
-    color: #f4f7f4;
-    border-color: #345246;
-    box-shadow: none;
-  }
-  .site-head .now-card:hover { background: #24332c; border-color: #446455; }
-  .site-head .now-value { color: #f7f4ea; }
-  .site-head .now-label { color: #c5d9ce; }
-  .site-head .now-detail { color: #d7e6de; }
-  .site-head .now-moon,
-  .site-head .now-moon-pct,
-  .site-head .now-moon-name { color: #f7f4ea; }
-  .site-head .now-moon-icon circle { fill: #3d5248; }
-  .site-head .now-icon,
-  .site-head .now-card .burn-mark { color: #b7d7c8; }
-  .now-arrow { background: #1c2822; color: #f4f7f4; border-color: #345246; }
-}
 @media (max-width: 760px) {
   .home-stack > .front,
   .home-stack > .home-mid-banner,
