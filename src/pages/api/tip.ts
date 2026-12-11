@@ -39,13 +39,13 @@ function httpUrl(value: string) {
 
 export const POST: APIRoute = async ({ request }) => {
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 4_500_000) return bounce('/tips?error=photo');
+  if (length > 4_500_000) return bounce('/report?error=photo');
 
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return bounce('/tips?error=form');
+    return bounce('/report?error=form');
   }
 
   if (clean(form.get('bastro_hp')) || clean(form.get('company_website'))) return bounce('/thanks');
@@ -57,8 +57,8 @@ export const POST: APIRoute = async ({ request }) => {
   const photoUrl = httpUrl(clean(form.get('photoUrl'), 300));
   const share = form.get('share') === 'yes' ? 'yes' : 'no';
 
-  if (!emailOk(email)) return bounce('/tips?error=email');
-  if (body.length < 20 || !place) return bounce('/tips?error=details');
+  if (!emailOk(email)) return bounce('/report?error=email');
+  if (body.length < 20 || !place) return bounce('/report?error=details');
 
   const id = `BAS-${randomBytes(4).toString('hex').toUpperCase()}`;
   const fields: Record<string, string> = {
@@ -72,9 +72,9 @@ export const POST: APIRoute = async ({ request }) => {
 
   const photo = form.get('photo');
   if (photo && typeof photo !== 'string' && 'arrayBuffer' in photo && photo.size > 0) {
-    if (photo.size > 4_000_000) return bounce('/tips?error=photo');
+    if (photo.size > 4_000_000) return bounce('/report?error=photo');
     const type = photo.type || 'image/jpeg';
-    if (!/^image\/(jpeg|png|webp)$/.test(type)) return bounce('/tips?error=photo');
+    if (!/^image\/(jpeg|png|webp)$/.test(type)) return bounce('/report?error=photo');
     const store = (env as { SESSION?: Kv }).SESSION;
     if (store) {
       const bytes = await photo.arrayBuffer();
@@ -114,7 +114,7 @@ export const POST: APIRoute = async ({ request }) => {
       photoPage: fields.photoKey ? `${siteUrl}/api/tip-image/${id}` : '',
     },
   });
-  if (!emailed) return bounce('/tips?error=save');
+  if (!emailed) return bounce('/report?error=save');
 
   return bounce(`/thanks?id=${id}&kind=tip`);
 };

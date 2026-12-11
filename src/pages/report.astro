@@ -1,0 +1,198 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import FormError from '../components/FormError.astro';
+import { reportTowns } from '../lib/report';
+import { turnstileKeys } from '../lib/turnstileKeys';
+
+const siteKey = turnstileKeys().site;
+const sent = Astro.url.searchParams.get('sent') === '1';
+---
+
+<BaseLayout
+  title="Report it"
+  description="Tell Bastropia what you saw in the county. Send a note, a photo, or a short video. A person and the SI correspondents check it before anything is published."
+>
+  <PageHead
+    kicker="Neighbors"
+    title="Report it"
+    lede="Be our eyes and ears. If you saw it in Bastrop County, send it here. Our SI correspondents, synthetic intelligence, check every report against the public record before it is published."
+  />
+  <div class="wrap">
+    {sent ? (
+      <p class="thanks-expect">The desk has it. A person will read what you sent. Nothing goes on the site until it checks out.</p>
+    ) : (
+      <>
+        <FormError />
+        <form class="form" data-report-form action="/api/report" method="post">
+          <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="form-error" data-report-upload-error hidden role="alert"></p>
+          <div class="fields">
+            <label class="field wide">
+              <span>What happened</span>
+              <textarea name="what" rows="6" required minlength="20" maxlength="2000" placeholder="Where it was, what you saw, and why it matters."></textarea>
+            </label>
+            <label class="field">
+              <span>Town</span>
+              <select name="town" required>
+                <option value="">Choose a town</option>
+                {reportTowns.map((town) => <option value={town}>{town}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>When it happened</span>
+              <input name="happened_at" type="datetime-local" />
+            </label>
+            <label class="field wide">
+              <span>Photos or video</span>
+              <input data-report-files type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime,.heic,.mov" multiple />
+              <span class="meta">Up to 3 files. JPEG, PNG, WebP, or HEIC under 10 MB. MP4 or MOV under 100 MB. Files upload on their own so a long video can get through.</span>
+            </label>
+            <label class="field wide">
+              <span>Link, if you have one</span>
+              <input name="link" type="url" maxlength="300" placeholder="https://" />
+            </label>
+            <label class="field">
+              <span>Name for the credit</span>
+              <input name="credit_name" maxlength="80" placeholder="Jane D." />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input name="email" type="email" required autocomplete="email" maxlength="160" />
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input name="phone" type="tel" autocomplete="tel" maxlength="30" />
+            </label>
+            <label class="field wide">
+              <input type="checkbox" name="rights" value="yes" required />
+              I took this photo or video, or have the right to share it. Bastropia may publish it with credit to me.
+            </label>
+            <label class="field wide">
+              <input type="checkbox" name="correspondent" value="yes" />
+              Credit me as a community correspondent.
+            </label>
+          </div>
+          {siteKey && (
+            <>
+              <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+              <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
+            </>
+          )}
+          <button class="button" type="submit">Send the report</button>
+        </form>
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var form = document.querySelector('[data-report-form]');
+    if (!form) return;
+    var partBytes = 8 * 1024 * 1024;
+    form.addEventListener('submit', function (event) {
+      if (form.getAttribute('data-ready') === '1') return;
+      var input = form.querySelector('[data-report-files]');
+      var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+      if (!files.length) {
+        form.setAttribute('data-ready', '1');
+        return;
+      }
+      event.preventDefault();
+      var button = form.querySelector('[type="submit"]');
+      var label = button ? button.textContent : '';
+      if (files.length > 3) return fail('Send up to 3 files.');
+      if (button) button.textContent = 'Sending files…';
+      uploadAll(files).then(function (keys) {
+        keys.forEach(function (key) {
+          var hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = 'file_key';
+          hidden.value = key;
+          form.appendChild(hidden);
+        });
+        input.value = '';
+        form.setAttribute('data-ready', '1');
+        if (button) button.textContent = label;
+        form.submit();
+      }).catch(function (error) {
+        if (button) button.textContent = label;
+        fail(error && error.message ? error.message : 'The file did not upload.');
+      });
+    });
+
+    function fail(message) {
+      var slot = form.querySelector('[data-report-upload-error]');
+      if (!slot) return;
+      slot.hidden = false;
+      slot.textContent = message;
+    }
+
+    function uploadAll(files) {
+      return files.reduce(function (chain, file) {
+        return chain.then(function (keys) {
+          return uploadOne(file).then(function (key) {
+            keys.push(key);
+            return keys;
+          });
+        });
+      }, Promise.resolve([]));
+    }
+
+    function uploadOne(file) {
+      return fetch('/api/report-upload', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'start', name: file.name, type: file.type, size: file.size }),
+      }).then(readJson).then(function (started) {
+        var size = started.partBytes || partBytes;
+        var parts = [];
+        var count = Math.max(1, Math.ceil(file.size / size));
+        var chain = Promise.resolve();
+        for (var n = 1; n <= count; n += 1) {
+          (function (part) {
+            chain = chain.then(function () {
+              var start = (part - 1) * size;
+              return fetch('/api/report-upload?key=' + encodeURIComponent(started.key) + '&uploadId=' + encodeURIComponent(started.uploadId) + '&part=' + part, {
+                method: 'PUT',
+                body: file.slice(start, Math.min(file.size, start + size)),
+              }).then(readJson).then(function (uploaded) {
+                parts.push({ partNumber: uploaded.partNumber, etag: uploaded.etag });
+              });
+            });
+          })(n);
+        }
+        return chain.then(function () {
+          return fetch('/api/report-upload', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ action: 'complete', key: started.key, uploadId: started.uploadId, parts: parts }),
+          }).then(readJson).then(function () { return started.key; });
+        });
+      });
+    }
+
+    function readJson(response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error === 'rate' ? 'Too many files from this network. Wait and try again.' : data.error === 'size' ? 'That file is too big.' : data.error === 'type' ? 'Use a JPEG, PNG, WebP, HEIC, MP4, or MOV.' : 'The file did not upload.');
+        }
+        return data;
+      });
+    }
+  })();
+</script>
+
+<style>
+  .thanks-expect {
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.25;
+    max-width: 38rem;
+  }
+  .cf-turnstile { max-width: 100%; margin: 0.6rem 0 1rem; }
+</style>
