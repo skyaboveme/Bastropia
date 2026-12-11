@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { correctionDate, corrections } from '../data/corrections';
+---
+
+<BaseLayout
+  title="Corrections log"
+  description="Public log of corrections on Bastropia stories: the date, the story, and what changed."
+>
+  <PageHead
+    kicker="Editorial"
+    title="Corrections log"
+    lede="Date, story, and what changed. The rules for a fix are on the corrections policy."
+  />
+  <div class="wrap prose">
+    <p>
+      This is the public list of corrections. A row is the date the fix was published, a link to the story, and what changed. The <a href="/corrections-policy">corrections policy</a> says how to ask and how a fix is labeled on the story.
+    </p>
+    {corrections.length === 0 ? (
+      <p>No corrections are listed yet. When a story is corrected, this page will show the date, a link to the story, and what changed.</p>
+    ) : (
+      <ul class="corrections-log">
+        {corrections.map((item) => (
+          <li>
+            <p class="meta">{correctionDate(item.date)}</p>
+            <p><a href={item.href}>{item.title}</a></p>
+            <p>{item.change}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .corrections-log { list-style: none; padding-left: 0; }
+  .corrections-log li { margin: 0 0 1.25rem; }
+  .corrections-log .meta { margin-bottom: 0.2rem; }
+</style>

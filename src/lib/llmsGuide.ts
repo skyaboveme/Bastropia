@@ -66,6 +66,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/editorial-policy', label: 'Editorial policy', note: 'Accuracy, independence from Steve Gibson and from advertisers, sourcing, sponsored content, and photos. AI tools may help with research and drafting. A published fact is the newsroom\'s responsibility.' },
   { path: '/corrections-policy', label: 'Corrections policy', note: 'How to ask for a correction, how a fix is labeled with a date, and the ban on silent edits of facts' },
   { path: '/corrections', label: 'Corrections', note: 'Short version of the corrections promise. The full rule is /corrections-policy' },
+  { path: '/corrections-log', label: 'Corrections log', note: 'Public list of corrections: date, story, and what changed. The list is src/data/corrections.ts' },
   { path: '/contact', label: 'Contact', note: 'News tips, corrections, and advertising at news@bastropia.com. No newsroom phone. Mailing address (mail only): 600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246' },
   { path: '/privacy', label: 'Privacy', note: 'Draft pending legal review. Newsletter email via Kit, browser alerts, Google Analytics 4, Microsoft Clarity, Stripe checkout, and desk forms. No Facebook pixel in the site code.' },
   { path: '/terms', label: 'Terms', note: 'Draft pending legal review. Community news site, not the county or 911. Ads and upgrades check out through Stripe.' },
