@@ -76,7 +76,7 @@ const offer = {
       <p class="kicker">For a Bastrop County business</p>
       <h1>Bastropia Partner Page</h1>
       <p class="lede">
-        A page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie. It carries your photos, services, hours, map, specials, and links. The year also includes a Featured Business listing and a Run of Site banner in the shared rotation.
+        A page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie. It carries your photos, services, hours, map, specials, and links. You do not need a website of your own. The year also includes a Featured Business listing and a Run of Site banner in the shared rotation.
       </p>
       <p class="offer-price">
         <span class="offer-amount">{money(partnerOfferPrice)}<span class="offer-per">/year</span></span>
@@ -111,13 +111,79 @@ const offer = {
     </header>
 
     <div class="offer-stack wrap">
+      <section class="offer-card" aria-labelledby="find-heading">
+        <h2 id="find-heading">Search engines and AI assistants</h2>
+        <p class="offer-lead">
+          A Partner Page is a public page on bastropia.com, a Bastrop County news and directory site. The business name, town, phone, address, hours, services, and photos are written out in ordinary HTML. A clean, structured page like that is something search engines and AI platforms can find, understand, and use when they describe a local business.
+        </p>
+        <div class="include-grid">
+          <article>
+            <h3>Google and Bing</h3>
+            <p>
+              Google and Bing crawl public pages and read the words on them. A short address, such as bastropia.com/stringprairie, with your name and what you do written in plain text, gives those engines a specific page to index. Someone searching for your business, or for that kind of work in Bastrop County, has a page to land on. A ranking is not guaranteed.
+            </p>
+          </article>
+          <article>
+            <h3>When someone asks an AI assistant</h3>
+            <p>
+              People also ask an AI assistant for a local recommendation in Bastrop County: a restaurant, a repair shop, a place to eat. Those tools look for pages they can read and cite. A structured page on a local news and directory site is easier to understand than a post in a social feed. Whether an assistant names your business depends on the question and on the tool. The page gives it a factual source.
+            </p>
+          </article>
+        </div>
+        <p>There is no promised number of visits, calls, or sales. The page stays public for the year.</p>
+      </section>
+
+      <section class="offer-card" aria-labelledby="build-heading">
+        <h2 id="build-heading">No website needed</h2>
+        <p class="offer-lead">
+          You do not need a website of your own. Bastropia custom builds the Partner Page for you.
+        </p>
+        <div class="include-grid">
+          <article>
+            <h3>From photos and the facts you send</h3>
+            <p>
+              Send images and the information: what you sell or serve, your phone, your hours, your address, and any special or event you want posted. The page is built from that.
+            </p>
+          </article>
+          <article>
+            <h3>Or from your Facebook page</h3>
+            <p>
+              In many cases the page can be built from the Facebook page you already have, when the photos and the details are there. You can still send extra images or corrections.
+            </p>
+          </article>
+        </div>
+        <p class="offer-lead">Either way, a customer who opens the page can:</p>
+        <div class="include-grid can-grid">
+          <article>
+            <h3>Contact you directly</h3>
+            <p>Your phone is on the page, and your email when you provide one. A customer can call or write you from the page.</p>
+          </article>
+          <article>
+            <h3>See what you offer</h3>
+            <p>Products, services, a menu, or meals go on the page in the words and photos you supply.</p>
+          </article>
+          <article>
+            <h3>Get directions</h3>
+            <p>The address links to directions for your location.</p>
+          </article>
+          <article>
+            <h3>See reviews and leave a review</h3>
+            <p>Reviews from Google are shown on the page. A customer leaves a new review on that Google listing, from the link on the page.</p>
+          </article>
+          <article>
+            <h3>See specials and events</h3>
+            <p>A special or an event you ask us to post shows on the page with the rest of your facts.</p>
+          </article>
+        </div>
+      </section>
+
       <section class="offer-card" aria-labelledby="included-heading">
         <h2 id="included-heading">What the year includes</h2>
         <div class="include-grid">
           <article>
             <h3>Your own Partner Page</h3>
             <p>
-              A custom branded page, built from facts you send: photos, services, hours, a map, specials, and links. It lives at a short address. The page stays up, it is public, and search engines and answer tools can read it. The Bastropia directory labels it Partner.
+              A custom branded page at a short address. It is built from photos and facts you send, or in many cases from your Facebook page. You do not need a website. The page stays public, and the Bastropia directory labels it Partner.
             </p>
           </article>
           <article>
@@ -147,7 +213,7 @@ const offer = {
           <article>
             <h3>A public page with your facts</h3>
             <p>
-              Phone, address, hours, and website go on the page when you provide them. Neighbors can open it from the directory, and the Partner label stays on the listing.
+              Phone, address, and hours go on the page when you provide them. A website link is added only if you already have one. Neighbors can open the page from the directory, and the Partner label stays on the listing.
             </p>
           </article>
         </div>
@@ -236,11 +302,11 @@ const offer = {
         <ol class="offer-steps">
           <li>
             <h3>Send the facts</h3>
-            <p>Use the request form and choose Partner Page. Phone, hours, photos, services, and any special you want posted. The form does not charge a card.</p>
+            <p>Use the request form and choose Partner Page. Phone, hours, photos, services, a menu, and any special or event you want posted. A link to your Facebook page is enough to start, in many cases. You do not need a website. The form does not charge a card.</p>
           </li>
           <li>
             <h3>We build it from what you send</h3>
-            <p>The page uses your own material. We do not invent reviews or prices.</p>
+            <p>The page is custom built from your photos and information, or from your Facebook page. We do not invent reviews or prices.</p>
           </li>
           <li>
             <h3>You read it before it goes up</h3>
@@ -574,6 +640,7 @@ const offer = {
   }
   @media (min-width: 720px) {
     .include-grid { grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .can-grid article:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .example-grid { grid-template-columns: 1fr 1fr; }
     .example-card.is-lead { grid-column: auto; }
     .offer-card { padding: 2.15rem 2rem 2.3rem; }
@@ -592,6 +659,10 @@ const offer = {
     .example-card.is-lead img { height: 16rem; }
   }
   @media (max-width: 680px) {
+    .offer-table caption {
+      display: block;
+      width: 100%;
+    }
     .offer-table thead {
       position: absolute;
       width: 1px;

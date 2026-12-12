@@ -341,6 +341,15 @@ test('the partner sales page and the advertise slot use the $499 checkout', () =
   assert.match(page, /partnerOfferCta/);
   assert.match(page, /partnerOfferInquiry/);
   assert.match(page, /partnerExampleOrder/);
+  assert.match(page, /Google and Bing/);
+  assert.match(page, /AI assistants/);
+  assert.match(page, /AI platforms/);
+  assert.match(page, /do not need a website/);
+  assert.match(page, /Facebook page/);
+  assert.match(page, /Contact you directly/);
+  assert.match(page, /Get directions/);
+  assert.match(page, /See reviews and leave a review/);
+  assert.match(page, /See specials and events/);
   assert.doesNotMatch(page, /3cI14o7DG4g6ez6ekm2B20i/);
   assert.doesNotMatch(page, /partnerPagePayUrl/);
   const live = new Set(publishedPartners.map((partner) => partner.vanity));
