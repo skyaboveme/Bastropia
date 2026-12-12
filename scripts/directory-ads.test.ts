@@ -1,6 +1,24 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { directoryFounding, directoryProducts, type DirectoryAdSlot } from '../src/data/directoryAds.ts';
+import {
+  insertPartnerOfferPage,
+  partnerExampleOrder,
+  partnerOfferCta,
+  partnerOfferCtaLabel,
+  partnerOfferDescription,
+  partnerOfferInquiry,
+  partnerOfferPath,
+  partnerOfferPrice,
+  partnerExampleNotes,
+  partnerOfferSavings,
+  partnerOfferTitle,
+  standaloneTotal,
+} from '../src/data/partnerOffer.ts';
+import { publishedPartners } from '../src/data/partners.ts';
+import { siteName } from '../src/data/site.ts';
+import { money } from '../src/lib/format.ts';
 import { directoryEntries } from '../src/data/directory.ts';
 import {
   composeDirectoryFeed,
@@ -297,4 +315,43 @@ test('a file match can feature a partner before the D1 column exists', () => {
     listingIsFeatured(entry, '2026-01-01', [{ match: 'StringPrairieHeatingandAir', start: '2026-11-01', end: '2026-12-31' }]),
     false,
   );
+});
+
+test('the partner sales page and the advertise slot use the $499 checkout', () => {
+  assert.equal(partnerOfferPrice, 499);
+  assert.equal(money(partnerOfferPrice / 12), '$41.58');
+  assert.equal(money(standaloneTotal), '$1,638.40');
+  assert.equal(money(partnerOfferSavings), '$1,139.40');
+  assert.equal(partnerOfferCta, 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04');
+  assert.equal(partnerOfferCtaLabel, 'Get your Partner Page for $499/year');
+  assert.equal(partnerOfferInquiry, '/advertise?product=partner#partner-page');
+  assert.ok(partnerOfferDescription.length >= 50 && partnerOfferDescription.length <= 160);
+  assert.ok(`${partnerOfferTitle} · ${siteName}`.length <= 65);
+
+  const pages = insertPartnerOfferPage(
+    [{ path: '/about' }, { path: '/advertise' }, { path: '/newsletter' }],
+    { path: partnerOfferPath },
+  );
+  assert.deepEqual(pages.map((entry) => entry.path), ['/about', '/advertise', '/partner-page', '/newsletter']);
+  assert.equal(insertPartnerOfferPage(pages, { path: partnerOfferPath }).length, pages.length);
+
+  const page = readFileSync(new URL('../src/pages/partner-page.astro', import.meta.url), 'utf8');
+  const advertise = readFileSync(new URL('../src/pages/advertise.astro', import.meta.url), 'utf8');
+  assert.match(page, /Best Value/);
+  assert.match(page, /partnerOfferCta/);
+  assert.match(page, /partnerOfferInquiry/);
+  assert.match(page, /partnerExampleOrder/);
+  assert.doesNotMatch(page, /3cI14o7DG4g6ez6ekm2B20i/);
+  assert.doesNotMatch(page, /partnerPagePayUrl/);
+  const live = new Set(publishedPartners.map((partner) => partner.vanity));
+  assert.equal(partnerExampleOrder.length, 6);
+  for (const vanity of partnerExampleOrder) {
+    assert.ok(live.has(vanity), `${vanity} is not a published partner`);
+    assert.ok(partnerExampleNotes[vanity].length > 20);
+  }
+  assert.match(advertise, /href=\{partnerPagePayUrl\}/);
+  assert.match(advertise, /Pay \{money\(product\.price \?\? 499\)\}\/year/);
+  assert.doesNotMatch(advertise, /product\.price \?\? 199/);
+  assert.match(advertise, /id="partner-page"/);
+  assert.match(advertise, /href=\{partnerOfferPath\}/);
 });

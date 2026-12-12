@@ -136,6 +136,9 @@ function loadRoutes() {
   for (const slug of quotedSlugs(join(root, 'src/data/authors.ts'), 'slug')) exact.add(`/authors/${slug}`);
   for (const slug of quotedSlugs(join(root, 'src/data/towns.ts'), 'slug')) exact.add(`/${slug}`);
   for (const slug of quotedSlugs(join(root, 'src/data/businesses.ts'), 'slug')) exact.add(`/${slug}`);
+  for (const slug of quotedSlugs(join(root, 'src/data/partners.ts'), 'vanity')) {
+    if (slug !== 'example-partner') exact.add(`/${slug}`);
+  }
   const config = existsSync(join(root, 'astro.config.mjs')) ? readFileSync(join(root, 'astro.config.mjs'), 'utf8') : '';
   const redirectStart = config.indexOf('redirects:');
   if (redirectStart !== -1) {
