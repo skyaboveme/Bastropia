@@ -51,11 +51,27 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   );
 
   const mcdade = smallTownsSeries.towns.find((town) => town.slug === 'mcdade');
-  assert.equal(mcdade?.status, 'next');
-  assert.equal(smallTownMatches(mcdade!, 'coming'), true);
-  assert.equal(smallTownMatches(mcdade!, 'live'), false);
+  assert.equal(mcdade?.status, 'live');
+  assert.equal(mcdade?.url, '/news/small-towns-bastrop-county-mcdade-texas-guide');
+  assert.equal(mcdade?.zip, '78650');
+  assert.equal(mcdade?.pop2020, 720);
+  assert.equal(mcdade?.driveMiles, 16);
+  assert.equal(mcdade?.driveMinutes, 27);
+  assert.equal(
+    mcdade?.hook,
+    'Old Tie City rail stop: 1883 Christmas feud, a saloon museum and the Watermelon Festival.',
+  );
+  assert.equal(
+    smallTownFacts(mcdade!),
+    '720 in 2020 · ZIP 78650 · 16 miles, 27 min from the courthouse',
+  );
+
+  const cedarCreek = smallTownsSeries.towns.find((town) => town.slug === 'cedar-creek');
+  assert.equal(cedarCreek?.status, 'next');
+  assert.equal(smallTownMatches(cedarCreek!, 'coming'), true);
+  assert.equal(smallTownMatches(cedarCreek!, 'live'), false);
 
   assert.equal(smallTownFilterCount('all'), 10);
-  assert.equal(smallTownFilterCount('live'), 2);
-  assert.equal(smallTownFilterCount('coming'), 8);
+  assert.equal(smallTownFilterCount('live'), 3);
+  assert.equal(smallTownFilterCount('coming'), 7);
 });
