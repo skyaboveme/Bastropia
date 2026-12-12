@@ -22,6 +22,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/this-weekend', label: 'This weekend', note: 'Friday, Saturday, and Sunday plans in the same list as the events calendar.' },
   { path: '/this-day', label: 'This day', note: "A short story from Bastrop County's past, every day. Newest first." },
   { path: '/news', label: 'News', note: 'Short desk stories with a link to the public source.' },
+  { path: '/archive', label: 'Story archive', note: 'Every Bastropia news story, with counts by type, stories per week, ongoing threads, and a month-by-month index.' },
   { path: '/news/rss.xml', label: 'Bastropia stories RSS', note: 'Full text of this desk’s own stories, with the lead image. Outside headlines stay on /rss.xml.' },
   { path: '/bastrop-county-facts', label: 'Bastrop County facts', note: 'Population, towns, county seat, school districts, county offices, burn ban, property tax, and emergency numbers, each with a source.' },
   { path: '/guides', label: 'County guides', note: 'Evergreen guides to moving, parks and the river, burn bans, county government, and Elgin, Smithville, and Paige.' },
