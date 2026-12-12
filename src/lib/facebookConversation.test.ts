@@ -35,4 +35,18 @@ test('the page id and publisher tag are in the layout, and Follow us is the last
   assert.match(home, /href=\{facebookPage\}/);
   assert.match(footer, />Facebook Page</);
   assert.match(footer, />Facebook Group</);
+  assert.match(footer, /<PreferredSource/);
+});
+
+test('story pages drop the Google badge and keep large Facebook actions', () => {
+  const story = readFileSync(new URL('../pages/news/[id].astro', import.meta.url), 'utf8');
+  const footer = readFileSync(new URL('../components/Footer.astro', import.meta.url), 'utf8');
+  assert.doesNotMatch(story, /PreferredSource/);
+  assert.match(footer, /<PreferredSource/);
+  assert.match(story, /label="Share on Facebook"/);
+  assert.match(story, /label=\{facebookStory\.label\}/);
+  assert.match(story, /FacebookAction/);
+  const action = readFileSync(new URL('../components/FacebookAction.astro', import.meta.url), 'utf8');
+  assert.match(action, /class="fb-action-mark"/);
+  assert.match(action, /fb-action-line/);
 });

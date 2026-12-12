@@ -8,7 +8,7 @@ import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
-import PreferredSource from '../../components/PreferredSource.astro';
+import FacebookAction from '../../components/FacebookAction.astro';
 import { aiTag, authorBySlug, authorPortrait, editorSlug, siDefinition, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
@@ -21,7 +21,6 @@ import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
 import { facebookPage, siteUrl } from '../../data/site';
 import { facebookShareHref, facebookStoryLink } from '../../lib/facebookConversation';
-import { offsiteAttrs } from '../../lib/links';
 
 export async function getStaticPaths() {
   const stories = await getCollection('news');
@@ -93,12 +92,11 @@ const videoTitle = clip?.title || story.data.title;
     <p class="story-place kicker">
       <PlaceName name={story.data.place} />
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
-      <span class="story-facebook">
-        <a class="story-comment" href={shareHref} {...offsiteAttrs(shareHref)}>Share on Facebook</a>
-        <a class="story-comment" href={facebookStory.href} {...offsiteAttrs(facebookStory.href)}>{facebookStory.label}</a>
-      </span>
-      <PreferredSource />
     </p>
+    <div class="story-facebook">
+      <FacebookAction href={shareHref} label="Share on Facebook" />
+      <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
+    </div>
     {showAnswerBox && (
       <aside class="story-answer" aria-labelledby="story-answer-q">
         <h2 id="story-answer-q">{answerQuestion}</h2>
@@ -147,7 +145,7 @@ const videoTitle = clip?.title || story.data.title;
     </div>
     <aside class="story-follow">
       <p>Get Bastrop County news in your feed every day.</p>
-      <a class="button" href={facebookPage} target="_blank" rel="noopener">Follow on Facebook</a>
+      <FacebookAction href={facebookPage} label="Follow on Facebook" />
     </aside>
     <footer class="story-end">
       <p class="story-next">
@@ -168,7 +166,6 @@ const videoTitle = clip?.title || story.data.title;
         </span>
       </p>
       {(aiTag(writer) || (editor && writer.slug !== editor.slug && aiTag(editor))) && <p class="si-note">{siDefinition}</p>}
-      <PreferredSource />
       <p class="story-dates">
         <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>
         {story.data.updated && (
@@ -190,8 +187,8 @@ const videoTitle = clip?.title || story.data.title;
     <aside class="story-talk">
       <p>{hasThread ? 'Talk about this story with your neighbors on Facebook.' : 'This story does not have a Facebook thread yet.'}</p>
       <span class="story-facebook-actions">
-        <a class="button" href={shareHref} {...offsiteAttrs(shareHref)}>Share on Facebook</a>
-        <a class="button button-ghost" href={facebookStory.href} {...offsiteAttrs(facebookStory.href)}>{facebookStory.label}</a>
+        <FacebookAction href={shareHref} label="Share on Facebook" />
+        <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
       </span>
     </aside>
     <MoreFromBastrop stories={related} events={upcoming} />
