@@ -40,11 +40,10 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   assert.equal(smallTownMatches(redRock!, 'live'), true);
   assert.equal(smallTownMatches(redRock!, 'coming'), false);
 
-  for (const slug of ['rockne', 'stringprairie']) {
-    const town = smallTownsSeries.towns.find((item) => item.slug === slug);
-    assert.equal(town?.pop2020, null);
-    assert.equal(town?.zip, null);
-  }
+  const stringPrairie = smallTownsSeries.towns.find((town) => town.slug === 'stringprairie');
+  assert.equal(stringPrairie?.pop2020, null);
+  assert.equal(stringPrairie?.zip, null);
+  assert.equal(stringPrairie?.status, 'coming');
   assert.equal(smallTownsSeries.towns.some((town) => town.slug === 'dale'), false);
   const paige = smallTownsSeries.towns.find((town) => town.slug === 'paige');
   assert.equal(paige?.status, 'live');
@@ -76,19 +75,34 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   );
 
   const rockne = smallTownsSeries.towns.find((town) => town.slug === 'rockne');
-  assert.equal(rockne?.status, 'next');
-  assert.equal(smallTownMatches(rockne!, 'coming'), true);
-  assert.equal(smallTownMatches(rockne!, 'live'), false);
+  assert.equal(rockne?.status, 'live');
+  assert.equal(rockne?.url, '/news/small-towns-bastrop-county-rockne-texas-guide');
+  assert.equal(rockne?.zip, '78602');
+  assert.equal(rockne?.pop2020, null);
+  assert.equal(rockne?.driveMiles, 13);
+  assert.equal(rockne?.driveMinutes, 18);
+  assert.equal(rockne?.hook, "A German Catholic farm town that later took Knute Rockne's name.");
+  assert.equal(
+    smallTownFacts(rockne!),
+    'ZIP 78602 · 13 miles, 18 min from the courthouse',
+  );
+  assert.equal(smallTownMatches(rockne!, 'live'), true);
+  assert.equal(smallTownMatches(rockne!, 'coming'), false);
 
   const cedarCreek = smallTownsSeries.towns.find((town) => town.slug === 'cedar-creek');
   assert.equal(cedarCreek?.status, 'next');
   assert.equal(smallTownMatches(cedarCreek!, 'coming'), true);
   assert.equal(smallTownMatches(cedarCreek!, 'live'), false);
 
+  for (const slug of ['wyldwood', 'camp-swift', 'stringprairie']) {
+    const town = smallTownsSeries.towns.find((item) => item.slug === slug);
+    assert.equal(town?.status, 'coming');
+  }
+
   const nextStops = smallTownsSeries.towns.filter((town) => town.status === 'next').map((town) => town.slug);
-  assert.deepEqual(nextStops, ['rockne', 'cedar-creek']);
+  assert.deepEqual(nextStops, ['cedar-creek']);
 
   assert.equal(smallTownFilterCount('all'), 10);
-  assert.equal(smallTownFilterCount('live'), 4);
-  assert.equal(smallTownFilterCount('coming'), 6);
+  assert.equal(smallTownFilterCount('live'), 5);
+  assert.equal(smallTownFilterCount('coming'), 5);
 });
