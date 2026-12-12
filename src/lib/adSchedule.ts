@@ -83,17 +83,12 @@ export function isBooked(bookings: AdBooking[], placement: string, slot: string)
   return bookings.some((item) => item.placement === placement && item.slot === slot);
 }
 
-/** A few slots are already taken so the picker can show Open and Booked together. */
-export function seedBookings(from: Date): AdBooking[] {
-  const months = upcomingMonths(from, 12);
-  const days = upcomingDays(from, 42);
-  return [
-    { placement: 'front-banner', slot: months[1] },
-    { placement: 'news-banner', slot: months[2] },
-    { placement: 'scores-banner', slot: months[0] },
-    { placement: 'anchor', slot: days[3] },
-    { placement: 'anchor', slot: days[10] },
-  ];
+/**
+ * Manual holds. Empty in production so a real advertiser is not blocked by a demo slot.
+ * To hold a slot sold outside the form, add one object: { placement: 'front-banner', slot: '2027-01' }.
+ */
+export function seedBookings(_from?: Date): AdBooking[] {
+  return [];
 }
 
 export function mergeBookings(seed: AdBooking[], extra: AdBooking[]) {

@@ -8,7 +8,6 @@ import {
   seedBookings,
   selectionSummary,
   slotsFromReservation,
-  upcomingDays,
   upcomingMonths,
 } from './adSchedule.ts';
 
@@ -22,18 +21,25 @@ test('the next twelve months start with the Chicago month', () => {
   assert.equal(months[11], '2027-11');
 });
 
-test('seed bookings block one front-page month and two anchor days', () => {
-  const bookings = seedBookings(today);
-  const days = upcomingDays(today, 42);
+test('production seed bookings start empty', () => {
+  assert.deepEqual(seedBookings(today), []);
+});
+
+test('a booking fixture blocks only the slots it names', () => {
+  const bookings = [
+    { placement: 'front-banner', slot: '2027-01' },
+    { placement: 'scores-banner', slot: '2026-12' },
+    { placement: 'anchor', slot: '2026-12-15' },
+  ];
   assert.equal(isBooked(bookings, 'front-banner', '2027-01'), true);
   assert.equal(isBooked(bookings, 'front-banner', '2026-12'), false);
   assert.equal(isBooked(bookings, 'scores-banner', '2026-12'), true);
-  assert.equal(isBooked(bookings, 'anchor', days[3]), true);
-  assert.equal(isBooked(bookings, 'anchor', days[4]), false);
+  assert.equal(isBooked(bookings, 'anchor', '2026-12-15'), true);
+  assert.equal(isBooked(bookings, 'anchor', '2026-12-16'), false);
 });
 
 test('live bookings add to the seed without duplicating a slot', () => {
-  const merged = mergeBookings(seedBookings(today), [
+  const merged = mergeBookings([{ placement: 'front-banner', slot: '2027-01' }], [
     { placement: 'front-banner', slot: '2027-01' },
     { placement: 'weekend-banner', slot: '2027-03' },
   ]);
