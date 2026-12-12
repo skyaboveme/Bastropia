@@ -11,6 +11,8 @@ export type SmallTownStop = {
   driveMiles: number | null;
   driveMinutes: number | null;
   hook: string;
+  image: string;
+  imageAlt: string;
 };
 
 export type SmallTownFilter = 'all' | 'live' | 'coming';
@@ -38,6 +40,8 @@ export const smallTownsSeries = {
       driveMiles: 17,
       driveMinutes: 25,
       hook: 'Snake Prairie became Rosanky in 1893; a crossroads of FM 535 and Texas 304.',
+      image: '/images/news/small-towns-bastrop-county-rosanky-texas-guide.jpg',
+      imageAlt: 'A white wooden one-story building with a silver metal roof and a small front porch at the end of a gravel drive, with a playground tower and slides on the left, picnic tables and an open pavilion on the right, and tall trees under a pale sky.',
     },
     {
       part: 2,
@@ -50,6 +54,8 @@ export const smallTownsSeries = {
       driveMiles: 16,
       driveMinutes: 22,
       hook: "Named, the story goes, for a red rock in a settler's chimney.",
+      image: '/images/news/small-towns-bastrop-county-red-rock-texas-guide.jpg',
+      imageAlt: 'A two-story white-and-green wooden storefront with a sign reading Red Rock General Store, 106 Lentz/Main St., a long covered porch hung with American flags and bunting, and a wagon wheel by the steps, beside a brick building and a rust-roofed old garage under a blue sky with puffy clouds.',
     },
     {
       part: 3,
@@ -62,6 +68,8 @@ export const smallTownsSeries = {
       driveMiles: 13,
       driveMinutes: 18,
       hook: "A German Catholic farm town that later took Knute Rockne's name.",
+      image: '/images/news/small-towns-bastrop-county-rockne-texas-guide.jpg',
+      imageAlt: 'The Rockne Museum, a cream-colored metal building with a steep gable, a covered porch along the left side and red letters reading Rockne Museum above four framed windows, with green shrubs in front under a blue sky.',
     },
     {
       part: 4,
@@ -74,6 +82,8 @@ export const smallTownsSeries = {
       driveMiles: 15,
       driveMinutes: 19,
       hook: 'Railroad water stop turned German cotton town on U.S. 290.',
+      image: '/images/news/small-towns-bastrop-county-paige-texas-guide.jpg',
+      imageAlt: 'A small red wooden railroad depot with white trim, scalloped eaves and a gray metal roof, with a sign reading Paige on its end wall and a white railroad crossing sign in front, under a clear blue sky.',
     },
     {
       part: 5,
@@ -86,6 +96,8 @@ export const smallTownsSeries = {
       driveMiles: 16,
       driveMinutes: 27,
       hook: 'Old Tie City rail stop: 1883 Christmas feud, a saloon museum and the Watermelon Festival.',
+      image: '/images/news/small-towns-bastrop-county-mcdade-texas-guide.jpg',
+      imageAlt: 'A one-story stucco building with arched windows behind iron bars, double glass doors, a rusty corrugated-metal porch roof on red posts and a long red bench, with a round state historical medallion by the door and wooden signs on the wall.',
     },
     {
       part: 6,
@@ -98,6 +110,8 @@ export const smallTownsSeries = {
       driveMiles: 13,
       driveMinutes: 17,
       hook: "1832 creekside settlement turned the county's fast-growing western gateway.",
+      image: '/images/news/small-towns-bastrop-county-cedar-creek-texas-guide.jpg',
+      imageAlt: 'A white one-story frame building with a metal roof, a small gabled front porch and tall windows, set behind a bare dirt yard under a bright sky.',
     },
     {
       part: 7,
@@ -110,6 +124,8 @@ export const smallTownsSeries = {
       driveMiles: 11,
       driveMinutes: 16,
       hook: 'Two big neighborhoods that the census counts like towns. (Pop. = 3,694 + 2,588.)',
+      image: '/images/news/small-towns-bastrop-county-wyldwood-circle-d-texas-guide.jpg',
+      imageAlt: 'An eastbound four-lane highway at a traffic signal under a hazy morning sky, with green-and-white route signs for Texas 71 straight ahead and FM 1209 north to the left and south to the right, a tall power-line tower, billboards and trees beside the road.',
     },
     {
       part: 8,
@@ -122,6 +138,8 @@ export const smallTownsSeries = {
       driveMiles: 7,
       driveMinutes: 14,
       hook: 'A World War II Army camp that became a community of nearly 8,000.',
+      image: '/images/news/small-towns-bastrop-county-camp-swift-texas-guide.jpg',
+      imageAlt: 'A dark metal archway with gold letters reading Texas Army National Guard, Camp Swift, spanning a paved entrance road between tan block walls, with a small guard booth, a flagpole with a U.S. flag, tan buildings and trees beyond under a cloudy sky.',
     },
     {
       part: 9,
@@ -134,6 +152,8 @@ export const smallTownsSeries = {
       driveMiles: null,
       driveMinutes: null,
       hook: "The tiny crossroads that still dot the county's back roads.",
+      image: '/images/news/small-towns-bastrop-county-string-prairie-upton-jeddo-texas-guide.jpg',
+      imageAlt: 'A two-story wooden country church painted pale yellow with blue trim, a round rose window and a tall pointed steeple topped by a cross, framed by large oak trees under a cloudy sky.',
     },
     {
       part: 10,
@@ -146,6 +166,8 @@ export const smallTownsSeries = {
       driveMiles: null,
       driveMinutes: null,
       hook: 'Every town in one complete Small Towns of Bastrop County guide.',
+      image: '/images/news/small-towns-of-bastrop-county-guide/small-towns-county-map-2026.jpg',
+      imageAlt: 'A Bastropia map of Bastrop County showing the 12 small-town communities in three color-coded regions, numbered by guide part, with the cities of Bastrop, Elgin and Smithville in gray, major highways in red and orange, and the courthouse marked with a star.',
     },
   ] satisfies SmallTownStop[],
 };
