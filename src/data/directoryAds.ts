@@ -59,10 +59,10 @@ export const directoryProducts: DirectoryProduct[] = [
     id: 'partner',
     placement: 'directory-partner',
     name: 'Partner page',
-    price: 199,
+    price: 499,
     foundingPrice: null,
     term: 'year',
-    summary: 'A custom branded page. $199 a year.',
+    summary: 'A custom page, Featured Business for the year, a Run of Site banner in the shared rotation, 2 Event Spotlights a month, and 20% off other ads.',
   },
 ];
 

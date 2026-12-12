@@ -8,7 +8,7 @@ export const ownerPlans = [
   { id: 'featured-business', name: 'Bastropia Featured Business', price: '$19.95/mo', memberPrice: '$15.96/mo', href: directoryPayUrl.featured, promo: true },
   { id: 'page-sponsor', name: 'Page sponsor', price: '$100/mo', memberPrice: '$80/mo', href: placementPayUrl['front-banner'], promo: true },
   { id: 'site-banner', name: 'Run of Site banner', price: '$100/mo', memberPrice: '$80/mo', href: siteBannerPayUrl, promo: true },
-  { id: 'partner-page', name: 'Partner page', price: '$199/year', memberPrice: '$159.20/year', href: partnerPagePayUrl, promo: true },
+  { id: 'partner-page', name: 'Partner page', price: '$499/year', memberPrice: '$399.20/year', href: partnerPagePayUrl, promo: true },
   { id: 'anchor', name: 'Anchor mention', price: '$99', memberPrice: '$79.20', href: placementPayUrl.anchor, promo: true },
   { id: 'event-spotlight', name: 'Event Spotlight', price: '30 days · $19.95', memberPrice: '30 days · $15.96', href: eventPayUrl.spotlight, promo: true },
   { id: 'event-featured', name: 'Event Featured', price: '30 days · $59', memberPrice: '30 days · $47.20', href: eventPayUrl.featured, promo: true },
@@ -27,8 +27,12 @@ const amountPlan: Record<number, string> = {
   6900: 'spotlight-founding',
   59900: 'charter',
   25000: 'site-banner',
+  /** Past $199/year charges, list and member. */
   19900: 'partner-page',
   15920: 'partner-page',
+  /** Current $499/year list price and the 20% member price ($399.20). */
+  49900: 'partner-page',
+  39920: 'partner-page',
   3500: 'event-spotlight',
   8900: 'event-featured',
   18900: 'event-lost-pines',
@@ -41,8 +45,8 @@ const amountPlan: Record<number, string> = {
 const tierRank: Record<string, number> = { '': 0, featured: 1, spotlight: 2, charter: 3 };
 
 export function planTier(plan: string): '' | 'featured' | 'spotlight' {
-  if (plan === 'featured' || plan === 'featured-founding' || plan === 'featured-business') return 'featured';
-  if (plan === 'spotlight' || plan === 'spotlight-founding') return 'spotlight';
+  if (plan === 'featured' || plan === 'featured-founding' || plan === 'featured-business' || plan === 'partner-page') return 'featured';
+  if (plan === 'spotlight' || plan === 'spotlight-founding' || plan === 'directory-spotlight') return 'spotlight';
   return '';
 }
 
@@ -128,5 +132,5 @@ export function planLabel(plan: string) {
 
 export function isMember(tier: string, purchases: { plan: string; status: string }[]) {
   if (tier === 'featured' || tier === 'charter') return true;
-  return purchases.some((row) => row.status === 'active' && (row.plan === 'featured-business' || row.plan === 'featured' || row.plan === 'featured-founding'));
+  return purchases.some((row) => row.status === 'active' && (row.plan === 'featured-business' || row.plan === 'featured' || row.plan === 'featured-founding' || row.plan === 'partner-page'));
 }

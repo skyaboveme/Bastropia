@@ -10,7 +10,7 @@ export const purchasePlans = [
   { slug: 'directory-spotlight', name: 'Directory Spotlight', value: 99 },
   { slug: 'page-sponsor', name: 'Page sponsor', value: 100 },
   { slug: 'site-banner', name: 'Run of Site banner', value: 100 },
-  { slug: 'partner-page', name: 'Partner page', value: 199 },
+  { slug: 'partner-page', name: 'Partner page', value: 499 },
   { slug: 'anchor', name: 'Anchor mention', value: 99 },
   { slug: 'event-spotlight', name: 'Event Spotlight', value: 19.95 },
   { slug: 'event-featured', name: 'Event Featured', value: 59 },

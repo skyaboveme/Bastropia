@@ -1,6 +1,6 @@
 # Directory ads
 
-Prices, founding rates, and live creatives are in `src/data/directoryAds.ts`. Change a number there and the directory house ads, the `/advertise#directory` cards, and the inquiry total all follow it.
+Prices and live creatives are in `src/data/directoryAds.ts`. Change a number there and the directory house ads, the `/advertise#directory` cards, and the inquiry total all follow it.
 
 Nothing is charged on the site. Every paid call to action opens the advertise form. `?product=featured&business=Name#directory` checks that product and fills the business name.
 
@@ -11,7 +11,7 @@ Nothing is charged on the site. Every paid call to action opens the advertise fo
 | Free listing | $0. Goes to `/directory/submit` |
 | Bastropia Featured Business | $19.95/mo |
 | Spotlight | $99/mo |
-| Partner page | $199/year |
+| Partner page | $499/year, marked Best Value. Includes the custom page, Featured Business for the year, a Run of Site banner in the shared rotation, 2 Event Spotlights a month, and 20% off other ads. |
 
 Charter Membership and the Featured founding rate are no longer for sale. A listing that already has the charter tier still shows that badge.
 

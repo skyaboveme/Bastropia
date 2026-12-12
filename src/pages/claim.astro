@@ -12,8 +12,10 @@ import { money } from '../lib/format';
 
 const featured = directoryProducts.find((item) => item.id === 'featured');
 const spotlight = directoryProducts.find((item) => item.id === 'spotlight');
+const partner = directoryProducts.find((item) => item.id === 'partner');
 const featuredPrice = money(featured?.price ?? 19.95);
 const spotlightPrice = money(spotlight?.price ?? 99);
+const partnerPrice = money(partner?.price ?? 499);
 const attribution = sanitizeClaimAttribution({
   utm_source: Astro.url.searchParams.get('utm_source') || '',
   utm_campaign: Astro.url.searchParams.get('utm_campaign') || '',
@@ -93,6 +95,7 @@ const description =
         <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Bastropia Featured Business {featuredPrice}/mo</a>
         <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Spotlight {spotlightPrice}/mo</a>
       </p>
+      <p>A Partner Page is {partnerPrice} a year and is marked Best Value. <a href="/advertise?product=partner#directory">See what the year includes</a>.</p>
     </section>
     <section class="claim-faq" aria-labelledby="claim-faq-title">
       <h2 id="claim-faq-title">Good to know</h2>
