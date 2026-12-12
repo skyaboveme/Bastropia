@@ -1890,7 +1890,8 @@ body.bar-page { --sticky-offset: 60px; }
   letter-spacing: 0.03em;
   line-height: 1.4;
   vertical-align: 0.15em;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
 }
 .si-note {
   margin: 0.35rem 0 0;

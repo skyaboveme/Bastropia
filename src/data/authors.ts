@@ -10,24 +10,24 @@ export type Author = {
   jobTitle?: string;
   description: string;
   /**
-   * Synthetic newsroom persona. Omitted means yes, so a new masthead name is tagged
+   * Super Intelligent newsroom persona. Omitted means yes, so a new masthead name is tagged
    * unless someone sets this to false for a human byline.
    */
   ai?: boolean;
 };
 
 /** First time SI appears on a page, spell it out with this sentence. */
-export const siDefinition = "SI, synthetic intelligence: our name for AI that's been put to work.";
+export const siDefinition = "SI, Super Intelligent: our name for AI that's been put to work.";
 
 export function isAi(author: { ai?: boolean } | undefined) {
   if (!author) return false;
   return author.ai !== false;
 }
 
-/** Small byline tag. A synthetic persona reads “SI correspondent”. */
+/** Small byline tag. A Super Intelligent persona reads “Super Intelligent Correspondent (SIC)”. */
 export function aiTag(author: { ai?: boolean; jobTitle?: string } | undefined) {
   if (!isAi(author)) return undefined;
-  return 'SI correspondent';
+  return 'Super Intelligent Correspondent (SIC)';
 }
 
 /** Illustrated portrait. Every masthead slug has a file at this path. */
