@@ -68,8 +68,10 @@ test('directory prices stay in one list', () => {
   assert.equal(price('featured')?.foundingPrice, null);
   assert.equal(price('spotlight')?.price, 99);
   assert.equal(price('spotlight')?.foundingPrice, null);
-  assert.equal(price('partner')?.price, 199);
+  assert.equal(price('partner')?.price, 499);
   assert.equal(price('partner')?.term, 'year');
+  assert.match(price('partner')?.summary || '', /Featured Business/);
+  assert.equal((price('partner')?.summary || '').includes('199'), false);
   assert.equal(directoryFoundingNote(price('featured')!), '');
   assert.equal(directoryFounding.slots, 50);
   assert.equal(directoryFounding.months, 12);

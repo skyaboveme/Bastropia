@@ -23,7 +23,7 @@ export const stripePricePlans: Record<string, { plan: string; tier: '' | 'featur
   price_1UlBkJJmEhnm916TsI9JY2Ki: { plan: 'featured-business', tier: 'featured' },
   price_1UlBkMJmEhnm916TmI3paCpM: { plan: 'site-banner', tier: '' },
   price_1UlBkNJmEhnm916TJGlUiojk: { plan: 'page-sponsor', tier: '' },
-  price_1UlBkOJmEhnm916T7AADHS6E: { plan: 'partner-page', tier: '' },
+  price_1UlBkOJmEhnm916T7AADHS6E: { plan: 'partner-page', tier: 'featured' },
   price_1UlBkPJmEhnm916TbPNVzTcn: { plan: 'anchor', tier: '' },
   price_1UlBzvJmEhnm916TUI1rpxOe: { plan: 'event-spotlight', tier: '' },
   price_1UlBzwJmEhnm916TXReSpKc3: { plan: 'event-featured', tier: '' },

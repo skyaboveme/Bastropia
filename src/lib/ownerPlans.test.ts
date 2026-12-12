@@ -4,9 +4,11 @@ import { approvalColumns, approvalSql, changedFields, cleanEdit, editHasChanges 
 import {
   checkoutPurchase,
   currentPlan,
+  isMember,
   memberPromoCode,
   nextTier,
   planFromAmount,
+  planTier,
   stripePayLink,
 } from './ownerPlans.ts';
 
@@ -69,6 +71,28 @@ test('checkout matches the listing slug and the payment amount', () => {
   assert.equal(planFromAmount(18900), 'event-lost-pines');
   assert.equal(planFromAmount(3900), 'featured');
   assert.equal(planFromAmount(6900), 'spotlight-founding');
+  assert.equal(planFromAmount(19900), 'partner-page');
+  assert.equal(planFromAmount(49900), 'partner-page');
+  assert.equal(planFromAmount(39920), 'partner-page');
+  assert.equal(planTier('partner-page'), 'featured');
+  assert.equal(nextTier('', 'partner-page'), 'featured');
+  assert.equal(isMember('', [{ plan: 'partner-page', status: 'active' }]), true);
+  assert.equal(isMember('', [{ plan: 'partner-page', status: 'canceled' }]), false);
+  const partnerPurchase = checkoutPurchase({
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_partner',
+        payment_status: 'paid',
+        amount_total: 49900,
+        currency: 'usd',
+        client_reference_id: 'sample-bakery',
+        line_items: { data: [{ price: { id: 'price_1UlBkOJmEhnm916T7AADHS6E' } }] },
+      },
+    },
+  });
+  assert.equal(partnerPurchase?.plan, 'partner-page');
+  assert.equal(partnerPurchase?.tier, 'featured');
 });
 
 test('payment links carry the owner email and the listing slug', () => {
