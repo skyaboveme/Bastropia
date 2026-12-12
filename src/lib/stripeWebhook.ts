@@ -15,11 +15,20 @@ export const signatureTolerance = 300;
 export const alertEvents = new Set(['checkout.session.completed', 'invoice.paid']);
 
 /**
- * Stripe Price ids. New Dec 10 prices are first. Older amounts still resolve
- * in ownerPlans when a past checkout has no price id on the payload.
- * The old price ids were not stored in this repo, so they cannot be listed here.
+ * Stripe Price ids. Bastropia account (acct_1UlCRE2Mz6YTi9oq) prices are
+ * first. Skyabove price ids stay so an older checkout still resolves.
+ * Amounts with no price id still resolve in ownerPlans.
  */
 export const stripePricePlans: Record<string, { plan: string; tier: '' | 'featured' | 'spotlight' }> = {
+  price_1Ult6d2Mz6YTi9oqBIi0RATB: { plan: 'featured-business', tier: 'featured' },
+  price_1Ult6i2Mz6YTi9oqEBH5Hg5U: { plan: 'directory-spotlight', tier: 'spotlight' },
+  price_1Ult6o2Mz6YTi9oqDBxfnbUY: { plan: 'page-sponsor', tier: '' },
+  price_1Ult6t2Mz6YTi9oqAnxXmSt7: { plan: 'site-banner', tier: '' },
+  price_1Ult6z2Mz6YTi9oqjKEYzqsM: { plan: 'partner-page', tier: 'featured' },
+  price_1Ult742Mz6YTi9oq2XEaXrqM: { plan: 'anchor', tier: '' },
+  price_1Ult7O2Mz6YTi9oqUV2jFdtw: { plan: 'event-spotlight', tier: '' },
+  price_1Ult7T2Mz6YTi9oqDF8yVTUx: { plan: 'event-featured', tier: '' },
+  price_1Ult7a2Mz6YTi9oqa7uGFUHK: { plan: 'event-lost-pines', tier: '' },
   price_1UlBkJJmEhnm916TsI9JY2Ki: { plan: 'featured-business', tier: 'featured' },
   price_1UlBkMJmEhnm916TmI3paCpM: { plan: 'site-banner', tier: '' },
   price_1UlBkNJmEhnm916TJGlUiojk: { plan: 'page-sponsor', tier: '' },

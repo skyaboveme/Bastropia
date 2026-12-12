@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {
+  anchorPayUrl,
+  directoryPayUrl,
+  eventPayUrl,
+  featuredBusinessPayUrl,
+  pageSponsorPayUrl,
+  partnerPagePayUrl,
+  siteBannerPayUrl,
+} from '../data/payments.ts';
+import { planFromStripePrice } from './stripeWebhook.ts';
 import { approvalColumns, approvalSql, changedFields, cleanEdit, editHasChanges } from './ownerEdits.ts';
 import {
   checkoutPurchase,
@@ -93,6 +103,62 @@ test('checkout matches the listing slug and the payment amount', () => {
   });
   assert.equal(partnerPurchase?.plan, 'partner-page');
   assert.equal(partnerPurchase?.tier, 'featured');
+  const bastropiaPartner = checkoutPurchase({
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_partner_bastropia',
+        payment_status: 'paid',
+        amount_total: 49900,
+        currency: 'usd',
+        client_reference_id: 'sample-bakery',
+        line_items: { data: [{ price: { id: 'price_1Ult6z2Mz6YTi9oqjKEYzqsM' } }] },
+      },
+    },
+  });
+  assert.equal(bastropiaPartner?.plan, 'partner-page');
+  assert.equal(bastropiaPartner?.tier, 'featured');
+  const directorySpotlight = checkoutPurchase({
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_directory_spot',
+        payment_status: 'paid',
+        amount_total: 9900,
+        currency: 'usd',
+        client_reference_id: 'sample-bakery',
+        line_items: { data: [{ price: { id: 'price_1Ult6i2Mz6YTi9oqEBH5Hg5U' } }] },
+      },
+    },
+  });
+  assert.equal(directorySpotlight?.plan, 'directory-spotlight');
+  assert.equal(directorySpotlight?.tier, 'spotlight');
+  assert.equal(planTier('directory-spotlight'), 'spotlight');
+  assert.equal(nextTier('', 'directory-spotlight'), 'spotlight');
+});
+
+test('checkout links and price ids are the Bastropia account', () => {
+  assert.equal(featuredBusinessPayUrl, 'https://buy.stripe.com/4gMbIU4rw6OP8i92tU7kc00');
+  assert.equal(directoryPayUrl.spotlight, 'https://buy.stripe.com/8x214g5vA0qraqhd8y7kc01');
+  assert.equal(pageSponsorPayUrl, 'https://buy.stripe.com/6oU8wI5vA2yzfKB5G67kc02');
+  assert.equal(siteBannerPayUrl, 'https://buy.stripe.com/00wbIUbTY7ST2XPecC7kc03');
+  assert.equal(partnerPagePayUrl, 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04');
+  assert.equal(anchorPayUrl, 'https://buy.stripe.com/5kQ00ce26c99eGx8Si7kc05');
+  assert.equal(eventPayUrl.spotlight, 'https://buy.stripe.com/14AcMY1fkb551TLb0q7kc06');
+  assert.equal(eventPayUrl.featured, 'https://buy.stripe.com/fZueV60bgb5541T2tU7kc07');
+  assert.equal(eventPayUrl['lost-pines'], 'https://buy.stripe.com/eVq8wIaPUb556a12tU7kc08');
+  assert.equal(directoryPayUrl.featured, featuredBusinessPayUrl);
+  assert.equal(directoryPayUrl.partner, partnerPagePayUrl);
+  assert.deepEqual(planFromStripePrice('price_1Ult6d2Mz6YTi9oqBIi0RATB'), { plan: 'featured-business', tier: 'featured' });
+  assert.deepEqual(planFromStripePrice('price_1Ult6i2Mz6YTi9oqEBH5Hg5U'), { plan: 'directory-spotlight', tier: 'spotlight' });
+  assert.deepEqual(planFromStripePrice('price_1Ult6o2Mz6YTi9oqDBxfnbUY'), { plan: 'page-sponsor', tier: '' });
+  assert.deepEqual(planFromStripePrice('price_1Ult6t2Mz6YTi9oqAnxXmSt7'), { plan: 'site-banner', tier: '' });
+  assert.deepEqual(planFromStripePrice('price_1Ult6z2Mz6YTi9oqjKEYzqsM'), { plan: 'partner-page', tier: 'featured' });
+  assert.deepEqual(planFromStripePrice('price_1Ult742Mz6YTi9oq2XEaXrqM'), { plan: 'anchor', tier: '' });
+  assert.deepEqual(planFromStripePrice('price_1Ult7O2Mz6YTi9oqUV2jFdtw'), { plan: 'event-spotlight', tier: '' });
+  assert.deepEqual(planFromStripePrice('price_1Ult7T2Mz6YTi9oqDF8yVTUx'), { plan: 'event-featured', tier: '' });
+  assert.deepEqual(planFromStripePrice('price_1Ult7a2Mz6YTi9oqa7uGFUHK'), { plan: 'event-lost-pines', tier: '' });
+  assert.equal(planFromStripePrice('price_1UlBkOJmEhnm916T7AADHS6E')?.plan, 'partner-page');
 });
 
 test('payment links carry the owner email and the listing slug', () => {

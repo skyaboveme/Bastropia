@@ -46,7 +46,7 @@ const tierRank: Record<string, number> = { '': 0, featured: 1, spotlight: 2, cha
 
 export function planTier(plan: string): '' | 'featured' | 'spotlight' {
   if (plan === 'featured' || plan === 'featured-founding' || plan === 'featured-business' || plan === 'partner-page') return 'featured';
-  if (plan === 'spotlight' || plan === 'spotlight-founding') return 'spotlight';
+  if (plan === 'spotlight' || plan === 'spotlight-founding' || plan === 'directory-spotlight') return 'spotlight';
   return '';
 }
 
