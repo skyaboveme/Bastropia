@@ -8,6 +8,7 @@ import { directoryProducts } from '../data/directoryAds';
 import { partnerExampleOrder, partnerOfferPath, partnerOfferPrice, standaloneTotal } from '../data/partnerOffer';
 import { directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
 import { facebookGroup, facebookPage } from '../data/site';
+import { loadSchedule } from '../lib/adScheduleStore';
 import { money } from '../lib/format';
 import { offsiteAttrs } from '../lib/links';
 import { addDays, eventKey } from '../lib/time';
@@ -33,10 +34,10 @@ const offers = Object.fromEntries([
 ]);
 const pageSponsors = placements.filter((item) => item.id !== 'home-banner' && item.id !== 'anchor');
 const anchor = placements.find((item) => item.id === 'anchor');
-const siteBanner = placements.find((item) => item.id === 'home-banner') ?? placements[0];
+const adSchedule = await loadSchedule();
 const initial = directoryPick
   ? { id: directoryPick.placement, rate: directoryPick.price ?? 0, unit: directoryPick.term === 'year' ? 'year' as const : 'month' as const, name: directoryPick.name, page: 'Directory' }
-  : placements.find((item) => item.id === selected) ?? siteBanner;
+  : placements.find((item) => item.id === selected && item.id !== 'home-banner') ?? pageSponsors[0];
 const defaultRate = initial.rate;
 const fixedYear = directoryPick?.term === 'year';
 const featured = directoryProducts.find((item) => item.id === 'featured');
@@ -481,28 +482,17 @@ function eventCheckout(id: string) {
               ))}
               </div>
             </div>
+            <div class="ad-schedule" data-ad-months>
+              <p class="ad-schedule-label">Open months for <span data-month-page>Front page</span></p>
+              <div class="ad-month-grid" data-month-grid></div>
+            </div>
             <p class="ad-pay">
-              <a class="button" href={pageSponsorPayUrl} rel={payRel()}>Pay {money(pageRate)}/mo</a>
+              <a class="button" id="page-sponsor-pay" data-pay-base={pageSponsorPayUrl} href={pageSponsorPayUrl} rel={payRel()}>Pay {money(pageRate)}/mo</a>
             </p>
           </article>
         </fieldset>
 
-        <div class="plan-grid">
-          <fieldset class="ad-offer plan">
-            <legend>{siteBanner.name}</legend>
-            <label class="plan-select">
-              <input type="radio" name="placement" value={siteBanner.id} required checked={!directoryPick && selected === siteBanner.id} />
-              <span>
-                <p class="kicker">{siteBanner.page}</p>
-              </span>
-            </label>
-            <p class="plan-price">{money(siteBanner.rate)}<span> / {siteBanner.unit}</span></p>
-            <p>{siteBanner.where}. {siteBanner.detail}</p>
-            <p class="ad-pay">
-              <a class="button" href={placementPayUrl[siteBanner.id]} rel={payRel()}>Pay {money(siteBanner.rate)}/mo</a>
-            </p>
-          </fieldset>
-          {anchor && (
+        {anchor && (
             <fieldset class="ad-offer plan">
               <legend>{anchor.name}</legend>
               <label class="plan-select">
@@ -513,12 +503,15 @@ function eventCheckout(id: string) {
               </label>
               <p class="plan-price">{money(anchor.rate)}</p>
               <p>{anchor.detail}</p>
+              <div class="ad-schedule" data-ad-days>
+                <p class="ad-schedule-label">Open days</p>
+                <div class="ad-day-grid" data-day-grid></div>
+              </div>
               <p class="ad-pay">
-                <a class="button" href={placementPayUrl.anchor} rel={payRel()}>Pay {money(anchor.rate)}</a>
+                <a class="button" id="anchor-pay" data-pay-base={placementPayUrl.anchor} href={placementPayUrl.anchor} rel={payRel()}>Pay {money(anchor.rate)}</a>
               </p>
             </fieldset>
           )}
-        </div>
 
         <div class="ad-checkout">
           <div class="ad-details">
@@ -538,6 +531,7 @@ function eventCheckout(id: string) {
                 <label class="field">
                   <span>Start date</span>
                   <input name="start" type="date" value={start} min={today} required />
+                  <input type="hidden" name="slots" id="ad-slots" value="" />
                   <small>Usually a week out. We confirm the dates are open.</small>
                 </label>
               </div>
@@ -957,6 +951,48 @@ function eventCheckout(id: string) {
   .ad-stack-list.ad-rail > li { flex-basis: min(92%, 28rem); }
   @media (prefers-reduced-motion: reduce) {
     .ad-rail { scroll-behavior: auto; }
+  }
+  .ad-schedule { margin-top: 1rem; }
+  .ad-schedule-label {
+    margin: 0 0 0.55rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    font-weight: 650;
+  }
+  .ad-month-grid,
+  .ad-day-grid {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ad-month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-day-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ad-slot {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.7rem 0.65rem;
+    border: 0;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--ad-bevel);
+  }
+  .ad-slot strong { font-size: 0.95rem; line-height: 1.2; }
+  .ad-slot span { color: var(--ok); font-size: 0.75rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; }
+  .ad-slot.is-booked {
+    background: #f4f7f5;
+    color: var(--ink-soft);
+    cursor: not-allowed;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .ad-slot.is-booked span { color: var(--ink-soft); }
+  .ad-slot.is-selected { box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun); }
+  .ad-slot:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+  @media (min-width: 700px) {
+    .ad-month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ad-day-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   }
 
   #ad-form {
@@ -1402,7 +1438,7 @@ function eventCheckout(id: string) {
   }
 </style>
 
-<script define:vars={{ offers }}>
+<script define:vars={{ offers, bookings: adSchedule.bookings }}>
   const form = document.querySelector('#ad-form');
   const total = document.querySelector('#ad-total');
   const span = document.querySelector('#ad-span');
@@ -1452,8 +1488,12 @@ function eventCheckout(id: string) {
       if (mathEl) mathEl.textContent = `${money(offer.rate)} for the first year`;
       total.textContent = money(offer.rate);
     } else {
-      if (mathEl) mathEl.textContent = `${money(offer.rate)} × ${count} ${unitLabel}`;
-      total.textContent = money(offer.rate * count);
+      const placementId = String(data.get('placement'));
+      const usesSchedule = ['front-banner', 'news-banner', 'scores-banner', 'event-banner', 'weather-banner', 'weekend-banner', 'anchor'].includes(placementId);
+      const slotList = usesSchedule && form.querySelector('#ad-slots') instanceof HTMLInputElement ? form.querySelector('#ad-slots').value : '';
+    const named = String(slotList).split(',').map((item) => item.trim()).filter(Boolean);
+    if (mathEl) mathEl.textContent = named.length ? `${money(offer.rate)} × ${named.join(', ')}` : `${money(offer.rate)} × ${count} ${unitLabel}`;
+      total.textContent = money(offer.rate * named.length || offer.rate * count);
     }
     if (whenEl) {
       const label = prettyDate(String(data.get('start') || ''));
@@ -1486,6 +1526,140 @@ function eventCheckout(id: string) {
     update();
   });
   update();
+
+  const booked = new Set((bookings || []).map((item) => `${item.placement}:${item.slot}`));
+  const monthGrid = document.querySelector('[data-month-grid]');
+  const dayGrid = document.querySelector('[data-day-grid]');
+  const monthPage = document.querySelector('[data-month-page]');
+  const slotsInput = document.querySelector('#ad-slots');
+  const startInput = form?.querySelector('input[name="start"]');
+  const countInputEl = form?.querySelector('input[name="count"]');
+  const pageNames = {
+    'front-banner': 'Front page',
+    'news-banner': 'News',
+    'scores-banner': 'Scores',
+    'event-banner': 'Events',
+    'weather-banner': 'Weather',
+    'weekend-banner': 'Weekend',
+  };
+  const pageIds = Object.keys(pageNames);
+  const selectedMonths = new Set();
+  let selectedDay = '';
+
+  const chicagoNow = () => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map((part) => [part.type, part.value]));
+    return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day) };
+  };
+  const shiftMonth = (year, month, delta) => {
+    const index = year * 12 + (month - 1) + delta;
+    return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+  };
+  const monthKey = (year, month) => `${year}-${String(month).padStart(2, '0')}`;
+  const months = (() => {
+    const now = chicagoNow();
+    return Array.from({ length: 12 }, (_, index) => {
+      const next = shiftMonth(now.year, now.month, index);
+      return monthKey(next.year, next.month);
+    });
+  })();
+  const days = (() => {
+    const now = chicagoNow();
+    const start = new Date(Date.UTC(now.year, now.month - 1, now.day));
+    return Array.from({ length: 42 }, (_, index) => {
+      const next = new Date(start);
+      next.setUTCDate(start.getUTCDate() + index);
+      return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}-${String(next.getUTCDate()).padStart(2, '0')}`;
+    });
+  })();
+  const monthName = (slot) => new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${slot}-01T00:00:00Z`));
+  const dayName = (slot) => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${slot}T00:00:00Z`));
+  const checkedPage = () => {
+    const picked = form?.querySelector('input[name="placement"]:checked');
+    return picked && pageIds.includes(picked.value) ? picked.value : 'front-banner';
+  };
+  const paintPay = (id, slots) => {
+    const link = document.getElementById(id);
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const base = link.dataset.payBase || link.href;
+    const url = new URL(base);
+    if (slots) url.searchParams.set('client_reference_id', slots.slice(0, 200));
+    else url.searchParams.delete('client_reference_id');
+    link.href = url.toString();
+  };
+  const writeMonths = () => {
+    const sorted = [...selectedMonths].sort();
+    if (slotsInput instanceof HTMLInputElement) slotsInput.value = sorted.join(',');
+    if (startInput instanceof HTMLInputElement && sorted[0]) startInput.value = `${sorted[0]}-01`;
+    if (countInputEl instanceof HTMLInputElement) countInputEl.value = String(Math.max(1, sorted.length));
+    paintPay('page-sponsor-pay', sorted.join(','));
+    update();
+  };
+  const renderMonths = () => {
+    if (!(monthGrid instanceof HTMLElement)) return;
+    const placement = checkedPage();
+    if (monthPage) monthPage.textContent = pageNames[placement] || 'this page';
+    monthGrid.replaceChildren();
+    months.forEach((slot) => {
+      const taken = booked.has(`${placement}:${slot}`);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ad-slot';
+      button.dataset.slot = slot;
+      if (taken) {
+        button.classList.add('is-booked');
+        button.disabled = true;
+        selectedMonths.delete(slot);
+      } else if (selectedMonths.has(slot)) button.classList.add('is-selected');
+      button.innerHTML = `<strong>${monthName(slot)}</strong><span>${taken ? 'Booked' : 'Open'}</span>`;
+      button.addEventListener('click', () => {
+        if (taken) return;
+        const radio = form?.querySelector(`input[name="placement"][value="${placement}"]`);
+        if (radio instanceof HTMLInputElement) radio.checked = true;
+        if (selectedMonths.has(slot)) selectedMonths.delete(slot);
+        else selectedMonths.add(slot);
+        renderMonths();
+        writeMonths();
+      });
+      monthGrid.append(button);
+    });
+  };
+  const renderDays = () => {
+    if (!(dayGrid instanceof HTMLElement)) return;
+    dayGrid.replaceChildren();
+    days.forEach((slot) => {
+      const taken = booked.has(`anchor:${slot}`);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ad-slot';
+      if (taken) {
+        button.classList.add('is-booked');
+        button.disabled = true;
+      } else if (selectedDay === slot) button.classList.add('is-selected');
+      button.innerHTML = `<strong>${dayName(slot)}</strong><span>${taken ? 'Booked' : 'Open'}</span>`;
+      button.addEventListener('click', () => {
+        if (taken) return;
+        const radio = form?.querySelector('input[name="placement"][value="anchor"]');
+        if (radio instanceof HTMLInputElement) radio.checked = true;
+        selectedDay = slot;
+        if (slotsInput instanceof HTMLInputElement) slotsInput.value = slot;
+        if (startInput instanceof HTMLInputElement) startInput.value = slot;
+        if (countInputEl instanceof HTMLInputElement) countInputEl.value = '1';
+        paintPay('anchor-pay', slot);
+        renderDays();
+        update();
+      });
+      dayGrid.append(button);
+    });
+  };
+  form?.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === 'placement' && pageIds.includes(target.value)) {
+      selectedMonths.clear();
+      renderMonths();
+    }
+  });
+  renderMonths();
+  renderDays();
 </script>
 <script>
   document.querySelectorAll('[data-ad-slider]').forEach((root) => {
