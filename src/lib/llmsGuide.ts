@@ -59,7 +59,6 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/traffic', label: 'Traffic', note: 'A Right now summary of the latest Waze pull, then Waze reports from the last 3 hours, and a map of those pins and slowdowns. The Waze live map opens from a button. A work zone stays on /roads.' },
   { path: '/government/court-decisions', label: 'What the court decided', note: 'Three bullets after each Commissioners Court meeting, once the minutes are posted' },
   { path: '/about', label: 'About', note: 'Independent daily news for Bastrop County, run by Steve Gibson, a local resident of Rosanky, Texas. Editor Michael Smith. Reporters Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent' },
-  { path: '/about-bastropia', label: 'About Bastropia, answered', note: 'A note on public sources, Steve Gibson of Rosanky, automation, and a link to the public viewership page' },
   { path: '/viewership', label: 'Viewership', note: 'Public audience figures for the website, newsletter, Facebook, YouTube, and Instagram. The numbers live in src/data/viewership.ts' },
   { path: '/staff', label: 'Staff', note: 'Masthead. Michael Smith is the editor. Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent are the reporters' },
   { path: '/authors', label: 'Authors', note: 'Author pages for Michael Smith, Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent, with the stories under each name' },
