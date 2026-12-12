@@ -34,6 +34,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/jobs', label: 'Jobs', note: 'Bastrop County job postings from employer career pages, county and city boards, school districts, SpaceX, xAI, The Boring Company, Hyatt Lost Pines, and LinkedIn public search. Indeed and WorkInTexas are not included, so private-employer coverage is partial. Pay and posted dates appear only when the posting lists them. Some postings name other cities as well.' },
   { path: '/homes', label: 'Homes this week', note: 'New for-sale listings in Bastrop County ZIPs from the latest weekly Zillow snapshot. Median list price is residential. Elgin listings in Travis County are excluded. Not an appraisal. Listing photos stay on Zillow.' },
   { path: '/new-here', label: 'New resident guide', note: 'Utilities, trash day, tax dates, and which commissioner covers your road' },
+  { path: '/why-my-bastropia', label: 'Why My Bastropia', note: 'A free resident page for your town, power check, school district, and commute. Sign in with Google or a one-time email link. Personal details stay private.' },
   { path: '/tips', label: 'Send a tip or photo', note: 'Neighbor tips and photos for the site and the Facebook group' },
   { path: '/press-release', label: 'Submit a press release', note: 'Organizations can send a release for Bastrop, Elgin, Smithville, and rural Bastrop County. The newsroom reviews it. It is not published automatically.' },
   { path: '/newsletter', label: 'Newsletter', note: 'One free email: Bastrop County news, weather, and events' },
