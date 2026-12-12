@@ -2,7 +2,6 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
@@ -51,12 +50,12 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   title="Advertise"
   description="Reach Bastrop County neighbors where they already look for weekends, news, and local plans. Reserve a labeled placement on Bastropia."
 >
-  <PageHead
-    kicker="Advertise with Bastropia"
-    title="Show up where the county already looks"
-    lede="New neighbors are moving in. They need a Saturday plan, a reliable trade, a place to eat after the game. Put your name on the desk they open first."
-  />
   <div class="wrap advertise">
+    <header class="ad-hero">
+      <p class="kicker">Advertise with Bastropia</p>
+      <h1>Show up where the county already looks</h1>
+      <p class="lede">New neighbors are moving in. They need a Saturday plan, a reliable trade, a place to eat after the game. Put your name on the desk they open first.</p>
+    </header>
     <section class="ad-stats" aria-label="Bastrop County at a glance">
       <p>
         <strong>~119,000</strong>
@@ -357,107 +356,197 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
 </BaseLayout>
 
 <style>
-  .advertise { padding-bottom: 2rem; }
+  .advertise {
+    --ad-bevel:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 1px 0 rgba(16, 24, 20, 0.04),
+      0 8px 24px rgba(16, 24, 20, 0.07);
+    padding-bottom: 3.5rem;
+  }
+  .ad-hero { max-width: 66ch; margin: 0.4rem 0 0; }
+  .ad-hero h1 {
+    margin: 0.7rem 0 0;
+    max-width: 16ch;
+    font-size: clamp(2.45rem, 5vw, 3.55rem);
+    line-height: 1.08;
+    letter-spacing: 0;
+  }
+  .ad-hero .lede {
+    margin: 1.05rem 0 0;
+    max-width: 66ch;
+    font-size: 1.125rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
+  }
   .ad-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    margin: 0 0 1.6rem;
-    padding: 1rem 0 1.15rem;
-    border-top: 4px solid var(--ink);
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+    margin: 2.25rem 0 0;
+    padding: 0;
   }
-  .ad-stats p { margin: 0; display: grid; gap: 0.15rem; }
+  .ad-stats p {
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+    padding: 1.35rem 1.45rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--ad-bevel);
+  }
   .ad-stats strong {
     font-family: var(--serif);
-    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-size: clamp(1.85rem, 3vw, 2.4rem);
     font-weight: 600;
-    line-height: 1.05;
+    line-height: 1.1;
+    letter-spacing: 0;
     color: var(--river-deep);
   }
   .ad-stats span {
-    font-size: 0.9rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
     color: var(--ink-soft);
   }
-  .ad-pitch { max-width: 44rem; }
-  .ad-benefits { margin-top: 2rem; }
-  .ad-benefits > h2 {
-    font-size: clamp(1.7rem, 3vw, 2.2rem);
-    margin: 0 0 0.85rem;
-    padding-top: 0.55rem;
-    border-top: 4px solid var(--ink);
+  .ad-pitch {
+    max-width: 66ch;
+    margin-top: 3.25rem;
+    padding: 1.7rem 1.8rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--ad-bevel);
   }
+  .ad-pitch p {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
+  }
+  .ad-pitch p + p { margin-top: 1.35rem; }
+  .ad-benefits { margin-top: 3.5rem; }
+  .ad-benefits > h2,
+  .advertise .section-head h2,
+  .ad-offer legend {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    font-size: clamp(1.85rem, 3vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+  .advertise .section-head {
+    display: block;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+  .advertise .section-head .kicker { margin: 0 0 0.55rem; }
   .ad-benefit-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.1rem 1.4rem;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 1.35rem;
   }
   .ad-benefit-grid article {
-    padding-top: 0.7rem;
-    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 1.55rem 1.6rem 1.65rem;
+    background: #fff;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: var(--ad-bevel);
   }
-  .ad-benefit-grid h3 {
+  .ad-benefit-grid h3,
+  .advertise .choice h3,
+  .charter-offer h3,
+  .partner-offer h3 {
+    margin: 0 0 0.8rem;
     font-family: var(--serif);
-    font-size: 1.35rem;
+    font-size: 1.45rem;
     font-weight: 600;
-    margin: 0 0 0.35rem;
+    line-height: 1.2;
+    letter-spacing: 0;
   }
   .ad-benefit-grid p {
     margin: 0;
     color: var(--ink-soft);
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
   }
-  .ad-book { margin-top: 2.4rem; }
-  .ad-book-lede {
-    margin: 0 0 1rem;
-    max-width: 44rem;
+  .ad-book { margin-top: 3.75rem; }
+  .ad-book-lede,
+  .ad-offer > p {
+    margin: 0 0 1.35rem;
+    max-width: 66ch;
     color: var(--ink-soft);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
   }
   .ad-offer {
-    margin: 0 0 1.4rem;
+    margin: 0 0 2.25rem;
     padding: 0;
     border: 0;
   }
-  .ad-offer legend {
-    font-family: var(--serif);
-    font-size: 1.7rem;
-    font-weight: 600;
-    padding: 0;
-    margin-bottom: 0.35rem;
+  .ad-offer legend { display: block; }
+  .advertise .place-grid,
+  .ad-places {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 1.35rem;
   }
-  .ad-offer > p {
-    margin: 0 0 0.85rem;
-    max-width: 44rem;
-    color: var(--ink-soft);
+  .ad-places.is-single { grid-template-columns: 1fr; }
+  .advertise .ad-directory { grid-template-columns: 1fr; }
+  .ad-places a.choice { color: inherit; text-decoration: none; }
+  .advertise .choice {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    margin: 0;
+    padding: 1.5rem 1.55rem 1.6rem;
+    background: #fff;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: var(--ad-bevel);
   }
-  .ad-places { grid-template-columns: repeat(3, 1fr); }
-  .ad-places.is-single { grid-template-columns: minmax(0, 36rem); }
-  .ad-places a.choice { color: inherit; text-decoration: none; display: block; }
-  .ad-places .choice h3 {
-    font-family: var(--serif);
-    font-size: 1.55rem;
-    font-weight: 600;
-    margin: 0.2rem 0 0.35rem;
+  .advertise .choice:has(input:checked) {
+    border: 0;
+    box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun);
   }
-  .ad-place-detail { margin: 0.45rem 0 0; font-size: 0.98rem; line-height: 1.4; }
-  .ad-pay { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+  .ad-place-detail,
+  .advertise .choice .meta {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
+  }
+  .ad-place-detail { margin-top: 0.85rem; }
+  .ad-pay {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.15rem;
+  }
   .ad-pay .button { margin: 0; }
   #partner-page { scroll-margin-top: 5.5rem; }
   .advertise .ad-directory { grid-template-columns: 1fr 1fr; align-items: stretch; }
   .partner-offer {
     grid-column: 1 / -1;
     display: grid;
-    gap: 1.15rem;
+    gap: 1.35rem;
     align-items: center;
     min-width: 0;
     margin: 0;
-    padding: 1.15rem;
+    padding: 1.6rem 1.65rem;
     background: #fff;
     border-radius: 18px;
-    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    box-shadow: var(--ad-bevel);
   }
-  .partner-offer:has(input:checked) { box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), 0 0 0 3px var(--sun); }
+  .partner-offer:has(input:checked) { box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun); }
   .partner-offer-select {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -472,24 +561,21 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     accent-color: var(--pine);
   }
   .partner-offer-select:has(input:focus-visible) { outline: 2px solid var(--pine); outline-offset: 3px; }
-  .partner-offer h3 {
-    margin: 0.15rem 0 0;
-    font-family: var(--serif);
-    font-size: clamp(1.7rem, 3vw, 2.2rem);
-    font-weight: 600;
-    line-height: 1.1;
-  }
+  .partner-offer h3 { margin-bottom: 0; }
   .partner-offer-month {
-    margin: 0.7rem 0 0;
+    margin: 0.85rem 0 0;
     color: var(--ink-soft);
-    font-size: 1.05rem;
+    font-size: 1.08rem;
+    line-height: 1.5;
   }
   .partner-offer-copy > p {
-    margin: 0.75rem 0 0;
-    font-size: 1.02rem;
-    line-height: 1.55;
+    margin: 1rem 0 0;
+    max-width: 66ch;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
   }
-  .partner-offer-more { margin: 0.75rem 0 0; font-size: 0.98rem; line-height: 1.45; }
+  .partner-offer-more { margin: 1rem 0 0; font-size: 1.02rem; line-height: 1.55; }
   .partner-offer-more a,
   .partner-offer-shot a { color: var(--river-deep); font-weight: 650; text-underline-offset: 0.16em; }
   .partner-offer-shot { margin: 0; min-width: 0; }
@@ -513,34 +599,43 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   }
   .ad-checkout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 19.5rem;
-    gap: 1.25rem;
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
     align-items: start;
-    margin-top: 0.3rem;
+    margin-top: 0.5rem;
   }
-  .ad-details { display: grid; gap: 1.15rem; min-width: 0; }
-  .ad-form-note { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+  .ad-details { display: grid; gap: 1.35rem; min-width: 0; }
+  .ad-form-note {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
   .ad-group {
     margin: 0;
-    padding: 0 0 1.15rem;
+    padding: 1.5rem 1.55rem 1.6rem;
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--ad-bevel);
     display: grid;
-    gap: 0.75rem;
+    gap: 1rem;
     min-width: 0;
   }
-  .ad-group:last-child { border-bottom: 0; padding-bottom: 0; }
   .ad-group legend {
     font-family: var(--serif);
-    font-size: 1.45rem;
+    font-size: 1.5rem;
     font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
     padding: 0;
+    margin: 0 0 0.25rem;
   }
-  .advertise .field span { font-size: 0.92rem; }
+  .advertise .field span { font-size: 1rem; letter-spacing: 0; }
   .advertise .field small {
     color: var(--ink-soft);
-    font-size: 0.84rem;
-    line-height: 1.35;
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
   .advertise .optional {
     font-style: normal;
@@ -563,37 +658,38 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   }
   .advertise .field .field-count.is-full { color: var(--stop); }
   .advertise .field input,
-  .advertise .field textarea {
-    border: 1px solid #cfc8b6;
-    border-radius: 0.6rem;
-    padding: 0.78rem 0.85rem;
-    background: white;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  .advertise .field textarea,
+  .advertise .field select {
+    border: 0;
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+    background: #f4f7f5;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 20, 0.06);
+    transition: box-shadow 0.15s ease;
   }
   .advertise .field input:focus,
-  .advertise .field textarea:focus {
+  .advertise .field textarea:focus,
+  .advertise .field select:focus {
     outline: none;
-    border-color: var(--river-deep);
-    box-shadow: 0 0 0 3px rgba(10, 117, 144, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 3px rgba(10, 117, 144, 0.22);
   }
   .advertise .field input:user-invalid,
-  .advertise .field textarea:user-invalid { border-color: var(--stop); }
+  .advertise .field textarea:user-invalid { box-shadow: inset 0 0 0 2px var(--stop); }
   .stepper {
     display: grid;
-    grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem;
-    border: 1px solid #cfc8b6;
-    border-radius: 0.6rem;
-    background: white;
-    overflow: hidden;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
   }
-  .stepper:focus-within {
-    border-color: var(--river-deep);
-    box-shadow: 0 0 0 3px rgba(10, 117, 144, 0.16);
-  }
+  .stepper:focus-within { box-shadow: none; }
   .stepper input {
     border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: inset 1px 0 0 #cfc8b6, inset -1px 0 0 #cfc8b6 !important;
+    border-radius: 12px !important;
+    background: #f4f7f5;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 20, 0.06) !important;
     text-align: center;
     padding-inline: 0.2rem;
     -moz-appearance: textfield;
@@ -603,42 +699,47 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .stepper button {
     border: 0;
-    background: var(--paper-2);
+    border-radius: 12px;
+    background: #fff;
     color: var(--ink);
     font-size: 1.35rem;
     line-height: 1;
     cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 5px rgba(20, 26, 23, 0.12);
   }
-  .stepper button:hover { background: #e4dece; }
-  .stepper button:disabled { color: #b7b1a4; cursor: not-allowed; }
+  .stepper button:hover { background: #fffdf8; }
+  .stepper button:disabled { color: #b7b1a4; cursor: not-allowed; box-shadow: none; }
   .ad-summary {
-    position: sticky;
-    top: 4.4rem;
+    position: static;
     display: grid;
-    gap: 0.55rem;
-    padding: 1rem 1.05rem 1.05rem;
-    background: white;
-    border: 1px solid var(--line);
-    border-top: 4px solid var(--ink);
-    border-radius: 0.7rem;
+    gap: 0.85rem;
+    padding: 1.5rem 1.45rem 1.55rem;
+    background: #fff;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: var(--ad-bevel);
   }
-  .ad-summary h3 { font-size: 1.55rem; }
+  .ad-summary h3 {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
   .ad-summary .kicker { margin: 0; }
   .ad-summary-math,
   .ad-summary-when,
-  .ad-summary-note { margin: 0; color: var(--ink-soft); }
-  .ad-summary-note { font-size: 0.9rem; line-height: 1.4; }
-  .ad-summary .price-line { margin: 0.15rem 0 0; font-size: 1.85rem; line-height: 1.05; }
+  .ad-summary-note { margin: 0; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; }
+  .ad-summary .price-line { margin: 0.2rem 0 0; font-size: 2rem; line-height: 1.1; letter-spacing: 0; }
   .ad-terms {
     display: flex;
-    gap: 0.7rem;
+    gap: 0.75rem;
     align-items: flex-start;
-    margin: 0.2rem 0 0;
-    padding: 0.75rem 0.8rem;
-    background: var(--paper);
-    border-radius: 0.55rem;
-    font-size: 0.92rem;
-    line-height: 1.4;
+    margin: 0.15rem 0 0;
+    padding: 0.9rem 1rem;
+    background: #f4f7f5;
+    border-radius: 14px;
+    font-size: 0.98rem;
+    line-height: 1.6;
   }
   .ad-terms input {
     width: 1.15rem;
@@ -650,23 +751,39 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   .ad-terms:has(input:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px; }
   .ad-terms:has(input:user-invalid) { box-shadow: inset 0 0 0 1.5px var(--stop); }
   .ad-summary .button { width: 100%; margin-top: 0.2rem; padding: 0.9rem 1rem; }
-  .advertise .disclaimer { margin-top: 1.6rem; }
+  .advertise .disclaimer {
+    margin-top: 3.25rem;
+    max-width: 66ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
+  }
   .charter-offer {
     display: block;
-    margin: 0 0 1.25rem;
-    padding: 1.1rem 1.15rem 1.15rem;
-    border: 2px solid var(--ink);
-    background: var(--paper-2);
+    margin: 0 0 1.5rem;
+    padding: 1.65rem 1.7rem 1.75rem;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--ad-bevel);
   }
   .charter-offer label { display: block; cursor: pointer; }
-  .charter-pay { margin-top: 0.9rem; }
-  .charter-offer h3 { margin: 0.15rem 0 0.2rem; font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .charter-pay { margin-top: 1.15rem; }
   .charter-price {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.85rem;
     font-family: var(--serif);
-    font-size: 1.55rem;
+    font-size: 1.7rem;
     font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0;
     color: var(--river-deep);
+  }
+  .charter-offer p {
+    margin: 0;
+    max-width: 66ch;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    letter-spacing: 0.005em;
   }
   .best-value {
     display: inline-flex;
@@ -686,18 +803,35 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
       0 1px 2px rgba(20, 26, 23, 0.12);
     vertical-align: middle;
   }
-  .charter-offer ul { margin: 0.55rem 0; padding-left: 1.15rem; }
-  .charter-offer li + li { margin-top: 0.2rem; }
-  .charter-value { margin: 0.4rem 0 0; color: var(--ink-soft); }
-  .charter-offer:has(input:checked) { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .charter-offer ul {
+    display: grid;
+    gap: 0.65rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .charter-offer li {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    background: #f4f7f5;
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .charter-value { margin: 0.85rem 0 0; color: var(--ink-soft); }
+  .charter-offer:has(input:checked) { box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun); }
   .form.is-year .stepper { display: none; }
-  @media (max-width: 900px) {
-    .ad-stats,
-    .ad-benefit-grid,
-    .ad-places,
-    .advertise .ad-directory,
-    .ad-checkout { grid-template-columns: 1fr; }
-    .ad-summary { position: static; }
+  @media (min-width: 760px) {
+    .ad-stats { grid-template-columns: repeat(3, 1fr); }
+    .ad-benefit-grid { grid-template-columns: 1fr 1fr; }
+    .advertise .ad-places:not(.is-single):not(.ad-directory) { grid-template-columns: 1fr 1fr; }
+    .advertise .ad-directory { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1040px) {
+    .ad-benefit-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .advertise .ad-places:not(.is-single):not(.ad-directory) { grid-template-columns: 1fr 1fr 1fr; }
+    .ad-checkout { grid-template-columns: minmax(0, 1fr) 20.5rem; }
+    .ad-summary { position: sticky; top: 5.5rem; }
   }
 </style>
 
