@@ -117,6 +117,15 @@ export function exposesPrivateFields(record: Record<string, unknown>) {
   return privateKeys.some((key) => key in record && record[key] !== undefined);
 }
 
+/** The local page a finished profile points at. A city gets its town page. Countywide gets the news desk. */
+export function memberCustomPage(profile: { town: string; zip: string }) {
+  const coverage = memberCoverage(profile);
+  if (coverage.townHref) {
+    return { href: coverage.townHref, label: `Your ${coverage.city} page`, city: coverage.city };
+  }
+  return { href: coverage.newsHref || '/news', label: 'Bastrop County news', city: coverage.city || 'Countywide' };
+}
+
 export function memberCoverage(profile: { town: string; zip: string }) {
   const city = memberCity(profile.town);
   const town = city && city !== 'Countywide' ? townByName(city) : undefined;
