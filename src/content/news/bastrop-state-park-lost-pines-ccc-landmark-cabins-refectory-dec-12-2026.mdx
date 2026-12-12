@@ -103,10 +103,12 @@ tags:
 ---
 
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
+import LandmarkTimeline from '../../components/LandmarkTimeline.astro';
+import { bastropStateParkTimeline } from '../../data/bastropStateParkTimeline';
 
 **As of Saturday, Dec. 12, 2026**, [Bastrop State Park](https://tpwd.texas.gov/state-parks/bastrop), a few miles east of downtown Bastrop off Texas 71, is one of only seven parks built by the Civilian Conservation Corps that hold National Historic Landmark status, a title it earned in 1997, according to [Texas Parks and Wildlife](https://tpwd.texas.gov/state-parks/bastrop/history) (TPWD) and the [National Park Service](https://www.nps.gov/places/bastrop-state-park.htm). The park is open daily, entry is **$5** for anyone 13 or older, and this month a historic dining hall becomes a Christmas workshop.
 
-{/* WIDGET: landmark-timeline. Interactive, scrollable timeline of Bastrop State Park, 1832 to Jan. 1, 2027, with era filter chips and photo thumbnails. Spec and data: widget-bastrop-state-park-timeline-2026-12-12.json in the package notes. Site Designer wires it as an Astro component on astro:page-load. Remove this comment when wired. */}
+<LandmarkTimeline timeline={bastropStateParkTimeline} />
 
 ### How a Depression work camp built a landmark
 
