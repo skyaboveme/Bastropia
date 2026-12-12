@@ -1,16 +1,21 @@
 /**
  * Sales facts for /partner-page.
  *
- * The live Partner Page checkout is still the $199 Stripe link in
- * src/data/payments.ts (partnerPagePayUrl). This page does not point at it.
- * partnerOfferCta opens the advertise request form with Partner Page selected.
- * Swap that href for the $499 payment link after Steve approves the price.
+ * partnerOfferCta is the $499/year Stripe payment link
+ * (price_1Ult6z2Mz6YTi9oqjKEYzqsM). The $199 link in src/data/payments.ts
+ * (partnerPagePayUrl) is still what /advertise and the directory confirmation
+ * page use. partnerOfferInquiry is the request form, which does not charge a card.
  */
 
 export const partnerOfferPath = '/partner-page';
 
+/** $499/year checkout. */
+export const partnerOfferCta = 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04';
+
+export const partnerOfferCtaLabel = 'Get your Partner Page for $499/year';
+
 /** Request form. Nothing is charged there. */
-export const partnerOfferCta = '/advertise?product=partner#partner-page';
+export const partnerOfferInquiry = '/advertise?product=partner#partner-page';
 
 export const partnerOfferTitle = 'Partner Page, $499 a year';
 

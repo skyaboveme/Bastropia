@@ -6,7 +6,9 @@ import {
   insertPartnerOfferPage,
   partnerExampleOrder,
   partnerOfferCta,
+  partnerOfferCtaLabel,
   partnerOfferDescription,
+  partnerOfferInquiry,
   partnerOfferPath,
   partnerOfferPrice,
   partnerExampleNotes,
@@ -313,12 +315,14 @@ test('a file match can feature a partner before the D1 column exists', () => {
   );
 });
 
-test('the partner sales page prices the bundle and leaves the $199 checkout alone', () => {
+test('the partner sales page uses the $499 checkout and leaves the $199 link on advertise', () => {
   assert.equal(partnerOfferPrice, 499);
   assert.equal(money(partnerOfferPrice / 12), '$41.58');
   assert.equal(money(standaloneTotal), '$1,638.40');
   assert.equal(money(partnerOfferSavings), '$1,139.40');
-  assert.equal(partnerOfferCta, '/advertise?product=partner#partner-page');
+  assert.equal(partnerOfferCta, 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04');
+  assert.equal(partnerOfferCtaLabel, 'Get your Partner Page for $499/year');
+  assert.equal(partnerOfferInquiry, '/advertise?product=partner#partner-page');
   assert.ok(partnerOfferDescription.length >= 50 && partnerOfferDescription.length <= 160);
   assert.ok(`${partnerOfferTitle} · ${siteName}`.length <= 65);
 
@@ -333,8 +337,9 @@ test('the partner sales page prices the bundle and leaves the $199 checkout alon
   const advertise = readFileSync(new URL('../src/pages/advertise.astro', import.meta.url), 'utf8');
   assert.match(page, /Best Value/);
   assert.match(page, /partnerOfferCta/);
+  assert.match(page, /partnerOfferInquiry/);
   assert.match(page, /partnerExampleOrder/);
-  assert.doesNotMatch(page, /buy\.stripe\.com/);
+  assert.doesNotMatch(page, /3cI14o7DG4g6ez6ekm2B20i/);
   assert.doesNotMatch(page, /partnerPagePayUrl/);
   const live = new Set(publishedPartners.map((partner) => partner.vanity));
   assert.equal(partnerExampleOrder.length, 6);
