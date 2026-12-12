@@ -3,6 +3,7 @@ export const prerender = false;
 
 import '../styles/directory.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormError from '../components/FormError.astro';
 import { directoryProducts } from '../data/directoryAds';
 import { directoryPayUrl, payRel } from '../data/payments';
 import { directoryClaimHref, matchClaimListing, sanitizeClaimAttribution, showClaimButton } from '../lib/directoryClaim';
@@ -33,6 +34,7 @@ const description =
       <p class="kicker">Directory</p>
       <h1>Claim your free Bastropia listing.</h1>
     </header>
+    <FormError />
     <ol class="claim-benefits">
       <li>Fix your hours, phone, website and category.</li>
       <li>Neighbors find you on their phones by town or category.</li>

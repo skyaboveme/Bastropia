@@ -17,6 +17,10 @@ const attribution = sanitizeClaimAttribution({
 });
 const heardSelected = claimHeardFromChoice(attribution, Astro.url.searchParams.has('heard_from'));
 const listing = key ? matchClaimListing(await loadDirectoryEntries(), key) : null;
+if (!listing && !key) {
+  const error = Astro.url.searchParams.get('error') || '';
+  return Astro.redirect(error ? `/claim?error=${encodeURIComponent(error)}` : '/claim');
+}
 if (!listing) Astro.response.status = 404;
 const siteKey = listing ? turnstileKeys().site : '';
 const external = Boolean(listing && /^https?:/i.test(listing.href));
@@ -131,10 +135,7 @@ const description = listing
           </label>
           <p class="meta">Bastropia will email you about this listing. You can unsubscribe anytime.</p>
           {siteKey ? (
-            <>
-              <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
-              <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
-            </>
+            <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
           ) : (
             <p class="meta">The human check on this form is not live yet, so a claim cannot be saved.</p>
           )}

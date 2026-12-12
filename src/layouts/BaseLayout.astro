@@ -420,6 +420,10 @@ const robots = noindex
         );
       })();
     </script>
+    <script>
+      import { bootTurnstile } from '../lib/turnstileMount';
+      bootTurnstile(document, window);
+    </script>
     <script is:inline>
       (function () {
         var first = true;
@@ -432,12 +436,6 @@ const robots = noindex
             window.gtag('event', 'page_view', { page_path: location.pathname + location.search, page_location: location.href, page_title: document.title });
           }
           if (typeof window.fbq === 'function') window.fbq('track', 'PageView');
-          document.querySelectorAll('.cf-turnstile').forEach(function (node) {
-            if (node.querySelector('iframe') || node.getAttribute('data-rendered') === '1') return;
-            if (!window.turnstile || typeof window.turnstile.render !== 'function') return;
-            window.turnstile.render(node);
-            node.setAttribute('data-rendered', '1');
-          });
         }
         document.addEventListener('astro:page-load', trackView);
       })();

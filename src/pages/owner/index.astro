@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormError from '../../components/FormError.astro';
 import PageHead from '../../components/PageHead.astro';
 import { listingTiers } from '../../data/commerce';
 import { analyticsGroups } from '../../data/viewership';
@@ -179,6 +180,7 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
   <div class="wrap owner">
     {!email && (
       <form id="sign-in" class="form owner-card" action="/api/owner-login" method="post">
+        <FormError />
         {check === '1' && <p class="owner-note">{ownerSignInMessage}</p>}
         {check === 'expired' && <p class="owner-note">That link has expired or was already used. Request a new one.</p>}
         <label class="field">
