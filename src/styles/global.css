@@ -98,6 +98,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .social-icon svg { width: 1.15rem; height: 1.15rem; display: block; }
 .utility .social-icon:hover { color: var(--sun); }
 .footer-social { margin-top: 0.85rem; }
+.footer-facebook { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0.15rem 0 0; }
+.footer-facebook a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+.home-follow { margin-top: 0.4rem; }
+.home-follow .follow-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; padding-top: 0; }
+.home-follow .follow-actions a { min-height: 44px; }
 .footer-social .social-icon {
   width: 2rem;
   height: 2rem;
@@ -1838,6 +1843,9 @@ body.bar-page { --sticky-offset: 60px; }
   text-decoration: none;
 }
 .story-comment:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+.story-facebook { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; }
+.story-facebook-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.story-facebook-actions .button { width: auto; }
 .thread-chip {
   display: inline-flex;
   align-items: center;
@@ -1882,8 +1890,9 @@ body.bar-page { --sticky-offset: 60px; }
 @media (max-width: 640px) {
   .story-talk,
   .story-follow { align-items: stretch; }
-  .story-talk .button,
   .story-follow .button { width: 100%; }
+  .story-talk .story-facebook-actions { width: 100%; }
+  .story-talk .story-facebook-actions .button { flex: 1 1 11rem; }
 }
 .story-source-list { margin: 1.4rem 0 0; }
 .story-source-list h2 { font-size: 1.25rem; margin: 0 0 0.4rem; }

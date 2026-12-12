@@ -9,7 +9,7 @@ import VisitNew from '../components/VisitNew.astro';
 import PushOptIn from '../components/PushOptIn.astro';
 import NewsletterPop from '../components/NewsletterPop.astro';
 import { metaPixelId } from '../config/tracking';
-import { siteDescription, siteName } from '../data/site';
+import { facebookPage, facebookPageId, siteDescription, siteName } from '../data/site';
 import { headerHero, headerNight } from '../lib/headerHero';
 import { breadcrumb, graph, organization, stringify, webPage, website } from '../lib/schema';
 import { getForecast, isTown } from '../lib/weather';
@@ -242,6 +242,10 @@ const robots = noindex
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={pageType === 'NewsArticle' || pageType === 'Article' ? 'article' : 'website'} />
+    <meta property="fb:pages" content={facebookPageId} />
+    {(pageType === 'NewsArticle' || pageType === 'Article') && (
+      <meta property="article:publisher" content={facebookPage} />
+    )}
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:alt" content={shareAlt} />
