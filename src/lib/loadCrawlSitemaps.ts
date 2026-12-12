@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { authors } from '../data/authors.ts';
 import eatsMaps from '../data/eatsMaps.json' with { type: 'json' };
+import { insertPartnerOfferPage, partnerOfferPath } from '../data/partnerOffer.ts';
 import { publishedPartners } from '../data/partners.ts';
 import { isClosedDirectorySlug } from './directoryFollow.ts';
 import { allTopicSlugs } from './newsThreads.ts';
@@ -17,7 +18,7 @@ export async function loadCrawlSitemaps() {
     getCollection('updates'),
   ]);
   const events = listed.events;
-  return crawlSitemaps({
+  const sets = crawlSitemaps({
     news,
     guides,
     events,
@@ -28,4 +29,8 @@ export async function loadCrawlSitemaps() {
     updates,
     eats: (eatsMaps as { slug: string; photo: string | null }[]).filter((place) => place.slug && !isClosedDirectorySlug(place.slug)),
   });
+  return {
+    ...sets,
+    pages: insertPartnerOfferPage(sets.pages, { path: partnerOfferPath, priority: '0.6' }),
+  };
 }

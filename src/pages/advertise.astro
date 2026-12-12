@@ -6,6 +6,7 @@ import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
+import { partnerOfferPath } from '../data/partnerOffer';
 import { directoryPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
 import { directoryFoundingNote } from '../lib/directoryAds';
 import { money } from '../lib/format';
@@ -155,6 +156,22 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
                 <p class="meta">{product.summary}</p>
               </a>
               );
+              if (product.id === 'partner') return (
+              <div class="partner-offer-slot" id="partner-page">
+                <label class="choice">
+                  <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
+                  <p class="kicker">{money(product.price ?? 199)} / year</p>
+                  <h3>{product.name}</h3>
+                  <p class="meta">{product.summary}</p>
+                  <p class="ad-pay">
+                    <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 199)}/year</a>
+                  </p>
+                </label>
+                <p class="partner-offer-more">
+                  <a href={partnerOfferPath}>See what a Partner Page includes</a>
+                </p>
+              </div>
+              );
               return (
               <label class="choice">
                 <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
@@ -165,11 +182,6 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
                 {product.id === 'spotlight' && (
                   <p class="ad-pay">
                     <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
-                  </p>
-                )}
-                {product.id === 'partner' && (
-                  <p class="ad-pay">
-                    <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 199)}/year</a>
                   </p>
                 )}
               </label>
@@ -404,6 +416,10 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   .ad-place-detail { margin: 0.45rem 0 0; font-size: 0.98rem; line-height: 1.4; }
   .ad-pay { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
   .ad-pay .button { margin: 0; }
+  #partner-page { scroll-margin-top: 5.5rem; }
+  .partner-offer-slot { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
+  .partner-offer-more { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+  .partner-offer-more a { color: var(--river-deep); font-weight: 650; text-underline-offset: 0.16em; }
   .ad-checkout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 19.5rem;

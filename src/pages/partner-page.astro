@@ -1,0 +1,554 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  bannerMonthly,
+  bannerYear,
+  featuredMonthly,
+  featuredYear,
+  partnerExampleNotes,
+  partnerExampleOrder,
+  partnerOfferCta,
+  partnerOfferDescription,
+  partnerOfferPath,
+  partnerOfferPrice,
+  partnerOfferRows,
+  partnerOfferSavings,
+  partnerOfferTitle,
+  spotlightPrice,
+  standaloneTotal,
+} from '../data/partnerOffer';
+import { publishedPartners } from '../data/partners';
+import { money } from '../lib/format';
+import { orgId, absolute } from '../lib/schema';
+
+const examples = partnerExampleOrder.flatMap((vanity) => {
+  const partner = publishedPartners.find((item) => item.vanity === vanity);
+  if (!partner) return [];
+  return [{ partner, note: partnerExampleNotes[vanity], lead: vanity === 'stringprairie' || vanity === '602' }];
+});
+
+const offer = {
+  '@type': 'Offer',
+  '@id': `${absolute(partnerOfferPath)}#offer`,
+  name: 'Bastropia Partner Page',
+  description: partnerOfferDescription,
+  url: absolute(partnerOfferPath),
+  price: partnerOfferPrice.toFixed(2),
+  priceCurrency: 'USD',
+  availability: 'https://schema.org/InStock',
+  seller: { '@id': orgId },
+  itemOffered: {
+    '@type': 'Service',
+    name: 'Bastropia Partner Page',
+    serviceType: 'Local business page, directory listing, and site banner',
+    areaServed: { '@type': 'AdministrativeArea', name: 'Bastrop County, Texas' },
+    provider: { '@id': orgId },
+  },
+  priceSpecification: {
+    '@type': 'UnitPriceSpecification',
+    price: partnerOfferPrice.toFixed(2),
+    priceCurrency: 'USD',
+    unitText: 'year',
+    referenceQuantity: {
+      '@type': 'QuantitativeValue',
+      value: 1,
+      unitCode: 'ANN',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title={partnerOfferTitle}
+  description={partnerOfferDescription}
+  trail={[
+    { name: 'Advertise', path: '/advertise' },
+    { name: 'Partner Page', path: partnerOfferPath },
+  ]}
+  extra={[offer]}
+>
+  <div class="offer-page">
+    <header class="offer-hero wrap">
+      <p class="kicker">For a Bastrop County business</p>
+      <h1>Bastropia Partner Page</h1>
+      <p class="lede">
+        A page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie. It carries your photos, services, hours, map, specials, and links. The year also includes a Featured Business listing and a Run of Site banner in the shared rotation.
+      </p>
+      <p class="offer-price">
+        <span class="offer-amount">{money(partnerOfferPrice)}<span class="offer-per">/year</span></span>
+        <span class="offer-badge">Best Value</span>
+      </p>
+      <p class="offer-month">About {money(partnerOfferPrice / 12)} a month.</p>
+      <p class="offer-actions">
+        <a class="button" href={partnerOfferCta}>Request your Partner Page</a>
+        <a class="offer-jump" href="#examples">See live Partner Pages</a>
+      </p>
+      <p class="offer-note">The request form does not charge a card. We confirm the page with you before it goes up.</p>
+    </header>
+
+    <div class="offer-stack wrap">
+      <section class="offer-card" aria-labelledby="included-heading">
+        <h2 id="included-heading">What the year includes</h2>
+        <div class="include-grid">
+          <article>
+            <h3>Your own Partner Page</h3>
+            <p>
+              A custom branded page, built from facts you send: photos, services, hours, a map, specials, and links. It lives at a short address. The page stays up, it is public, and search engines and answer tools can read it. The Bastropia directory labels it Partner.
+            </p>
+          </article>
+          <article>
+            <h3>Featured Business for the year</h3>
+            <p>
+              A featured listing in the directory for 12 months. On its own, Featured Business is {money(featuredMonthly)} a month, or {money(featuredYear)} a year.
+            </p>
+          </article>
+          <article>
+            <h3>Run of Site banner</h3>
+            <p>
+              Your banner in the shared rotation across the section pages. On its own, that banner is {money(bannerMonthly)} a month, or {money(bannerYear)} a year. It is a shared rotation, not a fixed spot and not an exclusive ad. It stays off search, the advertise page, the burn ban, thanks, and the forms.
+            </p>
+          </article>
+          <article>
+            <h3>Two Event Spotlight upgrades a month</h3>
+            <p>
+              Featured Business includes two Event Spotlight upgrades a month. Each one runs 30 days. Unused upgrades do not roll over. Bought alone, a Spotlight is {money(spotlightPrice)}.
+            </p>
+          </article>
+          <article>
+            <h3>20% off other ads</h3>
+            <p>
+              Featured Business also takes 20% off a page sponsor, an anchor mention, and the Featured and Lost Pines event upgrades. The discount follows what you buy. It is not a fixed dollar amount.
+            </p>
+          </article>
+          <article>
+            <h3>A public page with your facts</h3>
+            <p>
+              Phone, address, hours, and website go on the page when you provide them. Neighbors can open it from the directory, and the Partner label stays on the listing.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="offer-card" aria-labelledby="value-heading">
+        <h2 id="value-heading">What those pieces cost on their own</h2>
+        <p class="offer-lead">
+          The page, the Featured listing, and the banner add up to {money(standaloneTotal)} a year if you buy them separately. Together they are {money(partnerOfferPrice)}.
+        </p>
+        <div class="offer-scroll">
+          <table class="offer-table">
+            <caption>Stand-alone prices compared with the {money(partnerOfferPrice)} Partner Page</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">On its own</th>
+                <th scope="col">In this offer</th>
+              </tr>
+            </thead>
+            <tbody>
+              {partnerOfferRows.map((row) => (
+                <tr>
+                  <th scope="row">
+                    {row.name}
+                    <span>{row.detail}</span>
+                  </th>
+                  <td data-label="On its own">{money(row.alone)} a year</td>
+                  <td data-label="In this offer">{row.included}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Stand-alone total</th>
+                <td data-label="On its own">{money(standaloneTotal)} a year</td>
+                <td data-label="In this offer">{money(partnerOfferPrice)} a year</td>
+              </tr>
+              <tr class="offer-save">
+                <th scope="row">You save</th>
+                <td colspan="2" data-label="You save">{money(partnerOfferSavings)} a year, about 70%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p>
+          {money(partnerOfferPrice)} is less than five months of the Run of Site banner on its own. Four months of that banner is {money(bannerMonthly * 4)}. Five months is {money(bannerMonthly * 5)}.
+        </p>
+        <p>
+          The two Spotlight upgrades are already inside Featured Business, so they are not added again into the {money(standaloneTotal)}. The 20% off depends on which other ads you buy.
+        </p>
+      </section>
+
+      <section class="offer-card" id="examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">Live Partner Pages</h2>
+        <p class="offer-lead">
+          Six businesses already have a page. Open one and see the phone, hours, photos, and services on a real address. String Prairie Heating &amp; Air and 602 Brewing Company show the most of the layout.
+        </p>
+        <div class="example-grid">
+          {examples.map(({ partner, note, lead }) => (
+            <a class:list={['example-card', lead && 'is-lead']} href={`/${partner.vanity}`}>
+              {partner.hero && (
+                <img
+                  src={partner.hero.src}
+                  alt={partner.hero.alt}
+                  width={partner.hero.width}
+                  height={partner.hero.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <span class="example-copy">
+                {lead && <span class="kicker">{partner.vanity === 'stringprairie' ? 'A full page' : 'A restaurant page'}</span>}
+                <h3>{partner.name}</h3>
+                <span class="example-meta">{partner.category} · {partner.town}</span>
+                <span class="example-note">{note}</span>
+                <span class="example-url">bastropia.com/{partner.vanity}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="offer-card" aria-labelledby="next-heading">
+        <h2 id="next-heading">How to ask for one</h2>
+        <ol class="offer-steps">
+          <li>
+            <h3>Send the facts</h3>
+            <p>Use the request form and choose Partner Page. Phone, hours, photos, services, and any special you want posted. The form does not charge a card.</p>
+          </li>
+          <li>
+            <h3>We build it from what you send</h3>
+            <p>The page uses your own material. We do not invent reviews or prices.</p>
+          </li>
+          <li>
+            <h3>You read it before it goes up</h3>
+            <p>We confirm the page with you. It goes live when the year is set.</p>
+          </li>
+        </ol>
+        <p class="offer-actions">
+          <a class="button" href={partnerOfferCta}>Request your Partner Page</a>
+        </p>
+        <p class="offer-note">
+          {money(partnerOfferPrice)} for the year, about {money(partnerOfferPrice / 12)} a month. The banner runs in a shared rotation. There is no promised number of visits, calls, or sales.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .offer-page {
+    background: #e7ece9;
+    padding: 0.4rem 0 3.5rem;
+  }
+  .offer-hero {
+    padding: 1.75rem 0 0.4rem;
+  }
+  .offer-hero h1 {
+    max-width: 14ch;
+    margin-top: 0.45rem;
+    font-size: clamp(2.35rem, 6vw, 3.6rem);
+    line-height: 1.05;
+  }
+  .offer-hero .lede {
+    margin-top: 1.1rem;
+    max-width: 40rem;
+    font-size: 1.22rem;
+    line-height: 1.65;
+  }
+  .offer-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 0.9rem;
+    margin-top: 1.6rem;
+  }
+  .offer-amount {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 7vw, 4.1rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--pine-deep);
+  }
+  .offer-per {
+    margin-left: 0.15rem;
+    font-family: var(--sans);
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+  }
+  .offer-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 2px 5px rgba(20, 26, 23, 0.14);
+  }
+  .offer-month {
+    margin-top: 0.55rem;
+    color: var(--ink-soft);
+    font-size: 1.08rem;
+  }
+  .offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.15rem;
+    margin-top: 1.45rem;
+  }
+  .offer-actions .button {
+    min-height: 48px;
+    padding: 0.9rem 1.2rem;
+    font-size: 1.02rem;
+  }
+  .offer-jump {
+    color: var(--river-deep);
+    font-weight: 650;
+    text-underline-offset: 0.16em;
+  }
+  .offer-note {
+    max-width: 40rem;
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .offer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .offer-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    padding: 1.85rem 1.6rem 2rem;
+  }
+  .offer-card h2 {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.12;
+  }
+  .offer-lead,
+  .offer-card > p {
+    max-width: 42rem;
+    margin-top: 0.95rem;
+    font-family: var(--text);
+    font-size: 1.12rem;
+    line-height: 1.65;
+  }
+  .include-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1.35rem;
+  }
+  .include-grid article {
+    padding: 1.2rem 1.15rem 1.3rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .include-grid h3 {
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+  .include-grid p {
+    margin-top: 0.65rem;
+    font-family: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .offer-scroll { margin-top: 1.35rem; }
+  .offer-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .offer-table caption {
+    caption-side: bottom;
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-align: left;
+  }
+  .offer-table th,
+  .offer-table td {
+    padding: 1rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  .offer-table thead th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .offer-table tbody th,
+  .offer-table tfoot th {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 560;
+  }
+  .offer-table th span {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 450;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+  .offer-table td { font-size: 1.05rem; }
+  .offer-save th,
+  .offer-save td {
+    border-bottom: 0;
+    color: var(--pine-deep);
+    font-weight: 650;
+  }
+  .example-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1.35rem;
+  }
+  .example-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #f4f7f5;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 450;
+  }
+  .example-card img {
+    width: 100%;
+    height: 13.5rem;
+    object-fit: cover;
+    object-position: center 30%;
+    background: var(--paper-2);
+  }
+  .example-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+  .example-card h3 {
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+  .example-meta,
+  .example-note,
+  .example-url {
+    display: block;
+    line-height: 1.5;
+  }
+  .example-meta { color: var(--ink-soft); }
+  .example-note {
+    font-family: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .example-url {
+    margin-top: 0.2rem;
+    color: var(--river-deep);
+    font-weight: 650;
+  }
+  .example-card:hover h3,
+  .example-card:focus-visible h3 { color: var(--pine); }
+  .example-card:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 3px;
+  }
+  .offer-steps {
+    display: grid;
+    gap: 1.15rem;
+    margin: 1.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .offer-steps li {
+    padding: 1.15rem 1.15rem 1.25rem 4.4rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+    position: relative;
+  }
+  .offer-steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 1.1rem;
+    top: 1.15rem;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--pine-deep);
+    color: #f4efe6;
+    font-weight: 700;
+  }
+  .offer-steps h3 { font-size: 1.3rem; }
+  .offer-steps p {
+    margin-top: 0.5rem;
+    font-family: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  #examples { scroll-margin-top: 5.5rem; }
+  @media (min-width: 720px) {
+    .include-grid { grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .example-grid { grid-template-columns: 1fr 1fr; }
+    .example-card.is-lead { grid-column: auto; }
+    .offer-card { padding: 2.15rem 2rem 2.3rem; }
+  }
+  @media (min-width: 980px) {
+    .example-grid { grid-template-columns: 1fr 1fr; }
+    .example-card.is-lead img { height: 16rem; }
+  }
+  @media (max-width: 680px) {
+    .offer-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+    .offer-table,
+    .offer-table tbody,
+    .offer-table tfoot,
+    .offer-table tr,
+    .offer-table th,
+    .offer-table td { display: block; width: 100%; }
+    .offer-table tr { padding: 0.95rem 0; border-bottom: 1px solid var(--line); }
+    .offer-table th,
+    .offer-table td { border-bottom: 0; padding: 0.2rem 0; }
+    .offer-table td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.1rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .offer-save td[colspan]::before { content: none; }
+  }
+</style>
