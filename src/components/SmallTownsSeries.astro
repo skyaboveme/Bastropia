@@ -62,7 +62,7 @@ const filters: { id: SmallTownFilter; label: string }[] = [
     })}
   </div>
   <p class="st-note">
-    Population: {smallTownsSeries.sources.population} Drive times: {smallTownsSeries.sources.drive} ZIP codes: {smallTownsSeries.sources.zip}
+    Population counts are 2020 U.S. Census Bureau figures for census-designated places; smaller crossroads without a census boundary are omitted. Drive times are rounded estimates from the Bastrop County Courthouse.
   </p>
 </section>
 
@@ -342,23 +342,22 @@ const filters: { id: SmallTownFilter; label: string }[] = [
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
-      scroll-padding-inline: 0.1rem;
-      padding-bottom: 0.45rem;
+      scroll-padding-inline: 0.35rem;
+      padding: 12px 8px 22px;
     }
     .st-series.is-ready .st-card {
       flex: 0 0 18.75rem;
       scroll-snap-align: start;
     }
   }
+  .st-series.is-ready .st-card { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .st-series.is-ready .st-card {
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 420ms ease, transform 420ms ease;
+    .st-series.is-ready .st-card.is-seen {
+      animation: st-reveal 280ms ease;
     }
-    .st-series.is-ready .st-card.is-seen { opacity: 1; transform: none; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .st-series.is-ready .st-card { opacity: 1; transform: none; }
+  @keyframes st-reveal {
+    from { transform: translateY(6px); }
+    to { transform: none; }
   }
 </style>
