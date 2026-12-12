@@ -1,0 +1,364 @@
+---
+import {
+  smallTownFacts,
+  smallTownFilterCount,
+  smallTownPartLabel,
+  smallTownStatusLabel,
+  smallTownsSeries,
+  type SmallTownFilter,
+} from '../data/smallTownsSeries';
+
+interface Props {
+  currentSlug?: string;
+}
+
+const { currentSlug = '' } = Astro.props;
+const filters: { id: SmallTownFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'live', label: 'Live' },
+  { id: 'coming', label: 'Coming soon' },
+];
+---
+
+<section class="st-series" data-st-series aria-labelledby="st-series-title">
+  <div class="st-head">
+    <h2 id="st-series-title">{smallTownsSeries.title}</h2>
+    <p class="st-dek">{smallTownsSeries.description}</p>
+    <div class="st-filters" role="group" aria-label="Filter the series">
+      {filters.map((filter, index) => (
+        <button
+          type="button"
+          class="button button-ghost st-chip"
+          data-st-filter={filter.id}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          {filter.label}
+          <span class="st-count">{smallTownFilterCount(filter.id)}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="st-controls">
+    <button type="button" class="button button-ghost st-arrow" data-st-prev aria-label="Previous stops">Previous</button>
+    <div class="st-progress" aria-hidden="true"><span data-st-progress></span></div>
+    <button type="button" class="button button-ghost st-arrow" data-st-next aria-label="Next stops">Next</button>
+  </div>
+  <div class="st-rail" tabindex="0" aria-label="Small towns in series order">
+    {smallTownsSeries.towns.map((town) => {
+      const here = town.slug === currentSlug;
+      const facts = smallTownFacts(town);
+      const linked = town.status === 'live' && Boolean(town.url) && !here;
+      return (
+        <article class="st-card" data-st-card data-status={town.status} data-here={here ? '1' : '0'}>
+          <p class="st-part">{smallTownPartLabel(town.part)}</p>
+          <h3>{town.name}</h3>
+          <p class:list={['st-status', `is-${town.status}`]}>{smallTownStatusLabel(town.status)}</p>
+          {facts && <p class="st-facts">{facts}</p>}
+          <p class="st-hook">{town.hook}</p>
+          {linked && town.url && <a class="button st-read" href={town.url}>Read {smallTownPartLabel(town.part)}</a>}
+          {here && <p class="st-here">You are here</p>}
+        </article>
+      );
+    })}
+  </div>
+  <p class="st-note">
+    Population: {smallTownsSeries.sources.population} Drive times: {smallTownsSeries.sources.drive} ZIP codes: {smallTownsSeries.sources.zip}
+  </p>
+</section>
+
+<script>
+  function reduced() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function visibleCards(rail: HTMLElement) {
+    return [...rail.querySelectorAll<HTMLElement>('[data-st-card]')].filter((card) => !card.hidden);
+  }
+
+  function updateProgress(rail: HTMLElement, bar: HTMLElement | null) {
+    if (!bar) return;
+    const max = rail.scrollWidth - rail.clientWidth;
+    const ratio = max <= 0 ? 1 : rail.scrollLeft / max;
+    bar.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.stBound === '1') return;
+    root.dataset.stBound = '1';
+    root.classList.add('is-ready');
+    const rail = root.querySelector<HTMLElement>('.st-rail');
+    const bar = root.querySelector<HTMLElement>('[data-st-progress]');
+    if (!rail) return;
+
+    root.querySelectorAll<HTMLButtonElement>('[data-st-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const filter = chip.dataset.stFilter || 'all';
+        root.querySelectorAll<HTMLButtonElement>('[data-st-filter]').forEach((other) => {
+          other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+        });
+        rail.querySelectorAll<HTMLElement>('[data-st-card]').forEach((card) => {
+          const status = card.dataset.status || '';
+          const show = filter === 'all' || (filter === 'live' ? status === 'live' : status === 'coming' || status === 'next');
+          card.hidden = !show;
+        });
+        rail.scrollTo({ left: 0, behavior: 'auto' });
+        updateProgress(rail, bar);
+      });
+    });
+
+    const step = (direction: number) => {
+      const cards = visibleCards(rail);
+      const width = cards[0]?.getBoundingClientRect().width ?? 280;
+      rail.scrollBy({ left: direction * (width + 16), behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    root.querySelector<HTMLButtonElement>('[data-st-prev]')?.addEventListener('click', () => step(-1));
+    root.querySelector<HTMLButtonElement>('[data-st-next]')?.addEventListener('click', () => step(1));
+    rail.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(-1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(1);
+      }
+    });
+    rail.addEventListener('scroll', () => updateProgress(rail, bar), { passive: true });
+    updateProgress(rail, bar);
+
+    if (!reduced() && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-seen');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2 },
+      );
+      visibleCards(rail).forEach((card) => observer.observe(card));
+      root.querySelectorAll<HTMLButtonElement>('[data-st-filter]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          requestAnimationFrame(() => {
+            visibleCards(rail).forEach((card) => {
+              if (!card.classList.contains('is-seen')) observer.observe(card);
+            });
+          });
+        });
+      });
+    } else {
+      rail.querySelectorAll('[data-st-card]').forEach((card) => card.classList.add('is-seen'));
+    }
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-st-series]').forEach(bind);
+  }
+
+  const flag = window as Window & { __bpSmallTowns?: boolean };
+  if (!flag.__bpSmallTowns) {
+    flag.__bpSmallTowns = true;
+    document.addEventListener('astro:page-load', boot);
+  }
+  boot();
+</script>
+
+<style>
+  .st-series {
+    margin: 1.4rem 0 1.75rem;
+    padding: 1.25rem 1.1rem 1.3rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .st-head h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 3vw, 1.95rem);
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+  .st-dek {
+    margin: 0.75rem 0 0;
+    max-width: 66ch;
+    color: var(--ink-soft);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+  .st-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .st-series .st-chip,
+  .st-series .st-arrow {
+    background: linear-gradient(180deg, #ffffff 0%, #f6f3ec 100%);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+      0 2px 5px rgba(20, 26, 23, 0.12);
+  }
+  .st-series .st-chip {
+    min-height: 42px;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.92rem;
+    letter-spacing: 0;
+  }
+  .st-series .st-chip[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 46%, #e3a61a 100%);
+    color: #1a1406;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 2px 5px rgba(20, 26, 23, 0.14);
+  }
+  .st-count {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.35rem;
+    min-width: 1.3rem;
+    justify-content: center;
+    padding: 0.05rem 0.35rem;
+    border-radius: 999px;
+    background: rgba(16, 24, 20, 0.08);
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+  .st-chip[aria-pressed="true"] .st-count { background: rgba(26, 20, 6, 0.12); }
+  .st-controls {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .st-series .st-arrow { min-height: 42px; padding: 0.45rem 0.85rem; font-size: 0.92rem; }
+  .st-progress {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: #efebe0;
+    overflow: hidden;
+  }
+  .st-progress span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: var(--pine);
+  }
+  .st-rail {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.1rem;
+  }
+  .st-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.15rem 1.15rem 1.2rem;
+    background: #fbfaf6;
+    border-radius: 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 6px 16px rgba(16, 24, 20, 0.06);
+  }
+  .st-card[data-here="1"] {
+    background: #fff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 0 0 3px rgba(31, 107, 74, 0.28),
+      0 8px 20px rgba(16, 24, 20, 0.08);
+  }
+  .st-card[hidden] { display: none !important; }
+  .st-part {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+  .st-card h3 {
+    margin: 0.4rem 0 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .st-status {
+    display: inline-flex;
+    align-self: flex-start;
+    margin: 0.7rem 0 0;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.35;
+  }
+  .st-status.is-live { background: #1f6b4a; color: #f4f7f4; }
+  .st-status.is-next { background: linear-gradient(180deg, #ffe3a3 0%, #f0c14b 100%); color: #1a1406; }
+  .st-status.is-coming { background: #efebe0; color: var(--ink-soft); }
+  .st-facts {
+    margin: 0.75rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .st-hook {
+    margin: 0.7rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+  .st-series .st-read.button,
+  .st-here {
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+  .st-here {
+    font-weight: 700;
+    color: var(--pine-deep);
+  }
+  .st-note {
+    margin: 1rem 0 0;
+    max-width: 68ch;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  @media (min-width: 760px) {
+    .st-series.is-ready .st-controls { display: flex; }
+    .st-series.is-ready .st-rail {
+      display: flex;
+      align-items: stretch;
+      gap: 1rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 0.1rem;
+      padding-bottom: 0.45rem;
+    }
+    .st-series.is-ready .st-card {
+      flex: 0 0 18.75rem;
+      scroll-snap-align: start;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .st-series.is-ready .st-card {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 420ms ease, transform 420ms ease;
+    }
+    .st-series.is-ready .st-card.is-seen { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-series.is-ready .st-card { opacity: 1; transform: none; }
+  }
+</style>

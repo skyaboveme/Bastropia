@@ -110,9 +110,11 @@ tags:
   - southern-bastrop-county
 ---
 
+import SmallTownsSeries from '../../components/SmallTownsSeries.astro';
+
 **As of Saturday, Dec. 12, 2026**, Rosanky is the kind of place you can pass in a minute: a post office, a white community center, a church on a hill and a gas station near the spot where FM 535 meets Texas 304 in southern Bastrop County. It has no mayor or city hall. Still, the 2020 census counted **1,473** people in the countryside around it, and its story reaches back to the 1850s.
 
-{/* WIDGET: small-towns-series. Interactive "Small Towns of Bastrop County" stop explorer: one card per town in series order with ZIP, 2020 population, drive distance and time from the Bastrop County Courthouse, a one-line hook, and a status chip (Live / Next up / Coming soon) that links to each story once it is live. Spec and data: widget-small-towns-series-2026-12-12.json in the package notes. Site Designer wires it as an Astro component on astro:page-load. Remove this comment when wired. */}
+<SmallTownsSeries currentSlug="rosanky" />
 
 ### From Snake Prairie to Rosanky
 
