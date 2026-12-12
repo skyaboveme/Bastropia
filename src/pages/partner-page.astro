@@ -72,6 +72,7 @@ const offer = {
 >
   <div class="offer-page">
     <header class="offer-hero wrap">
+      <div class="offer-hero-copy">
       <p class="kicker">For a Bastrop County business</p>
       <h1>Bastropia Partner Page</h1>
       <p class="lede">
@@ -88,6 +89,25 @@ const offer = {
         <a class="offer-jump" href="#examples">See live Partner Pages</a>
       </p>
       <p class="offer-note">Checkout is {money(partnerOfferPrice)} for the year. Stripe sends the receipt. The request form does not charge a card.</p>
+      </div>
+      <figure class="offer-hero-shot">
+        <a href="/stringprairie">
+          <picture>
+            <source srcset="/images/partner-page-showcase.webp" type="image/webp" />
+            <img
+              src="/images/partner-page-showcase.png"
+              width="1400"
+              height="1040"
+              alt="Desktop and mobile preview of a live Bastropia Partner Page for String Prairie Heating & Air"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
+        </a>
+        <figcaption>
+          <a href="/stringprairie">Live example: String Prairie Heating &amp; Air</a>
+        </figcaption>
+      </figure>
     </header>
 
     <div class="offer-stack wrap">
@@ -245,8 +265,31 @@ const offer = {
     padding: 0.4rem 0 3.5rem;
   }
   .offer-hero {
+    display: grid;
+    gap: 1.35rem;
+    align-items: center;
     padding: 1.75rem 0 0.4rem;
   }
+  .offer-hero-shot { margin: 0; min-width: 0; }
+  .offer-hero-shot a { color: var(--river-deep); font-weight: 650; text-decoration: none; }
+  .offer-hero-shot picture { display: block; }
+  .offer-hero-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .offer-hero-shot figcaption {
+    margin: 0.6rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .offer-hero-shot a:hover,
+  .offer-hero-shot a:focus-visible { color: var(--pine); }
+  .offer-hero-shot a:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
   .offer-hero h1 {
     max-width: 14ch;
     margin-top: 0.45rem;
@@ -534,6 +577,15 @@ const offer = {
     .example-grid { grid-template-columns: 1fr 1fr; }
     .example-card.is-lead { grid-column: auto; }
     .offer-card { padding: 2.15rem 2rem 2.3rem; }
+  }
+  @media (min-width: 860px) {
+    .offer-hero {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 1.5rem 2.2rem;
+      align-items: center;
+      padding-top: 2rem;
+    }
+    .offer-hero .lede { max-width: 36rem; }
   }
   @media (min-width: 980px) {
     .example-grid { grid-template-columns: 1fr 1fr; }
