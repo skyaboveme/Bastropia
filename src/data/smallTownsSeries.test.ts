@@ -129,4 +129,24 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   assert.equal(smallTownFilterCount('all'), 10);
   assert.equal(smallTownFilterCount('live'), 10);
   assert.equal(smallTownFilterCount('coming'), 0);
+
+  assert.deepEqual(
+    smallTownsSeries.towns.map((town) => town.image),
+    [
+      '/images/news/small-towns-bastrop-county-rosanky-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-red-rock-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-rockne-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-paige-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-mcdade-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-cedar-creek-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-wyldwood-circle-d-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-camp-swift-texas-guide.jpg',
+      '/images/news/small-towns-bastrop-county-string-prairie-upton-jeddo-texas-guide.jpg',
+      '/images/news/small-towns-of-bastrop-county-guide/small-towns-county-map-2026.jpg',
+    ],
+  );
+  assert.equal(
+    smallTownsSeries.towns.every((town) => town.image.startsWith('/images/news/') && town.imageAlt.trim().length > 20),
+    true,
+  );
 });
