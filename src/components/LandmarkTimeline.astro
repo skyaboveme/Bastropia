@@ -1,0 +1,388 @@
+---
+import {
+  landmarkIsPast,
+  type LandmarkEvent,
+  type LandmarkTimelineData,
+} from '../data/bastropStateParkTimeline';
+
+interface Props {
+  timeline: LandmarkTimelineData;
+}
+
+const { timeline } = Astro.props;
+const today = new Date();
+
+function photoSrc(event: LandmarkEvent) {
+  if (!event.photo) return '';
+  return `${timeline.photosBase}${event.photo}`;
+}
+---
+
+<section class="lm-timeline" data-lm-timeline aria-labelledby="lm-timeline-title">
+  <div class="lm-head">
+    <h2 id="lm-timeline-title">{timeline.title}</h2>
+    <div class="lm-filters" role="group" aria-label="Filter by era">
+      <button type="button" class="button button-ghost lm-chip" data-lm-era="All" aria-pressed="true">All</button>
+      {timeline.eras.map((era) => (
+        <button type="button" class="button button-ghost lm-chip" data-lm-era={era} aria-pressed="false">{era}</button>
+      ))}
+    </div>
+  </div>
+  <div class="lm-controls">
+    <button type="button" class="button button-ghost lm-arrow" data-lm-earlier aria-label="Earlier">Earlier</button>
+    <div class="lm-progress" aria-hidden="true"><span data-lm-progress></span></div>
+    <button type="button" class="button button-ghost lm-arrow" data-lm-later aria-label="Later">Later</button>
+  </div>
+  <div class="lm-rail" tabindex="0" aria-label="Timeline">
+    {timeline.events.map((event) => {
+      const past = event.era === 'This season' && landmarkIsPast(event.ends, today);
+      const src = photoSrc(event);
+      const detailId = `lm-detail-${event.id}`;
+      return (
+        <article class="lm-card" data-lm-card data-era={event.era} data-ends={event.ends} data-past={past ? '1' : '0'}>
+          <button type="button" class="lm-hit" aria-expanded="false" aria-controls={detailId}>
+            <span class="lm-kicker">
+              <span class="lm-year">{event.date}</span>
+              {event.era === 'This season' && <span class="lm-past" hidden={!past}>Past</span>}
+            </span>
+            <span class="lm-era">{event.era}</span>
+            <span class="lm-title">{event.title}</span>
+            {src && <img class="lm-thumb" src={src} alt="" width="640" height="420" loading="lazy" decoding="async" />}
+          </button>
+          <div class="lm-more" id={detailId}>
+            {src && (
+              <figure class="lm-figure">
+                <img src={src} alt="" width="960" height="640" loading="lazy" decoding="async" />
+                {event.photoCredit && <figcaption>{event.photoCredit}</figcaption>}
+              </figure>
+            )}
+            <p class="lm-text">{event.text}</p>
+            <p class="lm-source">Source: {event.source}</p>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+  <p class="lm-caption">{timeline.caption}</p>
+</section>
+
+<script>
+  import { chicagoDate } from '../data/bastropStateParkTimeline';
+
+  function reduced() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function paintPast(root: HTMLElement) {
+    const today = chicagoDate();
+    root.querySelectorAll<HTMLElement>('[data-lm-card]').forEach((card) => {
+      const ends = card.dataset.ends || '';
+      const past = Boolean(ends && today > ends);
+      card.dataset.past = past ? '1' : '0';
+      const badge = card.querySelector<HTMLElement>('.lm-past');
+      if (badge) badge.hidden = !past;
+    });
+  }
+
+  function visibleCards(rail: HTMLElement) {
+    return [...rail.querySelectorAll<HTMLElement>('[data-lm-card]')].filter((card) => !card.hidden);
+  }
+
+  function updateProgress(rail: HTMLElement, bar: HTMLElement | null) {
+    if (!bar) return;
+    const max = rail.scrollWidth - rail.clientWidth;
+    const ratio = max <= 0 ? 1 : rail.scrollLeft / max;
+    bar.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.lmBound === '1') return;
+    root.dataset.lmBound = '1';
+    root.classList.add('is-ready');
+    paintPast(root);
+    const rail = root.querySelector<HTMLElement>('.lm-rail');
+    const bar = root.querySelector<HTMLElement>('[data-lm-progress]');
+    if (!rail) return;
+
+    root.querySelectorAll<HTMLElement>('.lm-more').forEach((panel) => {
+      panel.hidden = true;
+    });
+
+    const closeAll = () => {
+      root.querySelectorAll<HTMLElement>('[data-lm-card]').forEach((card) => {
+        card.classList.remove('is-open');
+        const hit = card.querySelector<HTMLButtonElement>('.lm-hit');
+        const more = card.querySelector<HTMLElement>('.lm-more');
+        if (hit) hit.setAttribute('aria-expanded', 'false');
+        if (more) more.hidden = true;
+      });
+    };
+
+    rail.querySelectorAll<HTMLButtonElement>('.lm-hit').forEach((hit) => {
+      hit.addEventListener('click', () => {
+        const card = hit.closest<HTMLElement>('[data-lm-card]');
+        const more = card?.querySelector<HTMLElement>('.lm-more');
+        if (!card || !more) return;
+        const open = hit.getAttribute('aria-expanded') === 'true';
+        closeAll();
+        if (!open) {
+          card.classList.add('is-open');
+          hit.setAttribute('aria-expanded', 'true');
+          more.hidden = false;
+          card.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-lm-era]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const era = chip.dataset.lmEra || 'All';
+        root.querySelectorAll<HTMLButtonElement>('[data-lm-era]').forEach((other) => {
+          other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+        });
+        closeAll();
+        rail.querySelectorAll<HTMLElement>('[data-lm-card]').forEach((card) => {
+          card.hidden = era !== 'All' && card.dataset.era !== era;
+        });
+        rail.scrollTo({ left: 0, behavior: 'auto' });
+        updateProgress(rail, bar);
+      });
+    });
+
+    const step = (direction: number) => {
+      const cards = visibleCards(rail);
+      const width = cards[0]?.getBoundingClientRect().width ?? 280;
+      const gap = 14;
+      rail.scrollBy({ left: direction * (width + gap), behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    root.querySelector<HTMLButtonElement>('[data-lm-earlier]')?.addEventListener('click', () => step(-1));
+    root.querySelector<HTMLButtonElement>('[data-lm-later]')?.addEventListener('click', () => step(1));
+    rail.addEventListener('scroll', () => updateProgress(rail, bar), { passive: true });
+    updateProgress(rail, bar);
+
+    if (!reduced() && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-seen');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { root: rail, threshold: 0.2 },
+      );
+      const watch = () => {
+        const railBox = rail.getBoundingClientRect();
+        visibleCards(rail).forEach((card) => {
+          const box = card.getBoundingClientRect();
+          if (box.left < railBox.right - 8 && box.right > railBox.left + 8) card.classList.add('is-seen');
+          else if (!card.classList.contains('is-seen')) observer.observe(card);
+        });
+      };
+      watch();
+      root.querySelectorAll<HTMLButtonElement>('[data-lm-era]').forEach((chip) => {
+        chip.addEventListener('click', () => requestAnimationFrame(watch));
+      });
+    } else {
+      rail.querySelectorAll('[data-lm-card]').forEach((card) => card.classList.add('is-seen'));
+    }
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-lm-timeline]').forEach(bind);
+  }
+
+  const flag = window as Window & { __bpLandmark?: boolean };
+  if (!flag.__bpLandmark) {
+    flag.__bpLandmark = true;
+    document.addEventListener('astro:page-load', boot);
+  }
+  boot();
+</script>
+
+<style>
+  .lm-timeline {
+    margin: 1.35rem 0 1.6rem;
+    padding: 1.15rem 1rem 1.2rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .lm-head h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3vw, 1.85rem);
+    line-height: 1.15;
+  }
+  .lm-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+  }
+  .lm-timeline .lm-chip,
+  .lm-timeline .lm-arrow {
+    background: linear-gradient(180deg, #ffffff 0%, #f6f3ec 100%);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+      inset 0 0 0 1.5px var(--ink),
+      0 2px 5px rgba(20, 26, 23, 0.12),
+      0 1px 2px rgba(20, 26, 23, 0.06);
+  }
+  .lm-timeline .lm-chip {
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.88rem;
+  }
+  .lm-timeline .lm-chip[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 46%, #e3a61a 100%);
+    color: #1a1406;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+      0 2px 5px rgba(20, 26, 23, 0.14),
+      0 1px 2px rgba(20, 26, 23, 0.08);
+  }
+  .lm-controls {
+    display: none;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+  }
+  .lm-timeline.is-ready .lm-controls { display: flex; }
+  .lm-timeline .lm-arrow { min-height: 40px; padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+  .lm-progress {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: #efebe0;
+    overflow: hidden;
+  }
+  .lm-progress span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: var(--pine);
+  }
+  .lm-rail {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 0.95rem;
+  }
+  .lm-timeline.is-ready .lm-rail {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.15rem;
+    padding: 0.15rem 0.1rem 0.55rem;
+    margin-inline: -0.1rem;
+  }
+  .lm-card {
+    min-width: 0;
+    padding: 0.95rem 1rem 1.05rem;
+    background: #fbfaf6;
+    border-radius: 16px;
+    border: 1px solid #e7e1d4;
+  }
+  .lm-timeline.is-ready .lm-card {
+    flex: 0 0 min(19rem, 82vw);
+    scroll-snap-align: start;
+  }
+  .lm-timeline.is-ready .lm-card[hidden] { display: none; }
+  .lm-hit {
+    display: grid;
+    gap: 0.28rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .lm-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .lm-year {
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+  .lm-past[hidden] { display: none !important; }
+  .lm-card.is-open .lm-thumb { display: none; }
+  .lm-past {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.4rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: #efebe0;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .lm-era { font-size: 0.78rem; color: var(--ink-soft); }
+  .lm-title {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .lm-thumb {
+    width: 100%;
+    height: 7.5rem;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 0.45rem;
+  }
+  .lm-more { margin-top: 0.75rem; }
+  .lm-timeline.is-ready .lm-more[hidden] { display: none; }
+  .lm-figure { margin: 0; }
+  .lm-figure img {
+    width: 100%;
+    height: auto;
+    max-height: 16rem;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+  .lm-figure figcaption,
+  .lm-source {
+    margin: 0.45rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+  .lm-text { margin: 0.7rem 0 0; line-height: 1.5; }
+  .lm-caption { margin: 0.85rem 0 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.45; }
+  .lm-card[data-past="1"] { background: #f4f1ea; }
+  @media (max-width: 640px) {
+    .lm-timeline { padding: 0.95rem 0.75rem 1rem; }
+    .lm-title { font-size: 1.08rem; }
+    .lm-thumb { height: 6.2rem; }
+    .lm-timeline.is-ready .lm-card { flex-basis: 78vw; padding: 0.8rem 0.85rem 0.9rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lm-timeline.is-ready .lm-rail { scroll-behavior: smooth; }
+    .lm-timeline.is-ready .lm-card {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 420ms ease, transform 420ms ease;
+    }
+    .lm-timeline.is-ready .lm-card.is-seen { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lm-timeline.is-ready .lm-card { opacity: 1; transform: none; }
+  }
+</style>
