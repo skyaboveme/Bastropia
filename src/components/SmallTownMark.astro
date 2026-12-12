@@ -1,0 +1,120 @@
+---
+interface Props {
+  kind: string;
+  size?: number;
+}
+
+const { kind, size = 28 } = Astro.props;
+---
+
+<svg class="st-ico" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  {kind === 'emblem' && (
+    <g>
+      <circle cx="16" cy="16" r="13" fill="#17604a" />
+      <path d="M16 5.5l1.5 7.2H25l-6 4.4 2.3 7.1L16 19.8 10.7 24.2 13 17.1 7 12.7h7.5z" fill="#f0b429" />
+      <circle cx="16" cy="16" r="2.1" fill="#fbfaf6" />
+    </g>
+  )}
+  {kind === 'rosanky' && (
+    <g>
+      <path d="M7 24V15l4-6 4 6v9" fill="#17604a" />
+      <path d="M16 24V14l5-8 5 8v10" fill="#0a7590" />
+      <rect x="12" y="20" width="8" height="6" rx="1" fill="#f0b429" />
+      <path d="M15 26v-3h2v3" stroke="#17604a" stroke-width="1.2" />
+    </g>
+  )}
+  {kind === 'red-rock' && (
+    <g>
+      <path d="M6 24l5-8 3 4 4-7 8 11z" fill="#c45c26" />
+      <path d="M14 24V16l3-4 3 4v8" fill="#f0b429" />
+      <rect x="15.2" y="18" width="2.2" height="3" fill="#17604a" />
+    </g>
+  )}
+  {kind === 'rockne' && (
+    <g>
+      <path d="M6 24V15l10-9 10 9v9z" fill="#17604a" />
+      <rect x="14.2" y="3" width="3.6" height="6" fill="#0a7590" />
+      <path d="M16 2v5M14.2 4.2h3.6" stroke="#f0b429" stroke-width="1.4" />
+      <rect x="13" y="17" width="6" height="7" rx="1" fill="#fbfaf6" />
+    </g>
+  )}
+  {kind === 'paige' && (
+    <g>
+      <rect x="4" y="14" width="14" height="8" rx="1.5" fill="#17604a" />
+      <rect x="16" y="16" width="10" height="6" rx="1.5" fill="#0a7590" />
+      <circle cx="10" cy="23.5" r="2.4" fill="#141a17" />
+      <circle cx="22" cy="23.5" r="2.4" fill="#141a17" />
+      <circle cx="10" cy="23.5" r="1" fill="#f0b429" />
+      <circle cx="22" cy="23.5" r="1" fill="#f0b429" />
+    </g>
+  )}
+  {kind === 'mcdade' && (
+    <g>
+      <ellipse cx="16" cy="18" rx="8" ry="6.5" fill="#17604a" />
+      <path d="M16 8c2 3 2 5 0 7-2-2-2-4 0-7z" fill="#f0b429" />
+      <path d="M11 16c2 1 8 1 10 0" stroke="#fbfaf6" stroke-width="1.2" fill="none" />
+    </g>
+  )}
+  {kind === 'cedar-creek' && (
+    <g>
+      <path d="M3 21c4-5 7-5 10 0s6 5 10 0 6-5 6 0v5H3z" fill="#17b7d4" />
+      <path d="M6 16h20" stroke="#17604a" stroke-width="2.2" />
+      <path d="M10 16v6M16 13v9M22 16v6" stroke="#17604a" stroke-width="1.8" />
+    </g>
+  )}
+  {kind === 'wyldwood' && (
+    <g>
+      <path d="M5 25l6-14 6 14z" fill="#17604a" />
+      <path d="M14 25l7-16 7 16z" fill="#0a7590" />
+      <path d="M4 25h24" stroke="#c45c26" stroke-width="2" />
+    </g>
+  )}
+  {kind === 'camp-swift' && (
+    <g>
+      <path d="M3 22c5-8 9-8 13 0s8 8 13 0v6H3z" fill="#17b7d4" />
+      <path d="M16 8c4 3 6 7 6 12" stroke="#17604a" stroke-width="2" fill="none" />
+      <circle cx="16" cy="7" r="2" fill="#f0b429" />
+    </g>
+  )}
+  {kind === 'stringprairie' && (
+    <g>
+      <path d="M4 24c4-3 8-3 12 0s8 3 12 0v4H4z" fill="#c4b48a" />
+      <rect x="8" y="12" width="16" height="12" rx="1" fill="#f0b429" />
+      <rect x="14" y="16" width="4" height="8" fill="#17604a" />
+      <path d="M8 12l8-5 8 5" fill="#17604a" />
+    </g>
+  )}
+  {kind === 'small-towns-of-bastrop-county-guide' && (
+    <g>
+      <rect x="6" y="5" width="20" height="22" rx="2" fill="#fbfaf6" stroke="#17604a" stroke-width="1.6" />
+      <path d="M10 12h5l3 3v8H10z" fill="#17b7d4" />
+      <circle cx="20" cy="11" r="2" fill="#f0b429" />
+      <path d="M18 20h6M18 23h4" stroke="#17604a" stroke-width="1.3" />
+    </g>
+  )}
+  {kind === 'drive' && (
+    <g>
+      <circle cx="16" cy="16" r="10" fill="#17604a" />
+      <path d="M16 9v8l5 3" stroke="#f0b429" stroke-width="2" fill="none" stroke-linecap="round" />
+    </g>
+  )}
+  {kind === 'people' && (
+    <g>
+      <circle cx="16" cy="11" r="4" fill="#0a7590" />
+      <path d="M7 25c1.4-5 4.2-7.5 9-7.5S23.6 20 25 25" fill="#17604a" />
+    </g>
+  )}
+  {kind === 'zip' && (
+    <g>
+      <rect x="5" y="9" width="22" height="15" rx="2" fill="#f0b429" />
+      <path d="M5 12l11 7 11-7" stroke="#17604a" stroke-width="1.6" fill="none" />
+    </g>
+  )}
+  {kind === 'school' && (
+    <g>
+      <path d="M4 14l12-7 12 7-12 7z" fill="#17604a" />
+      <path d="M9 16v7c2.2 2 11.8 2 14 0v-7" fill="#17b7d4" />
+      <rect x="15" y="6" width="2" height="5" fill="#f0b429" />
+    </g>
+  )}
+</svg>

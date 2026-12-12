@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import SmallTownsSponsor from '../../../components/SmallTownsSponsor.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PlaceName from '../../../components/PlaceName.astro';
 import { sourceMark } from '../../../data/sourceLogos';
@@ -37,6 +38,7 @@ function photoOf(story: NewsStory) {
     <p class="kicker"><a href="/news">News</a> · <a href="/news/topics">Topics</a></p>
     <h1 class="story-name">{title}</h1>
     <p class="dek">Stories filed under this topic, newest first.</p>
+    {slug === 'small-towns' && <SmallTownsSponsor />}
     {related.length > 0 && (
       <p class="topic-related">
         <span>Related topics</span>

@@ -1,13 +1,29 @@
 ---
 import { storyCards, type StoryCard, type StoryStatInput } from '../lib/storyStats';
 
+import SmallTownMark from './SmallTownMark.astro';
+
 interface Props {
   stats?: StoryStatInput[];
   keyFacts?: string[];
+  decor?: boolean;
 }
 
+const { decor = false } = Astro.props;
 const cards: StoryCard[] = storyCards(Astro.props.stats, Astro.props.keyFacts);
+
+function glanceKind(text: string) {
+  if (/school|ISD/i.test(text)) return 'school';
+  if (/ZIP|mile|road|drive/i.test(text)) return 'drive';
+  if (/people|census|population|home/i.test(text)) return 'people';
+  return 'emblem';
+}
 ---
+
+<style>
+  .stat-card-icon { display: block; margin: 0 0 0.35rem; color: var(--pine); }
+  .stat-card-icon .st-ico { display: block; }
+</style>
 
 {cards.length > 0 && (
   <section class="story-glance" aria-labelledby="story-glance-title">
@@ -15,6 +31,7 @@ const cards: StoryCard[] = storyCards(Astro.props.stats, Astro.props.keyFacts);
     <ul class="stat-grid">
       {cards.map((card) => card.kind === 'figure' ? (
         <li class="stat-card">
+          {decor && <span class="stat-card-icon"><SmallTownMark kind={glanceKind(`${card.value} ${card.label || ''}`)} size={22} /></span>}
           <p class:list={['stat-card-value', card.value.length > 16 && 'is-long']}>{card.value}</p>
           {card.label && <p class="stat-card-label">{card.label}</p>}
           {(card.note || card.source) && (

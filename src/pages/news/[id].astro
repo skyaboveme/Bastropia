@@ -6,6 +6,8 @@ import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
+import SmallTownMark from '../../components/SmallTownMark.astro';
+import SmallTownsSponsor from '../../components/SmallTownsSponsor.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import FacebookAction from '../../components/FacebookAction.astro';
@@ -88,6 +90,7 @@ const videoTitle = clip?.title || story.data.title;
   extra={[newsNode(story, photo), ...(faqs.length ? [faqPage(`/news/${story.id}`, faqs)] : [])]}
 >
   <article class="wrap story">
+    {thread === 'small-towns' && <SmallTownsSponsor />}
     <h1 class="story-name">{story.data.title}</h1>
     <p class="story-place kicker">
       <PlaceName name={story.data.place} />
@@ -99,6 +102,7 @@ const videoTitle = clip?.title || story.data.title;
     </div>
     {showAnswerBox && (
       <aside class="story-answer" aria-labelledby="story-answer-q">
+        {thread === 'small-towns' && <span class="story-answer-mark"><SmallTownMark kind="emblem" size={28} /></span>}
         <h2 id="story-answer-q">{answerQuestion}</h2>
         <p>{answerText}</p>
       </aside>
@@ -125,7 +129,7 @@ const videoTitle = clip?.title || story.data.title;
         caption={clip.caption}
       />
     )}
-    <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
+    <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} decor={thread === 'small-towns'} />
     <div class="prose story-body">
       {lede && <p class="story-lede">{lede}</p>}
       {clip && !story.data.image && (

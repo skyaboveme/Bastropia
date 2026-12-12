@@ -1,4 +1,5 @@
 ---
+import SmallTownMark from './SmallTownMark.astro';
 import {
   smallTownFacts,
   smallTownFilterCount,
@@ -6,7 +7,23 @@ import {
   smallTownStatusLabel,
   smallTownsSeries,
   type SmallTownFilter,
+  type SmallTownStop,
 } from '../data/smallTownsSeries';
+
+function factKind(text: string) {
+  if (/ZIP/i.test(text)) return 'zip';
+  if (/mile|min/i.test(text)) return 'drive';
+  if (/2020|people/i.test(text)) return 'people';
+  if (/school|ISD/i.test(text)) return 'school';
+  return '';
+}
+
+function factBits(town: SmallTownStop) {
+  return smallTownFacts(town)
+    .split(' · ')
+    .filter(Boolean)
+    .map((text) => ({ text, kind: factKind(text) }));
+}
 
 interface Props {
   currentSlug?: string;
@@ -25,6 +42,7 @@ const filters: { id: SmallTownFilter; label: string }[] = [
 
 <section class="st-series" data-st-series aria-labelledby="st-series-title">
   <div class="st-head">
+    <p class="st-emblem"><SmallTownMark kind="emblem" size={42} /></p>
     <h2 id="st-series-title">{smallTownsSeries.title}</h2>
     <p class="st-dek">{smallTownsSeries.description}</p>
     <div class="st-filters" role="group" aria-label="Filter the series">
@@ -49,14 +67,23 @@ const filters: { id: SmallTownFilter; label: string }[] = [
   <div class="st-rail" tabindex="0" aria-label="Small towns in series order">
     {smallTownsSeries.towns.map((town) => {
       const here = town.slug === hereSlug;
-      const facts = smallTownFacts(town);
+      const bits = factBits(town);
       const linked = town.status === 'live' && Boolean(town.url) && !here;
       return (
         <article class="st-card" data-st-card data-status={town.status} data-here={here ? '1' : '0'}>
-          <p class="st-part">{smallTownPartLabel(town.part)}</p>
+          <p class="st-part"><SmallTownMark kind={town.slug} size={22} /> {smallTownPartLabel(town.part)}</p>
           <h3>{town.name}</h3>
           <p class:list={['st-status', `is-${town.status}`]}>{smallTownStatusLabel(town.status)}</p>
-          {facts && <p class="st-facts">{facts}</p>}
+          {bits.length > 0 && (
+            <ul class="st-facts">
+              {bits.map((bit) => (
+                <li>
+                  {bit.kind && <SmallTownMark kind={bit.kind} size={16} />}
+                  <span>{bit.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <p class="st-hook">{town.hook}</p>
           {linked && town.url && <a class="button st-read" href={town.url}>Read {smallTownPartLabel(town.part)}</a>}
           {here && <p class="st-here">You are here</p>}
@@ -279,7 +306,12 @@ const filters: { id: SmallTownFilter; label: string }[] = [
       0 8px 20px rgba(16, 24, 20, 0.08);
   }
   .st-card[hidden] { display: none !important; }
+  .st-emblem { margin: 0 0 0.55rem; color: var(--pine); }
+  .st-ico { display: block; }
   .st-part {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     margin: 0;
     font-size: 0.78rem;
     font-weight: 750;
@@ -287,6 +319,7 @@ const filters: { id: SmallTownFilter; label: string }[] = [
     text-transform: uppercase;
     color: var(--pine);
   }
+  .st-part .st-ico { color: var(--river-deep); }
   .st-card h3 {
     margin: 0.4rem 0 0;
     font-size: 1.35rem;
@@ -309,11 +342,21 @@ const filters: { id: SmallTownFilter; label: string }[] = [
   .st-status.is-next { background: linear-gradient(180deg, #ffe3a3 0%, #f0c14b 100%); color: #1a1406; }
   .st-status.is-coming { background: #efebe0; color: var(--ink-soft); }
   .st-facts {
+    display: grid;
+    gap: 0.35rem;
     margin: 0.75rem 0 0;
+    padding: 0;
     color: var(--ink-soft);
     font-size: 0.95rem;
-    line-height: 1.55;
+    line-height: 1.45;
   }
+  .st-facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .st-facts .st-ico { color: var(--sun-deep); flex: none; }
   .st-hook {
     margin: 0.7rem 0 0;
     font-size: 1.02rem;

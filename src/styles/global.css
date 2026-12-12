@@ -2066,6 +2066,12 @@ body.bar-page { --sticky-offset: 60px; }
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
   border-top: 4px solid var(--pine);
 }
+.story-answer-mark {
+  display: block;
+  margin: 0 0 0.45rem;
+  color: var(--pine);
+}
+.story-answer-mark .st-ico { display: block; }
 .story-answer h2 {
   margin: 0;
   font-family: var(--serif);
