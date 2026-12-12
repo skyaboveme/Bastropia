@@ -117,14 +117,16 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   assert.equal(smallTownMatches(stringPrairie!, 'live'), true);
   assert.equal(smallTownMatches(stringPrairie!, 'coming'), false);
 
-  const guide = smallTownsSeries.towns.find((town) => town.slug === 'small-towns-hub');
-  assert.equal(guide?.status, 'next');
-  assert.equal(guide?.url, null);
+  const guide = smallTownsSeries.towns.find((town) => town.part === 10);
+  assert.equal(guide?.slug, 'small-towns-of-bastrop-county-guide');
+  assert.equal(guide?.status, 'live');
+  assert.equal(guide?.url, '/news/small-towns-of-bastrop-county-guide');
 
   const nextStops = smallTownsSeries.towns.filter((town) => town.status === 'next').map((town) => town.slug);
-  assert.deepEqual(nextStops, ['small-towns-hub']);
+  assert.deepEqual(nextStops, []);
+  assert.equal(smallTownsSeries.towns.every((town) => town.status === 'live'), true);
 
   assert.equal(smallTownFilterCount('all'), 10);
-  assert.equal(smallTownFilterCount('live'), 9);
-  assert.equal(smallTownFilterCount('coming'), 1);
+  assert.equal(smallTownFilterCount('live'), 10);
+  assert.equal(smallTownFilterCount('coming'), 0);
 });

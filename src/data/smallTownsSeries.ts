@@ -138,9 +138,9 @@ export const smallTownsSeries = {
     {
       part: 10,
       name: 'All-in-one guide',
-      slug: 'small-towns-hub',
-      status: 'next',
-      url: null,
+      slug: 'small-towns-of-bastrop-county-guide',
+      status: 'live',
+      url: '/news/small-towns-of-bastrop-county-guide',
       zip: null,
       pop2020: null,
       driveMiles: null,
