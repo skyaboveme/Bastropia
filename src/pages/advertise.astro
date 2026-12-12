@@ -3,11 +3,11 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FormError from '../components/FormError.astro';
-import { placements } from '../data/commerce';
+import { listingTiers, placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
-import { partnerOfferPath, partnerOfferPrice } from '../data/partnerOffer';
-import { directoryPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
-import { directoryFoundingNote } from '../lib/directoryAds';
+import { partnerExampleOrder, partnerOfferPath, partnerOfferPrice, standaloneTotal } from '../data/partnerOffer';
+import { directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
+import { facebookGroup, facebookPage } from '../data/site';
 import { money } from '../lib/format';
 import { offsiteAttrs } from '../lib/links';
 import { addDays, eventKey } from '../lib/time';
@@ -39,27 +39,57 @@ const initial = directoryPick
 const defaultRate = initial.rate;
 const fixedYear = directoryPick?.term === 'year';
 const featured = directoryProducts.find((item) => item.id === 'featured');
-const partner = directoryProducts.find((item) => item.id === 'partner');
+const spotlight = directoryProducts.find((item) => item.id === 'spotlight');
+const freeListing = directoryProducts.find((item) => item.id === 'free');
+const pageRate = pageSponsors[0]?.rate ?? 100;
+const eventUpgrades = listingTiers.filter((tier) => tier.price > 0);
 const today = eventKey(new Date());
 const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${start}T12:00:00Z`),
 );
+
+function eventCheckout(id: string) {
+  if (id === 'spotlight' || id === 'featured' || id === 'lost-pines') return eventPayUrl[id];
+  return '/submit';
+}
 ---
 
 <BaseLayout
-  title="Advertise"
-  description="Reach Bastrop County neighbors where they already look for weekends, news, and local plans. Reserve a labeled placement on Bastropia."
+  title="Advertise in Bastrop County"
+  description="Target Bastrop County residents directly. Event upgrades, directory listings, page sponsors, and a $499 a year Partner Page on Bastropia."
 >
   <div class="wrap advertise">
     <header class="ad-hero">
-      <p class="kicker">Advertise with Bastropia</p>
-      <h1>Show up where the county already looks</h1>
-      <p class="lede">New neighbors are moving in. They need a Saturday plan, a reliable trade, a place to eat after the game. Put your name on the desk they open first.</p>
+      <div class="ad-hero-copy">
+        <p class="kicker">Advertise with Bastropia</p>
+        <h1>Target Bastrop County residents directly.</h1>
+        <p class="lede">This is how your event gets reactions, your post gets likes, your page gets follows — and most importantly, your business is seen.</p>
+        <div class="ad-cta">
+          <a class="button" href="#placements">See Plans &amp; Pricing</a>
+          <a class="button button-ghost" href="#partner-page">Explore the {money(partnerOfferPrice)}/yr Partner Page</a>
+        </div>
+      </div>
+      <figure class="ad-frame">
+        <div class="ad-shot">
+          <img
+            src="/images/advertise/hero-mainstreet-mobile.webp"
+            width="1280"
+            height="720"
+            alt="A Bastrop County resident at an outdoor cafe table on historic brick Main Street, under live oaks, using a phone."
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <span class="ad-badge" aria-hidden="true">Main Street</span>
+        </div>
+        <figcaption>Historic brick Main Street, under the live oaks.</figcaption>
+      </figure>
     </header>
+
     <section class="ad-stats" aria-label="Bastrop County at a glance">
       <p>
         <strong>~119,000</strong>
-        <span>residents in 2025</span>
+        <span>Bastrop County residents in 2025</span>
       </p>
       <p>
         <strong>+21%</strong>
@@ -67,207 +97,363 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
       </p>
       <p>
         <strong>Countywide</strong>
-        <span>Bastrop to Smithville</span>
+        <span>Bastrop to Elgin, Smithville &amp; Cedar Creek</span>
       </p>
     </section>
 
-    <div class="prose ad-pitch">
-      <p>
-        Census estimates put Bastrop County among the fastest-growing places in the country. People are moving east of
-        Austin for space and a town they can still name — and they still need a plumber, a landscaper, a church, a clinic,
-        and a table for Friday night.
-      </p>
-      <p>
-        They live on their phones. They check burn bans, weekend plans, scores, and meetings the way they used to flip a
-        paper. Facebook groups are loud. Highway boards talk to cars that already passed. Bastropia is the quiet county
-        desk they return to on purpose.
-      </p>
-    </div>
-
-    <section class="ad-benefits" aria-label="Why advertise here">
-      <h2>Why it works</h2>
-      <div class="ad-benefit-grid">
-        <article>
-          <h3>Local intent</h3>
-          <p>People land here for events, news, weather, and scores — then see your name next to the reason they came.</p>
-        </article>
-        <article>
-          <h3>A growing market</h3>
-          <p>New residents do not have a favorite HVAC tech or florist yet. The business that shows up first often keeps them.</p>
-        </article>
-        <article>
-          <h3>Countywide without waste</h3>
-          <p>One placement covers Bastrop, Elgin, Smithville, Cedar Creek, and the towns in between — not a metro buy priced for downtown Austin.</p>
-        </article>
-        <article>
-          <h3>Trust that lasts</h3>
-          <p>Ads are labeled Sponsored and stay off burn-ban and emergency pages. Readers can tell the desk from the sponsor.</p>
-        </article>
-        <article>
-          <h3>Simple creative</h3>
-          <p>One 1200×500 image works for both. A page sponsor shows it large. The run-of-site banner shows that same file as a short strip.</p>
-        </article>
-        <article>
-          <h3>You own the click</h3>
-          <p>Every ad opens your site, Eventbrite, or booking page. We invoice after you reserve. It goes live after payment.</p>
-        </article>
+    <section class="ad-chapter" aria-labelledby="desk-heading">
+      <div class="ad-chapter-head">
+        <p class="kicker">Why residents check in</p>
+        <h2 id="desk-heading">Everything on Bastropia — why residents check in every day</h2>
       </div>
+      <div class="ad-split">
+        <figure class="ad-frame">
+          <div class="ad-shot">
+            <img
+              src="/images/advertise/morning-news-neighbors.webp"
+              width="1280"
+              height="720"
+              alt="Two Bastrop County neighbors over morning coffee, reading local news on a phone."
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="ad-badge" aria-hidden="true">Morning coffee</span>
+          </div>
+          <figcaption>Neighbors with the morning news.</figcaption>
+        </figure>
+        <div class="ad-stack-copy">
+          <ul class="ad-stack-list">
+            <li>
+              <h3>Unbiased local news</h3>
+              <p>
+                <a href="/news">County news</a>, <a href="/videos">Bastropia Daily</a>, and breaking Texas and county coverage.
+                The desk publishes its <a href="/editorial-policy">editorial standards</a> and a <a href="/corrections">corrections</a> record.
+                A paid placement is labeled. It is not a news story.
+              </p>
+            </li>
+            <li>
+              <h3>Local business directory &amp; dining</h3>
+              <p>
+                Neighbors look up a trade on the <a href="/directory">directory</a> and a table on <a href="/eats">Eats</a>.
+              </p>
+            </li>
+            <li>
+              <h3>Countywide events &amp; the weekend guide</h3>
+              <p>
+                The <a href="/events">events calendar</a> and <a href="/this-weekend">this weekend</a> are where a Saturday plan starts.
+              </p>
+            </li>
+            <li>
+              <h3>Everyday local tools</h3>
+              <p>Residents open these by name, not by ad.</p>
+              <ul class="ad-tool-line">
+                <li><a href="/weather">Live weather</a></li>
+                <li><a href="/rain">LCRA rain gauges</a></li>
+                <li><a href="/scores">Friday night scores</a></li>
+                <li><a href="/gas">Gas prices</a></li>
+                <li><a href="/traffic">Traffic &amp; road alerts</a></li>
+                <li><a href="/burn-ban">Burn ban</a></li>
+                <li><a href="/jobs">Jobs</a></li>
+                <li><a href="/homes">Homes</a></li>
+                <li><a href="/schools">Schools</a></li>
+                <li><a href="/churches">Churches</a></li>
+                <li><a href="/government">Government meetings</a></li>
+                <li><a href="/heb-specials">H-E-B specials</a></li>
+                <li><a href="/guides">Local guides</a></li>
+              </ul>
+            </li>
+            <li>
+              <h3>Every channel in one place</h3>
+              <p>
+                The website, which installs on a phone, the <a href="/newsletter">Bastropia Daily morning email</a>, push alerts, the <a href="/videos">daily video</a>, and Bastropia on Facebook:
+                the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>page</a> and the <a href={facebookGroup} {...offsiteAttrs(facebookGroup)}>group</a>.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-chapter" aria-labelledby="seen-heading">
+      <div class="ad-chapter-head">
+        <p class="kicker">Seen by neighbors</p>
+        <h2 id="seen-heading">Get reactions, likes, follows, and real local visibility</h2>
+      </div>
+
+      <article class="ad-spread">
+        <figure class="ad-frame">
+          <div class="ad-shot">
+            <img
+              src="/images/advertise/events-lost-pines.webp"
+              width="1280"
+              height="720"
+              alt="A couple on a sunny patio among Lost Pines loblolly pines, browsing local weekend events on a phone."
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="ad-badge" aria-hidden="true">Lost Pines</span>
+          </div>
+          <figcaption>Weekend plans under the loblolly pines.</figcaption>
+        </figure>
+        <div>
+          <h3>Events and social reach</h3>
+          <p>
+            Promoting an event or a business on Bastropia puts it in front of people who already live here.
+            A free listing sits on the calendar. A 30-day upgrade moves the card.
+            Lost Pines also runs on the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a>, which is where a post can pick up reactions, likes, and follows.
+          </p>
+          <p>
+            The same neighbors are on the site all week: the weekend guide, the section pages, and the directory.
+            That is the path to foot traffic. Bastropia does not promise a count of reactions, likes, follows, or visits.
+          </p>
+          <p class="ad-spread-actions">
+            <a class="button" href="#ad-events">See event upgrades</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="ad-spread ad-spread-flip">
+        <figure class="ad-frame">
+          <div class="ad-shot">
+            <img
+              src="/images/advertise/business-owner-counter.webp"
+              width="1280"
+              height="720"
+              alt="A local small-business owner at a sunlit historic-town counter, reviewing a Bastropia listing on a tablet."
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="ad-badge" aria-hidden="true">At the counter</span>
+          </div>
+          <figcaption>A listing reviewed at the counter.</figcaption>
+        </figure>
+        <div>
+          <p class="kicker">{money(partnerOfferPrice)} / year <span class="best-value">Best Value</span></p>
+          <h3>Own your presence. No website needed.</h3>
+          <p>
+            The <a href={partnerOfferPath}>Partner Page</a> is a page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie.
+            It is public, so Google, Bing, and answer tools can read it when someone looks up a Bastrop County business.
+            That is visibility. It is not a promised ranking, and not a promised number of visits.
+          </p>
+          <p>
+            You do not need a website of your own. Send photos, or point the desk at your Facebook page, and Bastropia builds the page from that material.
+            We do not invent reviews or prices.
+          </p>
+          <p>
+            On the page, a neighbor can call or email you, get directions, and read the services, menu highlights, and specials you send.
+            Google reviews that are already public can show on the page. A new review is left on Google.
+            Events you list on Bastropia stay on the same county desk.
+          </p>
+          <p>
+            The year also includes Featured Business and a Run of Site banner in the shared rotation.
+            Bought separately, those pieces are {money(standaloneTotal)}. Together they are {money(partnerOfferPrice)}.
+          </p>
+          <p class="ad-spread-actions">
+            <a class="button" href="#partner-page">See the {money(partnerOfferPrice)}/yr plan</a>
+            <a class="button button-ghost" href={partnerOfferPath}>Partner Page details</a>
+          </p>
+          <p class="ad-spread-more">
+            <a href="/stringprairie">Live example: String Prairie Heating &amp; Air</a>
+            <span aria-hidden="true"> · </span>
+            <a href={`${partnerOfferPath}#examples`}>{partnerExampleOrder.length} live Partner Pages</a>
+          </p>
+        </div>
+      </article>
     </section>
 
     <section class="section ad-book" id="placements">
-      <div class="section-head">
-        <div>
-          <p class="kicker">Reserve a spot</p>
-          <h2>Where you can show up</h2>
-        </div>
+      <div class="ad-chapter-head">
+        <p class="kicker">Reserve a spot</p>
+        <h2>Plans, pricing, and booking</h2>
       </div>
-      <p class="ad-book-lede">Bastropia Featured Business is {money(featured?.price ?? 19.95)} a month. A page sponsor is {money(100)} a month for one link, and the form records which page. The run-of-site banner is {money(100)} a month. A Bastropia Partner Page is {money(partnerOfferPrice)} a year, about {money(partnerOfferPrice / 12)} a month. An anchor mention is {money(99)} in that day’s news. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
+      <p class="ad-book-lede">
+        Pay on Stripe, or select a plan and request an invoice. The invoice form does not charge a card. The desk confirms the dates, then sends the bill.
+        Ads say Sponsored and stay off the burn ban and emergency pages.
+      </p>
+
+      <aside class="ad-events" id="ad-events">
+        <div class="ad-events-copy">
+          <p class="kicker">Event promotion</p>
+          <h3>Get the reactions, the likes, and the room</h3>
+          <p>A listing is free. A 30-day upgrade is how an event shows up where neighbors are already looking, including a Facebook post on Lost Pines.</p>
+          <a class="button" href="/submit">Submit a free event</a>
+        </div>
+        <ul class="ad-event-tiers">
+          {eventUpgrades.map((tier) => (
+            <li>
+              <div>
+                <p class="ad-event-name">{tier.name} <span>{money(tier.price)} · {tier.days} days</span></p>
+                <p>{tier.summary}</p>
+                {tier.id === 'lost-pines' && (
+                  <p>Includes a post on the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a>.</p>
+                )}
+              </div>
+              <a class="button" href={eventCheckout(tier.id)} rel={payRel()}>Pay {money(tier.price)}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
       <FormError />
       <form id="ad-form" class:list={['form', fixedYear && 'is-year']} action="/api/intake" method="post">
         <input type="hidden" name="type" value="ad" />
         <input type="hidden" name="from" value="/advertise" />
         <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <div class="charter-offer">
-          <label>
-            <input type="radio" name="placement" value="directory-featured" required checked={directoryPick?.id === 'featured' || !directoryPick} />
-            <p class="kicker">Membership</p>
-            <h3>{featured?.name}</h3>
-            <p class="charter-price">{money(featured?.price ?? 19.95)} a month</p>
-            <p>{featured?.summary}</p>
-            <ul>
-              <li>A featured directory listing</li>
-              <li>2 Event Spotlight upgrades a month at the $19.95 tier for 30 days, with no rollover</li>
-              <li>20% off all other ads, including newsletter sponsorships</li>
-              <li>A member dashboard</li>
-            </ul>
-          </label>
-          <a class="button charter-pay" href={directoryPayUrl.featured} rel={payRel()}>Join for {money(featured?.price ?? 19.95)}/mo</a>
-        </div>
+
+        {directoryProducts.filter((product) => product.id === 'partner').map((product) => (
+          <div class="plan plan-flagship" id="partner-page">
+            <div class="plan-copy">
+              <label class="plan-select">
+                <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
+                <span>
+                  <p class="kicker">{money(partnerOfferPrice)} / year <span class="best-value">Best Value</span></p>
+                  <h3>{product.name}</h3>
+                </span>
+              </label>
+              <p class="plan-price">{money(product.price ?? partnerOfferPrice)}<span> / year</span></p>
+              <p class="plan-month">About {money(partnerOfferPrice / 12)} a month. Bought separately, the page, Featured Business, and the banner are {money(standaloneTotal)}.</p>
+              <p>{product.summary}</p>
+              <ul class="plan-points">
+                <li>A custom page at a short address, built from photos you send or from your Facebook page</li>
+                <li>Featured Business and a Run of Site banner for the year</li>
+                <li>Phone, directions, services or menu highlights, specials, and public Google reviews</li>
+              </ul>
+              <p class="ad-pay">
+                <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 499)}/year</a>
+                <a class="button button-ghost" href={partnerOfferPath}>See Partner Page details</a>
+              </p>
+            </div>
+            <figure class="partner-offer-shot">
+              <a href="/stringprairie">
+                <picture>
+                  <source srcset="/images/partner-page-showcase.webp" type="image/webp" />
+                  <img
+                    src="/images/partner-page-showcase.png"
+                    width="1400"
+                    height="1040"
+                    alt="Desktop and mobile preview of a live Bastropia Partner Page for String Prairie Heating & Air"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </a>
+              <figcaption>
+                <a href="/stringprairie">Live example: String Prairie Heating &amp; Air</a>
+                <span aria-hidden="true"> · </span>
+                <a href={`${partnerOfferPath}#examples`}>{partnerExampleOrder.length} live Partner Pages</a>
+              </figcaption>
+            </figure>
+          </div>
+        ))}
+
         <fieldset class="ad-offer" id="directory">
           <legend>Directory</legend>
-          <p>Spotlight is still its own tile. The Bastropia Partner Page is {money(partnerOfferPrice)} for the year. Nothing is charged on this form. The desk confirms the dates and sends an invoice.</p>
-          <div class="place-grid ad-places ad-directory">
-            {directoryProducts.map((product) => {
-              if (product.id === 'featured') return null;
-              if (product.id === 'free') return (
-              <a class="choice" href="/directory/submit">
-                <p class="kicker">Free</p>
-                <h3>{product.name}</h3>
-                <p class="meta">{product.summary}</p>
-              </a>
-              );
-              if (product.id === 'partner') return (
-              <div class="partner-offer" id="partner-page">
-                <div class="partner-offer-copy">
-                  <label class="partner-offer-select">
-                    <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
-                    <span>
-                      <p class="kicker">{money(partnerOfferPrice)} / year <span class="best-value">Best Value</span></p>
-                      <h3>{product.name}</h3>
-                    </span>
-                  </label>
-                  <p class="partner-offer-month">About {money(partnerOfferPrice / 12)} a month.</p>
-                  <p>
-                    A page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie. It carries your photos, services, hours, a map, specials, and links. The year also includes a Featured Business listing and a Run of Site banner in the shared rotation.
-                  </p>
-                  <p class="ad-pay">
-                    <a class="button" href={partnerOfferPath}>See Partner Page details</a>
-                    <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 499)}/year</a>
-                  </p>
-                  <p class="partner-offer-more">
-                    <a href="/stringprairie">Live example: String Prairie Heating &amp; Air</a>
-                  </p>
-                </div>
-                <figure class="partner-offer-shot">
-                  <a href="/stringprairie">
-                    <picture>
-                      <source srcset="/images/partner-page-showcase.webp" type="image/webp" />
-                      <img
-                        src="/images/partner-page-showcase.png"
-                        width="1400"
-                        height="1040"
-                        alt="Desktop and mobile preview of a live Bastropia Partner Page for String Prairie Heating & Air"
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </picture>
-                  </a>
-                  <figcaption>
-                    <a href={`${partnerOfferPath}#examples`}>See live Partner Pages</a>
-                  </figcaption>
-                </figure>
-              </div>
-              );
-              return (
-              <label class="choice">
-                <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
-                <p class="kicker">{product.price == null ? 'Quote' : `${money(product.price)} / ${product.term === 'year' ? 'year' : 'month'}`}</p>
-                <h3>{product.name}</h3>
-                <p class="meta">{product.summary}</p>
-                {directoryFoundingNote(product) && <p class="ad-place-detail">{directoryFoundingNote(product)}</p>}
-                {product.id === 'spotlight' && (
-                  <p class="ad-pay">
-                    <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 99)}/mo</a>
-                  </p>
-                )}
-              </label>
-            );
-            })}
+          <div class="plan-grid">
+            {featured && (
+              <article class="plan">
+                <label class="plan-select">
+                  <input type="radio" name="placement" value="directory-featured" required checked={directoryPick?.id === 'featured' || !directoryPick} />
+                  <span>
+                    <p class="kicker">Membership</p>
+                    <h3>{featured.name}</h3>
+                  </span>
+                </label>
+                <p class="plan-price">{money(featured.price ?? 19.95)}<span> / month</span></p>
+                <p>{featured.summary}</p>
+                <ul class="plan-points">
+                  <li>A featured directory listing</li>
+                  <li>2 Event Spotlight upgrades a month at the {money(19.95)} tier for 30 days, with no rollover</li>
+                  <li>20% off all other ads, including newsletter sponsorships</li>
+                  <li>A member dashboard</li>
+                </ul>
+                <p class="ad-pay">
+                  <a class="button" href={directoryPayUrl.featured} rel={payRel()}>Join for {money(featured.price ?? 19.95)}/mo</a>
+                </p>
+              </article>
+            )}
+            {spotlight && (
+              <article class="plan">
+                <label class="plan-select">
+                  <input type="radio" name="placement" value={spotlight.placement} required checked={directoryPick?.id === spotlight.id} />
+                  <span>
+                    <p class="kicker">Directory tile</p>
+                    <h3>{spotlight.name}</h3>
+                  </span>
+                </label>
+                <p class="plan-price">{money(spotlight.price ?? 99)}<span> / month</span></p>
+                <p>{spotlight.summary}</p>
+                <p class="ad-pay">
+                  <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(spotlight.price ?? 99)}/mo</a>
+                </p>
+              </article>
+            )}
           </div>
+          {freeListing && (
+            <p class="ad-free">
+              <a href="/directory/submit">{freeListing.name}</a>
+              <span>{freeListing.summary}</span>
+            </p>
+          )}
         </fieldset>
+
         <fieldset class="ad-offer">
           <legend>Page sponsors</legend>
-          <p>The large banner is {money(100)} a month, one checkout for every page. Pick the page here so the desk knows where it runs. On a desktop it runs up to 1000 pixels wide. On a phone it is full width.</p>
-          <div class="place-grid ad-places">
-            {pageSponsors.map((placement) => (
-              <label class="choice">
-                <input type="radio" name="placement" value={placement.id} required checked={!directoryPick && selected === placement.id} />
-                <p class="kicker">{placement.page} · {money(placement.rate)} / {placement.unit}</p>
-                <h3>{placement.name}</h3>
-                <p class="meta">{placement.where}</p>
-                <p class="ad-place-detail">{placement.detail}</p>
-                <p class="ad-pay">
-                  <a class="button" href={pageSponsorPayUrl} rel={payRel()}>Pay {money(placement.rate)}/mo</a>
-                </p>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset class="ad-offer">
-          <legend>Run of site</legend>
-          <p>The same 1200×500 image, shown shorter. On a desktop the strip is about 544 pixels wide and centered. On a phone it is full width. It sits in the body of the section pages, after the opening, not under the title.</p>
-          <div class="place-grid ad-places is-single">
-            <label class="choice">
-              <input type="radio" name="placement" value={siteBanner.id} required checked={!directoryPick && selected === siteBanner.id} />
-              <p class="kicker">{siteBanner.page} · {money(siteBanner.rate)} / {siteBanner.unit}</p>
-              <h3>{siteBanner.name}</h3>
-              <p class="meta">{siteBanner.where}</p>
-              <p class="ad-place-detail">{siteBanner.detail}</p>
-              <p class="ad-pay">
-                <a class="button" href={placementPayUrl[siteBanner.id]} rel={payRel()}>Pay {money(siteBanner.rate)}/mo</a>
-              </p>
-            </label>
-          </div>
-        </fieldset>
-        {anchor && (
-          <fieldset class="ad-offer">
-            <legend>Anchor mention</legend>
-            <div class="place-grid ad-places is-single">
-              <label class="choice">
-                <input type="radio" name="placement" value={anchor.id} required checked={!directoryPick && selected === anchor.id} />
-                <p class="kicker">{anchor.page} · {money(anchor.rate)}</p>
-                <h3>{anchor.name}</h3>
-                <p class="meta">{anchor.detail}</p>
-                <p class="ad-pay">
-                  <a class="button" href={placementPayUrl.anchor} rel={payRel()}>Pay {money(anchor.rate)}</a>
-                </p>
-              </label>
+          <article class="plan">
+            <p class="plan-price">{money(pageRate)}<span> / month</span></p>
+            <p>The large banner. One checkout covers every page. Pick the page here so the desk knows where it runs if you request an invoice. On a desktop it runs up to 1000 pixels wide. On a phone it is full width.</p>
+            <div class="page-picks">
+              {pageSponsors.map((placement) => (
+                <label>
+                  <input type="radio" name="placement" value={placement.id} required checked={!directoryPick && selected === placement.id} />
+                  <span>
+                    <strong>{placement.name}</strong>
+                    <small>{placement.where}</small>
+                  </span>
+                </label>
+              ))}
             </div>
+            <p class="ad-pay">
+              <a class="button" href={pageSponsorPayUrl} rel={payRel()}>Pay {money(pageRate)}/mo</a>
+            </p>
+          </article>
+        </fieldset>
+
+        <div class="plan-grid">
+          <fieldset class="ad-offer plan">
+            <legend>{siteBanner.name}</legend>
+            <label class="plan-select">
+              <input type="radio" name="placement" value={siteBanner.id} required checked={!directoryPick && selected === siteBanner.id} />
+              <span>
+                <p class="kicker">{siteBanner.page}</p>
+              </span>
+            </label>
+            <p class="plan-price">{money(siteBanner.rate)}<span> / {siteBanner.unit}</span></p>
+            <p>{siteBanner.where}. {siteBanner.detail}</p>
+            <p class="ad-pay">
+              <a class="button" href={placementPayUrl[siteBanner.id]} rel={payRel()}>Pay {money(siteBanner.rate)}/mo</a>
+            </p>
           </fieldset>
-        )}
+          {anchor && (
+            <fieldset class="ad-offer plan">
+              <legend>{anchor.name}</legend>
+              <label class="plan-select">
+                <input type="radio" name="placement" value={anchor.id} required checked={!directoryPick && selected === anchor.id} />
+                <span>
+                  <p class="kicker">{anchor.page}</p>
+                </span>
+              </label>
+              <p class="plan-price">{money(anchor.rate)}</p>
+              <p>{anchor.detail}</p>
+              <p class="ad-pay">
+                <a class="button" href={placementPayUrl.anchor} rel={payRel()}>Pay {money(anchor.rate)}</a>
+              </p>
+            </fieldset>
+          )}
+        </div>
+
         <div class="ad-checkout">
           <div class="ad-details">
-            <p class="ad-form-note">Required unless a field says optional.</p>
+            <p class="ad-form-note">Required unless a field says optional. Select a plan above. This estimate updates as you do.</p>
             <fieldset class="ad-group">
               <legend>When it runs</legend>
               <div class="fields">
@@ -351,6 +537,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     <p class="disclaimer">
       Population figures are U.S. Census Bureau county estimates (about 118,900 residents in 2025; roughly 21% growth from 2020 to 2025).
       Bastropia does not sell personal data. Ads are labeled and kept off emergency pages.
+      A placement does not include a promised number of visits, reactions, likes, or follows.
     </p>
   </div>
 </BaseLayout>
@@ -363,279 +550,453 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
       0 8px 24px rgba(16, 24, 20, 0.07);
     padding-bottom: 3.5rem;
   }
-  .ad-hero { max-width: 66ch; margin: 0.4rem 0 0; }
+  .advertise :is(h1, h2, h3) { text-wrap: balance; }
+  .advertise :is(#placements, #ad-form, #directory, #partner-page, #ad-events) { scroll-margin-top: 5.5rem; }
+
+  .ad-hero {
+    display: grid;
+    gap: 1.35rem;
+    align-items: center;
+    margin: 0.35rem 0 0;
+  }
   .ad-hero h1 {
-    margin: 0.7rem 0 0;
-    max-width: 16ch;
-    font-size: clamp(2.45rem, 5vw, 3.55rem);
+    margin: 0.45rem 0 0;
+    max-width: 12em;
+    font-size: clamp(2.05rem, 3.5vw, 2.9rem);
     line-height: 1.08;
     letter-spacing: 0;
   }
   .ad-hero .lede {
-    margin: 1.05rem 0 0;
-    max-width: 66ch;
+    margin: 0.9rem 0 0;
+    max-width: 38rem;
     font-size: 1.125rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
+    line-height: 1.6;
   }
+  .ad-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.2rem;
+  }
+  .ad-cta .button {
+    min-height: 48px;
+    text-align: center;
+  }
+  @media (max-width: 640px) {
+    .ad-cta { flex-direction: column; align-items: stretch; }
+    .ad-cta .button { width: 100%; }
+  }
+
+  .ad-frame { margin: 0; min-width: 0; }
+  .ad-shot {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--paper-2);
+    box-shadow: var(--ad-bevel);
+  }
+  .ad-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .ad-badge {
+    position: absolute;
+    left: 0.7rem;
+    bottom: 0.7rem;
+    padding: 0.28rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(16, 40, 31, 0.78);
+    color: #fbfaf6;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ad-frame figcaption {
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
   .ad-stats {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.35rem;
-    margin: 2.25rem 0 0;
-    padding: 0;
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .ad-stats p {
-    margin: 0;
     display: grid;
-    gap: 0.45rem;
-    padding: 1.35rem 1.45rem;
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: var(--ad-bevel);
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0.95rem 0;
   }
+  .ad-stats p + p { border-top: 1px solid var(--line); }
   .ad-stats strong {
     font-family: var(--serif);
-    font-size: clamp(1.85rem, 3vw, 2.4rem);
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1.05;
     letter-spacing: 0;
     color: var(--river-deep);
   }
   .ad-stats span {
-    font-size: 1rem;
-    line-height: 1.5;
-    letter-spacing: 0.01em;
     color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.4;
   }
-  .ad-pitch {
-    max-width: 66ch;
-    margin-top: 3.25rem;
-    padding: 1.7rem 1.8rem;
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: var(--ad-bevel);
-  }
-  .ad-pitch p {
-    margin: 0;
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
-  }
-  .ad-pitch p + p { margin-top: 1.35rem; }
-  .ad-benefits { margin-top: 3.5rem; }
-  .ad-benefits > h2,
-  .advertise .section-head h2,
-  .ad-offer legend {
-    margin: 0 0 1rem;
-    padding: 0;
-    border: 0;
-    font-size: clamp(1.85rem, 3vw, 2.35rem);
-    line-height: 1.15;
+
+  .ad-chapter { margin-top: 3.25rem; }
+  .ad-chapter-head { max-width: 40rem; margin-bottom: 1.15rem; }
+  .ad-chapter-head h2 {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.12;
     letter-spacing: 0;
   }
-  .advertise .section-head {
+  .ad-offer > legend {
     display: block;
-    margin: 0 0 1rem;
+    margin: 0 0 0.75rem;
     padding: 0;
-    border: 0;
-  }
-  .advertise .section-head .kicker { margin: 0 0 0.55rem; }
-  .ad-benefit-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    align-items: stretch;
-    gap: 1.35rem;
-  }
-  .ad-benefit-grid article {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 1.55rem 1.6rem 1.65rem;
-    background: #fff;
-    border: 0;
-    border-radius: 18px;
-    box-shadow: var(--ad-bevel);
-  }
-  .ad-benefit-grid h3,
-  .advertise .choice h3,
-  .charter-offer h3,
-  .partner-offer h3 {
-    margin: 0 0 0.8rem;
     font-family: var(--serif);
     font-size: 1.45rem;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: 0;
   }
-  .ad-benefit-grid p {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 1.05rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
-  }
-  .ad-book { margin-top: 3.75rem; }
-  .ad-book-lede,
-  .ad-offer > p {
-    margin: 0 0 1.35rem;
-    max-width: 66ch;
-    color: var(--ink-soft);
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
-  }
-  .ad-offer {
-    margin: 0 0 2.25rem;
-    padding: 0;
-    border: 0;
-  }
-  .ad-offer legend { display: block; }
-  .advertise .place-grid,
-  .ad-places {
+  .ad-split,
+  .ad-spread {
     display: grid;
-    grid-template-columns: 1fr;
-    align-items: stretch;
-    gap: 1.35rem;
+    gap: 1.15rem;
+    align-items: start;
   }
-  .ad-places.is-single { grid-template-columns: 1fr; }
-  .advertise .ad-directory { grid-template-columns: 1fr; }
-  .ad-places a.choice { color: inherit; text-decoration: none; }
-  .advertise .choice {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    margin: 0;
-    padding: 1.5rem 1.55rem 1.6rem;
-    background: #fff;
-    border: 0;
-    border-radius: 18px;
-    box-shadow: var(--ad-bevel);
+  .ad-spread + .ad-spread { margin-top: 2.25rem; }
+  .ad-spread h3,
+  .plan h3,
+  .ad-events h3 {
+    margin: 0.3rem 0 0;
+    font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: 0;
   }
-  .advertise .choice:has(input:checked) {
-    border: 0;
-    box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun);
+  .ad-spread p,
+  .ad-stack-list p,
+  .plan p,
+  .ad-events p {
+    margin: 0.75rem 0 0;
+    color: var(--ink-soft);
+    font-size: 1.04rem;
+    line-height: 1.65;
   }
-  .ad-place-detail,
-  .advertise .choice .meta {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
+  .ad-spread h3 + p,
+  .plan-select + .plan-price,
+  .plan .plan-price { margin-top: 0.7rem; }
+  .advertise a:not(.button) {
+    color: var(--river-deep);
+    font-weight: 650;
+    text-underline-offset: 0.16em;
   }
-  .ad-place-detail { margin-top: 0.85rem; }
+  .advertise a:not(.button):hover { color: var(--pine); }
+  .ad-spread-actions,
   .ad-pay {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: auto;
-    padding-top: 1.15rem;
-  }
-  .ad-pay .button { margin: 0; }
-  #partner-page { scroll-margin-top: 5.5rem; }
-  .advertise .ad-directory { grid-template-columns: 1fr 1fr; align-items: stretch; }
-  .partner-offer {
-    grid-column: 1 / -1;
-    display: grid;
-    gap: 1.35rem;
+    gap: 0.65rem;
     align-items: center;
-    min-width: 0;
+    margin-top: 1rem;
+  }
+  .ad-spread-actions .button,
+  .ad-pay .button { min-height: 48px; }
+  .ad-spread-more { margin-top: 0.8rem; font-size: 0.98rem; }
+
+  .ad-stack-list {
+    display: grid;
+    gap: 0;
     margin: 0;
-    padding: 1.6rem 1.65rem;
+    padding: 0;
+  }
+  .ad-stack-list > li {
+    margin: 0;
+    padding: 0.95rem 0 0.15rem;
+    border-top: 1px solid var(--line);
+  }
+  .ad-stack-list h3 {
+    margin: 0;
+    font-size: 1.28rem;
+    line-height: 1.2;
+  }
+  .ad-stack-list p { margin-top: 0.4rem; }
+  .ad-tool-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+  }
+  .ad-tool-line a { font-weight: 650; }
+
+  .ad-book { margin-top: 3.4rem; }
+  .ad-book-lede {
+    max-width: 42rem;
+    margin: 0 0 1.25rem;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .ad-events {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+    padding: 1.25rem 1.2rem 0.4rem;
+    border-radius: 18px;
+    background: var(--pine-deep);
+    color: #f4efe6;
+  }
+  .ad-events .kicker { color: var(--sun); }
+  .ad-events h3 { color: #fbfaf6; }
+  .ad-events p { color: #d5e3dc; }
+  .ad-events a:not(.button) { color: #ffe3a3; }
+  .ad-events-copy .button { margin-top: 1rem; }
+  .ad-event-tiers { margin: 0.35rem 0 0; padding: 0; }
+  .ad-event-tiers li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .ad-event-tiers p { margin: 0.25rem 0 0; max-width: 46rem; }
+  .ad-event-name {
+    margin: 0;
+    color: #fbfaf6;
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .ad-event-name span {
+    display: inline-block;
+    margin-left: 0.35rem;
+    color: #ffe3a3;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+
+  #ad-form {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    gap: 1.15rem;
+  }
+  .plan,
+  .ad-group,
+  .ad-summary {
     background: #fff;
     border-radius: 18px;
     box-shadow: var(--ad-bevel);
   }
-  .partner-offer:has(input:checked) { box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun); }
-  .partner-offer-select {
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 1.3rem 1.25rem 1.35rem;
+    min-width: 0;
+  }
+  .plan-flagship {
+    display: grid;
+    gap: 0.35rem 1.35rem;
+    background:
+      linear-gradient(var(--sun), var(--sun)) top / 100% 4px no-repeat,
+      #fff;
+    padding-top: 1.45rem;
+  }
+  .plan:has(input:checked),
+  .plan-flagship:has(input:checked) {
+    box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun);
+  }
+  .plan-select {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.65rem;
+    gap: 0.7rem;
     align-items: center;
+    margin: 0;
     cursor: pointer;
   }
-  .partner-offer-select input {
+  .plan-select input,
+  .page-picks input,
+  .ad-terms input {
     width: 1.15rem;
     height: 1.15rem;
     margin: 0;
     accent-color: var(--pine);
   }
-  .partner-offer-select:has(input:focus-visible) { outline: 2px solid var(--pine); outline-offset: 3px; }
-  .partner-offer h3 { margin-bottom: 0; }
-  .partner-offer-month {
-    margin: 0.85rem 0 0;
+  .plan-select:has(input:focus-visible),
+  .page-picks label:has(input:focus-visible) {
+    outline: 2px solid var(--pine);
+    outline-offset: 3px;
+  }
+  .plan-select h3 { margin: 0; }
+  .plan-price {
+    margin: 0.75rem 0 0;
+    font-family: var(--serif);
+    font-size: clamp(1.85rem, 3vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--river-deep);
+  }
+  .plan-price span {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 650;
     color: var(--ink-soft);
-    font-size: 1.08rem;
-    line-height: 1.5;
   }
-  .partner-offer-copy > p {
-    margin: 1rem 0 0;
-    max-width: 66ch;
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
+  .plan-month { margin-top: 0.55rem; }
+  .plan-points {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
   }
-  .partner-offer-more { margin: 1rem 0 0; font-size: 1.02rem; line-height: 1.55; }
-  .partner-offer-more a,
-  .partner-offer-shot a { color: var(--river-deep); font-weight: 650; text-underline-offset: 0.16em; }
-  .partner-offer-shot { margin: 0; min-width: 0; }
-  .partner-offer-shot picture { display: block; }
+  .plan-points li {
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+    border-radius: 12px;
+    background: #f4f7f5;
+    color: var(--ink);
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  .plan .ad-pay { margin-top: auto; padding-top: 1rem; }
+  .partner-offer-shot { margin: 1rem 0 0; min-width: 0; }
+  .partner-offer-shot picture,
+  .partner-offer-shot img { display: block; width: 100%; height: auto; }
   .partner-offer-shot img {
-    display: block;
-    width: 100%;
-    height: auto;
     border-radius: 18px;
     background: #fff;
     box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
   }
-  .partner-offer-shot figcaption { margin: 0.55rem 0 0; text-align: center; font-size: 0.95rem; }
-  .partner-offer-shot a:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
-  @media (min-width: 860px) {
-    .partner-offer {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      gap: 1.2rem 1.6rem;
-      padding: 1.35rem 1.4rem;
-    }
+  .partner-offer-shot figcaption {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 0.92rem;
+    line-height: 1.45;
   }
-  .ad-checkout {
+  .best-value {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.4rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .ad-offer {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  fieldset.plan > legend { margin-bottom: 0.35rem; }
+  .plan-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.35rem;
-    align-items: start;
-    margin-top: 0.5rem;
+    gap: 1rem;
+    align-items: stretch;
   }
-  .ad-details { display: grid; gap: 1.35rem; min-width: 0; }
+  .page-picks {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .page-picks label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: start;
+    margin: 0;
+    padding: 0.7rem 0.75rem;
+    border-radius: 12px;
+    background: #f4f7f5;
+    cursor: pointer;
+  }
+  .page-picks strong {
+    display: block;
+    font-size: 0.98rem;
+    line-height: 1.3;
+  }
+  .page-picks small {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .page-picks label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--sun); }
+  .ad-free {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    margin: 0.85rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .ad-checkout {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  .ad-details { display: grid; gap: 1rem; min-width: 0; }
   .ad-form-note {
     margin: 0;
     color: var(--ink-soft);
     font-size: 1rem;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .ad-group {
     margin: 0;
-    padding: 1.5rem 1.55rem 1.6rem;
+    padding: 1.3rem 1.25rem 1.35rem;
     border: 0;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--ad-bevel);
-    display: grid;
-    gap: 1rem;
     min-width: 0;
+    display: grid;
+    gap: 0.85rem;
   }
   .ad-group legend {
+    padding: 0;
+    margin: 0;
     font-family: var(--serif);
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: 0;
-    padding: 0;
-    margin: 0 0 0.25rem;
   }
   .advertise .field span { font-size: 1rem; letter-spacing: 0; }
-  .advertise .field small {
+  .advertise .field small,
+  .ad-summary-math,
+  .ad-summary-when,
+  .ad-summary-note {
     color: var(--ink-soft);
     font-size: 0.95rem;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .advertise .optional {
     font-style: normal;
@@ -651,11 +1012,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     gap: 0.75rem;
     align-items: baseline;
   }
-  .advertise .field .field-count {
-    font-size: 0.78rem;
-    font-weight: 650;
-    color: var(--ink-soft);
-  }
+  .advertise .field .field-count { font-size: 0.78rem; font-weight: 650; color: var(--ink-soft); }
   .advertise .field .field-count.is-full { color: var(--stop); }
   .advertise .field input,
   .advertise .field textarea,
@@ -665,7 +1022,6 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     padding: 0.85rem 0.95rem;
     background: #f4f7f5;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 20, 0.06);
-    transition: box-shadow 0.15s ease;
   }
   .advertise .field input:focus,
   .advertise .field textarea:focus,
@@ -679,12 +1035,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
     gap: 0.5rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    overflow: visible;
   }
-  .stepper:focus-within { box-shadow: none; }
   .stepper input {
     border: 0 !important;
     border-radius: 12px !important;
@@ -704,132 +1055,76 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     color: var(--ink);
     font-size: 1.35rem;
     line-height: 1;
+    min-height: 44px;
     cursor: pointer;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 5px rgba(20, 26, 23, 0.12);
   }
-  .stepper button:hover { background: #fffdf8; }
   .stepper button:disabled { color: #b7b1a4; cursor: not-allowed; box-shadow: none; }
   .ad-summary {
-    position: static;
     display: grid;
-    gap: 0.85rem;
-    padding: 1.5rem 1.45rem 1.55rem;
-    background: #fff;
-    border: 0;
-    border-radius: 18px;
-    box-shadow: var(--ad-bevel);
+    gap: 0.7rem;
+    align-content: start;
+    padding: 1.3rem 1.25rem 1.35rem;
   }
-  .ad-summary h3 {
-    margin: 0;
-    font-size: 1.6rem;
-    line-height: 1.2;
-    letter-spacing: 0;
-  }
-  .ad-summary .kicker { margin: 0; }
+  .ad-summary h3 { margin: 0; font-size: 1.55rem; line-height: 1.2; }
+  .ad-summary .kicker,
   .ad-summary-math,
   .ad-summary-when,
-  .ad-summary-note { margin: 0; color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; }
-  .ad-summary .price-line { margin: 0.2rem 0 0; font-size: 2rem; line-height: 1.1; letter-spacing: 0; }
+  .ad-summary-note { margin: 0; }
+  .ad-summary .price-line { margin: 0.15rem 0 0; font-size: 2rem; line-height: 1.1; }
   .ad-terms {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.7rem;
     align-items: flex-start;
-    margin: 0.15rem 0 0;
-    padding: 0.9rem 1rem;
+    margin: 0;
+    padding: 0.85rem 0.9rem;
     background: #f4f7f5;
     border-radius: 14px;
     font-size: 0.98rem;
-    line-height: 1.6;
-  }
-  .ad-terms input {
-    width: 1.15rem;
-    height: 1.15rem;
-    margin: 0.15rem 0 0;
-    flex: none;
-    accent-color: var(--pine);
+    line-height: 1.55;
   }
   .ad-terms:has(input:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px; }
   .ad-terms:has(input:user-invalid) { box-shadow: inset 0 0 0 1.5px var(--stop); }
-  .ad-summary .button { width: 100%; margin-top: 0.2rem; padding: 0.9rem 1rem; }
+  .ad-summary .button { width: 100%; min-height: 48px; }
   .advertise .disclaimer {
-    margin-top: 3.25rem;
-    max-width: 66ch;
-    font-size: 1rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
+    margin-top: 2.5rem;
+    max-width: 46rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
   }
-  .charter-offer {
-    display: block;
-    margin: 0 0 1.5rem;
-    padding: 1.65rem 1.7rem 1.75rem;
-    border: 0;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--ad-bevel);
-  }
-  .charter-offer label { display: block; cursor: pointer; }
-  .charter-pay { margin-top: 1.15rem; }
-  .charter-price {
-    margin: 0 0 0.85rem;
-    font-family: var(--serif);
-    font-size: 1.7rem;
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: 0;
-    color: var(--river-deep);
-  }
-  .charter-offer p {
-    margin: 0;
-    max-width: 66ch;
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    letter-spacing: 0.005em;
-  }
-  .best-value {
-    display: inline-flex;
-    align-items: center;
-    margin-left: 0.45rem;
-    padding: 0.16rem 0.45rem;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
-    color: #1a1406;
-    font-size: 0.68rem;
-    font-weight: 750;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
-      0 1px 2px rgba(20, 26, 23, 0.12);
-    vertical-align: middle;
-  }
-  .charter-offer ul {
-    display: grid;
-    gap: 0.65rem;
-    margin: 1.1rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .charter-offer li {
-    margin: 0;
-    padding: 0.75rem 0.9rem;
-    border-radius: 12px;
-    background: #f4f7f5;
-    font-size: 1.02rem;
-    line-height: 1.55;
-  }
-  .charter-value { margin: 0.85rem 0 0; color: var(--ink-soft); }
-  .charter-offer:has(input:checked) { box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun); }
   .form.is-year .stepper { display: none; }
+
   @media (min-width: 760px) {
     .ad-stats { grid-template-columns: repeat(3, 1fr); }
-    .ad-benefit-grid { grid-template-columns: 1fr 1fr; }
-    .advertise .ad-places:not(.is-single):not(.ad-directory) { grid-template-columns: 1fr 1fr; }
-    .advertise .ad-directory { grid-template-columns: 1fr 1fr; }
+    .ad-stats p { padding: 1rem 1.1rem; }
+    .ad-stats p + p { border-top: 0; border-left: 1px solid var(--line); }
+    .plan-grid,
+    .page-picks { grid-template-columns: 1fr 1fr; }
   }
-  @media (min-width: 1040px) {
-    .ad-benefit-grid { grid-template-columns: 1fr 1fr 1fr; }
-    .advertise .ad-places:not(.is-single):not(.ad-directory) { grid-template-columns: 1fr 1fr 1fr; }
+  @media (min-width: 900px) {
+    .ad-hero,
+    .ad-split,
+    .ad-spread {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.6rem 2rem;
+    }
+    .ad-hero,
+    .ad-spread { align-items: center; }
+    .ad-split { align-items: start; }
+    .ad-spread-flip .ad-frame { order: 2; }
+    .plan-flagship {
+      grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.95fr);
+      gap: 0.4rem 1.4rem;
+      align-items: center;
+    }
+    .plan-flagship .plan-copy { display: flex; flex-direction: column; min-width: 0; }
+    .plan-flagship .partner-offer-shot { margin: 0; }
+    .ad-events {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 1.4rem 1.8rem;
+      align-items: start;
+      padding: 1.4rem 1.45rem 0.55rem;
+    }
     .ad-checkout { grid-template-columns: minmax(0, 1fr) 20.5rem; }
     .ad-summary { position: sticky; top: 5.5rem; }
   }
@@ -845,7 +1140,15 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   const mathEl = document.querySelector('#ad-summary-math');
   const whenEl = document.querySelector('#ad-summary-when');
   const lineCount = document.querySelector('#ad-line-count');
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const money = (amount) => {
+    const cents = Math.round(Math.abs(amount) * 100) % 100;
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: cents ? 2 : 0,
+      maximumFractionDigits: cents ? 2 : 0,
+    }).format(amount);
+  };
   const prettyDate = (value) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
     const [year, month, day] = value.split('-').map(Number);
@@ -870,11 +1173,11 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
       if (mathEl) mathEl.textContent = 'Quoted on request';
       total.textContent = 'Quote';
     } else if (fixed) {
-      if (mathEl) mathEl.textContent = `${money.format(offer.rate)} for the first year`;
-      total.textContent = money.format(offer.rate);
+      if (mathEl) mathEl.textContent = `${money(offer.rate)} for the first year`;
+      total.textContent = money(offer.rate);
     } else {
-      if (mathEl) mathEl.textContent = `${money.format(offer.rate)} × ${count} ${unitLabel}`;
-      total.textContent = money.format(offer.rate * count);
+      if (mathEl) mathEl.textContent = `${money(offer.rate)} × ${count} ${unitLabel}`;
+      total.textContent = money(offer.rate * count);
     }
     if (whenEl) {
       const label = prettyDate(String(data.get('start') || ''));
