@@ -292,6 +292,18 @@ const robots = noindex
     <PushOptIn />
     {!noindex && !compactHeader && !stickyBar && !directoryRoute && <InstallPrompt />}
     {!directoryRoute && <NewsletterPop />}
+    <script>
+      import { refreshMemberNav } from '../lib/memberNav';
+      const bootMemberNav = () => {
+        refreshMemberNav(document, fetch, location.pathname).catch(() => {});
+      };
+      const flag = window as Window & { __bpMemberNav?: boolean };
+      if (!flag.__bpMemberNav) {
+        flag.__bpMemberNav = true;
+        document.addEventListener('astro:page-load', bootMemberNav);
+      }
+      bootMemberNav();
+    </script>
     <script is:inline>
       (function () {
         var storageKey = 'bastropia-newsletter';
