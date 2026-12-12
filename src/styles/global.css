@@ -1707,6 +1707,10 @@ body.bar-page { --sticky-offset: 60px; }
   text-transform: uppercase;
 }
 .slim-nav a:hover, .quick-links a:hover { color: var(--river-deep); }
+.slim-nav a.slim-member,
+.slim-nav a.slim-member:visited { color: var(--ink); letter-spacing: 0.03em; }
+.slim-nav a.slim-member:hover,
+.slim-nav a.slim-member:focus-visible { color: var(--river-deep); }
 .slim-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--river); }
 .slim-join, .quick-join { background: var(--sun); color: #1a1406; padding: 0.4rem 0.65rem; }
 .slim-join:hover, .quick-join:hover { background: #ffc44a; color: #1a1406; }
@@ -1731,6 +1735,7 @@ body.bar-page { --sticky-offset: 60px; }
   .slim-bar.is-pinned .slim-nav { gap: 0.2rem 0.45rem; }
   .slim-bar.is-pinned .slim-brand { font-size: 1.05rem; gap: 0.3rem; }
   .slim-bar.is-pinned .slim-join { padding: 0.3rem 0.45rem; }
+  .slim-bar.is-pinned .slim-member { font-size: 0.68rem; letter-spacing: 0.02em; padding-inline: 0.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .today-row { scroll-snap-type: none; }
@@ -3176,8 +3181,9 @@ a.feature-card { color: inherit; text-decoration: none; }
 .topbar-date, .topbar-drawer-date { margin: 0; font-size: 0.88rem; color: var(--ink-soft); white-space: nowrap; }
 .topbar-drawer-date { display: none; }
 .topbar-links { display: flex; align-items: center; gap: 0.9rem; }
-.topbar-links a { text-decoration: none; font-weight: 650; font-size: 0.92rem; white-space: nowrap; }
-.topbar-links a:hover, .topbar .social-icon:hover { color: var(--pine); }
+.topbar-links a { text-decoration: none; font-weight: 650; font-size: 0.92rem; white-space: nowrap; color: var(--ink); }
+.topbar-links a:visited { color: var(--ink); }
+.topbar-links a:hover, .topbar-links a:focus-visible, .topbar .social-icon:hover { color: var(--pine); }
 .topbar .home-menu {
   display: inline-flex;
   align-items: center;

@@ -169,6 +169,7 @@ const statusText = forecast
           <a href="/new-here">New here</a>
           <a href="/newsletter">Newsletter</a>
           <a href="/submit">Add an event</a>
+          <a href="/members" data-member-nav-link>Sign in</a>
         </nav>
         <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
           <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -229,6 +230,7 @@ const statusText = forecast
           {moreLinks.map((link) => (
             <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
           ))}
+          <a href="/members" data-member-nav-link>Sign in</a>
         </nav>
       </div>
     </div>
