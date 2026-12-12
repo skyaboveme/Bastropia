@@ -18,6 +18,8 @@ export type HomesListing = {
   daysOnZillow: number;
   listingUrl: string;
   homeType: string;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type HomesSnapshot = {
@@ -47,6 +49,8 @@ type RawListing = {
   daysOnZillow?: number;
   listingUrl?: string;
   homeType?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   inBastropCounty?: boolean;
 };
 
@@ -130,6 +134,8 @@ export function publicHomes(raw: RawSnapshot): HomesSnapshot {
       daysOnZillow: item.daysOnZillow ?? 0,
       listingUrl: item.listingUrl || '',
       homeType: item.homeType || '',
+      latitude: typeof item.latitude === 'number' ? item.latitude : null,
+      longitude: typeof item.longitude === 'number' ? item.longitude : null,
     }));
   return {
     asOf,
@@ -141,4 +147,28 @@ export function publicHomes(raw: RawSnapshot): HomesSnapshot {
     listings,
   };
 }
+
+/** Bastrop County plate used by the homes map. Listing pins from the weekly snapshot fall inside it. */
+export const homesMapFrame = {
+  minLat: 29.88,
+  maxLat: 30.46,
+  minLng: -97.6,
+  maxLng: -97.0,
+  width: 640,
+  height: 400,
+};
+
+export function homesMapPoint(lat: number, lng: number, frame = homesMapFrame) {
+  const x = ((lng - frame.minLng) / (frame.maxLng - frame.minLng)) * frame.width;
+  const y = ((frame.maxLat - lat) / (frame.maxLat - frame.minLat)) * frame.height;
+  return { x, y };
+}
+
+export const countyHomeSearches = [
+  { name: 'Zillow', href: 'https://www.zillow.com/bastrop-county-tx/', mark: 'Z' },
+  { name: 'Realtor.com', href: 'https://www.realtor.com/realestateandhomes-search/Bastrop-County_TX', mark: 'R' },
+  { name: 'Redfin', href: 'https://www.redfin.com/county/2654/TX/Bastrop-County', mark: 'Rf' },
+  { name: 'Homes.com', href: 'https://www.homes.com/bastrop-county-tx/', mark: 'H' },
+  { name: 'HAR.com', href: 'https://www.har.com/bastrop-county/homes-for-sale', mark: 'HAR' },
+] as const;
 

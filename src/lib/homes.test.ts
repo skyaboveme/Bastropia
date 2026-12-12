@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import snapshot from '../data/homes/2026-12-01.json' with { type: 'json' };
-import { listedAgo, newestHomesPath, publicHomes } from './homes.ts';
+import { countyHomeSearches, homesMapPoint, listedAgo, newestHomesPath, publicHomes } from './homes.ts';
 
 test('the newest dated snapshot wins', () => {
   const picked = newestHomesPath([
@@ -33,6 +33,16 @@ test('the public snapshot drops photo URLs and flags small residential samples',
   const packed = JSON.stringify(homes);
   assert.equal(packed.includes('photoUrl'), false);
   assert.equal(packed.includes('zillowstatic'), false);
+  const placed = homes.listings.filter((item) => item.latitude != null && item.longitude != null);
+  assert.equal(placed.length, homes.listings.length);
+  const pin = homesMapPoint(placed[0].latitude!, placed[0].longitude!);
+  assert.ok(pin.x > 0 && pin.x < 640);
+  assert.ok(pin.y > 0 && pin.y < 400);
+  assert.deepEqual(
+    countyHomeSearches.map((item) => item.name),
+    ['Zillow', 'Realtor.com', 'Redfin', 'Homes.com', 'HAR.com'],
+  );
+  assert.ok(countyHomeSearches.every((item) => /bastrop/i.test(item.href)));
   assert.equal(listedAgo(0), 'Listed today');
   assert.equal(listedAgo(3), 'Listed about 3 days ago');
 });
