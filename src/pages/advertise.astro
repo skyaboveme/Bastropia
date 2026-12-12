@@ -59,20 +59,23 @@ function eventCheckout(id: string) {
   title="Advertise in Bastrop County"
   description="Target Bastrop County residents directly. Event upgrades, directory listings, page sponsors, and a $499 a year Partner Page on Bastropia."
 >
-  <div class="wrap advertise">
-    <section class="ad-claim-open" aria-labelledby="claim-open-heading">
-      <div class="ad-claim-card">
-        <p class="kicker">Start free</p>
-        <h2 id="claim-open-heading">Claim your listing</h2>
-        <p>Verify your business details in the Bastropia Directory first. Then upgrade anytime to a Featured Listing, a Partner Page, or a display or email placement.</p>
-        <div class="ad-cta">
-          <a class="button" href="/claim">Claim your listing</a>
-          <a class="button button-ghost" href="#placements">See paid plans</a>
+  <div class="wrap home-stack advertise">
+    <section class="home-block ad-claim-open" aria-labelledby="claim-open-heading">
+      <div class="home-block-head">
+        <div>
+          <p class="kicker">Start free</p>
+          <h2 id="claim-open-heading">Claim your listing</h2>
         </div>
+        <a href="#placements">See paid plans <span aria-hidden="true">&gt;</span></a>
+      </div>
+      <p>Verify your business details in the Bastropia Directory first. Then upgrade anytime to a Featured Listing, a Partner Page, or a display or email placement.</p>
+      <div class="ad-cta">
+        <a class="button" href="/claim">Claim your listing</a>
+        <a class="button button-ghost" href="#placements">See paid plans</a>
       </div>
     </section>
 
-    <header class="ad-hero">
+    <header class="home-block ad-hero">
       <div class="ad-hero-copy">
         <p class="kicker">Advertise with Bastropia</p>
         <h1>Target Bastrop County residents directly.</h1>
@@ -99,25 +102,30 @@ function eventCheckout(id: string) {
       </figure>
     </header>
 
-    <section class="ad-stats" aria-label="Bastrop County at a glance">
-      <p>
-        <strong>~119,000</strong>
-        <span>Bastrop County residents in 2025</span>
-      </p>
-      <p>
-        <strong>+21%</strong>
-        <span>growth since 2020</span>
-      </p>
-      <p>
-        <strong>Countywide</strong>
-        <span>Bastrop to Elgin, Smithville &amp; Cedar Creek</span>
-      </p>
+    <section class="home-block ad-stats" aria-label="Bastrop County at a glance">
+      <div class="audience-board">
+        <p class="audience-tile">
+          <strong>~119,000</strong>
+          <span>Bastrop County residents in 2025</span>
+        </p>
+        <p class="audience-tile">
+          <strong>+21%</strong>
+          <span>growth since 2020</span>
+        </p>
+        <p class="audience-tile">
+          <strong>Countywide</strong>
+          <span>Bastrop to Elgin, Smithville &amp; Cedar Creek</span>
+        </p>
+      </div>
     </section>
 
-    <section class="ad-chapter" aria-labelledby="desk-heading">
-      <div class="ad-chapter-head">
-        <p class="kicker">Why residents check in</p>
-        <h2 id="desk-heading">Everything on Bastropia — why residents check in every day</h2>
+    <section class="home-block ad-chapter" aria-labelledby="desk-heading">
+      <div class="home-block-head">
+        <div>
+          <p class="kicker">Why residents check in</p>
+          <h2 id="desk-heading">Everything on Bastropia — why residents check in every day</h2>
+        </div>
+        <a href="/news">County news <span aria-hidden="true">&gt;</span></a>
       </div>
       <div class="ad-split">
         <figure class="ad-frame">
@@ -137,8 +145,8 @@ function eventCheckout(id: string) {
         <div class="ad-stack-copy">
           <div class="ad-slider" data-ad-slider>
             <div class="ad-slider-bar">
-              <button type="button" class="button button-ghost ad-slider-arrow" data-ad-prev aria-label="Previous reasons residents check in">←</button>
-              <button type="button" class="button button-ghost ad-slider-arrow" data-ad-next aria-label="Next reasons residents check in">→</button>
+              <button type="button" class="ad-slider-arrow" data-ad-prev aria-label="Previous reasons residents check in">←</button>
+              <button type="button" class="ad-slider-arrow" data-ad-next aria-label="Next reasons residents check in">→</button>
             </div>
             <ul class="ad-stack-list ad-rail" data-ad-rail>
             <li>
@@ -165,19 +173,19 @@ function eventCheckout(id: string) {
               <h3>Everyday local tools</h3>
               <p>Residents open these by name, not by ad.</p>
               <ul class="ad-tool-line">
-                <li><a href="/weather">Live weather</a></li>
-                <li><a href="/rain">LCRA rain gauges</a></li>
-                <li><a href="/scores">Friday night scores</a></li>
-                <li><a href="/gas">Gas prices</a></li>
-                <li><a href="/traffic">Traffic &amp; road alerts</a></li>
-                <li><a href="/burn-ban">Burn ban</a></li>
-                <li><a href="/jobs">Jobs</a></li>
-                <li><a href="/homes">Homes</a></li>
-                <li><a href="/schools">Schools</a></li>
-                <li><a href="/churches">Churches</a></li>
-                <li><a href="/government">Government meetings</a></li>
-                <li><a href="/heb-specials">H-E-B specials</a></li>
-                <li><a href="/guides">Local guides</a></li>
+                <li><a class="cat-pill" href="/weather">Live weather</a></li>
+                <li><a class="cat-pill" href="/rain">LCRA rain gauges</a></li>
+                <li><a class="cat-pill" href="/scores">Friday night scores</a></li>
+                <li><a class="cat-pill" href="/gas">Gas prices</a></li>
+                <li><a class="cat-pill" href="/traffic">Traffic &amp; road alerts</a></li>
+                <li><a class="cat-pill" href="/burn-ban">Burn ban</a></li>
+                <li><a class="cat-pill" href="/jobs">Jobs</a></li>
+                <li><a class="cat-pill" href="/homes">Homes</a></li>
+                <li><a class="cat-pill" href="/schools">Schools</a></li>
+                <li><a class="cat-pill" href="/churches">Churches</a></li>
+                <li><a class="cat-pill" href="/government">Government meetings</a></li>
+                <li><a class="cat-pill" href="/heb-specials">H-E-B specials</a></li>
+                <li><a class="cat-pill" href="/guides">Local guides</a></li>
               </ul>
             </li>
             <li>
@@ -193,13 +201,15 @@ function eventCheckout(id: string) {
       </div>
     </section>
 
-    <section class="ad-chapter" aria-labelledby="seen-heading">
-      <div class="ad-chapter-head">
-        <p class="kicker">Seen by neighbors</p>
-        <h2 id="seen-heading">Get reactions, likes, follows, and real local visibility</h2>
-      </div>
-
-      <article class="ad-spread">
+    <section class="ad-chapter ad-chapter-stack" aria-labelledby="seen-heading">
+      <article class="home-block ad-spread">
+        <div class="home-block-head">
+          <div>
+            <p class="kicker">Seen by neighbors</p>
+            <h2 id="seen-heading">Get reactions, likes, follows, and real local visibility</h2>
+          </div>
+          <a href="#ad-events">Event upgrades <span aria-hidden="true">&gt;</span></a>
+        </div>
         <figure class="ad-frame">
           <div class="ad-shot">
             <img
@@ -215,7 +225,7 @@ function eventCheckout(id: string) {
           <figcaption>Weekend plans under the loblolly pines.</figcaption>
         </figure>
         <div>
-          <h3>Events and social reach</h3>
+          <h3 class="home-sub-title">Events and social reach</h3>
           <p>
             Promoting an event or a business on Bastropia puts it in front of people who already live here.
             A free listing sits on the calendar. A 30-day upgrade moves the card.
@@ -231,7 +241,14 @@ function eventCheckout(id: string) {
         </div>
       </article>
 
-      <article class="ad-spread ad-spread-flip">
+      <article class="home-block ad-spread ad-spread-flip">
+        <div class="home-block-head">
+          <div>
+            <p class="kicker">{money(partnerOfferPrice)} / year <span class="best-value">Best Value</span></p>
+            <h3 class="home-sub-title">Own your presence. No website needed.</h3>
+          </div>
+          <a href={partnerOfferPath}>Partner Page <span aria-hidden="true">&gt;</span></a>
+        </div>
         <figure class="ad-frame">
           <div class="ad-shot">
             <img
@@ -247,8 +264,6 @@ function eventCheckout(id: string) {
           <figcaption>A listing reviewed at the counter.</figcaption>
         </figure>
         <div>
-          <p class="kicker">{money(partnerOfferPrice)} / year <span class="best-value">Best Value</span></p>
-          <h3>Own your presence. No website needed.</h3>
           <p>
             The <a href={partnerOfferPath}>Partner Page</a> is a page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie.
             It is public, so Google, Bing, and answer tools can read it when someone looks up a Bastrop County business.
@@ -280,10 +295,13 @@ function eventCheckout(id: string) {
       </article>
     </section>
 
-    <section class="section ad-book" id="placements">
-      <div class="ad-chapter-head">
-        <p class="kicker">Reserve a spot</p>
-        <h2>Plans, pricing, and booking</h2>
+    <section class="section home-block ad-book" id="placements">
+      <div class="home-block-head">
+        <div>
+          <p class="kicker">Reserve a spot</p>
+          <h2>Plans, pricing, and booking</h2>
+        </div>
+        <a href="#ad-form">Request an invoice <span aria-hidden="true">&gt;</span></a>
       </div>
       <p class="ad-book-lede">
         Pay on Stripe, or select a plan and request an invoice. The invoice form does not charge a card. The desk confirms the dates, then sends the bill.
@@ -299,8 +317,8 @@ function eventCheckout(id: string) {
         </div>
         <div class="ad-slider" data-ad-slider>
           <div class="ad-slider-bar">
-            <button type="button" class="button button-ghost ad-slider-arrow" data-ad-prev aria-label="Previous event upgrades">←</button>
-            <button type="button" class="button button-ghost ad-slider-arrow" data-ad-next aria-label="Next event upgrades">→</button>
+            <button type="button" class="ad-slider-arrow" data-ad-prev aria-label="Previous event upgrades">←</button>
+            <button type="button" class="ad-slider-arrow" data-ad-next aria-label="Next event upgrades">→</button>
           </div>
           <ul class="ad-event-tiers ad-rail" data-ad-rail>
           {eventUpgrades.map((tier) => (
@@ -466,8 +484,8 @@ function eventCheckout(id: string) {
             <p>The large banner. One checkout covers every page. Pick the page here so the desk knows where it runs if you request an invoice. On a desktop it runs up to 1000 pixels wide. On a phone it is full width.</p>
             <div class="ad-slider" data-ad-slider>
               <div class="ad-slider-bar">
-                <button type="button" class="button button-ghost ad-slider-arrow" data-ad-prev aria-label="Previous page sponsors">←</button>
-                <button type="button" class="button button-ghost ad-slider-arrow" data-ad-next aria-label="Next page sponsors">→</button>
+                <button type="button" class="ad-slider-arrow" data-ad-prev aria-label="Previous page sponsors">←</button>
+                <button type="button" class="ad-slider-arrow" data-ad-next aria-label="Next page sponsors">→</button>
               </div>
               <div class="page-picks ad-rail" data-ad-rail>
               {pageSponsors.map((placement) => (
@@ -604,45 +622,48 @@ function eventCheckout(id: string) {
       </form>
     </section>
 
-    <p class="disclaimer">
-      Population figures are U.S. Census Bureau county estimates (about 118,900 residents in 2025; roughly 21% growth from 2020 to 2025).
-      Bastropia does not sell personal data. Ads are labeled and kept off emergency pages.
-      A placement does not include a promised number of visits, reactions, likes, or follows.
-    </p>
+    <section class="home-block ad-footnote">
+      <p class="disclaimer">
+        Population figures are U.S. Census Bureau county estimates (about 118,900 residents in 2025; roughly 21% growth from 2020 to 2025).
+        Bastropia does not sell personal data. Ads are labeled and kept off emergency pages.
+        A placement does not include a promised number of visits, reactions, likes, or follows.
+      </p>
+    </section>
   </div>
 </BaseLayout>
 
 <style>
   .advertise {
-    --ad-bevel:
-      inset 0 1px 0 rgba(255, 255, 255, 0.92),
-      0 1px 0 rgba(16, 24, 20, 0.04),
-      0 8px 24px rgba(16, 24, 20, 0.07);
-    padding-bottom: 3.5rem;
+    --ad-card-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    padding-bottom: 0;
   }
+  .advertise > * { margin-top: 0; }
   .advertise :is(h1, h2, h3) { text-wrap: balance; }
   .advertise :is(#placements, #ad-form, #directory, #partner-page, #ad-events, #claim-open-heading) { scroll-margin-top: 5.5rem; }
+  .advertise .home-block-head :is(h2, h3) {
+    margin: 0.2rem 0 0;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+  .advertise .home-block-head h3 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
+  .ad-chapter-stack {
+    display: grid;
+    gap: 0.95rem;
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .advertise .home-block-head { align-items: flex-start; flex-wrap: wrap; }
+    .advertise .home-block-head a { white-space: normal; }
+  }
 
-  .ad-claim-open { margin: 0.35rem 0 1.6rem; }
-  .ad-claim-card {
-    padding: 1.4rem 1.35rem 1.45rem;
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: var(--ad-bevel);
-  }
-  .ad-claim-card h2 {
-    margin: 0.3rem 0 0;
-    max-width: 16em;
-    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
-    line-height: 1.1;
-    letter-spacing: 0;
-  }
-  .ad-claim-card > p {
+  .ad-claim-open { margin: 0; }
+  .ad-claim-open > p {
     max-width: 40rem;
-    margin: 0.8rem 0 0;
+    margin: 0.7rem 0 0;
     color: var(--ink-soft);
-    font-size: 1.08rem;
-    line-height: 1.6;
+    font-size: 1.04rem;
+    line-height: 1.5;
   }
   .form.is-claim .ad-claim-go { display: inline-flex; }
   .form.is-claim .ad-summary > .button[type="submit"] { display: none; }
@@ -650,16 +671,17 @@ function eventCheckout(id: string) {
 
   .ad-hero {
     display: grid;
-    gap: 1.35rem;
+    gap: 1rem;
     align-items: center;
-    margin: 0.35rem 0 0;
+    margin: 0;
   }
   .ad-hero h1 {
-    margin: 0.45rem 0 0;
-    max-width: 12em;
-    font-size: clamp(2.05rem, 3.5vw, 2.9rem);
+    margin: 0.2rem 0 0;
+    max-width: 14em;
+    font-weight: 560;
+    font-size: clamp(1.85rem, 4.6vw, 2.6rem);
     line-height: 1.08;
-    letter-spacing: 0;
+    letter-spacing: -0.03em;
   }
   .ad-hero .lede {
     margin: 0.9rem 0 0;
@@ -685,10 +707,10 @@ function eventCheckout(id: string) {
   .ad-frame { margin: 0; min-width: 0; }
   .ad-shot {
     position: relative;
-    border-radius: 18px;
+    border-radius: 14px;
     overflow: hidden;
-    background: var(--paper-2);
-    box-shadow: var(--ad-bevel);
+    background: #f4f7f5;
+    box-shadow: none;
   }
   .ad-shot img {
     display: block;
@@ -718,52 +740,34 @@ function eventCheckout(id: string) {
     line-height: 1.45;
   }
 
-  .ad-stats {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
-    margin: 1.5rem 0 0;
-  }
-  .ad-stats p {
-    display: grid;
-    gap: 0.2rem;
-    margin: 0;
-    padding: 1.05rem 1.1rem;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--ad-bevel);
-  }
-  .ad-stats strong {
-    font-family: var(--serif);
-    font-size: clamp(1.7rem, 3vw, 2.25rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: 0;
-    color: var(--river-deep);
-  }
-  .ad-stats span {
-    color: var(--ink-soft);
-    font-size: 0.98rem;
-    line-height: 1.4;
-  }
+  .ad-stats { margin: 0; }
+  .ad-stats .audience-board { margin-top: 0; }
 
-  .ad-chapter { margin-top: 3.25rem; }
-  .ad-chapter-head { max-width: 40rem; margin-bottom: 1.15rem; }
-  .ad-chapter-head h2 {
-    margin: 0.35rem 0 0;
-    font-size: clamp(1.75rem, 3vw, 2.35rem);
-    line-height: 1.12;
-    letter-spacing: 0;
-  }
+  .ad-chapter { margin: 0; }
   .ad-offer > legend {
     display: block;
     margin: 0 0 0.75rem;
     padding: 0;
     font-family: var(--serif);
-    font-size: 1.45rem;
+    font-size: 1.2rem;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: 0;
+  }
+  .ad-split,
+  .ad-spread,
+  .ad-events,
+  .ad-checkout,
+  .plan-grid {
+    min-width: 0;
+  }
+  .ad-split > *,
+  .ad-spread > *,
+  .ad-events > *,
+  .ad-slider,
+  .ad-stack-copy {
+    min-width: 0;
+    max-width: 100%;
   }
   .ad-split,
   .ad-spread {
@@ -793,14 +797,17 @@ function eventCheckout(id: string) {
     min-height: 0;
     object-fit: cover;
   }
-  .ad-spread + .ad-spread { margin-top: 2.25rem; }
+  .ad-spread { margin: 0; }
+  .ad-spread > .home-block-head { grid-column: 1 / -1; margin-bottom: 0.15rem; }
+  .ad-spread + .ad-spread { margin-top: 0; }
   .ad-spread h3,
   .plan h3,
   .ad-events h3 {
-    margin: 0.3rem 0 0;
-    font-size: clamp(1.45rem, 2.4vw, 1.85rem);
-    line-height: 1.15;
-    letter-spacing: 0;
+    margin: 0.15rem 0 0;
+    font-weight: 560;
+    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
   }
   .ad-spread p,
   .ad-stack-list p,
@@ -814,12 +821,28 @@ function eventCheckout(id: string) {
   .ad-spread h3 + p,
   .plan-select + .plan-price,
   .plan .plan-price { margin-top: 0.7rem; }
-  .advertise a:not(.button) {
+  .advertise a:not(.button):not(.cat-pill) {
     color: var(--river-deep);
     font-weight: 650;
     text-underline-offset: 0.16em;
   }
-  .advertise a:not(.button):hover { color: var(--pine); }
+  .advertise a:not(.button):not(.cat-pill):hover { color: var(--pine); }
+  .advertise .home-block-head > a {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.92rem;
+    font-weight: 650;
+    color: var(--pine);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .advertise .home-block-head > a:hover { color: var(--pine); text-decoration: underline; text-underline-offset: 0.12em; }
+  .advertise a.cat-pill {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .advertise a.cat-pill:hover { background: #e7eee9; color: var(--ink); }
   .ad-spread-actions,
   .ad-pay {
     display: flex;
@@ -839,15 +862,16 @@ function eventCheckout(id: string) {
   }
   .ad-stack-list > li {
     margin: 0;
-    padding: 1.15rem 1.15rem 1.2rem;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--ad-bevel);
+    padding: 0.85rem 0.9rem 0.95rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+    box-shadow: none;
   }
   .ad-stack-list h3 {
     margin: 0;
-    font-size: 1.28rem;
-    line-height: 1.2;
+    font-weight: 600;
+    font-size: 1.12rem;
+    line-height: 1.15;
   }
   .ad-stack-list p { margin-top: 0.4rem; }
   .ad-tool-line {
@@ -857,24 +881,7 @@ function eventCheckout(id: string) {
     margin: 0.7rem 0 0;
     padding: 0;
   }
-  .ad-tool-line a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.1rem;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #ffffff 0%, #f6f3ec 100%);
-    color: var(--ink);
-    font-weight: 650;
-    text-decoration: none;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.06),
-      0 2px 5px rgba(20, 26, 23, 0.1);
-  }
-  .ad-tool-line a:hover { color: var(--pine); }
-
-  .ad-book { margin-top: 3.4rem; }
+  .ad-book { margin: 0; }
   .ad-book-lede {
     max-width: 42rem;
     margin: 0 0 1.25rem;
@@ -897,10 +904,10 @@ function eventCheckout(id: string) {
     justify-content: space-between;
     gap: 0.85rem;
     margin: 0;
-    padding: 1.15rem 1.15rem 1.2rem;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: var(--ad-bevel);
+    padding: 0.85rem 0.9rem 0.95rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+    box-shadow: none;
   }
   .ad-event-tiers p { margin: 0.35rem 0 0; }
   .ad-event-name {
@@ -929,15 +936,29 @@ function eventCheckout(id: string) {
     margin: 0 0 0.55rem;
   }
   .ad-slider-arrow {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    min-width: 2.4rem;
+    min-height: 2.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 4px 16px rgba(16, 24, 20, 0.2);
     font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
   }
+  .ad-slider-arrow:hover { color: var(--pine); }
+  .ad-slider-arrow:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
   .ad-rail {
     display: flex;
     gap: 0.9rem;
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -945,7 +966,7 @@ function eventCheckout(id: string) {
     scroll-behavior: smooth;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    padding: 12px 8px 22px;
+    padding: 0.15rem 0.05rem 0.35rem;
     margin: 0 -8px;
   }
   .ad-rail::-webkit-scrollbar { display: none; }
@@ -969,9 +990,9 @@ function eventCheckout(id: string) {
   .plan,
   .ad-group,
   .ad-summary {
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: var(--ad-bevel);
+    background: #f4f7f5;
+    border-radius: 14px;
+    box-shadow: none;
   }
   .plan {
     display: flex;
@@ -985,10 +1006,15 @@ function eventCheckout(id: string) {
     display: grid;
     gap: 0.35rem 1.35rem;
     background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--ad-card-shadow), 0 0 0 1px #e4ebe6;
   }
   .plan:has(input:checked),
   .plan-flagship:has(input:checked) {
-    box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun);
+    box-shadow: 0 0 0 3px var(--sun);
+  }
+  .plan-flagship:has(input:checked) {
+    box-shadow: var(--ad-card-shadow), 0 0 0 3px var(--sun);
   }
   .plan-select {
     display: grid;
@@ -1038,17 +1064,18 @@ function eventCheckout(id: string) {
     margin: 0;
     padding: 0.65rem 0.75rem;
     border-radius: 12px;
-    background: #f4f7f5;
+    background: #fff;
     color: var(--ink);
     font-size: 0.98rem;
     line-height: 1.45;
   }
+  .plan-flagship .plan-points li { background: #f4f7f5; }
   .plan .ad-pay { margin-top: auto; padding-top: 1rem; }
   .ad-example {
     margin-top: 1rem;
-    padding: 0.85rem;
-    border-radius: 16px;
-    background: #f4f7f5;
+    padding: 0;
+    border-radius: 14px;
+    background: transparent;
   }
   .ad-example.is-fill {
     flex: 1 1 auto;
@@ -1072,7 +1099,7 @@ function eventCheckout(id: string) {
     padding: 0.85rem 0.9rem;
     border-radius: 14px;
     background: #fff;
-    box-shadow: var(--ad-bevel);
+    box-shadow: var(--ad-card-shadow);
   }
   .ad-example-badge {
     justify-self: start;
@@ -1115,13 +1142,11 @@ function eventCheckout(id: string) {
     margin: 0;
     padding: 0.2rem 0.7rem;
     border-radius: 999px;
-    background: linear-gradient(180deg, #ffffff 0%, #f6f3ec 100%);
+    background: #f3f6f4;
     color: var(--ink);
     font-size: 0.82rem;
-    font-weight: 650;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      0 2px 5px rgba(20, 26, 23, 0.1);
+    font-weight: 600;
+    box-shadow: none;
   }
   .ad-example-spot { margin-top: 0.45rem; background: #fff6e0; }
   .ad-example-cta {
@@ -1155,9 +1180,9 @@ function eventCheckout(id: string) {
   .partner-offer-shot picture,
   .partner-offer-shot img { display: block; width: 100%; height: auto; }
   .partner-offer-shot img {
-    border-radius: 18px;
+    border-radius: 14px;
     background: #fff;
-    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    box-shadow: var(--ad-card-shadow);
   }
   .partner-offer-shot figcaption {
     margin: 0.5rem 0 0;
@@ -1206,8 +1231,8 @@ function eventCheckout(id: string) {
     align-items: start;
     margin: 0;
     padding: 0.7rem 0.75rem;
-    border-radius: 12px;
-    background: #f4f7f5;
+    border-radius: 14px;
+    background: #fff;
     cursor: pointer;
   }
   .page-picks strong {
@@ -1292,8 +1317,8 @@ function eventCheckout(id: string) {
     border: 0;
     border-radius: 12px;
     padding: 0.85rem 0.95rem;
-    background: #f4f7f5;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 20, 0.06);
+    background: #fff;
+    box-shadow: none;
   }
   .advertise .field input:focus,
   .advertise .field textarea:focus,
@@ -1311,8 +1336,8 @@ function eventCheckout(id: string) {
   .stepper input {
     border: 0 !important;
     border-radius: 12px !important;
-    background: #f4f7f5;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 24, 20, 0.06) !important;
+    background: #fff;
+    box-shadow: none !important;
     text-align: center;
     padding-inline: 0.2rem;
     -moz-appearance: textfield;
@@ -1329,7 +1354,7 @@ function eventCheckout(id: string) {
     line-height: 1;
     min-height: 44px;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 5px rgba(20, 26, 23, 0.12);
+    box-shadow: var(--ad-card-shadow);
   }
   .stepper button:disabled { color: #b7b1a4; cursor: not-allowed; box-shadow: none; }
   .ad-summary {
@@ -1350,7 +1375,7 @@ function eventCheckout(id: string) {
     align-items: flex-start;
     margin: 0;
     padding: 0.85rem 0.9rem;
-    background: #f4f7f5;
+    background: #fff;
     border-radius: 14px;
     font-size: 0.98rem;
     line-height: 1.55;
@@ -1358,17 +1383,15 @@ function eventCheckout(id: string) {
   .ad-terms:has(input:focus-visible) { outline: 3px solid var(--sun); outline-offset: 2px; }
   .ad-terms:has(input:user-invalid) { box-shadow: inset 0 0 0 1.5px var(--stop); }
   .ad-summary .button { width: 100%; min-height: 48px; }
-  .advertise .disclaimer {
-    margin-top: 2.5rem;
+  .ad-footnote .disclaimer {
+    margin: 0;
     max-width: 46rem;
     font-size: 0.98rem;
-    line-height: 1.65;
+    line-height: 1.5;
   }
   .form.is-year .stepper { display: none; }
 
   @media (min-width: 760px) {
-    .ad-stats { grid-template-columns: repeat(3, 1fr); }
-    .ad-stats p { padding: 1.1rem 1.15rem; }
     .plan-grid { grid-template-columns: 1fr 1fr; }
     .ad-rail > li,
     .ad-rail > label { flex-basis: min(46%, 24rem); }
