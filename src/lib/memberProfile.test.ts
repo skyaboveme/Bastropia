@@ -5,6 +5,7 @@ import {
   commuteLinks,
   exposesPrivateFields,
   memberCoverage,
+  memberCustomPage,
   onboardingComplete,
   powerChoice,
   publicMemberCredit,
@@ -118,4 +119,32 @@ test('city coverage, school, power, and commute links use the saved private fiel
   assert.match(trip?.googleHref || '', /destination=SH%2071%20and%20Main%20Street%2C%20Bastrop/);
   assert.match(trip?.appleHref || '', /saddr=Elgin/);
   assert.equal(commuteLinks({ town: 'Elgin', zip: '78621', work_location: '   ' }), null);
+});
+
+test('a finished member page leads with the custom page and keeps details above delete', () => {
+  const page = readFileSync(new URL('../pages/my.astro', import.meta.url), 'utf8');
+  const tips = page.indexOf('>Tips and suggestions<');
+  const reviews = page.indexOf('>Reviews<');
+  const submissions = page.indexOf('>Submissions<');
+  const details = page.lastIndexOf('id="your-details"');
+  const remove = page.indexOf('>Delete this account<');
+  assert.ok(tips < reviews && reviews < submissions && submissions < details && details < remove);
+  assert.match(page, /memberCustomPage/);
+  assert.match(page, /Edit your details/);
+  assert.doesNotMatch(page, /preview=layout|Steve Example/);
+  assert.match(page, /class="delete-confirm"/);
+  assert.match(page, /class="delete-account"/);
+});
+
+test('a finished city profile points at that town page, and Countywide points at the news desk', () => {
+  assert.deepEqual(memberCustomPage({ town: 'Bastrop', zip: '78602' }), {
+    href: '/bastrop',
+    label: 'Your Bastrop page',
+    city: 'Bastrop',
+  });
+  assert.deepEqual(memberCustomPage({ town: 'Countywide', zip: '78602' }), {
+    href: '/news',
+    label: 'Bastrop County news',
+    city: 'Countywide',
+  });
 });
