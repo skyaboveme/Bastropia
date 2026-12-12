@@ -2622,15 +2622,75 @@ a.audience-tile {
 .home-stack .daily-feature { margin: 0; padding: 0.95rem 0.9rem 1.05rem; }
 .home-stack .daily-player { border-radius: 14px; overflow: hidden; }
 .home-feature-row { min-width: 0; }
-.home-feature-row .h-track > .feature-card {
+.feature-rotator { position: relative; }
+.feature-track {
+  display: flex;
+  align-items: stretch;
+  gap: 0.85rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.15rem 0.05rem 0.35rem;
+}
+.feature-track::-webkit-scrollbar { display: none; }
+.feature-track > .feature-card {
   display: flex;
   flex-direction: column;
-  width: min(78vw, 18.5rem);
+  flex: 0 0 calc((100% - 0.7rem) / 1.15);
+  scroll-snap-align: start;
   min-height: 18.5rem;
+  height: auto;
   padding: 0.8rem 0.85rem 0.9rem;
   background: #fff;
   border-radius: 18px;
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+}
+.feature-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-top: -1.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 16px rgba(16, 24, 20, 0.2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.feature-arrow svg { width: 1.15rem; height: 1.15rem; }
+.feature-prev { left: 0.2rem; }
+.feature-next { right: 0.2rem; }
+.feature-arrow:hover { color: var(--pine); }
+.feature-arrow:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+.feature-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+.feature-dots button {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d9d3c6;
+  cursor: pointer;
+}
+.feature-dots button[aria-current="true"] { background: var(--pine); }
+.feature-dots button:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+@media (min-width: 760px) {
+  .feature-track > .feature-card { flex-basis: calc((100% - 0.85rem) / 2); }
+}
+@media (min-width: 1100px) {
+  .feature-track > .feature-card { flex-basis: calc((100% - 2.55rem) / 4); }
 }
 .home-feature-row .feature-card h2 { font-size: 1.35rem; }
 a.feature-card { color: inherit; text-decoration: none; }
@@ -2681,7 +2741,7 @@ a.feature-card { color: inherit; text-decoration: none; }
 .follow-actions a:last-child { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 .home-feature-row .heb-rotator,
 .home-feature-row .heb-empty {
-  width: min(78vw, 18.5rem);
+  width: auto;
   margin: 0;
   padding: 0.7rem 0.75rem 0.55rem;
   --heb-copy: 5.6rem;
@@ -2690,17 +2750,11 @@ a.feature-card { color: inherit; text-decoration: none; }
 .home-feature-row .heb-rotator-photo { border: 0; border-radius: 12px; overflow: hidden; }
 .home-feature-row .heb-empty h2 { margin-bottom: 0.4rem; }
 .home-feature-row .heb-empty a { color: var(--pine); font-weight: 650; text-decoration: none; }
-@media (min-width: 800px) {
-  .home-feature-row .h-arrow { display: none; }
-  .home-feature-row .h-track {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow: visible;
-    gap: 0.85rem;
-  }
-  .home-feature-row .h-track > .feature-card,
-  .home-feature-row .heb-rotator,
-  .home-feature-row .heb-empty { width: auto; min-width: 0; height: 100%; }
+.home-feature-row .feature-list { flex: 1; align-content: start; }
+.home-feature-row .this-day-card { flex: 1; }
+.home-feature-row .this-day-card img { aspect-ratio: 16 / 10; max-height: 8.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .feature-track { scroll-behavior: auto; }
 }
 .home-stack .banner-strip,
 .home-stack .banner-strip .home-banner-frame,
@@ -3599,6 +3653,29 @@ body.no-metrics { --metrics: 0rem; }
   .hero-card > a { min-height: 32rem; }
   .home-info,
   .home-split { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr); align-items: start; }
+  .home-split { align-items: stretch; }
+  .home-split > .home-block {
+    display: flex;
+    flex-direction: column;
+  }
+  .home-split > .home-block > .h-scroll {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .home-split .h-track {
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .home-split .h-track > .event-card,
+  .home-split .h-track > .notice-slide,
+  .home-split .h-track > .stream-slide {
+    align-self: stretch;
+    background: #f4f7f5;
+    border-radius: 14px;
+  }
 }
 .site-head .now-card {
   height: 4.35rem;
