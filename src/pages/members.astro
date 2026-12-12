@@ -17,6 +17,7 @@ const error = Astro.url.searchParams.get('error');
 <BaseLayout title="Member sign-in" description="Sign in to Bastropia with a magic link." noindex>
   <PageHead kicker="Members" title="Sign in" lede="A free account keeps your town, your tips, and your reviews." />
   <div class="wrap prose">
+    <p><a href="/why-my-bastropia">New to My Bastropia? See why residents use it</a></p>
     {deleted && <p>That account is deleted.</p>}
     {signedOut && <p role="status">You are signed out.</p>}
     {sent && <p>If that address can take mail, a one-time link is on its way. It expires in 20 minutes.</p>}

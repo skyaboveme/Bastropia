@@ -1,0 +1,408 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { directoryTowns } from '../data/taxonomy';
+import { powerCompanies, schoolDistricts } from '../lib/memberProfile';
+import { faqPage } from '../lib/schema';
+
+function oxford(items: readonly string[]) {
+  if (items.length <= 1) return items.join('');
+  if (items.length === 2) return `${items[0]} or ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, or ${items[items.length - 1]}`;
+}
+
+const path = '/why-my-bastropia';
+const title = 'Why get a My Bastropia page';
+const description =
+  'A free My Bastropia page keeps your town, power check, school district, and commute in one private place. Sign in with Google or a one-time email link.';
+const townList = oxford([...directoryTowns, 'Countywide']);
+const schoolList = oxford(schoolDistricts.map((district) => district.id));
+const powerList = oxford(powerCompanies.map((company) => company.id));
+const reportList = oxford(powerCompanies.filter((company) => !company.live && company.href).map((company) => company.id));
+
+const faqs = [
+  {
+    q: 'Is My Bastropia really free?',
+    a: 'Yes. The page, Google sign-in, and the emailed one-time link are free. Nothing on /my charges a card. The paid Partner Page is a separate product for a business.',
+  },
+  {
+    q: 'What is shown publicly vs. kept private?',
+    a: 'A review is credited in public as your first name, last initial, and town. Your email, ZIP code, school district, school note, work location, and power company stay on the account. They are not published and they are not sold.',
+  },
+  {
+    q: 'Do I need a password to sign in?',
+    a: 'No. Continue with Google, or enter your email for a one-time link. That link works once and expires in 20 minutes. A signed-in session lasts 30 days.',
+  },
+  {
+    q: 'Can I update my details or delete my account later?',
+    a: 'Yes. Edit your name, town, ZIP, school district, work location, and power company on /my. The same page can delete the account, profile, reviews, tips, and sign-in.',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image="/images/my-bastropia-showcase.png"
+  imageAlt="Desktop and mobile preview of a My Bastropia page for a Bastrop resident, with town, power, schools, and commute"
+  trail={[
+    { name: 'My Bastropia', path: '/members' },
+    { name: 'Why My Bastropia', path },
+  ]}
+  extra={[faqPage(path, faqs)]}
+>
+  <div class="offer-page">
+    <header class="offer-hero wrap">
+      <div class="offer-hero-copy">
+        <p class="kicker">Free for Bastrop County residents</p>
+        <h1>Why get a My Bastropia page</h1>
+        <p class="lede">
+          A free My Bastropia account puts your Bastrop County town, power outage checks, school district links, and daily commute in one place at <a href="/my">bastropia.com/my</a>. Set it up in about a minute with Google or a one-time email link — no password to remember, and your personal details stay private.
+        </p>
+        <p class="offer-price">
+          <span class="offer-amount">Free</span>
+          <span class="offer-badge">No password · 1-minute setup</span>
+        </p>
+        <p class="offer-actions">
+          <a class="button" href="/members">Create your free page</a>
+          <a class="offer-jump" href="/members">Sign in</a>
+          <a class="offer-jump" href="#how-it-works">How it works</a>
+        </p>
+        <p class="offer-note">
+          Sign in with Google or an emailed one-time link. Your email, ZIP code, schools, work location, and power company stay private and are never published or sold.
+        </p>
+      </div>
+      <figure class="offer-hero-shot">
+        <a href="/members">
+          <picture>
+            <source srcset="/images/my-bastropia-showcase.webp" type="image/webp" />
+            <img
+              src="/images/my-bastropia-showcase.png"
+              width="1400"
+              height="1040"
+              alt="Desktop and mobile preview of a My Bastropia page for a Bastrop resident, with town, power, schools, and commute"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
+        </a>
+        <figcaption>
+          <a href="/members">Example view: Bastrop resident dashboard</a>
+        </figcaption>
+      </figure>
+    </header>
+
+    <div class="offer-stack wrap">
+      <section class="offer-card" aria-labelledby="included-heading">
+        <h2 id="included-heading">What you get</h2>
+        <div class="include-grid">
+          <article>
+            <h3>Your town &amp; events first</h3>
+            <p>
+              Jump straight to your Bastrop County town page ({townList}) and local events from one spot.
+            </p>
+          </article>
+          <article>
+            <h3>Live power outage check</h3>
+            <p>
+              Save your power provider ({powerList}). Bluebonnet members see the live outage count on <a href="/my">/my</a>, with a one-tap outage map. {reportList} open a report-an-outage link. Other has no outage map on this page.
+            </p>
+          </article>
+          <article>
+            <h3>Your school district in one tap</h3>
+            <p>
+              Pick {schoolList} for quick links to today’s school status on <a href="/schools">/schools</a> and your district page.
+            </p>
+          </article>
+          <article>
+            <h3>Your daily commute</h3>
+            <p>
+              Save your work location to open driving directions from your city and ZIP in <a href="/traffic">Bastropia Traffic</a>, Google Maps, or Apple Maps.
+            </p>
+          </article>
+          <article>
+            <h3>Send news tips &amp; track reviews</h3>
+            <p>
+              Share local tips or suggestions with the newsroom, review Bastrop County businesses (credited publicly as first name, last initial, and town only), and keep track of your submissions. A review stays pending until the desk approves it.
+            </p>
+          </article>
+          <article>
+            <h3>Private by default, no passwords</h3>
+            <p>
+              Sign in with Google or a 20-minute one-time email link. The session lasts 30 days. Optional details stay off public pages, and you can edit your details or delete your account anytime.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="offer-card" id="how-it-works" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">How it works</h2>
+        <ol class="offer-steps">
+          <li>
+            <h3>Sign in free</h3>
+            <p>Continue with Google or enter your email for a one-time link at <a href="/members">/members</a>.</p>
+          </li>
+          <li>
+            <h3>Pick your town &amp; ZIP</h3>
+            <p>Add your name, Bastrop County town, and 5-digit ZIP, plus optional school district, work location, and power company.</p>
+          </li>
+          <li>
+            <h3>Open My Bastropia anytime</h3>
+            <p>Everything stays ready at <a href="/my">bastropia.com/my</a> with one-tap links to your town, power, schools, and commute.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="offer-card" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions</h2>
+        <div class="faq-list">
+          {faqs.map((faq) => (
+            <details>
+              <summary>{faq.q}</summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="offer-card" aria-labelledby="ready-heading">
+        <h2 id="ready-heading">Ready to set up your My Bastropia page?</h2>
+        <p class="offer-actions">
+          <a class="button" href="/members">Create your free page</a>
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .offer-page {
+    background: #e7ece9;
+    padding: 0.4rem 0 3.5rem;
+  }
+  .offer-hero {
+    display: grid;
+    gap: 1.35rem;
+    align-items: center;
+    padding: 1.75rem 0 0.4rem;
+  }
+  .offer-hero-shot { margin: 0; min-width: 0; }
+  .offer-hero-shot a { color: var(--river-deep); font-weight: 650; text-decoration: none; }
+  .offer-hero-shot picture { display: block; }
+  .offer-hero-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .offer-hero-shot figcaption {
+    margin: 0.6rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .offer-hero-shot a:hover,
+  .offer-hero-shot a:focus-visible { color: var(--pine); }
+  .offer-hero-shot a:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+  .offer-hero h1 {
+    max-width: 14ch;
+    margin-top: 0.45rem;
+    font-size: clamp(2.35rem, 6vw, 3.6rem);
+    line-height: 1.05;
+  }
+  .offer-hero .lede {
+    margin-top: 1.1rem;
+    max-width: 40rem;
+    font-size: 1.22rem;
+    line-height: 1.65;
+  }
+  .offer-hero .lede a {
+    color: var(--river-deep);
+    font-weight: 650;
+  }
+  .offer-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 0.9rem;
+    margin-top: 1.6rem;
+  }
+  .offer-amount {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 7vw, 4.1rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--pine-deep);
+  }
+  .offer-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 2px 5px rgba(20, 26, 23, 0.14);
+  }
+  .offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.15rem;
+    margin-top: 1.45rem;
+  }
+  .offer-actions .button {
+    min-height: 48px;
+    padding: 0.9rem 1.2rem;
+    font-size: 1.02rem;
+  }
+  .offer-jump {
+    color: var(--river-deep);
+    font-weight: 650;
+    text-underline-offset: 0.16em;
+  }
+  .offer-note {
+    max-width: 40rem;
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .offer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .offer-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    padding: 1.85rem 1.6rem 2rem;
+  }
+  .offer-card h2 {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.12;
+  }
+  .include-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 1.35rem;
+  }
+  .include-grid article {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.15rem 1.3rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .include-grid h3 {
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+  .include-grid p,
+  .offer-steps p,
+  .faq-list p {
+    margin-top: 0.65rem;
+    font-family: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .include-grid a,
+  .offer-steps a,
+  .faq-list a {
+    color: var(--river-deep);
+    font-weight: 650;
+  }
+  .offer-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 1rem;
+    margin: 1.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .offer-steps li {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.15rem 1.3rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .offer-steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--pine-deep);
+    color: #f4efe6;
+    font-weight: 700;
+  }
+  .offer-steps h3 {
+    margin-top: 0.75rem;
+    font-size: 1.3rem;
+  }
+  .offer-steps p { margin-top: 0.5rem; }
+  .faq-list {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1.35rem;
+  }
+  .faq-list details {
+    border-radius: 14px;
+    background: #f4f7f5;
+    padding: 1.05rem 1.15rem 1.15rem;
+  }
+  .faq-list summary {
+    cursor: pointer;
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 560;
+    line-height: 1.25;
+  }
+  .faq-list summary:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 3px;
+  }
+  #how-it-works { scroll-margin-top: 5.5rem; }
+  @media (max-width: 720px) {
+    .offer-hero { padding-top: 0.6rem; }
+    .offer-hero h1 { font-size: clamp(2.05rem, 9vw, 2.5rem); }
+    .offer-hero .lede {
+      margin-top: 0.7rem;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+    .offer-price { margin-top: 0.9rem; }
+    .offer-actions { margin-top: 0.85rem; }
+  }
+  @media (min-width: 720px) {
+    .include-grid { grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .offer-card { padding: 2.15rem 2rem 2.3rem; }
+  }
+  @media (min-width: 860px) {
+    .offer-hero {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 1.5rem 2.2rem;
+      align-items: center;
+      padding-top: 2rem;
+    }
+    .offer-hero .lede { max-width: 36rem; }
+    .offer-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
