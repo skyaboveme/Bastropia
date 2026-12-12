@@ -58,11 +58,11 @@ export const directoryProducts: DirectoryProduct[] = [
   {
     id: 'partner',
     placement: 'directory-partner',
-    name: 'Partner page',
+    name: 'Bastropia Partner Page',
     price: 499,
     foundingPrice: null,
     term: 'year',
-    summary: 'A custom page, Featured Business for the year, a Run of Site banner in the shared rotation, 2 Event Spotlights a month, and 20% off other ads.',
+    summary: 'A custom page at a short address, with photos, services, hours, a map, specials, and links, plus Featured Business and a Run of Site banner for the year.',
   },
 ];
 
