@@ -37,7 +37,25 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
     assert.equal(town?.zip, null);
   }
   assert.equal(smallTownsSeries.towns.some((town) => town.slug === 'dale'), false);
+  const paige = smallTownsSeries.towns.find((town) => town.slug === 'paige');
+  assert.equal(paige?.status, 'live');
+  assert.equal(paige?.url, '/news/small-towns-bastrop-county-paige-texas-guide');
+  assert.equal(paige?.zip, '78659');
+  assert.equal(paige?.pop2020, 278);
+  assert.equal(paige?.driveMiles, 15);
+  assert.equal(paige?.driveMinutes, 19);
+  assert.equal(paige?.hook, 'Railroad water stop turned German cotton town on U.S. 290.');
+  assert.equal(
+    smallTownFacts(paige!),
+    '278 in 2020 · ZIP 78659 · 15 miles, 19 min from the courthouse',
+  );
+
+  const mcdade = smallTownsSeries.towns.find((town) => town.slug === 'mcdade');
+  assert.equal(mcdade?.status, 'next');
+  assert.equal(smallTownMatches(mcdade!, 'coming'), true);
+  assert.equal(smallTownMatches(mcdade!, 'live'), false);
+
   assert.equal(smallTownFilterCount('all'), 10);
-  assert.equal(smallTownFilterCount('live'), 1);
-  assert.equal(smallTownFilterCount('coming'), 9);
+  assert.equal(smallTownFilterCount('live'), 2);
+  assert.equal(smallTownFilterCount('coming'), 8);
 });
