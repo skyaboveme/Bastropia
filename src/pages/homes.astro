@@ -1,11 +1,30 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import HomesMap from '../components/HomesMap.astro';
+import HomesMark from '../components/HomesMark.astro';
+import HomesSponsor from '../components/HomesSponsor.astro';
 import { money } from '../lib/format';
-import { listedAgo, type HomesListing } from '../lib/homes';
+import { countyHomeSearches, listedAgo, type HomesListing } from '../lib/homes';
+import { directoryEntries } from '../data/directory';
+import { homesAgents } from '../lib/homesAgents';
 import { loadHomes } from '../lib/homesLoad';
+import { directoryAdditionEntries, isClosedDirectoryEntry } from '../lib/directoryFollow';
+import { offsiteAttrs } from '../lib/links';
 
 const homes = loadHomes();
+const agents = homesAgents(
+  [...directoryEntries, ...directoryAdditionEntries()].filter((entry) => !isClosedDirectoryEntry(entry)),
+);
+const pins = homes.listings
+  .filter((listing) => listing.latitude != null && listing.longitude != null)
+  .map((listing) => ({
+    lat: listing.latitude as number,
+    lng: listing.longitude as number,
+    town: listing.town,
+    label: listing.address,
+    href: listing.listingUrl,
+  }));
 
 function sqftMoney(value: number | null) {
   if (value == null) return '—';
@@ -22,21 +41,24 @@ function priceLabel(value: number | null) {
   return money(value);
 }
 
-function facts(listing: HomesListing) {
+function chips(listing: HomesListing) {
   const parts = [
     listing.beds != null ? `${listing.beds} bd` : '',
     listing.baths != null ? `${listing.baths} ba` : '',
     listing.sqft != null ? `${listing.sqft.toLocaleString('en-US')} sqft` : '',
   ].filter(Boolean);
-  if (parts.length) return parts.join(' · ');
-  if (listing.homeType === 'LOT') return 'Lot';
-  return '';
+  if (parts.length) return parts;
+  if (listing.homeType === 'LOT') return ['Lot'];
+  return [];
 }
 
 const description = `New for-sale listings in Bastrop County this week. Median list price ${priceLabel(homes.medianListPriceResidential)}, ${homes.newListings} new listings. Snapshot ${homes.asOfLabel}.`;
 ---
 
 <BaseLayout title="Homes this week" description={description}>
+  <div class="wrap">
+    <HomesSponsor />
+  </div>
   <PageHead
     kicker="For sale"
     title="Homes this week"
@@ -46,17 +68,17 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     <section class="homes-stats" aria-label="This week's market">
     <ul class="homes-metrics">
       <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" /></svg>
+        <HomesMark kind="listings" />
         <strong>{homes.newListings}</strong>
         <span>New listings this week</span>
       </li>
       <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M16.5 7.5c0-1.8-1.8-3-4.5-3s-4.5 1.2-4.5 3 1.6 2.8 4.5 2.8 4.5 1.1 4.5 3-1.8 3.2-4.5 3.2-4.5-1.3-4.5-3.2" /></svg>
+        <HomesMark kind="price" />
         <strong>{priceLabel(homes.medianListPriceResidential)}</strong>
         <span>Median list price, residential</span>
       </li>
       <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5V5Zm0 7h14M12 5v14" /></svg>
+        <HomesMark kind="sqft" />
         <strong>{sqftMoney(homes.medianPricePerSqft)}</strong>
         <span>Median price per sqft</span>
       </li>
@@ -66,13 +88,19 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     <section class="homes-towns" aria-label="By town">
       {homes.towns.map((town) => (
         <article>
-          <h2>{town.label}</h2>
+          <h2><HomesMark kind={town.key} size={22} /> {town.label}</h2>
           <p><strong>{town.count}</strong> new</p>
           <p>{priceLabel(town.medianListPriceResidential)} median</p>
           <p>{sqftMoney(town.medianPricePerSqft)} / sqft</p>
           {town.smallSample && <p class="homes-note">Small sample</p>}
         </article>
       ))}
+    </section>
+
+    <section class="homes-map-card" aria-labelledby="homes-map-title">
+      <h2 id="homes-map-title"><HomesMark kind="search" size={22} /> Where the new listings are</h2>
+      <HomesMap points={pins} />
+      <p class="homes-note">Each dot is a new for-sale listing in this snapshot. Tap a dot to open that home on Zillow.</p>
     </section>
 
     <div class="homes-tools">
@@ -96,74 +124,144 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     <ul class="homes-list" data-homes-list>
       {homes.listings.map((listing) => (
         <li data-town={listing.town} data-price={listing.price ?? ''} data-days={listing.daysOnZillow}>
-          <div class="homes-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" /></svg>
+          <div class="homes-thumb">
+            {listing.latitude != null && listing.longitude != null ? (
+              <HomesMap
+                compact
+                points={[{ lat: listing.latitude, lng: listing.longitude, town: listing.town }]}
+              />
+            ) : (
+              <HomesMark kind={listing.town} size={36} />
+            )}
+            <span>{listing.town}</span>
           </div>
           <div>
             <h2>{listing.address}</h2>
-            <p class="meta">{listing.town}</p>
             <p class="homes-price">{priceLabel(listing.price)}</p>
-            {facts(listing) && <p>{facts(listing)}</p>}
+            {chips(listing).length > 0 && (
+              <ul class="homes-chips">
+                {chips(listing).map((chip) => <li>{chip}</li>)}
+              </ul>
+            )}
             <p class="meta">{listedAgo(listing.daysOnZillow)}</p>
-            <p><a class="button" href={listing.listingUrl} target="_blank" rel="noopener noreferrer">View on Zillow</a></p>
+            <p><a class="button" href={listing.listingUrl} {...offsiteAttrs(listing.listingUrl)}>View on Zillow</a></p>
           </div>
         </li>
       ))}
     </ul>
     <p class="homes-empty" data-homes-empty hidden>No listings match that town.</p>
 
+    <section class="homes-agents" aria-labelledby="homes-agents-title">
+      <h2 id="homes-agents-title"><HomesMark kind="agents" size={26} /> Local Real Estate Agents</h2>
+      <p class="homes-note">Realtors and brokerages from the Bastropia directory.</p>
+      <ul>
+        {agents.map((agent) => (
+          <li>
+            <h3>{agent.name}</h3>
+            <p>{agent.town || 'Bastrop County'} · {agent.category}</p>
+            {agent.featured && <p class="homes-badge">Featured</p>}
+            {agent.phone && agent.phoneHref && <p><a href={agent.phoneHref}>{agent.phone}</a></p>}
+            <p class="homes-agent-links">
+              <a href={agent.pageHref}>Directory</a>
+              {agent.website && <a href={agent.website} {...offsiteAttrs(agent.website)}>Website</a>}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="homes-agent-cta">
+        <a class="button" href="/claim">Claim your listing</a>
+        <a class="button button-ghost" href="/advertise">Advertise with Bastropia</a>
+      </p>
+    </section>
+
+    <section class="homes-search" aria-labelledby="homes-search-title">
+      <h2 id="homes-search-title"><HomesMark kind="search" size={26} /> Browse all Bastrop County homes</h2>
+      <ul>
+        {countyHomeSearches.map((site) => (
+          <li>
+            <a href={site.href} {...offsiteAttrs(site.href)}>
+              <span class="homes-search-mark" aria-hidden="true">{site.mark}</span>
+              <span>{site.name}</span>
+              <span class="homes-note">Bastrop County, TX</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <p class="homes-source">
-      Source: Zillow, new for-sale listings in Bastrop County ZIPs, updated weekly. Snapshot {homes.asOfLabel}. Elgin listings in Travis County excluded. Not an appraisal.
+      Source: Zillow, new for-sale listings in Bastrop County ZIPs, updated weekly. Snapshot {homes.asOfLabel}. Elgin listings in Travis County excluded. Listing photos stay on Zillow. Not an appraisal.
     </p>
   </div>
 </BaseLayout>
 
-<script is:inline>
-  (function () {
-    var list = document.querySelector('[data-homes-list]');
-    var town = document.querySelector('[data-homes-town]');
-    var sort = document.querySelector('[data-homes-sort]');
-    var empty = document.querySelector('[data-homes-empty]');
-    if (!list || !town || !sort) return;
-    var cards = Array.prototype.slice.call(list.children);
-    function apply() {
-      var place = town.value;
-      var mode = sort.value;
-      var shown = cards.filter(function (card) {
-        return !place || card.getAttribute('data-town') === place;
-      });
-      shown.sort(function (a, b) {
-        var priceA = Number(a.getAttribute('data-price'));
-        var priceB = Number(b.getAttribute('data-price'));
-        var daysA = Number(a.getAttribute('data-days'));
-        var daysB = Number(b.getAttribute('data-days'));
+<script>
+  function bootHomes(root: ParentNode = document) {
+    const list = root.querySelector<HTMLElement>('[data-homes-list]');
+    const town = root.querySelector<HTMLSelectElement>('[data-homes-town]');
+    const sort = root.querySelector<HTMLSelectElement>('[data-homes-sort]');
+    const empty = root.querySelector<HTMLElement>('[data-homes-empty]');
+    if (!list || !town || !sort || list.dataset.booted === '1') return;
+    list.dataset.booted = '1';
+    const cards = [...list.children] as HTMLElement[];
+    const apply = () => {
+      const place = town.value;
+      const mode = sort.value;
+      const shown = cards.filter((card) => !place || card.getAttribute('data-town') === place);
+      shown.sort((a, b) => {
+        const priceA = Number(a.getAttribute('data-price'));
+        const priceB = Number(b.getAttribute('data-price'));
+        const daysA = Number(a.getAttribute('data-days'));
+        const daysB = Number(b.getAttribute('data-days'));
         if (mode === 'price-asc') return (Number.isFinite(priceA) ? priceA : Infinity) - (Number.isFinite(priceB) ? priceB : Infinity);
         if (mode === 'price-desc') return (Number.isFinite(priceB) ? priceB : -1) - (Number.isFinite(priceA) ? priceA : -1);
         return daysA - daysB;
       });
-      cards.forEach(function (card) { card.hidden = shown.indexOf(card) === -1; });
-      shown.forEach(function (card) { list.appendChild(card); });
+      cards.forEach((card) => { card.hidden = !shown.includes(card); });
+      shown.forEach((card) => list.appendChild(card));
       if (empty) empty.hidden = shown.length > 0;
-    }
+    };
     town.addEventListener('change', apply);
     sort.addEventListener('change', apply);
-  })();
+  }
+
+  const flag = window as Window & { __bpHomesList?: boolean };
+  if (!flag.__bpHomesList) {
+    flag.__bpHomesList = true;
+    document.addEventListener('astro:page-load', () => bootHomes());
+  }
+  bootHomes();
 </script>
 
 <style>
-  .homes-metrics, .homes-towns, .homes-list { list-style: none; margin: 0; padding: 0; }
-  .homes-stats, .homes-towns {
+  .homes-metrics, .homes-towns, .homes-list, .homes-agents ul, .homes-search ul, .homes-chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .homes-stats, .homes-towns, .homes-map-card, .homes-agents, .homes-search, .homes-list li {
     background: #fff;
     border-radius: 18px;
     box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
-    padding: 0.85rem 0.8rem 0.9rem;
   }
+  .homes-stats, .homes-towns, .homes-map-card, .homes-agents, .homes-search {
+    padding: 0.85rem 0.8rem 0.95rem;
+  }
+  .homes-map-card, .homes-agents, .homes-search { margin-top: 0.9rem; }
+  .homes-map-card h2, .homes-agents h2, .homes-search h2, .homes-towns h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.55rem;
+    font-size: 1.2rem;
+  }
+  .homes-map { display: block; width: 100%; height: auto; }
   .homes-metrics {
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.65rem;
   }
-  .homes-metrics li, .homes-towns article {
+  .homes-metrics li, .homes-towns article, .homes-agents li {
     display: grid;
     align-content: start;
     gap: 0.12rem;
@@ -172,19 +270,7 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     border-radius: 14px;
     background: #f4f7f5;
   }
-  .homes-metrics svg, .homes-mark svg {
-    width: 1.35rem;
-    height: 1.35rem;
-    color: var(--pine);
-    margin-bottom: 0.15rem;
-  }
-  .homes-metrics svg path, .homes-mark svg path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
+  .homes-ico { display: block; }
   .homes-metrics strong, .homes-price {
     font-family: var(--serif);
     font-size: clamp(1.45rem, 3vw, 2rem);
@@ -197,9 +283,8 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     gap: 0.65rem;
     margin-top: 0.8rem;
   }
-  .homes-towns h2 { font-size: 1.2rem; margin: 0; }
-  .homes-towns p { margin: 0; }
-  .homes-note { font-size: 0.85rem; font-weight: 700; }
+  .homes-towns p, .homes-agents p { margin: 0; }
+  .homes-note { font-size: 0.85rem; }
   .homes-tools {
     display: flex;
     flex-wrap: wrap;
@@ -207,39 +292,110 @@ const description = `New for-sale listings in Bastrop County this week. Median l
     margin: 1.1rem 0 0.7rem;
   }
   .homes-tools label { display: grid; gap: 0.25rem; font-weight: 700; }
-  .homes-tools select { min-height: 44px; font: inherit; }
+  .homes-tools select {
+    min-height: 44px;
+    font: inherit;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(16, 24, 20, 0.08);
+    padding: 0 0.7rem;
+  }
   .homes-list { display: grid; gap: 0.65rem; }
   .homes-list li {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 5.6rem 1fr;
     gap: 0.8rem;
     padding: 0.9rem;
-    border-radius: 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    box-shadow: 0 4px 14px rgba(16, 24, 20, 0.06);
   }
-  .homes-list h2 { font-size: 1.25rem; margin: 0; }
+  .homes-list h2 { font-size: 1.15rem; margin: 0; }
   .homes-list p { margin: 0.2rem 0 0; }
-  .homes-mark {
-    width: 4.5rem;
-    height: 4.5rem;
+  .homes-thumb {
     display: grid;
-    place-items: center;
+    align-content: start;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+  .homes-thumb .homes-map {
+    width: 5.6rem;
+    height: 4.4rem;
     border-radius: 14px;
-    background: var(--paper-2);
+    box-shadow: 0 4px 12px rgba(16, 24, 20, 0.08);
+  }
+  .homes-thumb span {
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+  .homes-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+  .homes-chips li {
+    display: inline-flex;
+    margin: 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: #f4f7f5;
+    box-shadow: none;
+    font-size: 0.85rem;
+    font-weight: 700;
   }
   .homes-list .button { min-height: 44px; margin-top: 0.55rem; }
+  .homes-agents ul, .homes-search ul {
+    display: grid;
+    gap: 0.65rem;
+  }
+  .homes-agents h3 { margin: 0; font-size: 1.05rem; }
+  .homes-badge {
+    justify-self: start;
+    margin-top: 0.25rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: #1f6b4a;
+    color: #f4f7f4;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .homes-agent-links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.35rem; font-weight: 700; }
+  .homes-agent-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.85rem 0 0; }
+  .homes-search a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.7rem;
+    align-items: center;
+    padding: 0.75rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .homes-search-mark {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 12px;
+    background: #17604a;
+    color: #fbfaf6;
+    font-weight: 750;
+    font-size: 0.85rem;
+  }
   .homes-source { margin-top: 1.2rem; max-width: 42rem; }
   @media (min-width: 520px) {
     .homes-metrics { grid-template-columns: 1fr 1fr; }
     .homes-towns { grid-template-columns: 1fr 1fr; }
+    .homes-agents ul { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 720px) {
     .homes-metrics { grid-template-columns: repeat(3, 1fr); }
     .homes-towns { grid-template-columns: repeat(3, 1fr); }
+    .homes-search ul { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 980px) {
     .homes-towns { grid-template-columns: repeat(5, 1fr); }
+    .homes-agents ul { grid-template-columns: repeat(3, 1fr); }
   }
 </style>

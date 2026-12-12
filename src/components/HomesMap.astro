@@ -1,0 +1,90 @@
+---
+import { homesMapFrame, homesMapPoint } from '../lib/homes';
+
+interface Pin {
+  lat: number;
+  lng: number;
+  town: string;
+  label?: string;
+  href?: string;
+}
+
+interface Props {
+  points: Pin[];
+  compact?: boolean;
+}
+
+const { points, compact = false } = Astro.props;
+const frame = homesMapFrame;
+
+const outline = [
+  [30.43, -97.54],
+  [30.45, -97.3],
+  [30.4, -97.08],
+  [30.2, -97.02],
+  [29.96, -97.08],
+  [29.9, -97.3],
+  [29.92, -97.54],
+  [30.14, -97.59],
+].map(([lat, lng]) => homesMapPoint(lat, lng));
+
+const river = [
+  [30.09, -97.55],
+  [30.1, -97.42],
+  [30.11, -97.32],
+  [30.06, -97.2],
+  [30.0, -97.1],
+].map(([lat, lng]) => homesMapPoint(lat, lng));
+
+const towns = [
+  { name: 'Elgin', lat: 30.349, lng: -97.3706, dx: -8, dy: -14 },
+  { name: 'Bastrop', lat: 30.1105, lng: -97.3153, dx: 8, dy: -16 },
+  { name: 'Smithville', lat: 30.0086, lng: -97.1594, dx: -78, dy: 20 },
+  { name: 'Cedar Creek', lat: 30.086, lng: -97.501, dx: -8, dy: 24 },
+  { name: 'Paige', lat: 30.2108, lng: -97.114, dx: -52, dy: -12 },
+].map((town) => ({ ...town, ...homesMapPoint(town.lat, town.lng) }));
+
+const focus = compact && points[0] ? homesMapPoint(points[0].lat, points[0].lng) : null;
+const viewBox = focus ? `${(focus.x - 36).toFixed(1)} ${(focus.y - 26).toFixed(1)} 72 52` : `0 0 ${frame.width} ${frame.height}`;
+
+const color: Record<string, string> = {
+  Bastrop: '#17604a',
+  Elgin: '#0a7590',
+  Smithville: '#c45c26',
+  'Cedar Creek': '#17b7d4',
+  Paige: '#f0b429',
+  McDade: '#8a5a12',
+};
+
+const path = (pts: { x: number; y: number }[]) => pts.map((pt, index) => `${index ? 'L' : 'M'}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+---
+
+<svg
+  class:list={['homes-map', compact && 'is-compact']}
+  viewBox={viewBox}
+  role={compact ? 'presentation' : 'img'}
+  aria-label={compact ? undefined : 'Bastrop County map of this week’s new listings'}
+  aria-hidden={compact ? 'true' : undefined}
+>
+  <rect width={frame.width} height={frame.height} rx="28" fill="#f4f7f5" />
+  <path d={`${path(outline)} Z`} fill="#e7f2ea" stroke="#17604a" stroke-width={compact ? 8 : 3} />
+  <path d={path(river)} fill="none" stroke="#17b7d4" stroke-width={compact ? 10 : 4} stroke-linecap="round" />
+  {!compact && towns.map((town) => (
+    <text x={town.x + town.dx} y={town.y + town.dy} fill="#141a17" font-size="15" font-weight="700" stroke="#f4f7f5" stroke-width="4" paint-order="stroke">{town.name}</text>
+  ))}
+  {points.map((pin) => {
+    const at = homesMapPoint(pin.lat, pin.lng);
+    const fill = color[pin.town] || '#17604a';
+    return compact ? (
+      <g>
+        <circle cx={at.x} cy={at.y} r="7" fill={fill} stroke="#fbfaf6" stroke-width="2" />
+        <circle cx={at.x} cy={at.y} r="2.2" fill="#f0b429" />
+      </g>
+    ) : (
+      <a href={pin.href} target="_blank" rel="noopener noreferrer">
+        <title>{pin.label || pin.town}</title>
+        <circle cx={at.x} cy={at.y} r="5.5" fill={fill} stroke="#fbfaf6" stroke-width="1.5" />
+      </a>
+    );
+  })}
+</svg>
