@@ -52,7 +52,12 @@ const showDetailsForm = profile?.fieldsReady !== false;
 <BaseLayout title="My Bastropia" description="Your tips, suggestions, reviews, and submission status." noindex>
   <PageHead kicker="Members" title="My Bastropia" lede={label} />
   <div class="wrap my-page">
-    <p class="meta my-private">Shown in public as {label}. Your email, ZIP code, schools, work location, and power company stay off the public page.</p>
+    <div class="my-toolbar">
+      <p class="meta my-private">Shown in public as {label}. Your email, ZIP code, schools, work location, and power company stay off the public page.</p>
+      <form method="post" action="/api/member-logout" data-astro-reload>
+        <button class="button" type="submit">Log out</button>
+      </form>
+    </div>
     {note && <p class={errorCode ? 'form-error my-card' : 'meta'}>{note}</p>}
     {saved && (
       <div class="my-saved" role="status">
@@ -255,7 +260,7 @@ const showDetailsForm = profile?.fieldsReady !== false;
 
     <section class="my-card my-delete">
       <h2>Delete this account</h2>
-      <form class="form my-delete-form" method="post" action="/api/member-delete">
+      <form class="form my-delete-form" method="post" action="/api/member-delete" data-astro-reload>
         <label class="delete-confirm">
           <input type="checkbox" name="confirm" value="delete" />
           <span>Delete my account, profile, reviews, tips, and sign-in.</span>
@@ -268,7 +273,19 @@ const showDetailsForm = profile?.fieldsReady !== false;
 
 <style>
   .my-page { display: grid; gap: 1.25rem; margin-top: 0.35rem; margin-bottom: 2.5rem; }
+  .my-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+  .my-toolbar form { margin: 0; }
+  .my-toolbar .button { min-height: 44px; flex: none; }
   .my-private { margin: 0; }
+  @media (max-width: 640px) {
+    .my-toolbar { align-items: stretch; flex-direction: column; }
+    .my-toolbar .button { width: 100%; }
+  }
   .my-card {
     margin: 0;
     padding: 1.2rem 1.25rem 1.35rem;
