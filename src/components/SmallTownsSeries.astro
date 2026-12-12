@@ -10,9 +10,12 @@ import {
 
 interface Props {
   currentSlug?: string;
+  currentPart?: number;
 }
 
-const { currentSlug = '' } = Astro.props;
+const { currentSlug = '', currentPart } = Astro.props;
+const hereSlug =
+  currentSlug || smallTownsSeries.towns.find((town) => town.part === currentPart)?.slug || '';
 const filters: { id: SmallTownFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'live', label: 'Live' },
@@ -45,7 +48,7 @@ const filters: { id: SmallTownFilter; label: string }[] = [
   </div>
   <div class="st-rail" tabindex="0" aria-label="Small towns in series order">
     {smallTownsSeries.towns.map((town) => {
-      const here = town.slug === currentSlug;
+      const here = town.slug === hereSlug;
       const facts = smallTownFacts(town);
       const linked = town.status === 'live' && Boolean(town.url) && !here;
       return (
