@@ -43,7 +43,6 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   const stringPrairie = smallTownsSeries.towns.find((town) => town.slug === 'stringprairie');
   assert.equal(stringPrairie?.pop2020, null);
   assert.equal(stringPrairie?.zip, null);
-  assert.equal(stringPrairie?.status, 'coming');
   assert.equal(smallTownsSeries.towns.some((town) => town.slug === 'dale'), false);
   const paige = smallTownsSeries.towns.find((town) => town.slug === 'paige');
   assert.equal(paige?.status, 'live');
@@ -104,20 +103,22 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   assert.equal(smallTownMatches(cedarCreek!, 'live'), true);
 
   const wyldwood = smallTownsSeries.towns.find((town) => town.slug === 'wyldwood');
-  assert.equal(wyldwood?.status, 'next');
-  assert.equal(smallTownMatches(wyldwood!, 'coming'), true);
-  assert.equal(smallTownMatches(wyldwood!, 'live'), false);
+  assert.equal(wyldwood?.status, 'live');
+  assert.equal(wyldwood?.url, '/news/small-towns-bastrop-county-wyldwood-circle-d-texas-guide');
+  assert.equal(smallTownMatches(wyldwood!, 'live'), true);
 
   const campSwift = smallTownsSeries.towns.find((town) => town.slug === 'camp-swift');
   assert.equal(campSwift?.status, 'live');
   assert.equal(campSwift?.url, '/news/small-towns-bastrop-county-camp-swift-texas-guide');
 
-  assert.equal(stringPrairie?.status, 'coming');
+  assert.equal(stringPrairie?.status, 'next');
+  assert.equal(smallTownMatches(stringPrairie!, 'coming'), true);
+  assert.equal(smallTownMatches(stringPrairie!, 'live'), false);
 
   const nextStops = smallTownsSeries.towns.filter((town) => town.status === 'next').map((town) => town.slug);
-  assert.deepEqual(nextStops, ['wyldwood']);
+  assert.deepEqual(nextStops, ['stringprairie']);
 
   assert.equal(smallTownFilterCount('all'), 10);
-  assert.equal(smallTownFilterCount('live'), 7);
-  assert.equal(smallTownFilterCount('coming'), 3);
+  assert.equal(smallTownFilterCount('live'), 8);
+  assert.equal(smallTownFilterCount('coming'), 2);
 });
