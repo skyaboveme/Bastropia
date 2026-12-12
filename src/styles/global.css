@@ -643,10 +643,36 @@ main { padding-bottom: 3rem; }
   .banner-strip .home-banner-frame,
   .banner-strip .home-banner-controls { width: min(100%, 34rem); }
 }
-.home-banner-slide { position: absolute; inset: 0; }
+.home-banner-slide { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.home-banner-slide.is-on { visibility: visible; z-index: 1; pointer-events: auto; }
 .home-banner-slide[hidden] { display: none; }
+.home-banner-frame:not(:has(> .home-banner-slide.is-on)) > .home-banner-slide:first-of-type {
+  visibility: visible;
+  z-index: 1;
+  pointer-events: auto;
+}
 .home-banner-slide picture { display: block; width: 100%; height: 100%; }
 .home-banner-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-banner-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  gap: 0.2rem;
+  padding: 1rem 1.15rem;
+  text-align: center;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.home-banner-slide.is-broken .home-banner-fallback { display: grid; }
+.home-banner-slide.is-broken img,
+.home-banner-slide.is-broken picture { display: none; }
+.home-banner-fallback strong {
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
 .home-banner-open { position: absolute; inset: 0; display: grid; align-content: center; gap: 0.2rem; padding: 1rem 1.15rem; text-decoration: none; }
 .home-banner-open strong { font-family: var(--serif); font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 600; line-height: 1.05; }
 .home-banner-open span { color: var(--ink-soft); max-width: 28rem; }
@@ -655,7 +681,8 @@ main { padding-bottom: 3rem; }
 .home-banner-dots { display: flex; flex-wrap: wrap; gap: 0.15rem; justify-content: center; }
 .home-banner-dots button { width: 2.75rem; min-width: 2.75rem; position: relative; }
 .home-banner-dots button::after { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--line); display: block; margin: 0 auto; }
-.home-banner-dots button[aria-current="true"]::after { background: var(--river-deep); }
+.home-banner-dots button[aria-current="true"]::after,
+.home-banner-dots:not(:has(button[aria-current="true"])) button:first-child::after { background: var(--river-deep); }
 .front {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1.05fr);
