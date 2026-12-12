@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { randomBytes } from 'node:crypto';
+import { slotsFromReservation } from '../../lib/adSchedule';
+import { reserveSlots } from '../../lib/adScheduleStore';
 import { saveAlertSubscriptions } from '../../lib/alertStore';
 import { formspreeSubject, formspreeIntakeTypes, notifyFormspree, notifySpecialIntake } from '../../lib/formspree';
 import { buildRecord, saveIntake, tagAlert } from '../../lib/intake';
@@ -76,6 +78,16 @@ export const POST: APIRoute = async ({ request }) => {
     saved = true;
   }
   if (!saved) return bounce(`${from}?error=save`);
+  if (built.record.type === 'ad') {
+    const fields = built.record.fields;
+    const bookings = slotsFromReservation(
+      fields.placement || '',
+      fields.start || '',
+      Number(fields.count) || 0,
+      fields.slots || '',
+    );
+    await reserveSlots(bookings, built.record.id).catch(() => false);
+  }
   if (built.record.type === 'alert') return bounce('/alerts?joined=1');
   return bounce(`/thanks?id=${built.record.id}&kind=${built.record.type}`);
 };
