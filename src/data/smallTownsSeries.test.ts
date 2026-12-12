@@ -26,10 +26,19 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
   );
 
   const redRock = smallTownsSeries.towns.find((town) => town.slug === 'red-rock');
-  assert.equal(redRock?.status, 'next');
-  assert.equal(redRock?.url, null);
-  assert.equal(smallTownMatches(redRock!, 'coming'), true);
-  assert.equal(smallTownMatches(redRock!, 'live'), false);
+  assert.equal(redRock?.status, 'live');
+  assert.equal(redRock?.url, '/news/small-towns-bastrop-county-red-rock-texas-guide');
+  assert.equal(redRock?.zip, '78662');
+  assert.equal(redRock?.pop2020, 410);
+  assert.equal(redRock?.driveMiles, 16);
+  assert.equal(redRock?.driveMinutes, 22);
+  assert.equal(redRock?.hook, "Named, the story goes, for a red rock in a settler's chimney.");
+  assert.equal(
+    smallTownFacts(redRock!),
+    '410 in 2020 · ZIP 78662 · 16 miles, 22 min from the courthouse',
+  );
+  assert.equal(smallTownMatches(redRock!, 'live'), true);
+  assert.equal(smallTownMatches(redRock!, 'coming'), false);
 
   for (const slug of ['rockne', 'stringprairie']) {
     const town = smallTownsSeries.towns.find((item) => item.slug === slug);
@@ -66,12 +75,20 @@ test('the small towns series lists ten stops and keeps Rosanky live', () => {
     '720 in 2020 · ZIP 78650 · 16 miles, 27 min from the courthouse',
   );
 
+  const rockne = smallTownsSeries.towns.find((town) => town.slug === 'rockne');
+  assert.equal(rockne?.status, 'next');
+  assert.equal(smallTownMatches(rockne!, 'coming'), true);
+  assert.equal(smallTownMatches(rockne!, 'live'), false);
+
   const cedarCreek = smallTownsSeries.towns.find((town) => town.slug === 'cedar-creek');
   assert.equal(cedarCreek?.status, 'next');
   assert.equal(smallTownMatches(cedarCreek!, 'coming'), true);
   assert.equal(smallTownMatches(cedarCreek!, 'live'), false);
 
+  const nextStops = smallTownsSeries.towns.filter((town) => town.status === 'next').map((town) => town.slug);
+  assert.deepEqual(nextStops, ['rockne', 'cedar-creek']);
+
   assert.equal(smallTownFilterCount('all'), 10);
-  assert.equal(smallTownFilterCount('live'), 3);
-  assert.equal(smallTownFilterCount('coming'), 7);
+  assert.equal(smallTownFilterCount('live'), 4);
+  assert.equal(smallTownFilterCount('coming'), 6);
 });
