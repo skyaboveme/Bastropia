@@ -1,6 +1,5 @@
 ---
 import HebDealRotator from './HebDealRotator.astro';
-import ScrollRow from './ScrollRow.astro';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
@@ -27,8 +26,12 @@ const thisDay = latestThisDay(history, thisDayCardIds);
 const justOpenedStory = '/news/just-opened-in-bastrop-county';
 ---
 
-<div class="home-feature-row">
-  <ScrollRow label="Around the county">
+<div class="home-feature-row" data-feature-rotator>
+  <div class="feature-rotator">
+    <button type="button" class="feature-arrow feature-prev" aria-label="Previous cards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="feature-track" tabindex="0" aria-label="Around the county">
     <HebDealRotator />
     <section class="feature-card">
       <div class="feature-card-head">
@@ -125,7 +128,19 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
       )}
       <script type="application/json" data-this-day-cards set:html={JSON.stringify(thisDayCards)} />
     </section>
-  </ScrollRow>
+    </div>
+    <button type="button" class="feature-arrow feature-next" aria-label="Next cards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="feature-dots" role="group" aria-label="Choose a card">
+    <button type="button" data-feature-dot aria-label="H-E-B Weekly Specials" aria-current="true"></button>
+    <button type="button" data-feature-dot aria-label="This weekend"></button>
+    <button type="button" data-feature-dot aria-label="Scores"></button>
+    <button type="button" data-feature-dot aria-label="Coming to Bastrop"></button>
+    <button type="button" data-feature-dot aria-label="Just opened"></button>
+    <button type="button" data-feature-dot aria-label="This day"></button>
+  </div>
 </div>
 
 <script>
@@ -164,4 +179,172 @@ const justOpenedStory = '/news/just-opened-in-bastrop-county';
 
   boot();
   document.addEventListener('astro:page-load', boot);
+</script>
+<script>
+  const timers = new WeakMap<HTMLElement, number>();
+
+  function reduced() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function realCards(track: HTMLElement) {
+    return [...track.querySelectorAll<HTMLElement>(':scope > .feature-card')].filter((card) => card.dataset.featureClone !== '1');
+  }
+
+  function stepSize(track: HTMLElement) {
+    const card = realCards(track)[0];
+    if (!card) return track.clientWidth;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+    return card.getBoundingClientRect().width + gap;
+  }
+
+  function bindRotator(root: HTMLElement) {
+    if (root.dataset.featureBound === '1') return;
+    root.dataset.featureBound = '1';
+    const track = root.querySelector<HTMLElement>('.feature-track');
+    const prev = root.querySelector<HTMLButtonElement>('.feature-prev');
+    const next = root.querySelector<HTMLButtonElement>('.feature-next');
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-feature-dot]')];
+    if (!track || !prev || !next) return;
+
+    const cards = realCards(track);
+    const count = cards.length;
+    cards.slice(0, Math.min(4, count)).forEach((card) => {
+      const clone = card.cloneNode(true) as HTMLElement;
+      clone.dataset.featureClone = '1';
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll<HTMLElement>('a, button, input, textarea, select').forEach((control) => {
+        control.tabIndex = -1;
+      });
+      track.append(clone);
+    });
+
+    let index = 0;
+    let jumping = false;
+    const paint = () => {
+      dots.forEach((dot, dotIndex) => {
+        if (dotIndex === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+    const scrollToIndex = (nextIndex: number, smooth: boolean) => {
+      track.scrollTo({
+        left: nextIndex * stepSize(track),
+        behavior: smooth && !reduced() ? 'smooth' : 'auto',
+      });
+    };
+    const advance = (direction: number) => {
+      if (!count) return;
+      if (direction > 0 && index >= count - 1) {
+        index = 0;
+        jumping = true;
+        scrollToIndex(count, true);
+        const finish = () => {
+          scrollToIndex(0, false);
+          jumping = false;
+        };
+        if ('onscrollend' in window) track.addEventListener('scrollend', finish, { once: true });
+        else window.setTimeout(finish, reduced() ? 0 : 480);
+      } else if (direction < 0 && index === 0) {
+        jumping = true;
+        scrollToIndex(count, false);
+        index = count - 1;
+        requestAnimationFrame(() => {
+          scrollToIndex(index, true);
+          jumping = false;
+        });
+      } else {
+        index = (index + direction + count) % count;
+        scrollToIndex(index, true);
+      }
+      paint();
+    };
+    const stop = () => {
+      const timer = timers.get(root);
+      if (timer) window.clearInterval(timer);
+      timers.delete(root);
+    };
+    const start = () => {
+      stop();
+      if (reduced() || root.dataset.featurePaused === '1' || count < 2) return;
+      timers.set(root, window.setInterval(() => advance(1), 7000));
+    };
+    const pause = () => {
+      root.dataset.featurePaused = '1';
+      stop();
+    };
+    const resume = () => {
+      delete root.dataset.featurePaused;
+      start();
+    };
+
+    prev.addEventListener('click', () => {
+      advance(-1);
+      if (root.dataset.featurePaused !== '1') start();
+    });
+    next.addEventListener('click', () => {
+      advance(1);
+      if (root.dataset.featurePaused !== '1') start();
+    });
+    dots.forEach((dot, dotIndex) => {
+      dot.addEventListener('click', () => {
+        index = dotIndex;
+        scrollToIndex(index, true);
+        paint();
+        if (root.dataset.featurePaused !== '1') start();
+      });
+    });
+    track.addEventListener('scrollend', () => {
+      if (jumping) return;
+      const step = stepSize(track);
+      if (!step) return;
+      const raw = Math.round(track.scrollLeft / step);
+      if (raw >= count) {
+        index = 0;
+        scrollToIndex(0, false);
+      } else {
+        index = Math.max(0, raw);
+      }
+      paint();
+    });
+    track.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      advance(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    root.addEventListener('mouseenter', pause);
+    root.addEventListener('mouseleave', resume);
+    root.addEventListener('focusin', pause);
+    root.addEventListener('focusout', (event) => {
+      if (!root.contains(event.relatedTarget as Node | null)) resume();
+    });
+    root.addEventListener('touchstart', pause, { passive: true });
+    root.addEventListener('touchend', resume);
+    root.addEventListener('touchcancel', resume);
+    paint();
+    start();
+  }
+
+  function bootRotator() {
+    document.querySelectorAll<HTMLElement>('[data-feature-rotator]').forEach(bindRotator);
+  }
+
+  function stopRotators() {
+    document.querySelectorAll<HTMLElement>('[data-feature-rotator]').forEach((root) => {
+      const timer = timers.get(root);
+      if (timer) window.clearInterval(timer);
+      timers.delete(root);
+      root.querySelectorAll('[data-feature-clone]').forEach((clone) => clone.remove());
+      delete root.dataset.featureBound;
+      delete root.dataset.featurePaused;
+    });
+  }
+
+  const flag = window as Window & { __bpFeature?: boolean };
+  if (!flag.__bpFeature) {
+    flag.__bpFeature = true;
+    document.addEventListener('astro:page-load', bootRotator);
+    document.addEventListener('astro:before-swap', stopRotators);
+  }
+  bootRotator();
 </script>
