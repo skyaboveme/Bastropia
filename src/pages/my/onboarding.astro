@@ -24,6 +24,9 @@ const name = profileNamePrefill(profile, session.user.name || '');
     lede="A name, a city, and a ZIP code. Schools, work, and your power company are optional, and they stay on this account."
   />
   <div class="wrap">
+    <form class="my-logout" method="post" action="/api/member-logout" data-astro-reload>
+      <button class="button" type="submit">Log out</button>
+    </form>
     {error && <p class="form-error">{error}</p>}
     <MemberProfileForm
       next="onboarding"
@@ -38,3 +41,11 @@ const name = profileNamePrefill(profile, session.user.name || '');
     />
   </div>
 </BaseLayout>
+
+<style>
+  .my-logout { margin: 0 0 1rem; display: flex; justify-content: flex-end; }
+  .my-logout .button { min-height: 44px; }
+  @media (max-width: 640px) {
+    .my-logout .button { width: 100%; }
+  }
+</style>

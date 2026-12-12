@@ -1,9 +1,12 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 import { randomBytes } from 'node:crypto';
 import { saveAlertSubscriptions } from '../../lib/alertStore';
-import { formspreeSubject, formspreeIntakeTypes, notifyFormspree } from '../../lib/formspree';
+import { formspreeSubject, formspreeIntakeTypes, notifyFormspree, notifySpecialIntake } from '../../lib/formspree';
 import { buildRecord, saveIntake, tagAlert } from '../../lib/intake';
+import { sendOwnerMail } from '../../lib/ownerMail';
 import { sessionKv } from '../../lib/sessionKv';
+import type { AlertEmailBinding } from '../../lib/stripeWebhook';
 
 export const prerender = false;
 
@@ -54,6 +57,9 @@ export const POST: APIRoute = async ({ request }) => {
       /* The file copy can still stand if the key store is down. */
     }
     await tagAlert(built.record.fields);
+  } else if (built.record.type === 'special') {
+    const binding = (env as { PAYMENT_ALERT_EMAIL?: AlertEmailBinding }).PAYMENT_ALERT_EMAIL;
+    await notifySpecialIntake(built.record, { sendMail: sendOwnerMail, binding }).catch(() => false);
   } else if (formspreeIntakeTypes.has(built.record.type)) {
     const emailed = await notifyFormspree({
       email: built.record.fields.email,

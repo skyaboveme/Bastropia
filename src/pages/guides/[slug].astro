@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import '../../styles/guide.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
@@ -15,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { guide } = Astro.props;
-const { Content } = await render(guide);
+const { Content, headings } = await render(guide);
 const [stories, events] = await Promise.all([getCollection('news'), getCollection('events')]);
 const names = new Set<string>(guide.data.towns.filter((town) => town !== 'Countywide'));
 const sortedNews = stories.slice().sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
@@ -36,6 +37,8 @@ const upcoming = filterEvents(events, { when: 'upcoming' })
 const townLinks = names.size ? townPages.filter((town) => names.has(town.name)) : townPages;
 const faqs = guide.data.faqs ?? [];
 const facts = guide.data.keyFacts?.map((fact) => fact.trim()).filter(Boolean) ?? [];
+const jumps = (headings ?? []).filter((heading) => heading.depth === 2);
+const showBusinessCtas = guide.id === 'get-found';
 ---
 
 <BaseLayout
@@ -49,55 +52,188 @@ const facts = guide.data.keyFacts?.map((fact) => fact.trim()).filter(Boolean) ??
   section="Guides"
   extra={[guideNode(guide), ...(faqs.length ? [faqPage(`/guides/${guide.id}`, faqs)] : [])]}
 >
-  <article class="wrap">
-    <header class="page-head" style="padding-left:0;padding-right:0;width:auto;">
-      <p class="kicker"><a href="/guides">Bastrop County guides</a></p>
-      <h1>{guide.data.title}</h1>
-      <p class="meta">Last updated {formatLong(guide.data.updated)}</p>
-      <p class="lede direct-answer">{guide.data.answer}</p>
-    </header>
-    {facts.length > 0 && (
-      <aside class="key-facts" aria-label="Key facts">
-        <h2>Key facts</h2>
-        <ul>
-          {facts.map((fact) => <li>{fact}</li>)}
-        </ul>
-      </aside>
-    )}
-    <div class="prose">
-      <Content />
-    </div>
-    {townLinks.length > 0 && (
-      <div class="prose">
-        <h2>Town pages</h2>
-        <ul>
-          {townLinks.map((town) => (
-            <li><a href={`/${town.slug}`}>This week in {town.name}</a></li>
-          ))}
-        </ul>
-      </div>
-    )}
-    <MoreFromBastrop stories={related} events={upcoming} />
-    {faqs.length > 0 && (
-      <section class="prose" aria-labelledby="guide-faq">
-        <h2 id="guide-faq">Frequently asked questions</h2>
-        {faqs.map((faq) => (
-          <div>
-            <h3>{faq.q}</h3>
-            <p>{faq.a}</p>
+  <article class="guide-page wrap" data-guide={guide.id}>
+    <p class="kicker guide-crumb"><a href="/guides">Bastrop County guides</a></p>
+    <div class="guide-layout">
+      <div class="guide-main">
+        <header class="page-head guide-intro">
+          <h1>{guide.data.title}</h1>
+          <p class="meta">Last updated {formatLong(guide.data.updated)}</p>
+          <p class="lede direct-answer">{guide.data.answer}</p>
+        </header>
+        <div class="guide-body">
+          {facts.length > 0 && (
+            <section class="guide-facts" aria-labelledby="guide-facts-title">
+              <h2 id="guide-facts-title">Key facts</h2>
+              <ul class="guide-fact-grid">
+                {facts.map((fact) => <li class="guide-fact">{fact}</li>)}
+              </ul>
+            </section>
+          )}
+          <div class="prose guide-copy">
+            <Content />
           </div>
-        ))}
-      </section>
-    )}
-    <section class="prose">
-      <h2>Sources</h2>
-      <ul>
-        {guide.data.sources.map((source) => (
-          <li><a href={source.url} {...offsiteAttrs(source.url)}>{source.title}</a></li>
-        ))}
-      </ul>
-      <p>Bastropia is a community site. It is not the county, a city, or an emergency service. If a page above and this guide disagree, follow the official page.</p>
-    </section>
-    <NewsletterSignup />
+          {townLinks.length > 0 && (
+            <section class="guide-towns" aria-labelledby="guide-towns-title">
+              <h2 id="guide-towns-title">Town pages</h2>
+              <ul>
+                {townLinks.map((town) => (
+                  <li><a href={`/${town.slug}`}>This week in {town.name}</a></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <MoreFromBastrop stories={related} events={upcoming} />
+          {faqs.length > 0 && (
+            <section class="guide-faq-block" aria-labelledby="guide-faq">
+              <h2 id="guide-faq" class="guide-faq-heading">Frequently asked questions</h2>
+              <div class="guide-faq-list">
+                {faqs.map((faq) => (
+                  <details class="guide-faq">
+                    <summary aria-expanded="false">{faq.q}</summary>
+                    <p>{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+          <section class="guide-sources" aria-labelledby="guide-sources-title">
+            <h2 id="guide-sources-title">Sources</h2>
+            <ul>
+              {guide.data.sources.map((source) => (
+                <li><a href={source.url} {...offsiteAttrs(source.url)}>{source.title}</a></li>
+              ))}
+            </ul>
+            <p class="meta">Bastropia is a community site. It is not the county, a city, or an emergency service. If a page above and this guide disagree, follow the official page.</p>
+          </section>
+          <NewsletterSignup />
+        </div>
+      </div>
+      <aside class="guide-rail">
+        <div class="guide-rail-card guide-card">
+          <h2 id="guide-on-this">On this guide</h2>
+          <p class="guide-progress" data-guide-progress>Check off sections as you go.</p>
+          <div class="guide-progress-bar" aria-hidden="true"><span data-guide-meter></span></div>
+          {jumps.length > 0 && (
+            <ul class="guide-jumps">
+              {jumps.map((heading) => (
+                <li><a class="guide-jump" href={`#${heading.slug}`}>{heading.text}</a></li>
+              ))}
+            </ul>
+          )}
+          <div class="guide-actions">
+            {showBusinessCtas && (
+              <>
+                <a class="button" href="/directory/submit">List your business free</a>
+                <a class="button button-ghost" href="/claim">Claim a listing</a>
+              </>
+            )}
+            {faqs.length > 0 && <a class="guide-jump" href="#guide-faq">Questions</a>}
+            <a class="guide-jump" href="#guide-sources-title">Sources</a>
+          </div>
+        </div>
+      </aside>
+    </div>
   </article>
 </BaseLayout>
+
+<script>
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function storageKey(slug: string) {
+    return `bp-guide:${slug}`;
+  }
+
+  function readDone(slug: string) {
+    try {
+      const raw = localStorage.getItem(storageKey(slug));
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed as Record<string, boolean> : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.guideBound === '1') return;
+    root.dataset.guideBound = '1';
+    const slug = root.dataset.guide || '';
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-guide-step]')];
+    const saved = readDone(slug);
+    boxes.forEach((box) => {
+      const id = box.dataset.guideStep || '';
+      box.checked = Boolean(id && saved[id]);
+    });
+
+    const progress = root.querySelector<HTMLElement>('[data-guide-progress]');
+    const meter = root.querySelector<HTMLElement>('[data-guide-meter]');
+    const paint = () => {
+      const done = boxes.filter((box) => box.checked).length;
+      if (progress) {
+        progress.textContent = boxes.length ? `${done} of ${boxes.length} done` : 'Check off sections as you go.';
+      }
+      if (meter) meter.style.width = boxes.length ? `${Math.round((done / boxes.length) * 100)}%` : '0';
+    };
+    paint();
+    boxes.forEach((box) => {
+      box.addEventListener('change', () => {
+        const next = readDone(slug);
+        const id = box.dataset.guideStep || '';
+        if (id) next[id] = box.checked;
+        try { localStorage.setItem(storageKey(slug), JSON.stringify(next)); } catch { /* private browsing */ }
+        paint();
+      });
+    });
+
+    const jumps = [...root.querySelectorAll<HTMLAnchorElement>('a.guide-jump[href^="#"]')];
+    const sections = [...root.querySelectorAll<HTMLElement>('[data-guide-section]')];
+    const mark = (id: string) => {
+      jumps.forEach((link) => {
+        const on = link.getAttribute('href') === `#${id}`;
+        if (on) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    jumps.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const id = (link.getAttribute('href') || '').slice(1);
+        const target = id ? document.getElementById(id) : null;
+        if (!target) return;
+        event.preventDefault();
+        const top = target.getBoundingClientRect().top + window.scrollY - 84;
+        window.scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
+        history.replaceState(null, '', `#${id}`);
+        mark(id);
+      });
+    });
+    if (sections.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          const id = visible?.target.getAttribute('data-guide-section');
+          if (id) mark(id);
+        },
+        { rootMargin: '-20% 0px -55% 0px', threshold: [0.15, 0.4] },
+      );
+      sections.forEach((section) => observer.observe(section));
+    }
+
+    root.querySelectorAll<HTMLDetailsElement>('details.guide-faq').forEach((item) => {
+      const summary = item.querySelector('summary');
+      const sync = () => summary?.setAttribute('aria-expanded', item.open ? 'true' : 'false');
+      sync();
+      item.addEventListener('toggle', sync);
+    });
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-guide]').forEach(bind);
+  }
+
+  const flag = window as Window & { __bpGuide?: boolean };
+  if (!flag.__bpGuide) {
+    flag.__bpGuide = true;
+    document.addEventListener('astro:page-load', boot);
+  }
+  boot();
+</script>

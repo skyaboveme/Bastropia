@@ -358,6 +358,12 @@ export async function handleReport(id: string) {
   await db.prepare(`UPDATE content_reports SET status = 'handled' WHERE id = ?`).bind(id).run();
 }
 
+export async function deleteCurrentMemberSession(userId: string, sessionId: string) {
+  const db = database();
+  if (!db || !userId || !sessionId) return;
+  await db.prepare('DELETE FROM session WHERE id = ? AND userId = ?').bind(sessionId, userId).run();
+}
+
 export async function deleteMember(userId: string, email: string) {
   const db = database();
   if (!db) return;

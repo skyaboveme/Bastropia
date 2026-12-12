@@ -10,6 +10,7 @@ const google = googleSignInReady();
 const ready = memberAuthReady();
 const sent = Astro.url.searchParams.get('sent') === '1';
 const deleted = Astro.url.searchParams.get('deleted') === '1';
+const signedOut = Astro.url.searchParams.get('signed_out') === '1';
 const error = Astro.url.searchParams.get('error');
 ---
 
@@ -17,6 +18,7 @@ const error = Astro.url.searchParams.get('error');
   <PageHead kicker="Members" title="Sign in" lede="A free account keeps your town, your tips, and your reviews." />
   <div class="wrap prose">
     {deleted && <p>That account is deleted.</p>}
+    {signedOut && <p role="status">You are signed out.</p>}
     {sent && <p>If that address can take mail, a one-time link is on its way. It expires in 20 minutes.</p>}
     {error === 'config' && <p>Sign-in is not turned on yet.</p>}
     {error === 'mail' && <p>The sign-in link could not be sent. Try again in a few minutes.</p>}

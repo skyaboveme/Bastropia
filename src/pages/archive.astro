@@ -1,0 +1,531 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import PlaceName from '../components/PlaceName.astro';
+import { buildStoryArchive } from '../lib/storyArchive';
+import { linkList } from '../lib/schema';
+import { formatMedium } from '../lib/time';
+
+const stories = await getCollection('news');
+const archive = buildStoryArchive(
+  stories.map((story) => ({
+    id: story.id,
+    title: story.data.title,
+    description: story.data.description,
+    place: story.data.place,
+    pubDate: story.data.pubDate,
+    tags: story.data.tags,
+    thread: story.data.thread,
+    threadTitle: story.data.threadTitle,
+  })),
+);
+
+const description =
+  'Every published Bastropia story, with type counts, a weekly chart, ongoing threads, and a searchable index by month.';
+const typeMax = archive.types[0]?.count ?? 1;
+const weekMax = Math.max(...archive.weeks.map((week) => week.count), 1);
+
+function span(start: Date, end: Date) {
+  const first = formatMedium(start);
+  const last = formatMedium(end);
+  return first === last ? first : `${first} – ${last}`;
+}
+
+const range = archive.earliest && archive.latest ? span(archive.earliest, archive.latest) : 'No stories yet';
+---
+
+<BaseLayout
+  title="Bastropia Story Archive"
+  description={description}
+  canonicalPath="/archive"
+  pageType="CollectionPage"
+  modified={archive.latest}
+  trail={[
+    { name: 'News', path: '/news' },
+    { name: 'Story archive', path: '/archive' },
+  ]}
+  extra={[linkList('Bastropia story archive', stories.map((story) => ({ name: story.data.title, path: `/news/${story.id}` })))]}
+>
+  <PageHead
+    kicker="News"
+    title="Bastropia Story Archive"
+    lede="Every story this desk has published, counted by type and by week, then gathered into the threads that keep going. The index updates when a story is added."
+  />
+
+  <div class="archive-page wrap">
+    <section class="archive-section" aria-labelledby="archive-glance">
+      <div class="archive-section-head">
+        <h2 id="archive-glance">Archive at a glance</h2>
+        <p>Published stories only. Each one is counted once.</p>
+      </div>
+      <div class="archive-stats">
+        <article class="archive-stat">
+          <span>Published stories</span>
+          <strong>{archive.total}</strong>
+          <em>On the Bastropia desk</em>
+        </article>
+        <article class="archive-stat archive-stat-range">
+          <span>Date range</span>
+          <strong>{range}</strong>
+          <em>Central time, first to latest</em>
+        </article>
+        <article class="archive-stat">
+          <span>Story types</span>
+          <strong>{archive.typeCount}</strong>
+          <em>From tags, topics, and headlines</em>
+        </article>
+        <article class="archive-stat">
+          <span>Ongoing threads</span>
+          <strong>{archive.threadCount}</strong>
+          <em>Topics with at least two stories</em>
+        </article>
+      </div>
+    </section>
+
+    <section class="archive-section" aria-labelledby="archive-types">
+      <div class="archive-section-head">
+        <h2 id="archive-types">Story types</h2>
+        <p>One type per story. The label comes from the story’s tags, topic, headline, and description.</p>
+      </div>
+      <div class="archive-card">
+        <ol class="archive-bars">
+          {archive.types.map((type) => (
+            <li>
+              <div class="archive-bar-top">
+                <span>{type.label}</span>
+                <span>{type.count}</span>
+              </div>
+              <div class="archive-bar-track" aria-hidden="true">
+                <div class="archive-bar-fill" style={`width: ${(type.count / typeMax) * 100}%`}></div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="archive-section" aria-labelledby="archive-weeks">
+      <div class="archive-section-head">
+        <h2 id="archive-weeks">Weekly publishing cadence</h2>
+        <p>Stories per week. Weeks start Monday, Central time. A week with no story stays at zero.</p>
+      </div>
+      <div class="archive-card">
+        <div class="archive-weeks" role="list">
+          {archive.weeks.map((week) => (
+            <div class="archive-week" role="listitem">
+              <span class="sr">{week.longLabel}, {week.count} {week.count === 1 ? 'story' : 'stories'}</span>
+              <span class="archive-week-count" aria-hidden="true">{week.count}</span>
+              <div class="archive-week-plot" aria-hidden="true">
+                <div
+                  class:list={['archive-week-fill', week.count === 0 && 'is-zero']}
+                  style={week.count ? `height: ${(week.count / weekMax) * 100}%` : undefined}
+                ></div>
+              </div>
+              <span class="archive-week-label" aria-hidden="true">{week.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="archive-section" aria-labelledby="archive-threads">
+      <div class="archive-section-head">
+        <h2 id="archive-threads">Similar-story threads</h2>
+        <p>Ongoing topics, using each story’s topic field plus the subjects that keep coming back. Stories in a thread run oldest first.</p>
+      </div>
+      {archive.threads.length ? (
+        <div class="archive-threads">
+          {archive.threads.map((thread) => (
+            <article class="archive-thread">
+              <h3>
+                {thread.href ? <a href={thread.href}>{thread.title}</a> : thread.title}
+              </h3>
+              <p class="meta">{thread.count} {thread.count === 1 ? 'story' : 'stories'} · {span(thread.earliest, thread.latest)}</p>
+              <ol>
+                {thread.stories.map((item) => (
+                  <li>
+                    <time datetime={item.pubDate.toISOString()}>{formatMedium(item.pubDate)}</time>
+                    <a href={`/news/${item.id}`}>{item.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="archive-note">No topic has two stories yet.</p>
+      )}
+    </section>
+
+    <section class="archive-section" id="archive-index" data-archive-index aria-labelledby="archive-index-title">
+      <div class="archive-section-head">
+        <h2 id="archive-index-title">Full archive</h2>
+        <p>Newest first, grouped by month. Filter by story type, or search a headline, place, type, or description.</p>
+      </div>
+      <div class="archive-tools" role="search">
+        <div class="archive-search">
+          <label for="archive-q">Search stories</label>
+          <input id="archive-q" type="search" placeholder="Headline, place, type, or description" autocomplete="off" />
+        </div>
+        <div class="archive-filters" role="group" aria-label="Filter by story type">
+          <button type="button" data-archive-type="" aria-pressed="true">All</button>
+          {archive.types.map((type) => (
+            <button type="button" data-archive-type={type.id} aria-pressed="false">{type.label}</button>
+          ))}
+        </div>
+        <p class="archive-count" data-archive-count>{archive.total} {archive.total === 1 ? 'story' : 'stories'}</p>
+        <p class="archive-empty" data-archive-empty hidden>No stories match that filter.</p>
+      </div>
+      {archive.months.map((month) => (
+        <section class="archive-month" data-archive-month aria-labelledby={`month-${month.key}`}>
+          <h3 id={`month-${month.key}`}>{month.label}</h3>
+          <div class="archive-card archive-month-card">
+            {month.stories.map((item) => (
+              <article class="archive-row" data-archive-item data-type={item.typeId} data-search={item.search}>
+                <time datetime={item.pubDate.toISOString()}>{formatMedium(item.pubDate)}</time>
+                <div>
+                  <a href={`/news/${item.id}`}>{item.title}</a>
+                  <p class="archive-row-meta">
+                    <PlaceName name={item.place} />
+                    <span class="archive-badge">{item.typeLabel}</span>
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function boot() {
+    const root = document.querySelector('[data-archive-index]');
+    if (!(root instanceof HTMLElement) || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const input = root.querySelector('#archive-q');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-archive-type]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-archive-item]')];
+    const months = [...root.querySelectorAll<HTMLElement>('[data-archive-month]')];
+    const count = root.querySelector('[data-archive-count]');
+    const empty = root.querySelector('[data-archive-empty]');
+    let type = '';
+
+    const apply = () => {
+      const query = input instanceof HTMLInputElement ? input.value.trim().toLowerCase() : '';
+      let shown = 0;
+      for (const item of items) {
+        const typeOk = !type || item.dataset.type === type;
+        const textOk = !query || (item.dataset.search || '').includes(query);
+        const on = typeOk && textOk;
+        item.hidden = !on;
+        if (on) shown += 1;
+      }
+      for (const month of months) {
+        month.hidden = ![...month.querySelectorAll<HTMLElement>('[data-archive-item]')].some((item) => !item.hidden);
+      }
+      if (count) {
+        const noun = shown === 1 ? 'story' : 'stories';
+        count.textContent = query || type ? `Showing ${shown} of ${items.length} ${items.length === 1 ? 'story' : 'stories'}` : `${shown} ${noun}`;
+      }
+      if (empty instanceof HTMLElement) empty.hidden = shown !== 0;
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        type = button.dataset.archiveType || '';
+        for (const other of buttons) other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+        apply();
+      });
+    }
+    input?.addEventListener('input', apply);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .archive-page { padding-bottom: 1.5rem; }
+  .archive-section { margin-top: 2.9rem; }
+  .archive-section-head h2 {
+    font-size: clamp(1.85rem, 3vw, 2.35rem);
+    line-height: 1.12;
+  }
+  .archive-section-head p {
+    margin-top: 0.55rem;
+    max-width: 42rem;
+    color: var(--ink-soft);
+    font-family: var(--text);
+    font-size: 1.08rem;
+    line-height: 1.55;
+  }
+  .archive-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1.15rem;
+  }
+  .archive-stat,
+  .archive-card,
+  .archive-thread {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .archive-stat { padding: 1.2rem 1.25rem 1.3rem; }
+  .archive-stat span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .archive-stat strong {
+    display: block;
+    margin-top: 0.5rem;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3vw, 2.6rem);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .archive-stat-range strong {
+    font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .archive-stat em {
+    display: block;
+    margin-top: 0.45rem;
+    font-style: normal;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .archive-card { margin-top: 1.1rem; padding: 1.25rem 1.3rem 1.4rem; }
+  .archive-bars { display: grid; gap: 0.95rem; }
+  .archive-bar-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+  .archive-bar-top span:last-child {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .archive-bar-track {
+    margin-top: 0.4rem;
+    height: 0.72rem;
+    background: var(--paper-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .archive-bar-fill {
+    height: 100%;
+    min-width: 4px;
+    background: var(--pine);
+    border-radius: 999px;
+  }
+  .archive-weeks {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.65rem;
+    overflow-x: auto;
+    padding: 0.2rem 0.1rem 0.35rem;
+    max-width: 100%;
+  }
+  .archive-week {
+    position: relative;
+    flex: 1 0 3.6rem;
+    min-width: 3.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    overflow: hidden;
+  }
+  .archive-week-count {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  .archive-week-plot {
+    height: 10rem;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+  .archive-week-fill {
+    width: 100%;
+    background: var(--river-deep);
+    border-radius: 8px 8px 3px 3px;
+  }
+  .archive-week-fill.is-zero {
+    height: 3px;
+    background: var(--line);
+  }
+  .archive-week-label {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .archive-threads {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.95rem;
+    margin-top: 1.1rem;
+    align-items: start;
+  }
+  .archive-thread { padding: 1.2rem 1.3rem 1.3rem; }
+  .archive-thread h3 { font-size: 1.4rem; line-height: 1.2; }
+  .archive-thread h3 a { text-decoration: none; }
+  .archive-thread h3 a:hover { color: var(--river-deep); }
+  .archive-thread .meta {
+    margin: 0.45rem 0 0.95rem;
+    line-height: 1.45;
+  }
+  .archive-thread ol { display: grid; gap: 0.7rem; }
+  .archive-thread li {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: 0.35rem 0.85rem;
+    align-items: baseline;
+  }
+  .archive-thread time {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .archive-thread li a {
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    font-weight: 620;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .archive-thread li a:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+  .archive-note { margin-top: 0.8rem; color: var(--ink-soft); }
+  .archive-tools { display: grid; gap: 0.85rem; margin-top: 1.15rem; }
+  .archive-search { display: grid; gap: 0.4rem; }
+  .archive-search label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .archive-search input {
+    width: min(100%, 36rem);
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    border-radius: 12px;
+    padding: 0.8rem 0.95rem;
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+  .archive-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .archive-filters button {
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: 100%;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    padding: 0.35rem 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .archive-filters button[aria-pressed="true"] {
+    background: var(--pine-deep);
+    color: #f4efe6;
+    border-color: var(--pine-deep);
+  }
+  .archive-filters button:hover { color: var(--river-deep); }
+  .archive-filters button[aria-pressed="true"]:hover { color: #f4efe6; }
+  .archive-count { color: var(--ink-soft); line-height: 1.4; }
+  .archive-empty { color: var(--ink); font-family: var(--text); font-size: 1.08rem; }
+  .archive-month { margin-top: 1.7rem; }
+  .archive-month h3 { font-size: 1.55rem; line-height: 1.2; }
+  .archive-month-card { padding: 0.35rem 1.25rem; }
+  .archive-row {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 0.35rem 1.25rem;
+    align-items: start;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .archive-month-card .archive-row:last-child { border-bottom: 0; }
+  .archive-row[hidden],
+  .archive-month[hidden],
+  .archive-empty[hidden] { display: none !important; }
+  .archive-row time {
+    color: var(--ink-soft);
+    line-height: 1.45;
+    padding-top: 0.15rem;
+  }
+  .archive-row a {
+    font-family: var(--serif);
+    font-size: 1.22rem;
+    font-weight: 620;
+    line-height: 1.32;
+    text-decoration: none;
+  }
+  .archive-row a:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+  .archive-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+    align-items: center;
+    margin-top: 0.4rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .archive-row-meta a { font-family: var(--sans); font-size: 1rem; font-weight: 650; color: var(--river-deep); }
+  .archive-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.85rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--pine-deep);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+  .archive-search input:focus-visible,
+  .archive-filters button:focus-visible,
+  .archive-row a:focus-visible,
+  .archive-thread a:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 2px;
+  }
+  :global(.page-head) h1 { font-size: clamp(2.05rem, 4.4vw, 3.05rem); line-height: 1.08; }
+  :global(.page-head) .lede { font-size: 1.12rem; line-height: 1.55; max-width: 40rem; }
+  @media (max-width: 900px) {
+    .archive-stats { grid-template-columns: 1fr 1fr; }
+    .archive-threads { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .archive-section { margin-top: 2.4rem; }
+    .archive-stats { grid-template-columns: 1fr; }
+    .archive-row,
+    .archive-thread li { grid-template-columns: 1fr; gap: 0.2rem; }
+    .archive-row { padding: 1.05rem 0; }
+    .archive-month-card { padding: 0.2rem 1rem; }
+    .archive-stat-range strong { font-size: 1.35rem; }
+  }
+</style>

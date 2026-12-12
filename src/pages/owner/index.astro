@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormError from '../../components/FormError.astro';
 import PageHead from '../../components/PageHead.astro';
 import { listingTiers } from '../../data/commerce';
 import { analyticsGroups } from '../../data/viewership';
@@ -179,6 +180,7 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
   <div class="wrap owner">
     {!email && (
       <form id="sign-in" class="form owner-card" action="/api/owner-login" method="post">
+        <FormError />
         {check === '1' && <p class="owner-note">{ownerSignInMessage}</p>}
         {check === 'expired' && <p class="owner-note">That link has expired or was already used. Request a new one.</p>}
         <label class="field">
@@ -325,6 +327,7 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
             {ownerPlans.map((item) => (
               <li>
                 <a class="button" href={stripePayLink(item.href, email, listing.slug, Boolean(member && item.promo))} rel="noopener">{item.name}</a>
+                {item.id === 'partner-page' && <span class="best-value">Best Value</span>}
                 <span>{member && item.promo && item.memberPrice ? `${item.memberPrice} with ${item.price} before the member code` : item.price}</span>
               </li>
             ))}
@@ -366,6 +369,24 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
   }
   .owner-plans { display: grid; gap: 0.75rem; }
   .owner-plans a { display: inline-flex; margin-bottom: 0.25rem; }
+  .best-value {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 0.35rem 0.45rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 1px 2px rgba(20, 26, 23, 0.12);
+  }
   .owner-bars {
     display: flex;
     align-items: flex-end;

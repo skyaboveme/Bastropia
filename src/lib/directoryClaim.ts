@@ -169,6 +169,26 @@ export function claimAttributionSearch(attribution?: Partial<ClaimAttribution> |
   return params.toString();
 }
 
+/** Error redirects with no listing id go to /claim. A known id stays on the claim form. */
+export function claimErrorLocation(input: {
+  listingId?: string;
+  error: string;
+  utmSource?: string;
+  utmCampaign?: string;
+  listingSlug?: string;
+  heardFrom?: string;
+}) {
+  const id = (input.listingId || '').trim().slice(0, 300);
+  const query = new URLSearchParams();
+  if (id) query.set('id', id);
+  query.set('error', input.error);
+  if (input.utmSource) query.set('utm_source', input.utmSource);
+  if (input.utmCampaign) query.set('utm_campaign', input.utmCampaign);
+  if (input.listingSlug) query.set('b', input.listingSlug);
+  if (input.heardFrom) query.set('heard_from', input.heardFrom);
+  return `${id ? '/directory/claim' : '/claim'}?${query}`;
+}
+
 export function directoryClaimHref(id: string, attribution?: Partial<ClaimAttribution> | null) {
   const base = `/directory/claim?id=${encodeURIComponent(id.trim())}`;
   const extra = claimAttributionSearch(attribution);

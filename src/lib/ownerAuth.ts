@@ -13,6 +13,11 @@ export const loginWindowMs = 30 * 60 * 1000;
 export const ownerSignInMessage =
   'If that email is on an approved listing, a sign-in link is on its way. The link works once and expires in 20 minutes.';
 
+/** A delivered link looks like success. A failed send must not. */
+export function ownerLoginRedirect(delivered: boolean) {
+  return delivered ? '/owner?check=1' : '/owner?error=signin';
+}
+
 export type SqlStatement = {
   bind(...values: unknown[]): SqlStatement;
   first<T>(): Promise<T | null>;

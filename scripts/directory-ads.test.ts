@@ -86,8 +86,10 @@ test('directory prices stay in one list', () => {
   assert.equal(price('featured')?.foundingPrice, null);
   assert.equal(price('spotlight')?.price, 99);
   assert.equal(price('spotlight')?.foundingPrice, null);
-  assert.equal(price('partner')?.price, 199);
+  assert.equal(price('partner')?.price, 499);
   assert.equal(price('partner')?.term, 'year');
+  assert.match(price('partner')?.summary || '', /Featured Business/);
+  assert.equal((price('partner')?.summary || '').includes('199'), false);
   assert.equal(directoryFoundingNote(price('featured')!), '');
   assert.equal(directoryFounding.slots, 50);
   assert.equal(directoryFounding.months, 12);
@@ -315,7 +317,7 @@ test('a file match can feature a partner before the D1 column exists', () => {
   );
 });
 
-test('the partner sales page uses the $499 checkout and leaves the $199 link on advertise', () => {
+test('the partner sales page and the advertise slot use the $499 checkout', () => {
   assert.equal(partnerOfferPrice, 499);
   assert.equal(money(partnerOfferPrice / 12), '$41.58');
   assert.equal(money(standaloneTotal), '$1,638.40');
@@ -348,7 +350,8 @@ test('the partner sales page uses the $499 checkout and leaves the $199 link on 
     assert.ok(partnerExampleNotes[vanity].length > 20);
   }
   assert.match(advertise, /href=\{partnerPagePayUrl\}/);
-  assert.match(advertise, /Pay \{money\(product\.price \?\? 199\)\}\/year/);
+  assert.match(advertise, /Pay \{money\(product\.price \?\? 499\)\}\/year/);
+  assert.doesNotMatch(advertise, /product\.price \?\? 199/);
   assert.match(advertise, /id="partner-page"/);
   assert.match(advertise, /href=\{partnerOfferPath\}/);
 });

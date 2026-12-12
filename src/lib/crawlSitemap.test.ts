@@ -44,6 +44,7 @@ test('the crawl sitemaps keep stories and drop past events and directory slugs',
   assert.equal(sets.events[0].path, '/events/soon');
   assert.ok(sets.pages.some((entry) => entry.path === '/smithville'));
   assert.ok(sets.pages.some((entry) => entry.path === '/gas'));
+  assert.ok(sets.pages.some((entry) => entry.path === '/archive'));
   assert.ok(sets.pages.some((entry) => entry.path === '/coming-to-bastrop'));
   assert.ok(sets.pages.some((entry) => entry.path === '/guides/elgin'));
   assert.equal(sets.pages.some((entry) => entry.path === '/handpicked-hair-studio'), false);

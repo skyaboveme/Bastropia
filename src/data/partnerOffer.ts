@@ -1,10 +1,9 @@
 /**
  * Sales facts for /partner-page.
  *
- * partnerOfferCta is the $499/year Stripe payment link
- * (price_1Ult6z2Mz6YTi9oqjKEYzqsM). The $199 link in src/data/payments.ts
- * (partnerPagePayUrl) is still what /advertise and the directory confirmation
- * page use. partnerOfferInquiry is the request form, which does not charge a card.
+ * partnerOfferCta and partnerPagePayUrl are the same $499/year Stripe link
+ * (price_1Ult6z2Mz6YTi9oqjKEYzqsM). partnerOfferInquiry is the request form,
+ * which does not charge a card.
  */
 
 export const partnerOfferPath = '/partner-page';

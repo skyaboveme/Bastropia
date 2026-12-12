@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { emailLooksOk, normalizeEmail } from '../../lib/ownerAuth';
+import { emailLooksOk, normalizeEmail, ownerLoginRedirect } from '../../lib/ownerAuth';
 import { ownerLinkMessage, sendOwnerMail } from '../../lib/ownerMail';
 import { beginMagicLink, magicLinkFor } from '../../lib/ownerStore';
 import type { AlertEmailBinding } from '../../lib/stripeWebhook';
@@ -28,7 +28,8 @@ export const POST: APIRoute = async ({ request }) => {
   if (token) {
     const message = ownerLinkMessage(magicLinkFor(token));
     message.to = email;
-    await sendOwnerMail((env as { OWNER_EMAIL?: AlertEmailBinding }).OWNER_EMAIL, message);
+    const sent = await sendOwnerMail((env as { OWNER_EMAIL?: AlertEmailBinding }).OWNER_EMAIL, message);
+    if (!sent) return new Response(null, { status: 303, headers: { Location: ownerLoginRedirect(false) } });
   }
   return samePage();
 };

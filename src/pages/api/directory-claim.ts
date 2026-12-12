@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { publicListingUrl, sendClaimAlert } from '../../lib/claimAlert';
 import { saveDirectoryClaim } from '../../lib/businessDb';
-import { claimDeskNotice, claimPayload, matchClaimListing, parseClaimSubmission, sanitizeClaimAttribution, verifyTurnstile } from '../../lib/directoryClaim';
+import { claimDeskNotice, claimErrorLocation, claimPayload, matchClaimListing, parseClaimSubmission, sanitizeClaimAttribution, verifyTurnstile } from '../../lib/directoryClaim';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
 import { notifyFormspree } from '../../lib/formspree';
 import type { AlertEmailBinding } from '../../lib/stripeWebhook';
@@ -16,28 +16,27 @@ function bounce(location: string) {
 
 export const POST: APIRoute = async ({ request }) => {
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 30_000) return bounce('/directory/claim?error=form');
+  if (length > 30_000) return bounce(claimErrorLocation({ error: 'form' }));
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return bounce('/directory/claim?error=form');
+    return bounce(claimErrorLocation({ error: 'form' }));
   }
   const input: Record<string, string> = {};
   for (const [key, value] of form.entries()) {
     if (typeof value === 'string') input[key] = value;
   }
   const back = (error: string) => {
-    const query = new URLSearchParams();
-    const id = (input.listing_id || '').trim().slice(0, 300);
-    if (id) query.set('id', id);
-    query.set('error', error);
     const attr = sanitizeClaimAttribution(input);
-    if (attr.utmSource) query.set('utm_source', attr.utmSource);
-    if (attr.utmCampaign) query.set('utm_campaign', attr.utmCampaign);
-    if (attr.listingSlug) query.set('b', attr.listingSlug);
-    query.set('heard_from', attr.heardFrom);
-    return bounce(`/directory/claim?${query}`);
+    return bounce(claimErrorLocation({
+      listingId: input.listing_id,
+      error,
+      utmSource: attr.utmSource,
+      utmCampaign: attr.utmCampaign,
+      listingSlug: attr.listingSlug,
+      heardFrom: attr.heardFrom,
+    }));
   };
   const parsed = parseClaimSubmission(input);
   if (parsed.honeypot) return bounce('/directory/claim/thanks');

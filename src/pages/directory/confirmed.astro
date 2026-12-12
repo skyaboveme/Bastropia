@@ -34,7 +34,7 @@ function priceLine(product: (typeof offers)[number]) {
       {offers.map((product) => (
         <article class="confirm-offer">
           <h2>{product.name}</h2>
-          <p class="confirm-price">{priceLine(product)}</p>
+          <p class="confirm-price">{priceLine(product)}{product.id === 'partner' && <span class="best-value">Best Value</span>}</p>
           <p>{product.summary}</p>
           {product.id === 'featured' && (
             <p class="claim-pay">
@@ -48,7 +48,7 @@ function priceLine(product: (typeof offers)[number]) {
           )}
           {product.id === 'partner' && (
             <p class="claim-pay">
-              <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 199)} a year</a>
+              <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 499)} a year</a>
             </p>
           )}
         </article>
@@ -57,3 +57,26 @@ function priceLine(product: (typeof offers)[number]) {
     <p class="confirm-actions"><a class="button" href="/advertise">See the plans</a></p>
   </div>
 </BaseLayout>
+
+<style>
+  .best-value {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.45rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    vertical-align: middle;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 1px 2px rgba(20, 26, 23, 0.12);
+  }
+</style>
