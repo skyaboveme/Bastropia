@@ -6,7 +6,7 @@ import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
-import { partnerOfferPath } from '../data/partnerOffer';
+import { partnerOfferPath, partnerOfferPrice } from '../data/partnerOffer';
 import { directoryPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
 import { directoryFoundingNote } from '../lib/directoryAds';
 import { money } from '../lib/format';
@@ -122,7 +122,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
           <h2>Where you can show up</h2>
         </div>
       </div>
-      <p class="ad-book-lede">Bastropia Featured Business is {money(featured?.price ?? 19.95)} a month. A page sponsor is {money(100)} a month for one link, and the form records which page. The run-of-site banner is {money(100)} a month. A partner page is {money(partner?.price ?? 499)} a year. An anchor mention is {money(99)} in that day’s news. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
+      <p class="ad-book-lede">Bastropia Featured Business is {money(featured?.price ?? 19.95)} a month. A page sponsor is {money(100)} a month for one link, and the form records which page. The run-of-site banner is {money(100)} a month. A Bastropia Partner Page is {money(partnerOfferPrice)} a year, about {money(partnerOfferPrice / 12)} a month. An anchor mention is {money(99)} in that day’s news. Tell us which one you want and when to start. We confirm the dates are open and send the invoice.</p>
       <FormError />
       <form id="ad-form" class:list={['form', fixedYear && 'is-year']} action="/api/intake" method="post">
         <input type="hidden" name="type" value="ad" />
@@ -146,8 +146,8 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
         </div>
         <fieldset class="ad-offer" id="directory">
           <legend>Directory</legend>
-          <p>Spotlight is still its own tile. The partner page is a year. Nothing is charged on this form. The desk confirms the dates and sends an invoice.</p>
-          <div class="place-grid ad-places">
+          <p>Spotlight is still its own tile. The Bastropia Partner Page is {money(partnerOfferPrice)} for the year. Nothing is charged on this form. The desk confirms the dates and sends an invoice.</p>
+          <div class="place-grid ad-places ad-directory">
             {directoryProducts.map((product) => {
               if (product.id === 'featured') return null;
               if (product.id === 'free') return (
@@ -158,19 +158,45 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
               </a>
               );
               if (product.id === 'partner') return (
-              <div class="partner-offer-slot" id="partner-page">
-                <label class="choice">
-                  <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
-                  <p class="kicker">{money(product.price ?? 499)} / year <span class="best-value">Best Value</span></p>
-                  <h3>{product.name}</h3>
-                  <p class="meta">{product.summary}</p>
+              <div class="partner-offer" id="partner-page">
+                <div class="partner-offer-copy">
+                  <label class="partner-offer-select">
+                    <input type="radio" name="placement" value={product.placement} required checked={directoryPick?.id === product.id} />
+                    <span>
+                      <p class="kicker">{money(partnerOfferPrice)} / year <span class="best-value">Best Value</span></p>
+                      <h3>{product.name}</h3>
+                    </span>
+                  </label>
+                  <p class="partner-offer-month">About {money(partnerOfferPrice / 12)} a month.</p>
+                  <p>
+                    A page of your own on bastropia.com, at a short address such as bastropia.com/stringprairie. It carries your photos, services, hours, a map, specials, and links. The year also includes a Featured Business listing and a Run of Site banner in the shared rotation.
+                  </p>
                   <p class="ad-pay">
+                    <a class="button" href={partnerOfferPath}>See Partner Page details</a>
                     <a class="button" href={partnerPagePayUrl} rel={payRel()}>Pay {money(product.price ?? 499)}/year</a>
                   </p>
-                </label>
-                <p class="partner-offer-more">
-                  <a href={partnerOfferPath}>See what a Partner Page includes</a>
-                </p>
+                  <p class="partner-offer-more">
+                    <a href="/stringprairie">Live example: String Prairie Heating &amp; Air</a>
+                  </p>
+                </div>
+                <figure class="partner-offer-shot">
+                  <a href="/stringprairie">
+                    <picture>
+                      <source srcset="/images/partner-page-showcase.webp" type="image/webp" />
+                      <img
+                        src="/images/partner-page-showcase.png"
+                        width="1400"
+                        height="1040"
+                        alt="Desktop and mobile preview of a live Bastropia Partner Page for String Prairie Heating & Air"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                  </a>
+                  <figcaption>
+                    <a href={`${partnerOfferPath}#examples`}>See live Partner Pages</a>
+                  </figcaption>
+                </figure>
               </div>
               );
               return (
@@ -418,9 +444,73 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
   .ad-pay { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
   .ad-pay .button { margin: 0; }
   #partner-page { scroll-margin-top: 5.5rem; }
-  .partner-offer-slot { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
-  .partner-offer-more { margin: 0; font-size: 0.98rem; line-height: 1.45; }
-  .partner-offer-more a { color: var(--river-deep); font-weight: 650; text-underline-offset: 0.16em; }
+  .advertise .ad-directory { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .partner-offer {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.15rem;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 1.15rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .partner-offer:has(input:checked) { box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), 0 0 0 3px var(--sun); }
+  .partner-offer-select {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: center;
+    cursor: pointer;
+  }
+  .partner-offer-select input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--pine);
+  }
+  .partner-offer-select:has(input:focus-visible) { outline: 2px solid var(--pine); outline-offset: 3px; }
+  .partner-offer h3 {
+    margin: 0.15rem 0 0;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .partner-offer-month {
+    margin: 0.7rem 0 0;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+  }
+  .partner-offer-copy > p {
+    margin: 0.75rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .partner-offer-more { margin: 0.75rem 0 0; font-size: 0.98rem; line-height: 1.45; }
+  .partner-offer-more a,
+  .partner-offer-shot a { color: var(--river-deep); font-weight: 650; text-underline-offset: 0.16em; }
+  .partner-offer-shot { margin: 0; min-width: 0; }
+  .partner-offer-shot picture { display: block; }
+  .partner-offer-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .partner-offer-shot figcaption { margin: 0.55rem 0 0; text-align: center; font-size: 0.95rem; }
+  .partner-offer-shot a:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+  @media (min-width: 860px) {
+    .partner-offer {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 1.2rem 1.6rem;
+      padding: 1.35rem 1.4rem;
+    }
+  }
   .ad-checkout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 19.5rem;
@@ -605,6 +695,7 @@ const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
     .ad-stats,
     .ad-benefit-grid,
     .ad-places,
+    .advertise .ad-directory,
     .ad-checkout { grid-template-columns: 1fr; }
     .ad-summary { position: static; }
   }

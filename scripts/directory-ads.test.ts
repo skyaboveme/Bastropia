@@ -354,4 +354,8 @@ test('the partner sales page and the advertise slot use the $499 checkout', () =
   assert.doesNotMatch(advertise, /product\.price \?\? 199/);
   assert.match(advertise, /id="partner-page"/);
   assert.match(advertise, /href=\{partnerOfferPath\}/);
+  assert.match(advertise, /See Partner Page details/);
+  assert.match(advertise, /partner-page-showcase\.webp/);
+  assert.match(advertise, /href="\/stringprairie"/);
+  assert.doesNotMatch(advertise, /prefers-color-scheme/);
 });
