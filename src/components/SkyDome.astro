@@ -1,36 +1,235 @@
 ---
-interface Point {
-  name: string;
-  altitude: number;
-  azimuth: number;
-  color: string;
-  kind: 'star' | 'planet' | 'moon';
+interface BodySpot { id: string; x: number; y: number; up: boolean; }
+interface Frame { label: string; at: number; bodies: BodySpot[]; }
+interface CatalogItem { id: string; name: string; kind: 'star' | 'planet' | 'moon'; color: string; }
+interface Props {
+  frames: Frame[];
+  catalog: CatalogItem[];
+  nowIndex: number;
+  nowLabel: string;
 }
-interface Props { points: Point[]; }
-const { points } = Astro.props;
-const visible = points.filter((point) => point.altitude > 0);
-function spot(azimuth: number, altitude: number) {
-  const radius = ((90 - Math.min(90, altitude)) / 90) * 78;
-  const radians = (azimuth * Math.PI) / 180;
-  return { x: 100 + radius * Math.sin(radians), y: 100 - radius * Math.cos(radians) };
-}
-const labels = visible.filter((point) => point.kind !== 'star' || point.altitude > 20).slice(0, 8);
+const { frames, catalog, nowIndex, nowLabel } = Astro.props;
+const current = frames[nowIndex] ?? frames[0];
+const placed = new Map((current?.bodies ?? []).map((body) => [body.id, body]));
 ---
-<svg class="sky-dome" viewBox="0 0 200 200" role="img" aria-label="Stars and planets above the Bastrop horizon">
-  <circle cx="100" cy="100" r="78" fill="#10242c" />
-  <circle cx="100" cy="100" r="52" fill="none" stroke="#1d4652" stroke-width="1" />
-  <circle cx="100" cy="100" r="26" fill="none" stroke="#1d4652" stroke-width="1" />
-  <path d="M100 22 V178 M22 100 H178" stroke="#1d4652" stroke-width="1" />
-  {visible.map((point) => {
-    const at = spot(point.azimuth, point.altitude);
-    return <circle cx={at.x} cy={at.y} r={point.kind === 'star' ? 2.1 : 3.4} fill={point.color} />;
-  })}
-  {labels.map((point) => {
-    const at = spot(point.azimuth, point.altitude);
-    return <text x={at.x + 4} y={at.y - 4} fill="#f4efe0" font-size="6.5">{point.name}</text>;
-  })}
-  <text x="100" y="14" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">N</text>
-  <text x="188" y="104" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">E</text>
-  <text x="100" y="196" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">S</text>
-  <text x="12" y="104" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">W</text>
-</svg>
+
+<div class="sky-player" data-sky-player>
+  <svg class="sky-dome" viewBox="0 0 200 200" role="img" aria-label="Stars and planets above the Bastrop horizon">
+    <circle cx="100" cy="100" r="78" fill="#10242c" />
+    <circle cx="100" cy="100" r="52" fill="none" stroke="#1d4652" stroke-width="1" />
+    <circle cx="100" cy="100" r="26" fill="none" stroke="#1d4652" stroke-width="1" />
+    <path d="M100 22 V178 M22 100 H178" stroke="#1d4652" stroke-width="1" />
+    <path class="iss-arc" d="M46 132 Q100 36 162 118" fill="none" stroke="#17b7d4" stroke-width="0.8" stroke-dasharray="2 2" />
+    <circle class="iss-dot" r="2.2" fill="#9aebf5">
+      <animateMotion dur="16s" repeatCount="indefinite" path="M46 132 Q100 36 162 118" />
+    </circle>
+    <g class="shooting" aria-hidden="true">
+      <path d="M28 46 l18 10" stroke="#f4efe0" stroke-width="1.1" stroke-linecap="round" />
+    </g>
+    {catalog.map((item, index) => {
+      const spot = placed.get(item.id);
+      const x = spot?.x ?? 100;
+      const y = spot?.y ?? 100;
+      const up = Boolean(spot?.up);
+      return (
+        <g class:list={['sky-body', item.kind === 'star' ? 'is-star' : 'is-glow']} data-sky-id={item.id} style={`--tw:${index * 0.17}s`} opacity={up ? 1 : 0}>
+          <circle cx={x} cy={y} r={item.kind === 'star' ? 2.1 : 3.4} fill={item.color} />
+          {item.kind !== 'star' && <text x={x + 4} y={y - 4} fill="#f4efe0" font-size="6.5">{item.name}</text>}
+        </g>
+      );
+    })}
+    <text x="100" y="14" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">N</text>
+    <text x="188" y="104" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">E</text>
+    <text x="100" y="196" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">S</text>
+    <text x="12" y="104" text-anchor="middle" fill="#17604a" font-size="9" font-weight="700">W</text>
+  </svg>
+  <div class="sky-controls">
+    <button type="button" class="button" data-sky-play>Watch tonight move</button>
+    <button type="button" class="button button-ghost" data-sky-now>Now</button>
+    <label class="sky-slider">
+      <span class="sr">Time tonight</span>
+      <input type="range" min="0" max={Math.max(0, frames.length - 1)} value={nowIndex} data-sky-range />
+    </label>
+    <p class="sky-badge" data-sky-badge>{nowLabel}</p>
+  </div>
+  <script type="application/json" data-sky-frames set:html={JSON.stringify({ frames, nowIndex, nowLabel })} />
+</div>
+
+<script>
+  function bootPlayer(root: HTMLElement) {
+    if (root.dataset.booted === '1') return;
+    const raw = root.querySelector('[data-sky-frames]')?.textContent;
+    if (!raw) return;
+    const data = JSON.parse(raw) as {
+      frames: { label: string; bodies: { id: string; x: number; y: number; up: boolean }[] }[];
+      nowIndex: number;
+      nowLabel: string;
+    };
+    root.dataset.booted = '1';
+    const frames = data.frames;
+    const nodes = new Map([...root.querySelectorAll<SVGGElement>('[data-sky-id]')].map((node) => [node.dataset.skyId || '', node]));
+    const play = root.querySelector<HTMLButtonElement>('[data-sky-play]');
+    const nowButton = root.querySelector<HTMLButtonElement>('[data-sky-now]');
+    const range = root.querySelector<HTMLInputElement>('[data-sky-range]');
+    const badge = root.querySelector<HTMLElement>('[data-sky-badge]');
+    const motion = root.querySelector('animateMotion');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce && motion) motion.setAttribute('begin', 'indefinite');
+    let index = data.nowIndex;
+    let playing = false;
+    let timer = 0;
+    let raf = 0;
+
+    const placeBody = (id: string, x: number, y: number, opacity: number) => {
+      const node = nodes.get(id);
+      if (!node) return;
+      const dot = node.querySelector('circle');
+      const label = node.querySelector('text');
+      if (dot) {
+        dot.setAttribute('cx', x.toFixed(1));
+        dot.setAttribute('cy', y.toFixed(1));
+      }
+      if (label) {
+        label.setAttribute('x', (x + 4).toFixed(1));
+        label.setAttribute('y', (y - 4).toFixed(1));
+      }
+      node.style.opacity = opacity < 0.04 ? '0' : opacity.toFixed(2);
+    };
+
+    const paint = (frameIndex: number) => {
+      const frame = frames[frameIndex];
+      if (!frame) return;
+      index = frameIndex;
+      if (range) range.value = String(frameIndex);
+      if (badge) badge.textContent = frameIndex === data.nowIndex && !playing ? data.nowLabel : `${frame.label} CT`;
+      frame.bodies.forEach((body) => placeBody(body.id, body.x, body.y, body.up ? 1 : 0));
+    };
+
+    const blend = (
+      from: { bodies: { id: string; x: number; y: number; up: boolean }[] },
+      to: { bodies: { id: string; x: number; y: number; up: boolean }[] },
+      t: number,
+    ) => {
+      const start = new Map(from.bodies.map((body) => [body.id, body]));
+      to.bodies.forEach((body) => {
+        const origin = start.get(body.id) ?? body;
+        const dx = body.x - origin.x;
+        const dy = body.y - origin.y;
+        const far = dx * dx + dy * dy > 55 * 55;
+        const x = far ? (t < 0.5 ? origin.x : body.x) : origin.x + dx * t;
+        const y = far ? (t < 0.5 ? origin.y : body.y) : origin.y + dy * t;
+        let opacity = 1;
+        if (origin.up && body.up) opacity = 1;
+        else if (origin.up) opacity = Math.max(0, 1 - t * 2);
+        else if (body.up) opacity = Math.max(0, t * 2 - 1);
+        else opacity = 0;
+        placeBody(body.id, x, y, opacity);
+      });
+    };
+
+    const stop = () => {
+      playing = false;
+      window.clearTimeout(timer);
+      window.cancelAnimationFrame(raf);
+      root.classList.remove('is-playing');
+      if (play) play.textContent = 'Watch tonight move';
+      if (motion) motion.setAttribute('dur', '16s');
+      if (badge && index === data.nowIndex) badge.textContent = data.nowLabel;
+    };
+
+    const advance = () => {
+      if (!playing) return;
+      const next = (index + 1) % frames.length;
+      const from = frames[index];
+      const to = frames[next];
+      if (!from || !to) return;
+      if (badge) badge.textContent = `${to.label} CT`;
+      if (range) range.value = String(next);
+      if (reduce) {
+        paint(next);
+        timer = window.setTimeout(advance, 1400);
+        return;
+      }
+      const started = performance.now();
+      const tick = (time: number) => {
+        if (!playing) return;
+        const t = Math.min(1, (time - started) / 900);
+        const ease = t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+        blend(from, to, ease);
+        if (t < 1) raf = window.requestAnimationFrame(tick);
+        else {
+          paint(next);
+          if (playing) raf = window.requestAnimationFrame(advance);
+        }
+      };
+      raf = window.requestAnimationFrame(tick);
+    };
+
+    play?.addEventListener('click', () => {
+      if (playing) {
+        stop();
+        return;
+      }
+      playing = true;
+      root.classList.add('is-playing');
+      if (play) play.textContent = 'Pause';
+      if (motion && !reduce) motion.setAttribute('dur', '7s');
+      advance();
+    });
+    nowButton?.addEventListener('click', () => {
+      stop();
+      paint(data.nowIndex);
+    });
+    range?.addEventListener('input', () => {
+      stop();
+      paint(Number(range.value) || 0);
+    });
+    paint(data.nowIndex);
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-sky-player]').forEach(bootPlayer);
+  }
+  const flag = window as Window & { __bpSkyPlayer?: boolean };
+  if (!flag.__bpSkyPlayer) {
+    flag.__bpSkyPlayer = true;
+    document.addEventListener('astro:page-load', boot);
+  }
+  boot();
+</script>
+
+<style>
+  .sky-player { margin-top: 0.35rem; }
+  .sky-dome { display: block; width: min(100%, 28rem); margin: 0 auto; }
+  .is-star circle { animation: sky-twinkle 2.8s ease-in-out infinite; animation-delay: var(--tw); }
+  .is-glow circle { animation: sky-glow 3.4s ease-in-out infinite; }
+  .shooting { animation: sky-shoot 8s linear infinite; }
+  .iss-dot { filter: drop-shadow(0 0 2px #9aebf5); }
+  .sky-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+  }
+  .sky-slider { flex: 1 1 8rem; min-width: 8rem; }
+  .sky-slider input { width: 100%; accent-color: #17604a; }
+  .sky-badge { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--ink); }
+  @keyframes sky-twinkle {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+  @keyframes sky-glow {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+  }
+  @keyframes sky-shoot {
+    0%, 76% { opacity: 0; transform: translate(0, 0); }
+    80% { opacity: 0.9; }
+    90% { opacity: 0; transform: translate(54px, 28px); }
+    100% { opacity: 0; transform: translate(54px, 28px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is-star circle, .is-glow circle, .shooting { animation: none; }
+  }
+</style>
