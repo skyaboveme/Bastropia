@@ -1,0 +1,41 @@
+---
+interface Props { kind: string; size?: number; }
+const { kind, size = 28 } = Astro.props;
+---
+<svg class="sky-ico" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  {kind === 'Saturn' && (
+    <g>
+      <ellipse cx="16" cy="16" rx="12" ry="4.2" fill="none" stroke="#c4a46a" stroke-width="1.6" />
+      <circle cx="16" cy="16" r="5.2" fill="#e6d3a1" />
+    </g>
+  )}
+  {kind === 'Jupiter' && (
+    <g>
+      <circle cx="16" cy="16" r="8" fill="#f0d7b0" />
+      <path d="M8.5 14h15M9 17.5h14" stroke="#c48a4a" stroke-width="1.3" />
+    </g>
+  )}
+  {kind === 'Mars' && <circle cx="16" cy="16" r="7" fill="#e07a4c" />}
+  {kind === 'Venus' && <circle cx="16" cy="16" r="7" fill="#fff4d2" stroke="#e3c98a" stroke-width="1" />}
+  {kind === 'Mercury' && <circle cx="16" cy="16" r="5.5" fill="#d7dbe0" />}
+  {kind === 'star' && <path d="M16 4l2.2 6.4H25l-5.4 4 2 6.6L16 17.6 10.4 21l2-6.6L7 10.4h6.8z" fill="#f0b429" />}
+  {kind === 'meteor' && (
+    <g fill="none" stroke="#17604a" stroke-width="1.7" stroke-linecap="round">
+      <path d="M6 22 20 8" />
+      <path d="M14 8h6v6" />
+      <circle cx="22" cy="8" r="1.4" fill="#f0b429" stroke="none" />
+    </g>
+  )}
+  {kind === 'iss' && (
+    <g fill="none" stroke="#0a7590" stroke-width="1.6">
+      <rect x="13" y="13" width="6" height="6" rx="1" fill="#17604a" stroke="none" />
+      <path d="M4 16h9M19 16h9M8 13v6M24 13v6" />
+    </g>
+  )}
+  {kind === 'compass' && (
+    <g fill="none" stroke="#17604a" stroke-width="1.6">
+      <circle cx="16" cy="16" r="10" />
+      <path d="M16 7v4M16 21v4M7 16h4M21 16h4" />
+    </g>
+  )}
+</svg>

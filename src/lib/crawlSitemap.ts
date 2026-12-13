@@ -20,6 +20,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/videos', priority: '0.8' },
   { path: '/spotify', priority: '0.7' },
   { path: '/weather', priority: '0.8' },
+  { path: '/sky', priority: '0.7' },
   { path: '/rain', priority: '0.8' },
   { path: '/now', priority: '0.8' },
   { path: '/metrics', priority: '0.8' },
