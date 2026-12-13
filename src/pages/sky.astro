@@ -11,10 +11,11 @@ import SkySponsor from '../components/SkySponsor.astro';
 import { issPasses } from '../lib/iss';
 import { offsiteAttrs } from '../lib/links';
 import { faqPage } from '../lib/schema';
-import { chicagoClock, chicagoDay, skyReport } from '../lib/sky';
+import { chicagoClock, chicagoDay, nightFrames, skyReport } from '../lib/sky';
 
 const now = new Date();
 const sky = skyReport(now);
+const reel = nightFrames(now);
 const iss = await issPasses(now);
 const spot = 'https://spotthestation.nasa.gov/sightings/view.cfm?country=United_States&region=Texas&city=Bastrop';
 const faqs = [
@@ -24,11 +25,6 @@ const faqs = [
 ];
 const title = 'Bastrop Night Sky';
 const description = sky.answer;
-const dome = [
-  ...sky.visibleStars.map((star) => ({ name: star.name, altitude: star.altitude, azimuth: star.azimuth, color: star.color, kind: 'star' as const })),
-  ...sky.planets.filter((planet) => planet.up).map((planet) => ({ name: planet.name, altitude: planet.altitude, azimuth: planet.azimuth, color: planet.color, kind: 'planet' as const })),
-  ...(sky.moon.up ? [{ name: 'Moon', altitude: sky.moon.altitude, azimuth: sky.moon.azimuth, color: '#f4efe0', kind: 'moon' as const }] : []),
-];
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/sky" modified={now} extra={[faqPage('/sky', faqs)]}>
@@ -39,59 +35,9 @@ const dome = [
   />
   <div class="wrap sky-page">
     <p class="story-lede">{sky.answer}</p>
-    <SkySponsor />
-
-    <section class="sky-card" aria-labelledby="sky-window">
-      <h2 id="sky-window"><SkyMark kind="star" size={22} /> Best viewing window tonight</h2>
-      <p>{sky.best}</p>
-      <ul class="sky-times">
-        {sky.times.map((item) => (
-          <li><span>{item.label}</span><strong>{item.at ? chicagoClock(item.at) : '—'}</strong></li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="sky-card" aria-labelledby="sky-dome-title">
-      <h2 id="sky-dome-title"><SkyMark kind="compass" size={22} /> Above the horizon</h2>
-      <p class="sky-note">North is at the top. The center is straight overhead. Only objects above the Bastrop horizon are plotted.</p>
-      <SkyDome points={dome} />
-    </section>
-
-    <section class="sky-card" aria-labelledby="sky-planets">
-      <h2 id="sky-planets">Planets</h2>
-      <ul class="sky-list">
-        {sky.planets.map((planet) => (
-          <li>
-            <SkyMark kind={planet.name} />
-            <div>
-              <strong>{planet.name}</strong>
-              <p>{planet.note}</p>
-              <p class="sky-note">{planet.up ? `${planet.altitude}° up, ${planet.direction}` : planet.direction}{planet.magnitude != null ? ` · mag ${planet.magnitude}` : ''}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="sky-card" aria-labelledby="sky-stars">
-      <h2 id="sky-stars">Bright stars up now</h2>
-      <ul class="sky-list">
-        {sky.visibleStars.map((star) => (
-          <li>
-            <SkyMark kind="star" />
-            <div>
-              <strong>{star.name}</strong>
-              <p>{star.note}</p>
-              <p class="sky-note">{star.altitude}° up, {star.direction} · mag {star.magnitude}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p class="sky-note">{sky.stars.length - sky.visibleStars.length} catalog stars are below the horizon right now.</p>
-    </section>
 
     <section class="sky-card" aria-labelledby="sky-moon">
-      <h2 id="sky-moon">Moon</h2>
+      <h2 id="sky-moon">Tonight's Moon</h2>
       <div class="sky-moon-now">
         <MoonDisc illumination={sky.moon.illumination} waxing={sky.moon.waxing} size={72} />
         <div>
@@ -122,10 +68,7 @@ const dome = [
           </li>
         ))}
       </ul>
-    </section>
-
-    <section class="sky-card" aria-labelledby="sky-iss">
-      <h2 id="sky-iss"><SkyMark kind="iss" size={22} /> Space station</h2>
+      <h3 id="sky-iss"><SkyMark kind="iss" size={20} /> Space station</h3>
       {iss.passes.length ? (
         <ul class="sky-events">
           {iss.passes.map((pass) => (
@@ -139,6 +82,57 @@ const dome = [
       ) : <p>{iss.note}</p>}
       <p class="sky-note">{iss.passes.length ? iss.note : ''}</p>
       <p><a class="button" href={spot} {...offsiteAttrs(spot)}>NASA Spot the Station for Bastrop</a></p>
+    </section>
+
+    <SkySponsor />
+
+    <section class="sky-card" aria-labelledby="sky-dome-title">
+      <h2 id="sky-dome-title"><SkyMark kind="compass" size={22} /> Above the horizon</h2>
+      <p class="sky-note">North is at the top. The center is straight overhead. Play walks the sky from sunset to sunrise.</p>
+      <SkyDome frames={reel.frames} catalog={reel.catalog} nowIndex={reel.nowIndex} nowLabel={reel.nowLabel} />
+    </section>
+
+    <section class="sky-card" aria-labelledby="sky-window">
+      <h2 id="sky-window"><SkyMark kind="star" size={22} /> Best viewing window tonight</h2>
+      <p>{sky.best}</p>
+      <ul class="sky-times">
+        {sky.times.map((item) => (
+          <li><span>{item.label}</span><strong>{item.at ? chicagoClock(item.at) : '—'}</strong></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sky-card" aria-labelledby="sky-planets">
+      <h2 id="sky-planets">Visible planets</h2>
+      <ul class="sky-list">
+        {sky.planets.map((planet) => (
+          <li>
+            <SkyMark kind={planet.name} />
+            <div>
+              <strong>{planet.name}</strong>
+              <p>{planet.note}</p>
+              <p class="sky-note">{planet.up ? `${planet.altitude}° up, ${planet.direction}` : planet.direction}{planet.magnitude != null ? ` · mag ${planet.magnitude}` : ''}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sky-card" aria-labelledby="sky-stars">
+      <h2 id="sky-stars">Brightest stars</h2>
+      <ul class="sky-list">
+        {sky.visibleStars.map((star) => (
+          <li>
+            <SkyMark kind="star" />
+            <div>
+              <strong>{star.name}</strong>
+              <p>{star.note}</p>
+              <p class="sky-note">{star.altitude}° up, {star.direction} · mag {star.magnitude}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="sky-note">{sky.stars.length - sky.visibleStars.length} catalog stars are below the horizon right now.</p>
     </section>
 
     <FaqList faqs={faqs} />
@@ -181,6 +175,13 @@ const dome = [
   .sky-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; }
   .sky-week li { display: grid; justify-items: center; text-align: center; gap: 0.2rem; padding: 0.4rem 0.2rem; }
   .sky-events { display: grid; gap: 0.45rem; }
+  .sky-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    font-size: 1.05rem;
+  }
   .sky-card .button { margin-top: 0.7rem; }
   @media (max-width: 720px) {
     .sky-times, .sky-week { grid-template-columns: 1fr 1fr; }

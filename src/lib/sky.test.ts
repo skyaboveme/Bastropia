@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { showersWithin } from '../data/meteorShowers.ts';
 import { brightStars } from '../data/brightStars.ts';
-import { compass, phaseName, skyReport } from './sky.ts';
+import { compass, nightFrames, phaseName, skyReport } from './sky.ts';
 
 const evening = new Date('2026-12-13T02:00:00Z');
 
@@ -26,6 +26,18 @@ test('compass points and moon phase names stay in range', () => {
   assert.equal(compass(270), 'W');
   assert.equal(phaseName(0), 'New moon');
   assert.equal(phaseName(180), 'Full moon');
+});
+
+test('tonight’s dome frames run from sunset toward sunrise', () => {
+  const reel = nightFrames(evening);
+  assert.ok(reel.frames.length >= 10 && reel.frames.length <= 15);
+  assert.ok(reel.nowIndex >= 0 && reel.nowIndex < reel.frames.length);
+  assert.match(reel.nowLabel, /Now · .+ CT/);
+  const polaris = reel.frames[0].bodies.find((body) => body.id === 'Polaris');
+  assert.ok(polaris);
+  assert.equal(polaris.up, true);
+  assert.ok(polaris.x > 0 && polaris.x < 200 && polaris.y > 0 && polaris.y < 200);
+  assert.ok(reel.frames[0].at < reel.frames[reel.frames.length - 1].at);
 });
 
 test('the next 30 days from Dec 12 2026 include the Geminids and not the Perseids', () => {

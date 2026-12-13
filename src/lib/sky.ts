@@ -317,3 +317,77 @@ export function upcomingEvents(now: Date, days = 30) {
 export function sunAltitude(date: Date) {
   return place(date, Body.Sun).altitude;
 }
+
+export function domePoint(azimuth: number, altitude: number) {
+  const radius = ((90 - Math.min(90, Math.max(0, altitude))) / 90) * 78;
+  const radians = (azimuth * Math.PI) / 180;
+  return {
+    x: Math.round((100 + radius * Math.sin(radians)) * 10) / 10,
+    y: Math.round((100 - radius * Math.cos(radians)) * 10) / 10,
+  };
+}
+
+export function hourLabel(date: Date) {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: SKY_TZ,
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
+}
+
+function tonightSpan(now: Date) {
+  const sun = place(now, Body.Sun);
+  if (sun.altitude < 0) {
+    const sunset = SearchRiseSet(Body.Sun, observer, -1, now, -1)?.date ?? now;
+    const sunrise = SearchRiseSet(Body.Sun, observer, 1, now, 1)?.date ?? new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    return { sunset, sunrise };
+  }
+  const sunset = SearchRiseSet(Body.Sun, observer, -1, now, 1)?.date ?? now;
+  const sunrise = SearchRiseSet(Body.Sun, observer, 1, sunset, 1)?.date ?? new Date(sunset.getTime() + 13 * 60 * 60 * 1000);
+  return { sunset, sunrise };
+}
+
+function hourMarks(start: Date, end: Date) {
+  const marks: Date[] = [];
+  const first = chicagoCalendar(start);
+  let cursor = atChicago(first.year, first.month, first.day, first.hour, 0);
+  if (cursor.getTime() < start.getTime() - 30 * 60 * 1000) cursor = new Date(cursor.getTime() + 60 * 60 * 1000);
+  while (cursor.getTime() <= end.getTime() + 20 * 60 * 1000 && marks.length < 15) {
+    marks.push(cursor);
+    const next = chicagoCalendar(new Date(cursor.getTime() + 60 * 60 * 1000));
+    cursor = atChicago(next.year, next.month, next.day, next.hour, 0);
+  }
+  if (!marks.length) marks.push(start);
+  return marks;
+}
+
+export function nightFrames(now = new Date()) {
+  const { sunset, sunrise } = tonightSpan(now);
+  const marks = hourMarks(sunset, sunrise);
+  const catalog = [
+    ...brightStars.map((star) => ({ id: star.name, name: star.name, kind: 'star' as const, color: star.color })),
+    ...planets.map((body) => ({ id: body, name: body, kind: 'planet' as const, color: planetColor(body) })),
+    { id: 'Moon', name: 'Moon', kind: 'moon' as const, color: '#f4efe0' },
+  ];
+  const frames = marks.map((at) => ({
+    label: hourLabel(at),
+    at: at.getTime(),
+    bodies: catalog.map((item) => {
+      const horizontal = item.kind === 'star'
+        ? starPlace(at, brightStars.find((star) => star.name === item.id)!)
+        : place(at, item.kind === 'moon' ? Body.Moon : item.id as Body);
+      const spot = domePoint(horizontal.azimuth, horizontal.altitude);
+      return { id: item.id, x: spot.x, y: spot.y, up: horizontal.altitude > 0 };
+    }),
+  }));
+  let nowIndex = 0;
+  let best = Infinity;
+  frames.forEach((frame, index) => {
+    const gap = Math.abs(frame.at - now.getTime());
+    if (gap < best) {
+      best = gap;
+      nowIndex = index;
+    }
+  });
+  return { frames, catalog, nowIndex, nowLabel: `Now · ${hourLabel(now)} CT` };
+}
