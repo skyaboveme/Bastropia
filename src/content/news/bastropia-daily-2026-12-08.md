@@ -62,4 +62,4 @@ imageCredit: "File photo. Photo by Ashton LaFuente via Wikimedia Commons (CC BY-
 
 The lowest regular price not marked cash on GasBuddy this morning was **$2.84** at Circle K and Valero on SH 71 in Cedar Creek, both one-day-old reports. The lowest overall, **$2.79** at the Cedar Creek Exxon, is marked cash. See the [gas page](/gas).
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/bastropia.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.

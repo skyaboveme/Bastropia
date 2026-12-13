@@ -45,4 +45,4 @@ Sunday is the first Sunday of Advent. The Pentecostals of Bastrop, 261 FM 20, wo
 
 County and city offices are closed today and Friday. No new Commissioners Court agenda had posted early Thursday; public hearings are already set for Monday, Dec. 14, including the Double Eagle Ranch assessments and a Mesa Vista replat. The court meets at 804 Pecan St., Bastrop. In Elgin, the EDC board meets Tuesday, Dec. 1, at 5 p.m. and City Council at 6:30 p.m., and the Library Advisory Board meets Dec. 3 at 5:30 p.m. Agendas: https://elgintx.portal.civicclerk.com/.
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/groups/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.

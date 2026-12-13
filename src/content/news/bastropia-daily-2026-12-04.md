@@ -60,4 +60,4 @@ imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4
 
 The lowest regular price not marked cash on GasBuddy this morning was $2.76 at Buc-ee's in Bastrop. A $2.69 cash price in Cedar Creek is three days old, so confirm it first. See the [gas page](/gas).
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/bastropia.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.

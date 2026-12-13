@@ -66,4 +66,4 @@ The Pentecostals of Bastrop, 261 FM 20, posted a new message, ["Biblical Test of
 
 The lowest regular price GasBuddy showed early today was **$2.84** (not a cash price) at Circle K, 2854 SH 71, Cedar Creek. The lowest cash price was $2.85 at three stations on SH 71 in Bastrop.
 
-Follow [Bastropia on Facebook](https://www.facebook.com/bastropia) and join neighbors in [the Bastropia group](https://www.facebook.com/bastropia).
+Follow [Bastropia on Facebook](https://www.facebook.com/bastropia) and join neighbors in [the Bastropia group](https://www.facebook.com/groups/bastropia).

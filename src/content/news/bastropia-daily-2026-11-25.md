@@ -43,4 +43,4 @@ The Pentecostals of Bastrop, 261 FM 20, will livestream Sunday worship on Nov. 2
 
 County offices are closed Thursday and Friday. No new Commissioners Court agenda had posted early Wednesday; public hearings are already set for Monday, Dec. 14, including the Double Eagle Ranch assessments and a Mesa Vista replat, and for Dec. 28 on a Hidden Oaks replat. The court meets at 804 Pecan St., Bastrop. In Elgin, the EDC board meets Dec. 1 at 5 p.m. and City Council at 6:30 p.m. Agendas: https://elgintx.portal.civicclerk.com/.
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/groups/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.

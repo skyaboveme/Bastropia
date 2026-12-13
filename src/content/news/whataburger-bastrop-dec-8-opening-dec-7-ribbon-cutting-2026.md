@@ -35,7 +35,7 @@ tags:
   - business
   - Whataburger
   - reopening
-facebookPostUrl: "https://www.facebook.com/bastropia"
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122116662861525900"
 ---
 
 Bastrop’s Highway 71 Whataburger reopened to the public on **Tuesday, December 8, at 11 a.m.** The Bastrop Regional Chamber of Commerce announced the public grand reopening of the newly rebuilt restaurant. [1]
