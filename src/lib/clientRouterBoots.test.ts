@@ -213,6 +213,67 @@ test('bootSponsors marks a banner once, pings the visible slide, and stop clears
     stopSponsors(doc as unknown as Document);
     assert.equal(doc.listeners.get('visibilitychange')?.length, 0);
     assert.ok(cleared.includes(1));
+    assert.equal(root.dataset.ready, undefined);
+  } finally {
+    Math.random = random;
+  }
+});
+
+test('bootSponsors loads only the active desktop video and skips it on save-data', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root, view } = sponsorDoc();
+    const created: string[] = [];
+    (view as { document: { createElement: (tag: string) => El } }).document = {
+      createElement(tag: string) {
+        created.push(tag);
+        const el = new El();
+        el.attrs.tag = tag;
+        el.remove = () => {
+          el.parent?.kids.splice(el.parent.kids.indexOf(el), 1);
+        };
+        return el;
+      },
+    };
+    const slide = root.querySelectorAll('[data-slide]')[0] as El;
+    slide.attrs['data-desktop-mp4'] = '/videos/banners/barron-homes-desktop.mp4';
+    slide.attrs['data-desktop-webm'] = '/videos/banners/barron-homes-desktop.webm';
+    slide.attrs['data-desktop-poster'] = '/videos/banners/barron-homes-desktop-poster.jpg';
+    slide.attrs['data-mobile-mp4'] = '/videos/banners/barron-homes-mobile.mp4';
+    slide.attrs['data-mobile-webm'] = '/videos/banners/barron-homes-mobile.webm';
+    slide.attrs['data-mobile-poster'] = '/videos/banners/barron-homes-mobile-poster.jpg';
+    const video = new El();
+    video.attrs.tag = 'video';
+    video.play = () => Promise.resolve();
+    video.pause = () => {};
+    video.load = () => {};
+    slide.append(video);
+    bootSponsors(doc as unknown as Document);
+    const sources = video.querySelectorAll('source') as El[];
+    assert.deepEqual(created, ['source', 'source']);
+    assert.deepEqual(sources.map((source) => source.type), ['video/webm', 'video/mp4']);
+    assert.deepEqual(sources.map((source) => source.src), [
+      '/videos/banners/barron-homes-desktop.webm',
+      '/videos/banners/barron-homes-desktop.mp4',
+    ]);
+    assert.equal(sources.some((source) => source.src.includes('mobile')), false);
+
+    const saved = sponsorDoc();
+    (saved.view.navigator as { connection?: { saveData?: boolean } }).connection = { saveData: true };
+    (saved.view as { document: typeof view.document }).document = (view as { document: typeof view.document }).document;
+    const savedSlide = saved.root.querySelectorAll('[data-slide]')[0] as El;
+    savedSlide.attrs['data-desktop-mp4'] = '/videos/banners/barron-homes-desktop.mp4';
+    const savedVideo = new El();
+    savedVideo.attrs.tag = 'video';
+    savedVideo.play = () => Promise.resolve();
+    savedVideo.pause = () => {};
+    savedVideo.load = () => {};
+    savedSlide.append(savedVideo);
+    const before = created.length;
+    bootSponsors(saved.doc as unknown as Document);
+    assert.equal(created.length, before);
+    assert.equal(savedVideo.querySelector('source'), null);
   } finally {
     Math.random = random;
   }
@@ -364,6 +425,7 @@ test('a thrown draw does not mark the county map ready', () => {
 test('the layout boots both modules and the pages no longer inline the old scripts', () => {
   const layout = readFileSync(new URL('../layouts/BaseLayout.astro', import.meta.url), 'utf8');
   const banner = readFileSync(new URL('../components/SponsorBanner.astro', import.meta.url), 'utf8');
+  const creative = readFileSync(new URL('../components/BannerCreative.astro', import.meta.url), 'utf8');
   const weather = readFileSync(new URL('../pages/weather.astro', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8');
   assert.match(layout, /bootSponsors\(document\)/);
@@ -373,6 +435,14 @@ test('the layout boots both modules and the pages no longer inline the old scrip
   assert.match(layout, /bootCountyMap\(\)/);
   assert.match(layout, /stopCountyMap\(\)/);
   assert.doesNotMatch(banner, /<script/);
+  assert.match(banner, /'is-on': index === 0/);
+  assert.match(banner, /hidden=\{index !== 0\}/);
+  assert.doesNotMatch(banner, /hidden=\{rotating/);
+  assert.match(creative, /preload="none"/);
+  assert.match(creative, /playsinline/);
+  assert.match(creative, /<img/);
+  assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /IntersectionObserver/);
+  assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /saveData/);
   assert.doesNotMatch(weather, /leaflet\.js/);
   assert.match(weather, /county-map-data/);
   assert.match(weather, /leaflet\.css/);

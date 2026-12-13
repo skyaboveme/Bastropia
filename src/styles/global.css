@@ -648,6 +648,17 @@ main { padding-bottom: 3rem; }
 .home-banner-frame:not(:has(.is-on)) .home-banner-slide:first-child { display: block !important; }
 .home-banner-slide picture { display: block; width: 100%; height: 100%; }
 .home-banner-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-banner-slide video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  background: transparent;
+}
+.home-banner-slide video.is-playing { opacity: 1; }
 .home-banner-open { position: absolute; inset: 0; display: grid; align-content: center; gap: 0.2rem; padding: 1rem 1.15rem; text-decoration: none; }
 .home-banner-open strong { font-family: var(--serif); font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 600; line-height: 1.05; }
 .home-banner-open span { color: var(--ink-soft); max-width: 28rem; }
@@ -2770,7 +2781,7 @@ a.feature-card { color: inherit; text-decoration: none; }
 .home-stack .banner-strip .home-banner-frame,
 .home-stack .banner-strip .home-banner-controls { width: 100%; }
 .home-stack .banner-strip .home-banner-frame { aspect-ratio: 12 / 5; }
-.home-stack .banner-strip .home-banner-slide img {
+.home-stack .banner-strip .home-banner-slide :is(img, video) {
   object-fit: cover;
   object-position: center;
   background: transparent;
@@ -2790,7 +2801,7 @@ a.feature-card { color: inherit; text-decoration: none; }
     border-radius: 0;
     background: transparent;
   }
-  .banner-strip .home-banner-frame:has(.home-banner-slide.is-on[data-square]) img {
+  .banner-strip .home-banner-frame:has(.home-banner-slide.is-on[data-square]) :is(img, video) {
     object-fit: cover;
     background: transparent;
   }
@@ -3659,7 +3670,7 @@ body.no-metrics { --metrics: 0rem; }
   .site-head.is-home,
   .site-head:not(.is-home) { --home-photo: 13.25rem; }
   .home-stack .banner-strip .home-banner-frame { aspect-ratio: 12 / 5; }
-  .home-stack .banner-strip .home-banner-slide img { object-fit: cover; background: transparent; }
+  .home-stack .banner-strip .home-banner-slide :is(img, video) { object-fit: cover; background: transparent; }
   .hero-card > a { min-height: 32rem; }
   .home-info,
   .home-split { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr); align-items: stretch; }

@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { env } from 'cloudflare:workers';
 import { placements, type PlacementId } from '../data/commerce';
 import { eventBanners } from '../data/eventBanners';
-import { homeBanners } from '../data/homeBanners';
+import { homeBanners, type BannerMotion } from '../data/homeBanners';
 import { weekendBanners } from '../data/weekendBanners';
 import { activeBanners } from './bannerSchedule';
 import { directoryAdSlots } from '../data/directoryAds';
@@ -55,6 +55,8 @@ export type LiveAd = {
   src: string;
   /** Square creative for phones. Omitted when the banner has only the wide image. */
   mobileSrc?: string;
+  /** Silent looping video. Omitted for a still image banner. */
+  video?: BannerMotion;
   alt: string;
   line: string;
   placement: PlacementId;
@@ -172,7 +174,7 @@ function goHref(id: string, placement: PlacementId) {
 
 async function imageAds(
   placement: PlacementId,
-  files: { id: string; name: string; src: string; alt: string; href: string; mobileSrc?: string }[],
+  files: { id: string; name: string; src: string; alt: string; href: string; mobileSrc?: string; video?: BannerMotion }[],
 ): Promise<LiveAd[]> {
   try {
     const held = new Set(await readHolds());
@@ -185,6 +187,7 @@ async function imageAds(
         go: goHref(banner.id, placement),
         src: banner.src,
         mobileSrc: banner.mobileSrc,
+        video: banner.video,
         alt: banner.alt,
         line: '',
         placement,
@@ -220,6 +223,7 @@ async function imageAds(
       go: goHref(banner.id, placement),
       src: banner.src,
       mobileSrc: banner.mobileSrc,
+      video: banner.video,
       alt: banner.alt,
       line: '',
       placement,

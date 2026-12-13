@@ -6,7 +6,7 @@ import FormError from '../components/FormError.astro';
 import { listingTiers, placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
 import { partnerExampleOrder, partnerOfferPath, partnerOfferPrice, standaloneTotal } from '../data/partnerOffer';
-import { directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
+import { directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl, siteBannerPayUrl } from '../data/payments';
 import { facebookPage } from '../data/site';
 import { loadSchedule } from '../lib/adScheduleStore';
 import { money } from '../lib/format';
@@ -44,6 +44,7 @@ const featured = directoryProducts.find((item) => item.id === 'featured');
 const spotlight = directoryProducts.find((item) => item.id === 'spotlight');
 const freeListing = directoryProducts.find((item) => item.id === 'free');
 const pageRate = pageSponsors[0]?.rate ?? 100;
+const siteRate = placements.find((item) => item.id === 'home-banner')?.rate ?? 100;
 const eventUpgrades = listingTiers.filter((tier) => tier.price > 0);
 const today = eventKey(new Date());
 const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(
@@ -280,6 +281,7 @@ function eventCheckout(id: string) {
           </p>
           <p>
             The year also includes Featured Business and a Run of Site banner in the shared rotation.
+            That banner is a custom looping video, included with the page. There is no design fee and no video upcharge.
             Bought separately, those pieces are {money(standaloneTotal)}. Together they are {money(partnerOfferPrice)}.
           </p>
           <p class="ad-spread-actions">
@@ -293,6 +295,51 @@ function eventCheckout(id: string) {
           </p>
         </div>
       </article>
+    </section>
+
+    <section class="home-block ad-video-offer" aria-labelledby="video-banner-heading">
+      <div class="home-block-head">
+        <div>
+          <p class="kicker">Included at the standard price</p>
+          <h2 id="video-banner-heading">Every banner is a custom looping video</h2>
+        </div>
+        <a href="#placements">Banner plans <span aria-hidden="true">&gt;</span></a>
+      </div>
+      <div class="ad-video-layout">
+        <figure class="ad-video-frame">
+          <video
+            data-banner-demo
+            autoplay
+            muted
+            loop
+            playsinline
+            width="1200"
+            height="500"
+            poster="/videos/banners/string-prairie-heating-desktop-poster.jpg"
+            aria-label="String Prairie Heating and Air looping banner. Cool air. Warm homes."
+          >
+            <source src="/videos/banners/string-prairie-heating-desktop.webm" type="video/webm" />
+            <source src="/videos/banners/string-prairie-heating-desktop.mp4" type="video/mp4" />
+          </video>
+          <figcaption>String Prairie Heating &amp; Air, playing the banner neighbors see.</figcaption>
+        </figure>
+        <div>
+          <p>
+            Every Bastropia banner is a custom-built silent looping video, made for that business and included at the standard price.
+            A Run of Site banner, a Page Sponsor, and the banner that comes with a Partner Page all include it.
+            There is no design fee and no extra charge.
+          </p>
+          <ul class="ad-video-points">
+            <li>Run of Site banner, {money(siteRate)} a month, includes the custom video</li>
+            <li>Page Sponsor, {money(pageRate)} a month, includes the custom video</li>
+            <li>Partner Page, {money(partnerOfferPrice)} a year, includes the same banner in the rotation</li>
+          </ul>
+          <p class="ad-cta">
+            <a class="button" href={siteBannerPayUrl} rel={payRel()}>Run of Site banner, {money(siteRate)}/mo</a>
+            <a class="button button-ghost" href={pageSponsorPayUrl} rel={payRel()}>Page sponsor, {money(pageRate)}/mo</a>
+          </p>
+        </div>
+      </div>
     </section>
 
     <section class="section home-block ad-book" id="placements">
@@ -372,7 +419,7 @@ function eventCheckout(id: string) {
               <p>{product.summary}</p>
               <ul class="plan-points">
                 <li>A custom page at a short address, built from photos you send or from your Facebook page</li>
-                <li>Featured Business and a Run of Site banner for the year</li>
+                <li>Featured Business and a Run of Site banner for the year, with a custom looping video included</li>
                 <li>Phone, directions, services or menu highlights, specials, and public Google reviews</li>
               </ul>
               <p class="ad-pay">
@@ -481,7 +528,7 @@ function eventCheckout(id: string) {
           <legend>Page sponsors</legend>
           <article class="plan">
             <p class="plan-price">{money(pageRate)}<span> / month</span></p>
-            <p>The large banner. One checkout covers every page. Pick the page here so the desk knows where it runs if you request an invoice. On a desktop it runs up to 1000 pixels wide. On a phone it is full width.</p>
+            <p>The large banner is a custom looping video, included at this price. One checkout covers every page. Pick the page here so the desk knows where it runs if you request an invoice. On a desktop it runs up to 1000 pixels wide. On a phone it is full width.</p>
             <div class="ad-slider" data-ad-slider>
               <div class="ad-slider-bar">
                 <button type="button" class="ad-slider-arrow" data-ad-prev aria-label="Previous page sponsors">←</button>
@@ -731,6 +778,39 @@ function eventCheckout(id: string) {
     color: var(--ink-soft);
     font-size: 0.84rem;
     line-height: 1.45;
+  }
+  .ad-video-layout {
+    display: grid;
+    gap: 1.15rem;
+    margin-top: 0.85rem;
+    align-items: center;
+  }
+  .ad-video-frame { margin: 0; min-width: 0; }
+  .ad-video-frame video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 12 / 5;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .ad-video-frame figcaption {
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .ad-video-points {
+    margin: 0.85rem 0 0;
+    padding-left: 1.15rem;
+    color: var(--ink-soft);
+    font-size: 1.04rem;
+    line-height: 1.55;
+  }
+  .ad-video-points li + li { margin-top: 0.35rem; }
+  @media (min-width: 800px) {
+    .ad-video-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); }
   }
 
   .ad-stats { margin: 0; }
@@ -1461,6 +1541,11 @@ function eventCheckout(id: string) {
 </style>
 
 <script define:vars={{ offers, bookings: adSchedule.bookings }}>
+  const bannerDemo = document.querySelector('[data-banner-demo]');
+  if (bannerDemo && bannerDemo.pause && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    bannerDemo.removeAttribute('autoplay');
+    bannerDemo.pause();
+  }
   const form = document.querySelector('#ad-form');
   const total = document.querySelector('#ad-total');
   const span = document.querySelector('#ad-span');

@@ -1,3 +1,4 @@
+import type { BannerMotion } from '../data/homeBanners.ts';
 import type { HomesExclusiveSponsor } from '../data/homesSponsor.ts';
 
 export type HomesSponsorSlide = {
@@ -6,13 +7,15 @@ export type HomesSponsorSlide = {
   href: string;
   src: string;
   alt: string;
+  mobileSrc?: string;
+  video?: BannerMotion;
   headline?: string;
   cta?: string;
 };
 
 export function homesSponsorMode(
   exclusive: HomesExclusiveSponsor | null,
-  rotating: { id: string; name: string; href: string; src: string; alt: string }[],
+  rotating: { id: string; name: string; href: string; src: string; alt: string; mobileSrc?: string; video?: BannerMotion }[],
 ) {
   if (exclusive?.src && exclusive.href) {
     return {
@@ -26,6 +29,8 @@ export function homesSponsorMode(
           alt: exclusive.alt || exclusive.name,
           headline: exclusive.headline,
           cta: exclusive.cta,
+          mobileSrc: undefined,
+          video: undefined,
         },
       ] satisfies HomesSponsorSlide[],
     };
