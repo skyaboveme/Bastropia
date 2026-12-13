@@ -7,6 +7,7 @@ import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import { readLatestGas } from './src/lib/gasFile.mjs';
 import { guideSectionPlugin } from './src/lib/guideSections.mjs';
+import { storySubheadPlugin } from './src/lib/storySubhead.mjs';
 
 const site = 'https://bastropia.com';
 const eventsSourceBuild = process.env.EVENTS_SOURCE === 'bcc' || process.env.EVENTS_SOURCE === 'local' ? process.env.EVENTS_SOURCE : '';
@@ -37,7 +38,7 @@ export default defineConfig({
     platformProxy: { enabled: true },
   }),
   markdown: {
-    processor: satteri({ hastPlugins: [guideSectionPlugin] }),
+    processor: satteri({ hastPlugins: [guideSectionPlugin, storySubheadPlugin] }),
   },
   integrations: [mdx()],
   // Keep a real space between inline elements. Astro 7's default is JSX-style.

@@ -2080,6 +2080,16 @@ body.bar-page { --sticky-offset: 60px; }
   font-size: 0.9rem;
   line-height: 1.42;
 }
+@media (max-width: 760px) {
+  .story .story-answer h2 { font-size: 1.15rem; line-height: 1.25; }
+  .story .story-answer p { font-size: 1rem; line-height: 1.5; }
+  .story .story-hero .photo-credit,
+  .story .story-body figcaption,
+  .story .story-body p:has(> img:only-child) + p:has(> em:only-child) {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+}
 .story-lede {
   font-size: 1.2rem;
   line-height: 1.5;
@@ -2282,7 +2292,6 @@ body.bar-page { --sticky-offset: 60px; }
   line-height: 1.45;
   color: var(--ink-soft);
 }
-.story-body > p:has(> strong:only-child),
 .story-body > h2,
 .story-body > h3,
 .story-body > p.story-subhead {
@@ -2296,7 +2305,6 @@ body.bar-page { --sticky-offset: 60px; }
   padding-bottom: 0.28rem;
   border-bottom: 2px solid var(--river);
 }
-.story-body > p:has(> strong:only-child) strong,
 .story-body > p.story-subhead strong { font-weight: 620; }
 .story-body h3 { font-size: 1.25rem; }
 .story-body ul,
@@ -3948,7 +3956,6 @@ body:has(.author-page) .crumbs { padding-bottom: 0.85rem; }
 }
 .notice,
 .callout { border-radius: 18px; }
-.story-body > p:has(> strong:only-child),
 .story-body > h2,
 .story-body > h3,
 .story-body > p.story-subhead,
