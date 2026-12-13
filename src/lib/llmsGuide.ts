@@ -120,7 +120,6 @@ export async function llmsIndex() {
     '## Optional',
     `- [Weather by town](${link('/weather?town=Elgin')}): Replace Elgin with Bastrop, Smithville, or Cedar Creek`,
     `- [Bastropia Facebook page](${facebookPage}): The public page`,
-    `- [Facebook group](https://www.facebook.com/groups/bastropia): The community conversation, off this site`,
     `- [YouTube](${youtubeChannel}): County video`,
     `- [Spotify](${spotifyShow}): Bastropia Daily, the video show`,
     `- [Instagram](${instagramProfile}): Photos from the county`,

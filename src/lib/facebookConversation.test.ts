@@ -34,7 +34,8 @@ test('the page id and publisher tag are in the layout, and Follow us is the last
   assert.ok(home.lastIndexOf('desk-tools') < home.lastIndexOf('home-follow'));
   assert.match(home, /href=\{facebookPage\}/);
   assert.match(footer, />Facebook Page</);
-  assert.match(footer, />Facebook Group</);
+  assert.match(footer, /href=\{facebookPage\}/);
+  assert.doesNotMatch(footer, /groups\/bastropia/);
   assert.match(footer, /<PreferredSource/);
 });
 

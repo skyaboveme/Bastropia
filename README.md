@@ -2,7 +2,7 @@
 
 Community desk for Bastrop County, Texas. Built with Astro 7.
 
-The site lists events, news, weather, burn-ban status, public-meeting links, and local government contacts. Neighbors can submit a listing, upgrade that listing, or reserve a labeled ad. The Facebook group is [facebook.com/groups/bastropia](https://www.facebook.com/groups/bastropia).
+The site lists events, news, weather, burn-ban status, public-meeting links, and local government contacts. Neighbors can submit a listing, upgrade that listing, or reserve a labeled ad. The Facebook page is [facebook.com/bastropia](https://www.facebook.com/bastropia).
 
 Bastropia is not the county, a city, or an emergency service. Call 911 in an emergency.
 

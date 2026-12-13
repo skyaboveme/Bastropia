@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { facebookGroup, newsroomEmail } from '../data/site';
+import { facebookPage, newsroomEmail } from '../data/site';
 import { offsiteAttrs } from '../lib/links';
 ---
 
@@ -35,7 +35,7 @@ import { offsiteAttrs } from '../lib/links';
       Email <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or use the form on the <a href="/advertise">advertise</a> page. A paid placement is labeled. It is not a news story.
     </p>
     <p>
-      The <a href={facebookGroup} {...offsiteAttrs(facebookGroup)}>Bastropia Facebook group</a> is public. It is not a private line to the newsroom.
+      The <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a> is public. It is not a private line to the newsroom.
     </p>
     <p>
       Bastropia is not Bastrop County, a city, or an emergency service. For a fire, a crime, or a medical emergency, call 911. Office numbers for the sheriff, the cities, and the schools are on the <a href="/phone-numbers">phone numbers</a> page.

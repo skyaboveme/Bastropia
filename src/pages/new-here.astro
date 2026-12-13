@@ -9,7 +9,7 @@ import {
   taxDates,
   utilityContacts,
 } from '../data/newResident';
-import { facebookGroup, facebookGroupMembers } from '../data/site';
+import { facebookPage } from '../data/site';
 import { serviceGroups } from '../data/services';
 import { phoneHref } from '../lib/format';
 
@@ -194,7 +194,7 @@ const trash = serviceGroups.find((group) => group.id === 'trash');
           <p class="kicker">Neighbors</p>
           <h2>Still stuck?</h2>
           <p class="meta">
-            The <a class="text-link" href={facebookGroup}>Bastropia Facebook group</a> ({facebookGroupMembers} members) is faster for “who hauls trash on my road” questions.
+            The <a class="text-link" href={facebookPage}>Bastropia Facebook page</a> is faster for “who hauls trash on my road” questions.
             Official emergencies stay on 911 and <a class="text-link" href="/phone-numbers">the phone list</a>.
           </p>
         </div>
