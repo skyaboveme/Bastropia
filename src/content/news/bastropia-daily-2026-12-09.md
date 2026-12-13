@@ -64,4 +64,4 @@ The Pentecostals of Bastrop, 261 FM 20, streams its Sunday service at 11 a.m. on
 
 The lowest regular price GasBuddy showed early today was **$2.84** (not a cash price) at Circle K and Valero on SH 71 in Cedar Creek. The lowest cash price was $2.85 at Valero, 521 SH-71 W, Bastrop.
 
-Follow [Bastropia on Facebook](https://www.facebook.com/bastropia) and join neighbors in [the Bastropia group](https://www.facebook.com/groups/bastropia).
+Follow [Bastropia on Facebook](https://www.facebook.com/bastropia) and join neighbors in [the Bastropia group](https://www.facebook.com/bastropia).

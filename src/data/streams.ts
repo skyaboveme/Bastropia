@@ -1,4 +1,4 @@
-import { facebookGroup } from './site';
+import { facebookPage } from './site';
 
 export type Stream = {
   id: string;
@@ -87,9 +87,9 @@ export const streams: Stream[] = [
     name: 'Bastropia community',
     host: 'Neighbors',
     schedule: 'Whenever someone goes live',
-    where: 'Facebook group',
-    href: facebookGroup,
-    hrefLabel: 'Open the Facebook group',
+    where: 'Facebook page',
+    href: facebookPage,
+    hrefLabel: 'Open the Facebook page',
     note: 'Last-minute cancellations, live video from events, road talk, and photos from around the county.',
   },
 ];

@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { cities } from '../data/taxonomy';
-import { facebookGroup, facebookGroupMembers, facebookGroupReason } from '../data/site';
+import { facebookGroupReason, facebookPage } from '../data/site';
 import { offsiteAttrs } from '../lib/links';
 import { listPublishedTips } from '../lib/readerTips';
 import { formatMedium } from '../lib/time';
@@ -15,16 +15,16 @@ const tips = await listPublishedTips();
 
 <BaseLayout
   title="Send a tip or photo"
-  description="Send Bastropia a photo or tip for the site and the Facebook group."
+  description="Send Bastropia a photo or tip for the site and the Facebook page."
 >
   <PageHead
     kicker="Neighbors"
     title="Send a tip or photo"
-    lede={`A road washout, a new storefront, a sunset over the pines — the desk reads every note. Strong ones land on the site and in the Facebook group (${facebookGroupMembers} members). ${facebookGroupReason}`}
+    lede={`A road washout, a new storefront, a sunset over the pines — the desk reads every note. Strong ones land on the site and on the Facebook page. ${facebookGroupReason}`}
   />
   <div class="wrap">
     <p>
-      <a class="button button-ghost" href={facebookGroup} {...offsiteAttrs(facebookGroup)}>Send a tip in the Facebook group</a>
+      <a class="button button-ghost" href={facebookPage} {...offsiteAttrs(facebookPage)}>Send a tip on the Facebook page</a>
     </p>
     <FormError />
     <form class="form" action="/api/tip" method="post" enctype="multipart/form-data">
@@ -60,7 +60,7 @@ const tips = await listPublishedTips();
         </label>
         <label class="field wide">
           <input type="checkbox" name="share" value="yes" checked />
-          Share it in the <a href={facebookGroup} {...offsiteAttrs(facebookGroup)}>Bastropia Facebook group</a> — the fastest way to go live. Okay to post it on bastropia.com with my first name.
+          Share it on the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a> — the fastest way to go live. Okay to post it on bastropia.com with my first name.
         </label>
       </div>
       <button class="button" type="submit">Send to the desk</button>

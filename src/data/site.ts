@@ -8,9 +8,10 @@ export const siteUrl = 'https://bastropia.com';
 export const siteDescription =
   'Everything in Bastrop County, Texas: events, news, weather, burn bans, public meetings, and local services.';
 
-export const facebookGroup = 'https://www.facebook.com/groups/bastropia';
-
 export const facebookPage = 'https://www.facebook.com/bastropia';
+
+/** Site links use the Page. The group is not a separate destination on the site. */
+export const facebookGroup = facebookPage;
 
 /** Numeric id of the Bastropia Facebook Page. */
 export const facebookPageId = '1316227381581319';

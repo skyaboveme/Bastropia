@@ -7,7 +7,7 @@ import { listingTiers, placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
 import { partnerExampleOrder, partnerOfferPath, partnerOfferPrice, standaloneTotal } from '../data/partnerOffer';
 import { directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl } from '../data/payments';
-import { facebookGroup, facebookPage } from '../data/site';
+import { facebookPage } from '../data/site';
 import { loadSchedule } from '../lib/adScheduleStore';
 import { money } from '../lib/format';
 import { offsiteAttrs } from '../lib/links';
@@ -192,8 +192,7 @@ function eventCheckout(id: string) {
             <li>
               <h3>Every channel in one place</h3>
               <p>
-                The website, which installs on a phone, the <a href="/newsletter">Bastropia Daily morning email</a>, push alerts, the <a href="/videos">daily video</a>, and Bastropia on Facebook:
-                the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>page</a> and the <a href={facebookGroup} {...offsiteAttrs(facebookGroup)}>group</a>.
+                The website, which installs on a phone, the <a href="/newsletter">Bastropia Daily morning email</a>, push alerts, the <a href="/videos">daily video</a>, and the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a>.
               </p>
             </li>
             </ul>

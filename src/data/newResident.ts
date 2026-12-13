@@ -143,7 +143,7 @@ export const starterChecklist: { text: string; href?: string }[] = [
     href: '/burn-ban',
   },
   {
-    text: 'Join the Bastropia Facebook group for neighbor tips the desk has not filed yet.',
-    href: 'https://www.facebook.com/groups/bastropia',
+    text: 'Follow the Bastropia Facebook page for neighbor tips the desk has not filed yet.',
+    href: 'https://www.facebook.com/bastropia',
   },
 ];

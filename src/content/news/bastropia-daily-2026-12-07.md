@@ -60,4 +60,4 @@ imageCredit: "File photo. Photo by Toniklemm via Wikimedia Commons (CC BY-SA 4.0
 
 Prices rose about 20 cents at several big stations since Friday. The lowest regular price not marked cash on GasBuddy this morning was $2.84 at Circle K and Valero on SH 71 in Cedar Creek. A $2.69 price at a Bastrop Valero is cash-only and two days old. See the [gas page](/gas).
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/bastropia.

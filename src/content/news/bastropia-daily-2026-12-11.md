@@ -66,4 +66,4 @@ The Pentecostals of Bastrop posted a new message, "Biblical Test of Spiritual Ma
 
 GasBuddy's lowest regular price this morning was **$2.64 cash** at Exxon, 2061 SH 71, Cedar Creek, from a single report. The lowest price not marked cash was **$2.79** at QuikTrip, 1222 W US 290, Elgin. Bastrop's low was $2.80 at Buc-ee's. [Gas prices](/gas).
 
-Follow Bastropia on [Facebook](https://www.facebook.com/bastropia) and join neighbors in the [Bastropia group](https://www.facebook.com/groups/bastropia).
+Follow Bastropia on [Facebook](https://www.facebook.com/bastropia) and join neighbors in the [Bastropia group](https://www.facebook.com/bastropia).
