@@ -18,7 +18,9 @@
     "@astrojs/mdx": "^8.1.6",
     "@block65/webcrypto-web-push": "^2.0.0",
     "astro": "^7.4.2",
-    "better-auth": "^1.7.30"
+    "astronomy-engine": "^2.1.19",
+    "better-auth": "^1.7.30",
+    "satellite.js": "^7.2.0"
   },
   "devDependencies": {
     "wrangler": "^4.154.0"

@@ -1,0 +1,124 @@
+---
+import { skyExclusiveSponsor } from '../data/skySponsor';
+import { bannerAds } from '../lib/ads';
+import { skySponsorMode } from '../lib/skySponsor';
+
+const ads = skyExclusiveSponsor ? [] : await bannerAds();
+const sponsor = skySponsorMode(
+  skyExclusiveSponsor,
+  ads.map((banner) => ({
+    id: banner.id,
+    name: banner.name,
+    href: banner.go,
+    src: banner.src,
+    alt: banner.alt || banner.name,
+  })),
+);
+const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
+---
+
+<section class="sky-sponsor banner-poster" data-sky-sponsor aria-label="Sponsored">
+  <div class="home-banner-frame" data-sponsor-frame>
+    {sponsor.mode === 'house' ? (
+      <a class="home-banner-open sky-sponsor-house" href="/advertise">
+        <p class="kicker">Sponsored</p>
+        <strong>Sponsor this page</strong>
+        <span>A banner at the top of Bastrop Night Sky.</span>
+      </a>
+    ) : (
+      sponsor.slides.map((slide, index) => (
+        <a
+          class:list={['home-banner-slide', { 'is-on': index === 0 }]}
+          href={slide.href}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-slide
+          data-ad-id={slide.id}
+        >
+          <img src={slide.src} alt={slide.alt} width="1200" height="500" decoding="async" loading={index === 0 ? 'eager' : 'lazy'} />
+          {sponsor.mode === 'exclusive' && (
+            <span class="sky-sponsor-card">
+              <span class="kicker">Sponsored</span>
+              <strong>{slide.headline || slide.name}</strong>
+              {slide.cta && <span>{slide.cta}</span>}
+            </span>
+          )}
+        </a>
+      ))
+    )}
+  </div>
+  {rotating && (
+    <div class="home-banner-controls">
+      <button type="button" data-sponsor-prev aria-label="Previous banner">‹</button>
+      <div class="home-banner-dots">
+        {sponsor.slides.map((slide) => <button type="button" data-sponsor-dot aria-label={slide.name}></button>)}
+      </div>
+      <button type="button" data-sponsor-next aria-label="Next banner">›</button>
+    </div>
+  )}
+  {sponsor.mode !== 'exclusive' && <p class="sky-sponsor-note"><a href="/advertise">Sponsor this page</a></p>}
+</section>
+
+<script>
+  function bootSponsor(root: HTMLElement) {
+    if (root.dataset.booted === '1') return;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    if (slides.length < 2) return;
+    root.dataset.booted = '1';
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-sponsor-dot]')];
+    let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-on')));
+    const show = (next: number) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        const on = slideIndex === index;
+        slide.classList.toggle('is-on', on);
+        slide.toggleAttribute('hidden', !on);
+      });
+      dots.forEach((dot, dotIndex) => {
+        if (dotIndex === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+    show(index);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    const start = () => {
+      window.clearInterval(timer);
+      if (motion) return;
+      timer = window.setInterval(() => show(index + 1), 6000);
+    };
+    root.querySelector('[data-sponsor-prev]')?.addEventListener('click', () => { show(index - 1); start(); });
+    root.querySelector('[data-sponsor-next]')?.addEventListener('click', () => { show(index + 1); start(); });
+    start();
+  }
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-sky-sponsor]').forEach(bootSponsor);
+  }
+  const flag = window as Window & { __bpSkySponsor?: boolean };
+  if (!flag.__bpSkySponsor) {
+    flag.__bpSkySponsor = true;
+    document.addEventListener('astro:page-load', boot);
+  }
+  boot();
+</script>
+
+<style>
+  .sky-sponsor { margin: 0.2rem auto 0.7rem; }
+  .sky-sponsor .home-banner-frame {
+    border-bottom: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px rgba(16, 24, 20, 0.08);
+  }
+  .sky-sponsor .home-banner-slide:not(.is-on) { visibility: hidden; pointer-events: none; }
+  .sky-sponsor .home-banner-slide.is-on { visibility: visible; pointer-events: auto; }
+  .sky-sponsor-house { text-decoration: none; color: var(--ink); }
+  .sky-sponsor-card {
+    position: absolute; left: 0.8rem; bottom: 0.8rem; display: grid; gap: 0.15rem;
+    max-width: min(24rem, calc(100% - 1.6rem)); padding: 0.7rem 0.8rem; border-radius: 14px;
+    background: rgba(251, 250, 246, 0.94); color: var(--ink); box-shadow: 0 8px 20px rgba(16, 24, 20, 0.16);
+  }
+  .sky-sponsor-card strong { font-family: var(--serif); font-size: 1.25rem; line-height: 1.15; }
+  .sky-sponsor-note { margin: 0.4rem 0 0; text-align: right; font-size: 0.88rem; }
+  .sky-sponsor-note a { color: var(--river-deep); font-weight: 650; }
+</style>
