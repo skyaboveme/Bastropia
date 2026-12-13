@@ -304,6 +304,26 @@ const robots = noindex
       }
       bootMemberNav();
     </script>
+    <script>
+      import { bootCountyMap, stopCountyMap } from '../lib/countyMap';
+      import { bootSponsors, stopSponsors } from '../lib/sponsorCarousel';
+      const bootSponsorsOnce = () => bootSponsors(document);
+      const sponsorFlag = window as Window & { __bpSponsors?: boolean };
+      if (!sponsorFlag.__bpSponsors) {
+        sponsorFlag.__bpSponsors = true;
+        document.addEventListener('astro:page-load', bootSponsorsOnce);
+        document.addEventListener('astro:before-swap', () => stopSponsors(document));
+      }
+      bootSponsorsOnce();
+      const bootMapOnce = () => bootCountyMap();
+      const mapFlag = window as Window & { __bpCountyMap?: boolean };
+      if (!mapFlag.__bpCountyMap) {
+        mapFlag.__bpCountyMap = true;
+        document.addEventListener('astro:page-load', bootMapOnce);
+        document.addEventListener('astro:before-swap', () => stopCountyMap());
+      }
+      bootMapOnce();
+    </script>
     <script is:inline>
       (function () {
         var storageKey = 'bastropia-newsletter';

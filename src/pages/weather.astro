@@ -84,63 +84,6 @@ const mapData = JSON.stringify({
       <p class="meta map-credit">Radar from the National Weather Service. The outline is Bastrop County, Texas.</p>
       <script type="application/json" id="county-map-data" set:html={mapData} />
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-      <script is:inline src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-      <script is:inline>
-        const mapEl = document.getElementById('county-map');
-        const raw = document.getElementById('county-map-data');
-        if (!mapEl || !raw || !window.L) {
-          if (mapEl) mapEl.textContent = 'The county map did not load.';
-        } else {
-          const data = JSON.parse(raw.textContent || '{}');
-          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          mapEl.textContent = '';
-          const map = L.map(mapEl, {
-            scrollWheelZoom: false,
-            zoomAnimation: !reduce,
-            fadeAnimation: !reduce,
-          });
-          map.setView([30.15, -97.32], 10);
-          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 16,
-            attribution: 'Tiles &copy; Esri',
-          }).addTo(map);
-          L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png', {
-            opacity: 0.72,
-            attribution: 'Radar: NWS / Iowa Environmental Mesonet',
-          }).addTo(map);
-          const outline = L.geoJSON(data.county, {
-            smoothFactor: 0,
-            style: { color: '#0b3a4a', weight: 2.5, fillColor: '#0b3a4a', fillOpacity: 0.08, smoothFactor: 0 },
-          }).addTo(map);
-          const place = {
-            Elgin: 'top',
-            McDade: 'left',
-            Paige: 'right',
-            Bastrop: 'right',
-            'Cedar Creek': 'left',
-            Smithville: 'bottom',
-          };
-          for (const spot of data.towns || []) {
-            const on = spot.town === data.selected;
-            const marker = L.circleMarker([spot.latitude, spot.longitude], {
-              radius: on ? 8 : 6,
-              color: '#10281f',
-              weight: 2,
-              fillColor: on ? '#e2a31b' : '#fbfaf6',
-              fillOpacity: 1,
-            }).addTo(map);
-            const weather = spot.temp == null ? '' : `${spot.temp}°${spot.label ? ` ${spot.label}` : ''}`;
-            marker.bindTooltip([spot.town, weather].filter(Boolean).join(' · '), {
-              permanent: true,
-              direction: place[spot.town] || 'top',
-              offset: place[spot.town] === 'bottom' ? [0, 8] : [0, -8],
-              className: 'town-tip',
-            });
-          }
-          map.fitBounds(outline.getBounds(), { padding: [36, 36] });
-          map.setMaxBounds(outline.getBounds().pad(0.6));
-        }
-      </script>
     </section>
     <section class="section">
       <h2>Bastrop County alerts</h2>
