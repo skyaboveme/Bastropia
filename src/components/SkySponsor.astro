@@ -1,7 +1,9 @@
 ---
+import { bannerVideoAttrs } from '../data/homeBanners';
 import { skyExclusiveSponsor } from '../data/skySponsor';
 import { bannerAds } from '../lib/ads';
 import { skySponsorMode } from '../lib/skySponsor';
+import BannerCreative from './BannerCreative.astro';
 
 const ads = skyExclusiveSponsor ? [] : await bannerAds();
 const sponsor = skySponsorMode(
@@ -11,13 +13,15 @@ const sponsor = skySponsorMode(
     name: banner.name,
     href: banner.go,
     src: banner.src,
+    mobileSrc: banner.mobileSrc,
     alt: banner.alt || banner.name,
+    video: banner.video,
   })),
 );
 const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
 ---
 
-<section class="sky-sponsor banner-poster" data-sky-sponsor aria-label="Sponsored">
+<section class="sky-sponsor banner-poster" data-sponsor data-sky-sponsor aria-label="Sponsored">
   <div class="home-banner-frame" data-sponsor-frame>
     {sponsor.mode === 'house' ? (
       <a class="home-banner-open sky-sponsor-house" href="/advertise">
@@ -34,8 +38,11 @@ const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
           rel="sponsored noopener noreferrer"
           data-slide
           data-ad-id={slide.id}
+          data-square={slide.mobileSrc || slide.video ? '1' : undefined}
+          hidden={index !== 0}
+          {...bannerVideoAttrs(slide.video)}
         >
-          <img src={slide.src} alt={slide.alt} width="1200" height="500" decoding="async" loading={index === 0 ? 'eager' : 'lazy'} />
+          <BannerCreative src={slide.src} mobileSrc={slide.mobileSrc} alt={slide.alt} video={slide.video} eager={index === 0} />
           {sponsor.mode === 'exclusive' && (
             <span class="sky-sponsor-card">
               <span class="kicker">Sponsored</span>
@@ -51,56 +58,13 @@ const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
     <div class="home-banner-controls">
       <button type="button" data-sponsor-prev aria-label="Previous banner">‹</button>
       <div class="home-banner-dots">
-        {sponsor.slides.map((slide) => <button type="button" data-sponsor-dot aria-label={slide.name}></button>)}
+        {sponsor.slides.map((slide, index) => <button type="button" data-sponsor-dot aria-label={slide.name} aria-current={index === 0 ? 'true' : undefined}></button>)}
       </div>
       <button type="button" data-sponsor-next aria-label="Next banner">›</button>
     </div>
   )}
   {sponsor.mode !== 'exclusive' && <p class="sky-sponsor-note"><a href="/advertise">Sponsor this page</a></p>}
 </section>
-
-<script>
-  function bootSponsor(root: HTMLElement) {
-    if (root.dataset.booted === '1') return;
-    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
-    if (slides.length < 2) return;
-    root.dataset.booted = '1';
-    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-sponsor-dot]')];
-    let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-on')));
-    const show = (next: number) => {
-      index = (next + slides.length) % slides.length;
-      slides.forEach((slide, slideIndex) => {
-        const on = slideIndex === index;
-        slide.classList.toggle('is-on', on);
-        slide.toggleAttribute('hidden', !on);
-      });
-      dots.forEach((dot, dotIndex) => {
-        if (dotIndex === index) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-    };
-    show(index);
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timer = 0;
-    const start = () => {
-      window.clearInterval(timer);
-      if (motion) return;
-      timer = window.setInterval(() => show(index + 1), 6000);
-    };
-    root.querySelector('[data-sponsor-prev]')?.addEventListener('click', () => { show(index - 1); start(); });
-    root.querySelector('[data-sponsor-next]')?.addEventListener('click', () => { show(index + 1); start(); });
-    start();
-  }
-  function boot() {
-    document.querySelectorAll<HTMLElement>('[data-sky-sponsor]').forEach(bootSponsor);
-  }
-  const flag = window as Window & { __bpSkySponsor?: boolean };
-  if (!flag.__bpSkySponsor) {
-    flag.__bpSkySponsor = true;
-    document.addEventListener('astro:page-load', boot);
-  }
-  boot();
-</script>
 
 <style>
   .sky-sponsor { margin: 0.7rem auto 0; }

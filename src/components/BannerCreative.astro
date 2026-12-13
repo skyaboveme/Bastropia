@@ -1,0 +1,40 @@
+---
+import type { BannerMotion } from '../data/homeBanners';
+
+interface Props {
+  src: string;
+  mobileSrc?: string;
+  alt: string;
+  video?: BannerMotion;
+  eager?: boolean;
+}
+
+const { src, mobileSrc, alt, video, eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+const fetchpriority = eager ? 'high' : 'low';
+---
+
+{video ? (
+  <>
+    <picture class="home-banner-poster">
+      <source media="(max-width: 640px)" srcset={video.mobile.poster} />
+      <img
+        src={video.desktop.poster}
+        alt={alt}
+        width="1200"
+        height="500"
+        decoding="async"
+        loading={loading}
+        fetchpriority={fetchpriority}
+      />
+    </picture>
+    <video muted loop playsinline preload="none" poster={video.desktop.poster} aria-hidden="true"></video>
+  </>
+) : mobileSrc ? (
+  <picture>
+    <source media="(max-width: 640px)" srcset={mobileSrc} />
+    <img src={src} alt={alt} width="1200" height="500" decoding="async" loading={loading} fetchpriority={fetchpriority} />
+  </picture>
+) : (
+  <img src={src} alt={alt} width="1200" height="500" decoding="async" loading={loading} fetchpriority={fetchpriority} />
+)}

@@ -1,6 +1,8 @@
 ---
 import type { PlacementId } from '../data/commerce';
+import { bannerVideoAttrs } from '../data/homeBanners';
 import { placementAds } from '../lib/ads';
+import BannerCreative from './BannerCreative.astro';
 
 interface Props {
   placement: PlacementId;
@@ -27,31 +29,23 @@ const show = banners.length > 0 || house;
       {banners.length > 0 ? (
         banners.map((banner, index) => (
           <a
-            class:list={['home-banner-slide', { 'is-on': !rotating && index === 0 }]}
+            class:list={['home-banner-slide', { 'is-on': index === 0 }]}
             href={banner.go}
             target="_blank"
             rel="sponsored noopener noreferrer"
             data-slide
             data-ad-id={banner.id}
-            data-square={banner.mobileSrc ? '1' : undefined}
-            hidden={rotating || index !== 0}
+            data-square={banner.mobileSrc || banner.video ? '1' : undefined}
+            hidden={index !== 0}
+            {...bannerVideoAttrs(banner.video)}
           >
-            {banner.mobileSrc ? (
-              <picture>
-                <source media="(max-width: 640px)" srcset={banner.mobileSrc} />
-                <img
-                  src={banner.src}
-                  alt={banner.alt || banner.name}
-                  width="1200"
-                  height="500"
-                  decoding="async"
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={index === 0 ? 'high' : 'low'}
-                />
-              </picture>
-            ) : (
-              <img src={banner.src} alt={banner.alt || banner.name} width="1200" height="500" decoding="async" loading="lazy" fetchpriority="low" />
-            )}
+            <BannerCreative
+              src={banner.src}
+              mobileSrc={banner.mobileSrc}
+              alt={banner.alt || banner.name}
+              video={banner.video}
+              eager={index === 0}
+            />
           </a>
         ))
       ) : (
@@ -66,8 +60,8 @@ const show = banners.length > 0 || house;
       <div class="home-banner-controls">
         <button type="button" data-sponsor-prev aria-label="Previous banner">‹</button>
         <div class="home-banner-dots">
-          {banners.map((banner) => (
-            <button type="button" data-sponsor-dot aria-label={banner.name}></button>
+          {banners.map((banner, index) => (
+            <button type="button" data-sponsor-dot aria-label={banner.name} aria-current={index === 0 ? 'true' : undefined}></button>
           ))}
         </div>
         <button type="button" data-sponsor-next aria-label="Next banner">›</button>

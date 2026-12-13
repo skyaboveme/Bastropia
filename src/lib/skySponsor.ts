@@ -1,8 +1,9 @@
+import type { BannerMotion } from '../data/homeBanners.ts';
 import type { SkyExclusiveSponsor } from '../data/skySponsor.ts';
 
 export function skySponsorMode(
   exclusive: SkyExclusiveSponsor | null,
-  rotating: { id: string; name: string; href: string; src: string; alt: string }[],
+  rotating: { id: string; name: string; href: string; src: string; alt: string; mobileSrc?: string; video?: BannerMotion }[],
 ) {
   if (exclusive?.src && exclusive.href) {
     return {
@@ -15,6 +16,8 @@ export function skySponsorMode(
         alt: exclusive.alt || exclusive.name,
         headline: exclusive.headline,
         cta: exclusive.cta,
+        mobileSrc: undefined,
+        video: undefined,
       }],
     };
   }
