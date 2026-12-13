@@ -25,6 +25,39 @@ const faqs = [
 ];
 const title = 'Bastrop Night Sky';
 const description = sky.answer;
+const clock = (date: Date | null | undefined) => (date ? chicagoClock(date) : '—');
+const timeOf = (label: string) => sky.times.find((item) => item.label === label)?.at ?? null;
+const bestMatch = sky.best.match(/:\s(.+?)\sto\s(.+?)\sCT/);
+const bestValue = bestMatch ? `${bestMatch[1]} – ${bestMatch[2]}` : 'Tonight';
+const topStars = sky.visibleStars.slice(0, 6);
+const moreStars = sky.visibleStars.slice(6);
+
+function planetPill(planet: { up: boolean; direction: string; altitude: number; note: string }) {
+  if (planet.up) return `Up now · ${planet.direction} ${planet.altitude}°`;
+  const rise = planet.note.match(/rises\s+([^·]+)/);
+  return rise ? `Rises ${rise[1].trim()}` : 'Below the horizon';
+}
+
+function eventKind(title: string) {
+  if (/conjunction/i.test(title)) return 'Venus';
+  if (/meteor|shower|geminid|ursid|quadrantid|lyrid|perseid|orionid|leonid/i.test(title)) return 'meteor';
+  return 'moon';
+}
+
+const cards = [
+  ...sky.events.map((event) => ({
+    at: event.at,
+    title: event.title,
+    detail: event.detail,
+    kind: eventKind(event.title),
+  })),
+  ...iss.passes.map((pass) => ({
+    at: pass.start,
+    title: 'ISS pass',
+    detail: `${chicagoClock(pass.start)}–${chicagoClock(pass.end)} · ${Math.round(pass.maxElevation)}° high`,
+    kind: 'iss',
+  })),
+].sort((a, b) => a.at.getTime() - b.at.getTime());
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/sky" modified={now} extra={[faqPage('/sky', faqs)]}>
@@ -33,118 +66,209 @@ const description = sky.answer;
     title={title}
     lede="Stars, planets, the Moon, and the dark hours for Bastrop County, calculated for 30.11° N, 97.32° W."
   />
-  <div class="wrap sky-page">
+  <div class="wrap sky-page" data-sky-app>
     <p class="story-lede">{sky.answer}</p>
 
-    <section class="sky-card" aria-labelledby="sky-moon">
-      <h2 id="sky-moon">Tonight's Moon</h2>
-      <div class="sky-moon-now">
-        <MoonDisc illumination={sky.moon.illumination} waxing={sky.moon.waxing} size={72} />
-        <div>
-          <strong>{sky.moon.name}</strong>
-          <p>{sky.moon.illumination}% lit. {sky.moon.up ? `${sky.moon.altitude}° up toward the ${sky.moon.direction}.` : 'Below the horizon.'}</p>
-          <p class="sky-note">Moonrise {sky.moon.rise ? chicagoClock(sky.moon.rise) : '—'} · Moonset {sky.moon.set ? chicagoClock(sky.moon.set) : '—'}</p>
+    <div class="sky-row">
+      <section class="sky-card" aria-labelledby="sky-moon">
+        <h2 id="sky-moon">Tonight's Moon</h2>
+        <div class="sky-moon-now">
+          <MoonDisc illumination={sky.moon.illumination} waxing={sky.moon.waxing} size={64} />
+          <div>
+            <strong>{sky.moon.name}</strong>
+            <p>{sky.moon.illumination}% lit · {sky.moon.up ? `${sky.moon.altitude}° ${sky.moon.direction}` : 'Below'}</p>
+            <p class="sky-note">Rise {clock(sky.moon.rise)} · Set {clock(sky.moon.set)}</p>
+          </div>
         </div>
-      </div>
-      <ul class="sky-week">
-        {sky.week.map((day) => (
-          <li>
-            <MoonDisc illumination={day.illumination} waxing={day.waxing} size={36} />
-            <span>{day.label}</span>
-            <strong>{day.illumination}%</strong>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="sky-card" aria-labelledby="sky-events">
-      <h2 id="sky-events"><SkyMark kind="meteor" size={22} /> Next 30 days</h2>
-      <ul class="sky-events">
-        {sky.events.map((event) => (
-          <li>
-            <span>{chicagoDay(event.at)}</span>
-            <strong>{event.title}</strong>
-            <p>{event.detail}</p>
-          </li>
-        ))}
-      </ul>
-      <h3 id="sky-iss"><SkyMark kind="iss" size={20} /> Space station</h3>
-      {iss.passes.length ? (
-        <ul class="sky-events">
-          {iss.passes.map((pass) => (
+        <ul class="sky-week">
+          {sky.week.map((day) => (
             <li>
-              <span>{chicagoDay(pass.start)}</span>
-              <strong>{chicagoClock(pass.start)} to {chicagoClock(pass.end)}</strong>
-              <p>Highest about {Math.round(pass.maxElevation)}° at {chicagoClock(pass.peak)}.</p>
+              <MoonDisc illumination={day.illumination} waxing={day.waxing} size={28} />
+              <span>{day.label}</span>
+              <strong>{day.illumination}%</strong>
             </li>
           ))}
         </ul>
-      ) : <p>{iss.note}</p>}
-      <p class="sky-note">{iss.passes.length ? iss.note : ''}</p>
-      <p><a class="button" href={spot} {...offsiteAttrs(spot)}>NASA Spot the Station for Bastrop</a></p>
-    </section>
+      </section>
+
+      <section class="sky-card" aria-labelledby="sky-events">
+        <div class="sky-card-head">
+          <h2 id="sky-events"><SkyMark kind="meteor" size={20} /> Next 30 days</h2>
+          <div class="sky-rail-nav">
+            <button type="button" data-sky-prev aria-label="Previous events">‹</button>
+            <button type="button" data-sky-next aria-label="Next events">›</button>
+          </div>
+        </div>
+        {cards.length ? (
+          <ul class="sky-rail" data-sky-rail>
+            {cards.map((card) => (
+              <li>
+                <span class="sky-date">{chicagoDay(card.at)}</span>
+                {card.kind === 'moon' ? (
+                  <MoonDisc illumination={/full/i.test(card.title) ? 100 : /new/i.test(card.title) ? 0 : 50} waxing={!/third/i.test(card.title)} size={28} />
+                ) : (
+                  <SkyMark kind={card.kind} size={26} />
+                )}
+                <strong>{card.title}</strong>
+                <p>{card.detail}</p>
+              </li>
+            ))}
+          </ul>
+        ) : <p>Nothing bright is scheduled in the next 30 days.</p>}
+        {iss.note && <p class="sky-note">{iss.note}</p>}
+        <p class="sky-note"><a href={spot} {...offsiteAttrs(spot)}>NASA Spot the Station for Bastrop</a></p>
+      </section>
+    </div>
 
     <SkySponsor />
 
-    <section class="sky-card" aria-labelledby="sky-dome-title">
-      <h2 id="sky-dome-title"><SkyMark kind="compass" size={22} /> Above the horizon</h2>
-      <p class="sky-note">North is at the top. The center is straight overhead. Play walks the sky from sunset to sunrise.</p>
-      <SkyDome frames={reel.frames} catalog={reel.catalog} nowIndex={reel.nowIndex} nowLabel={reel.nowLabel} />
-    </section>
+    <div class="sky-row">
+      <section class="sky-card sky-dome-card" aria-labelledby="sky-dome-title">
+        <h2 id="sky-dome-title"><SkyMark kind="compass" size={20} /> Above the horizon</h2>
+        <p class="sky-note">North is up. Play walks sunset to sunrise.</p>
+        <SkyDome frames={reel.frames} catalog={reel.catalog} nowIndex={reel.nowIndex} nowLabel={reel.nowLabel} />
+      </section>
 
-    <section class="sky-card" aria-labelledby="sky-window">
-      <h2 id="sky-window"><SkyMark kind="star" size={22} /> Best viewing window tonight</h2>
-      <p>{sky.best}</p>
-      <ul class="sky-times">
-        {sky.times.map((item) => (
-          <li><span>{item.label}</span><strong>{item.at ? chicagoClock(item.at) : '—'}</strong></li>
-        ))}
-      </ul>
-    </section>
+      <section class="sky-card" aria-labelledby="sky-tonight">
+        <h2 id="sky-tonight">Tonight's sky</h2>
+        <div class="sky-seg" role="tablist" aria-label="Tonight's sky">
+          <button type="button" role="tab" data-sky-tab="planets" aria-selected="true">Planets</button>
+          <button type="button" role="tab" data-sky-tab="stars" aria-selected="false">Top Stars</button>
+          <button type="button" role="tab" data-sky-tab="hours" aria-selected="false">Dark Hours</button>
+        </div>
 
-    <section class="sky-card" aria-labelledby="sky-planets">
-      <h2 id="sky-planets">Visible planets</h2>
-      <ul class="sky-list">
-        {sky.planets.map((planet) => (
-          <li>
-            <SkyMark kind={planet.name} />
-            <div>
-              <strong>{planet.name}</strong>
-              <p>{planet.note}</p>
-              <p class="sky-note">{planet.up ? `${planet.altitude}° up, ${planet.direction}` : planet.direction}{planet.magnitude != null ? ` · mag ${planet.magnitude}` : ''}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+        <div role="tabpanel" data-sky-panel="planets">
+          <ul class="sky-tiles">
+            {sky.planets.map((planet) => (
+              <li>
+                <SkyMark kind={planet.name} size={26} />
+                <div>
+                  <strong>{planet.name}</strong>
+                  <span class="sky-pill">{planetPill(planet)}</span>
+                  {planet.magnitude != null && <em>mag {planet.magnitude}</em>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-    <section class="sky-card" aria-labelledby="sky-stars">
-      <h2 id="sky-stars">Brightest stars</h2>
-      <ul class="sky-list">
-        {sky.visibleStars.map((star) => (
-          <li>
-            <SkyMark kind="star" />
-            <div>
-              <strong>{star.name}</strong>
-              <p>{star.note}</p>
-              <p class="sky-note">{star.altitude}° up, {star.direction} · mag {star.magnitude}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p class="sky-note">{sky.stars.length - sky.visibleStars.length} catalog stars are below the horizon right now.</p>
-    </section>
+        <div role="tabpanel" data-sky-panel="stars" hidden>
+          {topStars.length ? (
+            <ul class="sky-tiles">
+              {topStars.map((star) => (
+                <li>
+                  <span class="sky-dot" style={`background:${star.color}`}></span>
+                  <div>
+                    <strong>{star.name}</strong>
+                    <em>{star.note}</em>
+                    <span>mag {star.magnitude} · {star.direction} {star.altitude}°</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : <p>No catalog star is above the horizon.</p>}
+          {moreStars.length > 0 && (
+            <>
+              <ul class="sky-tiles" data-sky-rest hidden>
+                {moreStars.map((star) => (
+                  <li>
+                    <span class="sky-dot" style={`background:${star.color}`}></span>
+                    <div>
+                      <strong>{star.name}</strong>
+                      <em>{star.note}</em>
+                      <span>mag {star.magnitude} · {star.direction} {star.altitude}°</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" class="sky-more" data-sky-more data-label={`Show all ${sky.visibleStars.length}`}>Show all {sky.visibleStars.length}</button>
+            </>
+          )}
+          <p class="sky-note">{sky.stars.length - sky.visibleStars.length} catalog stars are below the horizon.</p>
+        </div>
+
+        <div role="tabpanel" data-sky-panel="hours" hidden>
+          <ul class="sky-metrics">
+            <li>
+              <span>Best window</span>
+              <strong>{bestValue}</strong>
+            </li>
+            <li>
+              <span>Astronomical night</span>
+              <strong>{clock(timeOf('Astronomical twilight ends'))}</strong>
+              <em>until {clock(timeOf('Astronomical twilight starts'))}</em>
+            </li>
+            <li>
+              <span>Sunset / Sunrise</span>
+              <strong>{clock(timeOf('Sunset'))}</strong>
+              <em>{clock(timeOf('Sunrise'))}</em>
+            </li>
+            <li>
+              <span>Moonrise / Moonset</span>
+              <strong>{clock(sky.moon.rise)}</strong>
+              <em>{clock(sky.moon.set)}</em>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
 
     <FaqList faqs={faqs} />
     <p class="sky-note">Positions are calculated for the Bastrop County courthouse area, 30.1105° N, 97.3153° W, in Central Time. Star coordinates are J2000. A bright sky, trees, and city lights hide faint objects even when the altitude is above zero.</p>
   </div>
-</BaseLayout>
+<script>
+  function bootSkyApp(root: HTMLElement) {
+    if (root.dataset.ready === '1') return;
+    root.dataset.ready = '1';
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-sky-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-sky-panel]')];
+    const show = (id: string) => {
+      tabs.forEach((tab) => tab.setAttribute('aria-selected', tab.dataset.skyTab === id ? 'true' : 'false'));
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.skyPanel !== id;
+      });
+    };
+    tabs.forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.skyTab || 'planets')));
+    const more = root.querySelector<HTMLButtonElement>('[data-sky-more]');
+    const rest = root.querySelector<HTMLElement>('[data-sky-rest]');
+    more?.addEventListener('click', () => {
+      if (!rest) return;
+      rest.hidden = !rest.hidden;
+      more.textContent = rest.hidden ? (more.dataset.label || 'Show all') : 'Show top 6';
+    });
+    const rail = root.querySelector<HTMLElement>('[data-sky-rail]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollRail = (direction: number) => {
+      rail?.scrollBy({ left: direction * 240, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    root.querySelector('[data-sky-prev]')?.addEventListener('click', () => scrollRail(-1));
+    root.querySelector('[data-sky-next]')?.addEventListener('click', () => scrollRail(1));
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-sky-app]').forEach(bootSkyApp);
+  }
+  const flag = window as Window & { __bpSkyApp?: boolean };
+  if (!flag.__bpSkyApp) {
+    flag.__bpSkyApp = true;
+    document.addEventListener('astro:page-load', boot);
+  }
+  boot();
+</script>
 
 <style>
-  .sky-page { padding-bottom: 1.5rem; }
+  .sky-page { padding-bottom: 1.2rem; }
+  .sky-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.7rem;
+    margin-top: 0.7rem;
+    align-items: start;
+  }
   .sky-card {
-    margin: 0.7rem 0 0;
-    padding: 0.85rem 0.9rem 1rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.75rem 0.8rem 0.85rem;
     border-radius: 18px;
     background: #fff;
     box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
@@ -152,39 +276,140 @@ const description = sky.answer;
   .sky-card h2 {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    margin: 0 0 0.45rem;
-    font-size: 1.2rem;
-  }
-  .sky-card p { margin: 0.25rem 0 0; }
-  .sky-note { color: var(--ink-soft); font-size: 0.86rem; line-height: 1.4; }
-  .sky-dome { display: block; width: min(100%, 28rem); margin: 0.4rem auto 0; }
-  .sky-times, .sky-list, .sky-week, .sky-events { list-style: none; margin: 0.55rem 0 0; padding: 0; }
-  .sky-times { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-  .sky-times li, .sky-list li, .sky-events li, .sky-week li {
-    border-radius: 14px;
-    background: #f4f7f5;
-    padding: 0.55rem 0.65rem;
-  }
-  .sky-times li { display: grid; gap: 0.1rem; }
-  .sky-times span, .sky-events span, .sky-week span { color: var(--ink-soft); font-size: 0.78rem; }
-  .sky-list { display: grid; gap: 0.45rem; }
-  .sky-list li { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem; align-items: start; }
-  .sky-list strong, .sky-events strong { display: block; }
-  .sky-moon-now { display: flex; gap: 0.8rem; align-items: center; }
-  .sky-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; }
-  .sky-week li { display: grid; justify-items: center; text-align: center; gap: 0.2rem; padding: 0.4rem 0.2rem; }
-  .sky-events { display: grid; gap: 0.45rem; }
-  .sky-card h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0.9rem 0 0;
+    gap: 0.35rem;
+    margin: 0;
     font-size: 1.05rem;
   }
-  .sky-card .button { margin-top: 0.7rem; }
-  @media (max-width: 720px) {
-    .sky-times, .sky-week { grid-template-columns: 1fr 1fr; }
-    .sky-week { grid-template-columns: repeat(4, 1fr); }
+  .sky-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+  .sky-card p { margin: 0.2rem 0 0; }
+  .sky-note { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.35; }
+  .sky-note a { color: var(--river-deep); font-weight: 650; }
+  .sky-moon-now { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: center; margin-top: 0.55rem; }
+  .sky-moon-now strong { display: block; font-size: 1.05rem; }
+  .sky-moon-now p { margin: 0.1rem 0 0; font-size: 0.88rem; }
+  .sky-week, .sky-rail, .sky-tiles, .sky-metrics { list-style: none; margin: 0.55rem 0 0; padding: 0; }
+  .sky-week, .sky-rail {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    gap: 0.45rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .sky-week::-webkit-scrollbar, .sky-rail::-webkit-scrollbar { display: none; }
+  .sky-week li, .sky-rail li, .sky-tiles li, .sky-metrics li {
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .sky-week li {
+    flex: 0 0 4.4rem;
+    scroll-snap-align: start;
+    display: grid;
+    justify-items: center;
+    gap: 0.12rem;
+    padding: 0.4rem 0.25rem;
+    text-align: center;
+  }
+  .sky-week span { color: var(--ink-soft); font-size: 0.68rem; }
+  .sky-week strong { font-size: 0.82rem; }
+  .sky-rail-nav { display: flex; gap: 0.25rem; }
+  .sky-rail-nav button {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: #f4f7f5;
+    color: var(--ink);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .sky-rail li {
+    flex: 0 0 230px;
+    scroll-snap-align: start;
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+    padding: 0.6rem 0.7rem 0.7rem;
+  }
+  .sky-date { color: var(--river-deep); font-size: 0.72rem; font-weight: 750; }
+  .sky-rail strong { font-size: 0.95rem; line-height: 1.2; }
+  .sky-rail p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sky-seg {
+    display: flex;
+    gap: 0.15rem;
+    margin-top: 0.55rem;
+    padding: 0.18rem;
+    border-radius: 999px;
+    background: #f4f7f5;
+  }
+  .sky-seg button {
+    flex: 1;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.35rem;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .sky-seg button[aria-selected="true"] {
+    background: #fff;
+    color: #17604a;
+    box-shadow: 0 4px 12px rgba(16, 24, 20, 0.08);
+  }
+  .sky-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .sky-tiles li { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem; align-items: center; padding: 0.45rem 0.5rem; }
+  .sky-tiles strong, .sky-tiles em, .sky-tiles div > span { display: block; }
+  .sky-tiles strong { font-size: 0.9rem; }
+  .sky-tiles em, .sky-tiles div > span { color: var(--ink-soft); font-style: normal; font-size: 0.72rem; line-height: 1.25; }
+  .sky-tiles .sky-pill {
+    display: inline-block;
+    width: fit-content;
+    margin-top: 0.12rem;
+    padding: 0.08rem 0.35rem;
+    border-radius: 999px;
+    background: #fff;
+    color: #17604a;
+    font-size: 0.68rem;
+    font-weight: 750;
+  }
+  .sky-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; box-shadow: 0 0 0 3px rgba(23, 96, 74, 0.08); }
+  .sky-more {
+    margin-top: 0.45rem;
+    border: 0;
+    border-radius: 999px;
+    background: #17604a;
+    color: #fff;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .sky-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .sky-metrics li { display: grid; gap: 0.12rem; align-content: start; padding: 0.65rem 0.7rem; min-height: 5.2rem; }
+  .sky-metrics span { color: var(--ink-soft); font-size: 0.72rem; font-weight: 700; }
+  .sky-metrics strong { font-size: 0.95rem; line-height: 1.25; }
+  .sky-metrics em { color: var(--ink); font-style: normal; font-size: 0.86rem; }
+  @media (max-width: 800px) {
+    .sky-row { grid-template-columns: minmax(0, 1fr); }
+    .sky-rail-nav { display: none; }
+    .sky-seg button { font-size: 0.75rem; }
   }
 </style>
+</BaseLayout>
