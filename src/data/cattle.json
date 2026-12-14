@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T14:42:58.635Z",
+  "generatedAt": "2026-12-14T14:46:13.352Z",
   "census": {
     "inventoryDate": "2022-12-31",
     "priorInventoryDate": "2017-12-31",
@@ -595,7 +595,7 @@
       },
       {
         "date": "2026-09-01",
-        "us": 11168000,
+        "us": 11163000,
         "tx": 2500000
       },
       {
@@ -624,9 +624,9 @@
     "cutout": {
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2453.pdf",
       "latest": {
-        "date": "2026-12-04",
-        "choice": 363.59,
-        "select": 348.69
+        "date": "2026-12-11",
+        "choice": 364.11,
+        "select": 346.63
       },
       "monthly": [
         {
@@ -745,9 +745,9 @@
           "select": 354.39
         },
         {
-          "date": "2026-12-04",
-          "choice": 363.59,
-          "select": 348.69
+          "date": "2026-12-11",
+          "choice": 364.11,
+          "select": 346.63
         }
       ]
     },
@@ -755,18 +755,12 @@
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2477.pdf",
       "basis": "Live FOB, steers, over 80% Choice",
       "latest": {
-        "date": "2026-11-30",
-        "price": 221.31,
-        "head": 11755,
-        "weight": 1614
+        "date": "2026-12-07",
+        "price": 218.22,
+        "head": 20014,
+        "weight": 1634
       },
       "monthly": [
-        {
-          "date": "2024-12-30",
-          "price": 195.68,
-          "head": 10832,
-          "weight": 1548
-        },
         {
           "date": "2025-01-27",
           "price": 210.22,
@@ -904,24 +898,30 @@
           "price": 221.31,
           "head": 11755,
           "weight": 1614
+        },
+        {
+          "date": "2026-12-07",
+          "price": 218.22,
+          "head": 20014,
+          "weight": 1634
         }
       ]
     },
     "texasFeeder": {
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_1955.pdf",
       "basis": "Medium and large 1 steers, per cwt",
-      "price": 407.61,
-      "head": 250,
-      "range": "550-598",
-      "week": "2026-11-29/2026-12-05"
+      "price": 386.13,
+      "head": 137,
+      "range": "550-595",
+      "week": "2026-12-06/2026-12-12"
     },
     "groundBeef": {
       "seriesId": "APU0000703112",
       "sourceUrl": "https://data.bls.gov/timeseries/APU0000703112",
       "latest": {
-        "date": "2026-10-01",
-        "label": "October 2026",
-        "value": 6.755
+        "date": "2026-11-01",
+        "label": "November 2026",
+        "value": 6.761
       },
       "monthly": [
         {
@@ -1148,24 +1148,25 @@
           "date": "2026-10-01",
           "label": "October 2026",
           "value": 6.755
+        },
+        {
+          "date": "2026-11-01",
+          "label": "November 2026",
+          "value": 6.761
         }
       ]
     },
     "retail": {
       "sourceUrl": "https://www.ers.usda.gov/data-products/meat-price-spreads",
       "choice": {
-        "date": "2026-10-01",
-        "cents": 994.9
+        "date": "2026-11-01",
+        "cents": 1008.5
       },
       "allFresh": {
-        "date": "2026-10-01",
-        "cents": 943.9
+        "date": "2026-11-01",
+        "cents": 952.4
       },
       "choiceMonthly": [
-        {
-          "date": "2026-05-01",
-          "cents": 1034.7
-        },
         {
           "date": "2026-06-01",
           "cents": 1045
@@ -1185,13 +1186,13 @@
         {
           "date": "2026-10-01",
           "cents": 994.9
+        },
+        {
+          "date": "2026-11-01",
+          "cents": 1008.5
         }
       ],
       "allFreshMonthly": [
-        {
-          "date": "2026-05-01",
-          "cents": 951.1
-        },
         {
           "date": "2026-06-01",
           "cents": 966.1
@@ -1211,6 +1212,10 @@
         {
           "date": "2026-10-01",
           "cents": 943.9
+        },
+        {
+          "date": "2026-11-01",
+          "cents": 952.4
         }
       ]
     }
