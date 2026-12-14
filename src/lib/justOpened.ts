@@ -92,3 +92,14 @@ export function justOpenedPathWithEntries(items: { path: string; entries?: unkno
   const withEntries = items.filter((item) => Array.isArray(item.entries) && item.entries.length > 0);
   return newestJustOpenedPath(withEntries.map((item) => item.path));
 }
+
+/** Homepage card link. The newest story tagged just-opened, so a new week replaces the previous roundup. */
+export function newestJustOpenedStoryHref(
+  stories: { id: string; pubDate: Date; tags?: string[] }[],
+  fallback = '/news/just-opened-in-bastrop-county',
+) {
+  const ranked = stories
+    .filter((story) => (story.tags ?? []).includes('just-opened'))
+    .sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime() || a.id.localeCompare(b.id));
+  return ranked[0] ? `/news/${ranked[0].id}` : fallback;
+}
