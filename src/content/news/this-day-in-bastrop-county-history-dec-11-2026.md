@@ -28,6 +28,7 @@ tags:
   - this-day
 thread: this-day
 threadTitle: "This Day in Bastrop County"
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117623185525900"
 ---
 
 On **Dec. 11, 1835**, the army that had taken San Antonio de Béxar got its paperwork. Commissioners for Mexican Gen. Martín Perfecto de Cos and for Texan commander **Edward Burleson** signed articles of capitulation. Cos agreed to pull his troops back into Mexico. Arms, money and munitions were counted and handed over to Burleson, and prisoners were to be released. The Texas State Library keeps the signed terms.

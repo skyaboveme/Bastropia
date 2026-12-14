@@ -67,6 +67,7 @@ tags:
   - bastrop-county
   - weekend
   - freeze
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117574759525900"
 ---
 
 Bastrop County gets one more warm day before winter returns. The **National Weather Service** expects a **sunny Saturday, Dec. 12, near 77**, then a front on **Sunday** that brings a **40%** chance of afternoon showers, north winds gusting to **30 mph** and a **low near 30 Monday night**.

@@ -20,6 +20,7 @@ tags:
   - this-day
 thread: this-day
 threadTitle: "This Day in Bastrop County"
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117817501525900"
 ---
 
 **This month in Bastrop County history, December 1944:** soldiers who had spent half a year training near Bastrop packed up for the war in Italy. This is a month-level item, since the source gives dates for each regiment rather than one day for the whole division.
