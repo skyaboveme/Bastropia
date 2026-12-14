@@ -20,6 +20,7 @@ tags:
   - this-day
 thread: this-day
 threadTitle: "This Day in Bastrop County"
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118009525525900"
 ---
 
 **On Dec. 13, 1990,** the Bastrop Advertiser told readers that old-fashioned street lights were going up in front of the Bastrop County Courthouse. This is an "old news" item: the date is the day the paper reported it.

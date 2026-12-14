@@ -66,6 +66,7 @@ tags:
   - churches
   - bastrop
   - choir
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117746257525900"
 ---
 
 **A Joyous Christmas**, Bastrop's community Christmas concert, is **Friday, Dec. 18, at 7 p.m.** at the **Jerry Fay Wilhelm Center for the Performing Arts, 1401 Cedar St.** The organizers call it a free evening of Christmas music sung by a mass choir drawn from churches across the Bastrop area.

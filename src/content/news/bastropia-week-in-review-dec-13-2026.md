@@ -29,6 +29,7 @@ tags:
   - week-in-review
   - bastrop-county
   - roundup
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122117975343525900"
 ---
 
 *Editorial notes: This roundup covers every story Bastropia published from Sunday, Dec. 6, through Saturday, Dec. 12, 2026 (Central time), checked Sunday morning, Dec. 13. The summaries are new and short; follow each link for the full story, its sources and any updates. No new reporting was done for this piece.*
