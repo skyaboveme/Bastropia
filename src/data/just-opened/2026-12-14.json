@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-14T06:10:00-06:00",
+  "timezone": "America/Chicago",
+  "feature": "Just opened in Bastrop",
+  "published": false,
+  "windowNote": "Weekly scan Dec. 14, 2026. News-confirmed openings only, not repeated from Dec. 1 or Dec. 7. Whataburger (Bastrop) reopening Dec. 8 is a rebuild of an existing restaurant, already covered on the site, and left out.",
+  "townsSearched": [
+    "Bastrop",
+    "Elgin",
+    "Smithville",
+    "Cedar Creek",
+    "Paige",
+    "McDade",
+    "Red Rock",
+    "Rosanky"
+  ],
+  "apify": {
+    "orgTarget": "1xiW2IWq4t1iL87mU",
+    "orgConfirmed": false,
+    "runs": [],
+    "estimatedCostUsd": 0,
+    "note": "No paid Maps run this week; news search only."
+  },
+  "counts": {
+    "entries": 1
+  },
+  "entries": [
+    {
+      "name": "7 Brew Coffee (Elgin)",
+      "category": "Coffee shop (drive-thru)",
+      "town": "Elgin",
+      "address": "1111 W US Highway 290, Elgin, TX 78621",
+      "phone": null,
+      "website": "https://7brew.com",
+      "googleMapsUrl": null,
+      "openedSignal": "My Neighborhood News, published Dec. 9, 2026: 7 Brew Coffee officially opened Monday, Dec. 7, 2026 at 1111 W. US Highway 290 in Elgin. Community Hours Dec. 14-18 offer one free small drink per customer 8-9 a.m., noon-1 p.m. and 5-6 p.m.; Swag Day Dec. 19 gives a free T-shirt with a large drink purchase while supplies last.",
+      "photo": null,
+      "rating": null,
+      "openedDate": "2026-12-07",
+      "confidence": "news-confirmed",
+      "directoryStatus": "not_in_directory",
+      "sources": [
+        "https://myneighborhoodnews.com/7-brew-coffee-now-open-in-elgin-on-highway-290-with-free-drinks-and-grand-opening-celebrations-ahead",
+        "https://7brew.com (Coming Soon Dec. 7 listing, seen Dec. 7 scan)"
+      ],
+      "editorNotes": "Chain location, new to Elgin. No Google Maps run this week."
+    }
+  ],
+  "comingSoon": [
+    {
+      "name": "Aviator Pizza & Drafthouse (Elgin)",
+      "address": "136 Roy Rivers Rd. Unit 4",
+      "signal": "Permits issued; opening not confirmed",
+      "status": "watch next week"
+    },
+    {
+      "name": "Third Coast Wings and Daiquiris (Elgin)",
+      "address": "101 S. Main St.",
+      "signal": "Liquor license pending",
+      "status": "watch next week"
+    }
+  ],
+  "excludedOrWeak": [
+    "Whataburger Bastrop (reopening of rebuilt existing restaurant)"
+  ],
+  "photoCredit": null
+}

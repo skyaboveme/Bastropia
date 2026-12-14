@@ -4,6 +4,7 @@ import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
 import { comingStatusLabel, comingUpcoming } from '../data/comingToBastrop';
+import { newestJustOpenedStoryHref } from '../lib/justOpened';
 import { loadJustOpened } from '../lib/justOpenedLoad';
 import { latestThisDay, thisDayCard, thisDayStories } from '../lib/thisDay';
 import { thisDayCardIds } from '../lib/thisDayCards';
@@ -23,7 +24,9 @@ const coming = comingUpcoming().slice(0, 3);
 const history = await getCollection('news');
 const thisDayCards = thisDayStories(history).map((story) => thisDayCard(story, thisDayCardIds));
 const thisDay = latestThisDay(history, thisDayCardIds);
-const justOpenedStory = '/news/just-opened-in-bastrop-county';
+const justOpenedStory = newestJustOpenedStoryHref(
+  history.map((story) => ({ id: story.id, pubDate: story.data.pubDate, tags: story.data.tags })),
+);
 ---
 
 <div class="home-feature-row" data-feature-rotator>
