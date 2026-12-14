@@ -1,0 +1,462 @@
+---
+import {
+  acresPerThousand,
+  barMax,
+  barShare,
+  countyAcres,
+  formatAcres,
+  formatGap,
+  formatPeople,
+  parkBars,
+  parkChartSrc,
+  parkFootnote,
+  parkSourceLine,
+  peerMedianAcresPer1000,
+  populationDefault,
+  populationMarks,
+  populationMax,
+  populationMin,
+} from '../data/parkAcres2026';
+
+const fullMax = barMax(false);
+const startAcres = countyAcres(false);
+const startPerThousand = Number(acresPerThousand(startAcres, populationDefault));
+const perScale = Math.max(peerMedianAcresPer1000, startPerThousand);
+---
+
+<figure class="park-fallback" data-park-fallback>
+  <img
+    src={parkChartSrc}
+    alt="Bar chart comparing acreage: Stony Point Park 5.5 acres, Thousand Oaks land offered to the county 25.1, Bastrop County Nature Park 28.5, Cedar Creek Park 37.2, all three county parks 71, Stallion Station Bastrop County side 288, Travis County side 952, McKinney Roughs 1,140, the whole ranch 1,240 and Travis County's Wilbarger Creek land 2,740."
+    width="1200"
+    height="980"
+  />
+  <figcaption>{parkSourceLine}</figcaption>
+</figure>
+
+<section class="park-explorer" data-park-explorer hidden aria-labelledby="park-explorer-title">
+  <h2 id="park-explorer-title">How much parkland?</h2>
+  <p class="park-dek">Bastrop County's parks next to the land saved near Elgin.</p>
+  <div class="park-tabs" role="tablist" aria-label="Parkland views">
+    <button type="button" role="tab" id="park-tab-compare" aria-controls="park-panel-compare" aria-selected="true" tabindex="0" data-park-tab="compare">
+      Compare the land
+    </button>
+    <button type="button" role="tab" id="park-tab-people" aria-controls="park-panel-people" aria-selected="false" tabindex="-1" data-park-tab="people">
+      Parkland per resident
+    </button>
+  </div>
+
+  <div id="park-panel-compare" role="tabpanel" aria-labelledby="park-tab-compare" data-park-panel="compare">
+    <button type="button" class="park-chip" data-park-county aria-pressed="false">Show county parks only</button>
+    <p class="park-note" data-park-note aria-live="polite" hidden></p>
+    <ul class="park-bars">
+      {
+        parkBars.map((bar) => (
+          <li data-park-row data-group={bar.group}>
+            <button type="button" class="park-bar-hit" data-park-hit data-note={bar.note}>
+              <span class="park-name">{bar.label}</span>
+              <span class="park-track">
+                <span
+                  class={`park-fill is-${bar.group}`}
+                  data-park-fill
+                  data-acres={bar.acres}
+                  style={`width: ${barShare(bar.acres, fullMax)}%`}
+                />
+              </span>
+              <span class="park-acres">{formatAcres(bar.acres)}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div id="park-panel-people" role="tabpanel" aria-labelledby="park-tab-people" data-park-panel="people" hidden>
+    <label class="park-slider-label" for="park-population">
+      County population <strong data-park-population>{formatPeople(populationDefault)}</strong>
+    </label>
+    <input
+      id="park-population"
+      data-park-range
+      type="range"
+      min={populationMin}
+      max={populationMax}
+      step="1"
+      value={populationDefault}
+    />
+    <div class="park-marks">
+      {
+        populationMarks.map((mark) => (
+          <button type="button" data-park-mark={mark.value}>
+            {formatPeople(mark.value)}
+            <span>{mark.label}</span>
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="park-chip" data-park-oaks aria-pressed="false">
+      If the Thousand Oaks land becomes a park
+    </button>
+    <p class="sr" data-park-live aria-live="polite"></p>
+    <ul class="park-bars park-people-bars">
+      <li>
+        <span class="park-name">County parks</span>
+        <span class="park-track">
+          <span class="park-fill is-county" data-park-local style={`width: ${barShare(startPerThousand, perScale)}%`} />
+        </span>
+        <span class="park-acres" data-park-rate>{acresPerThousand(startAcres, populationDefault)} per 1,000</span>
+      </li>
+      <li>
+        <span class="park-name">Peer median</span>
+        <span class="park-track">
+          <span class="park-fill is-peer" data-park-peer style={`width: ${barShare(peerMedianAcresPer1000, perScale)}%`} />
+        </span>
+        <span class="park-acres">{peerMedianAcresPer1000} per 1,000</span>
+      </li>
+    </ul>
+    <p class="park-need">
+      About <strong data-park-gap>{formatGap(startAcres, populationDefault)}</strong> more acres to reach the median.
+    </p>
+    <p class="park-foot">{parkFootnote}</p>
+  </div>
+  <p class="park-source">{parkSourceLine}</p>
+</section>
+
+<script>
+  import {
+    acresPerThousand,
+    barMax,
+    barShare,
+    countyAcres,
+    formatGap,
+    formatPeople,
+  peerMedianAcresPer1000,
+  populationDefault,
+  populationMarks,
+  populationMax,
+  populationMin,
+  populationStep,
+} from '../data/parkAcres2026';
+
+  function reducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function paintBars(root: HTMLElement, countyOnly: boolean, animate: boolean) {
+    const max = barMax(countyOnly);
+    const reduced = reducedMotion();
+    root.querySelectorAll<HTMLElement>('[data-park-row]').forEach((row) => {
+      const county = row.dataset.group === 'county';
+      row.hidden = countyOnly && !county;
+      const fill = row.querySelector<HTMLElement>('[data-park-fill]');
+      if (!fill) return;
+      const width = `${barShare(Number(fill.dataset.acres), max)}%`;
+      if (!animate || reduced || row.hidden) {
+        fill.style.width = width;
+        return;
+      }
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      requestAnimationFrame(() => {
+        fill.style.transition = '';
+        requestAnimationFrame(() => {
+          fill.style.width = width;
+        });
+      });
+    });
+  }
+
+  function paintPeople(root: HTMLElement) {
+    const range = root.querySelector<HTMLInputElement>('[data-park-range]');
+    const oaks = root.querySelector<HTMLButtonElement>('[data-park-oaks]');
+    if (!range || !oaks) return;
+    const population = Number(range.value) || populationDefault;
+    const acres = countyAcres(oaks.getAttribute('aria-pressed') === 'true');
+    const rate = acresPerThousand(acres, population);
+    const scale = Math.max(peerMedianAcresPer1000, Number(rate));
+    const local = root.querySelector<HTMLElement>('[data-park-local]');
+    const peer = root.querySelector<HTMLElement>('[data-park-peer]');
+    const rateText = root.querySelector('[data-park-rate]');
+    const gap = root.querySelector('[data-park-gap]');
+    const people = root.querySelector('[data-park-population]');
+    const live = root.querySelector('[data-park-live]');
+    if (local) local.style.width = `${barShare(Number(rate), scale)}%`;
+    if (peer) peer.style.width = `${barShare(peerMedianAcresPer1000, scale)}%`;
+    if (rateText) rateText.textContent = `${rate} per 1,000`;
+    if (gap) gap.textContent = formatGap(acres, population);
+    if (people) people.textContent = formatPeople(population);
+    if (live) {
+      live.textContent = `${rate} county-park acres per 1,000 residents. The peer median is ${peerMedianAcresPer1000}. About ${formatGap(acres, population)} more acres to reach it.`;
+    }
+  }
+
+  function selectTab(root: HTMLElement, id: string, animate: boolean) {
+    root.querySelectorAll<HTMLButtonElement>('[data-park-tab]').forEach((tab) => {
+      const on = tab.dataset.parkTab === id;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+    root.querySelectorAll<HTMLElement>('[data-park-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.parkPanel !== id;
+    });
+    if (id === 'compare') {
+      const county = root.querySelector('[data-park-county]')?.getAttribute('aria-pressed') === 'true';
+      paintBars(root, county, animate);
+    }
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const fallback = root.previousElementSibling;
+    if (fallback instanceof HTMLElement && fallback.dataset.parkFallback != null) fallback.hidden = true;
+    root.hidden = false;
+
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-park-tab]')];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(root, tab.dataset.parkTab || 'compare', true));
+      tab.addEventListener('keydown', (event) => {
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        tabs[next].focus();
+        selectTab(root, tabs[next].dataset.parkTab || 'compare', true);
+      });
+    });
+
+    const county = root.querySelector<HTMLButtonElement>('[data-park-county]');
+    county?.addEventListener('click', () => {
+      const on = county.getAttribute('aria-pressed') !== 'true';
+      county.setAttribute('aria-pressed', on ? 'true' : 'false');
+      county.textContent = on ? 'Show all the land' : 'Show county parks only';
+      paintBars(root, on, true);
+    });
+
+    const note = root.querySelector<HTMLElement>('[data-park-note]');
+    root.querySelectorAll<HTMLButtonElement>('[data-park-hit]').forEach((hit) => {
+      const show = () => {
+        if (!note) return;
+        note.hidden = false;
+        note.textContent = hit.dataset.note || '';
+      };
+      hit.addEventListener('mouseenter', show);
+      hit.addEventListener('focus', show);
+      hit.addEventListener('click', show);
+    });
+
+    const marks = new Set(populationMarks.map((mark) => mark.value));
+    const range = root.querySelector<HTMLInputElement>('[data-park-range]');
+    range?.addEventListener('input', () => {
+      let value = Number(range.value);
+      if (!marks.has(value)) {
+        value = Math.min(populationMax, Math.max(populationMin, Math.round(value / populationStep) * populationStep));
+        range.value = String(value);
+      }
+      paintPeople(root);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-park-mark]').forEach((mark) => {
+      mark.addEventListener('click', () => {
+        if (range && mark.dataset.parkMark) range.value = mark.dataset.parkMark;
+        paintPeople(root);
+      });
+    });
+    root.querySelector<HTMLButtonElement>('[data-park-oaks]')?.addEventListener('click', (event) => {
+      const button = event.currentTarget;
+      if (!(button instanceof HTMLButtonElement)) return;
+      const on = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      paintPeople(root);
+    });
+
+    paintBars(root, false, !reducedMotion());
+    paintPeople(root);
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-park-explorer]').forEach(bind);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .park-fallback,
+  .park-explorer {
+    margin: 1.25rem 0 1.6rem;
+    color: #141a17;
+  }
+  .park-fallback {
+    margin: 0;
+  }
+  .park-fallback img {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+  }
+  .park-fallback figcaption,
+  .park-source,
+  .park-foot {
+    margin: 0.7rem 0 0;
+    color: #5c675f;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .park-explorer {
+    padding: 1.05rem 1rem 0.95rem;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 rgba(16, 24, 20, 0.06),
+      0 10px 28px rgba(16, 24, 20, 0.08);
+  }
+  .park-explorer h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    line-height: 1.2;
+  }
+  .park-dek {
+    margin: 0.3rem 0 0.85rem;
+    color: #5c675f;
+  }
+  .park-tabs,
+  .park-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .park-tabs button,
+  .park-chip,
+  .park-marks button {
+    min-height: 44px;
+    padding: 0.4rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    background: #f4f1ea;
+    color: #141a17;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 1px 2px rgba(16, 24, 20, 0.08);
+  }
+  .park-tabs button[aria-selected='true'],
+  .park-chip[aria-pressed='true'] {
+    background: #1f6b4a;
+    color: #fbfaf6;
+  }
+  .park-tabs button:focus-visible,
+  .park-chip:focus-visible,
+  .park-marks button:focus-visible,
+  .park-bar-hit:focus-visible,
+  .park-explorer input:focus-visible {
+    outline: 2px solid #e3a61a;
+    outline-offset: 2px;
+  }
+  .park-chip {
+    margin: 0.85rem 0 0.7rem;
+  }
+  .park-bars {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .park-bar-hit,
+  .park-people-bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 0.75rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .park-people-bars li {
+    cursor: default;
+  }
+  .park-name {
+    font-weight: 680;
+    line-height: 1.25;
+  }
+  .park-acres {
+    font-variant-numeric: tabular-nums;
+    font-weight: 680;
+    white-space: nowrap;
+  }
+  .park-track {
+    grid-column: 1 / -1;
+    height: 0.85rem;
+    background: #f3efe6;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .park-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 400ms ease;
+  }
+  .is-county { background: #2f8a5e; }
+  .is-county-total { background: #1f6b4a; }
+  .is-proposed { background: #e3a61a; }
+  .is-ranch { background: #0a7590; }
+  .is-ranch-total { background: #07596d; }
+  .is-other-public { background: #6d7a72; }
+  .is-travis { background: #3d5a4c; }
+  .is-peer { background: #c4b89a; }
+  .park-explorer input[type='range'] {
+    width: 100%;
+    margin: 0.7rem 0 0.55rem;
+    accent-color: #1f6b4a;
+  }
+  .park-marks button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 14px;
+    text-align: left;
+  }
+  .park-marks span {
+    color: #5c675f;
+    font-size: 0.78rem;
+    font-weight: 550;
+  }
+  .park-note {
+    margin: 0 0 0.75rem;
+    color: #3d4a43;
+    line-height: 1.4;
+  }
+  .park-need {
+    margin: 0.85rem 0 0;
+    font-size: 1.05rem;
+  }
+  .park-need strong {
+    font-variant-numeric: tabular-nums;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .park-fill {
+      transition: none;
+    }
+  }
+</style>
