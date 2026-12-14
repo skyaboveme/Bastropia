@@ -1,6 +1,8 @@
 ---
 title: "Texas Viking Festival returns to Paige on two December weekends, with a Yule ceremony Dec. 19"
 description: "The Texas Viking Festival and Skaldic Althing runs Dec. 12-13 and Dec. 19-20, 10 a.m. to 9 p.m. daily, at Valkyrie Ranch, 2030 FM 2104 in Paige. The festival's site lists $25 to $75 passes and a $100 season pass."
+answerQuestion: "When and where is the Texas Viking Festival, and what do tickets cost?"
+answer: "The Texas Viking Festival and Skaldic Althing is at Valkyrie Ranch, 2030 FM 2104 in Paige, on Dec. 12-13 and Dec. 19-20, 2026, from 10 a.m. to 9 p.m. each day. The Yule ceremony is Dec. 19. Saturday passes are $35 for the first weekend and $75 for Dec. 19-20, Sunday passes are $25, and a season pass with camping is $100."
 pubDate: 2026-12-04T05:10:00-06:00
 place: Paige
 author: larry-duke
@@ -48,12 +50,12 @@ sources:
   - name: "Texas Viking Festival: events"
     url: "https://www.texasvikingfestival.com/events.html"
 faqs:
-  - q: "When is the Texas Viking Festival in Paige?"
-    a: "Dec. 12-13 and Dec. 19-20, 2026, from 10 a.m. to 9 p.m. each day, at Valkyrie Ranch, 2030 FM 2104 in Paige."
-  - q: "How much are tickets to the Texas Viking Festival?"
-    a: "The festival's ticket page lists a Saturday pass at $35 for Dec. 12-13 and $75 for Dec. 19-20, a Sunday pass at $25, and a $100 season pass with camping. Children under 6 are free and ages 6-12 are $20 per day, sold on site."
-  - q: "Is the festival open to the public?"
-    a: "Yes. The festival describes itself as a family event open to the public, held at Valkyrie Ranch near the winter solstice."
+  - q: "When is the Texas Viking Festival?"
+    a: "Dec. 12-13 and Dec. 19-20, 2026, from 10 a.m. to 9 p.m. each day. The Yule ceremony is Dec. 19."
+  - q: "How much are Texas Viking Festival tickets?"
+    a: "The festival's ticket page lists a Saturday pass at $35 for Dec. 12-13 and $75 for Dec. 19-20, a Sunday pass at $25, and a $100 season pass with camping. Children under 6 are free, and ages 6-12 are $20 per day, sold only on site."
+  - q: "Where is the Texas Viking Festival?"
+    a: "Valkyrie Ranch, 2030 FM 2104 in Paige."
 image: /images/news/texas-viking-festival-paige-dec-12-13-19-20-2026.jpg
 imageAlt: "The old Paige train station, a small red wooden depot with white trim and a gray roof, with a railroad crossing signal beside it under a clear sky. File photo of the depot in Paige; it does not show the Texas Viking Festival."
 imageCredit: "File photo. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
