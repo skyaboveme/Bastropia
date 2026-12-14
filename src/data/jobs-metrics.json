@@ -1,32 +1,31 @@
 {
- "generated_at": "2026-12-13T06:04:23-06:00",
- "total_jobs": 1159,
+ "generated_at": "2026-12-14T05:50:05-06:00",
+ "total_jobs": 1176,
  "pay": {
   "hourly": 56,
   "salary": 47,
-  "unknown": 1056,
+  "unknown": 1073,
   "daily_rate_not_classified": 1
  },
  "sector": {
   "government": 212,
-  "private": 947,
+  "private": 964,
   "unknown": 0
  },
  "seasonal": 1,
  "by_city": {
-  "Bastrop": 803,
+  "Bastrop": 821,
   "Elgin": 177,
-  "Cedar Creek": 126,
-  "Smithville": 36,
+  "Cedar Creek": 124,
+  "Smithville": 35,
+  "McDade": 8,
   "Red Rock": 6,
-  "McDade": 6,
-  "Paige": 3,
-  "Camp Swift": 1,
-  "Rosanky": 1
+  "Paige": 4,
+  "Camp Swift": 1
  },
  "by_source": {
-  "SpaceX careers (Greenhouse board)": 585,
-  "LinkedIn (public guest job search)": 283,
+  "SpaceX careers (Greenhouse board)": 586,
+  "LinkedIn (public guest job search)": 299,
   "Bastrop ISD (SchoolSpring)": 90,
   "Region 13 ESC Job Board (Elgin ISD feed)": 75,
   "The Boring Company careers (Gem board)": 47,
@@ -39,9 +38,10 @@
   "City of Smithville (CivicPlus jobs page)": 1
  },
  "by_employment_type": {
-  "full-time": 749,
-  "unknown": 329,
-  "part-time": 58,
+  "full-time": 750,
+  "unknown": 346,
+  "part-time": 40,
+  "contract": 17,
   "internship": 16,
   "temporary": 7
  },
@@ -52,40 +52,40 @@
  },
  "employer_groups": {
   "boring_company": 47,
-  "spacex": 588,
+  "spacex": 591,
   "xai": 0,
   "tesla": 0,
   "x_corp": 0,
-  "musk_total": 635
+  "musk_total": 638
  },
  "top_employers": {
-  "SpaceX": 585,
+  "SpaceX": 586,
   "Bastrop ISD": 90,
   "Elgin ISD": 75,
   "The Boring Company": 47,
   "Hyatt Regency Lost Pines Resort and Spa": 32,
-  "Satori Mortgage (NMLS: 4190)": 12,
+  "Satori Mortgage (NMLS: 4190)": 13,
   "Pacifico Energy": 11,
   "The Home Depot": 11,
   "Worley": 11,
+  "Texas Roadhouse": 10,
   "City of Elgin": 9,
   "Agilent Technologies": 9,
   "Smithville ISD": 8,
-  "Texas Roadhouse": 8,
-  "Candor Consulting & Diagnostics": 7,
-  "Insurance Office of America": 7,
+  "Candor Consulting & Diagnostics": 8,
+  "Insurance Office of America": 8,
+  "KBP Brands": 8,
   "City of Bastrop": 6,
   "McDade ISD": 6,
+  "Chuy's Restaurants": 6,
   "JC Davis Power": 6,
-  "Positive Behavior Supports Corp.": 6,
   "Ulta Beauty": 6,
   "Ascension": 5,
-  "Chuy's Restaurants": 5,
-  "KBP Brands": 5,
   "O'Reilly Auto Parts": 5,
-  "Tractor Supply Company": 5
+  "Positive Behavior Supports Corp.": 5,
+  "SpaceX Super Intelligence": 5
  },
- "duplicates_merged": 39,
+ "duplicates_merged": 47,
  "dropped_outside_county": {
   "count": 4,
   "reasons": {
