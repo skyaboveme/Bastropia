@@ -65,6 +65,7 @@ tags:
   - utilities
   - sh-95
   - floodplain
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118145341525900"
 ---
 
 **Smithville City Council** meets at **6 p.m. tonight, Monday, Dec. 14**, at City Hall, 317 Main St., with an agenda that reaches straight into residents' utility bills and the State Highway 95 work zone.

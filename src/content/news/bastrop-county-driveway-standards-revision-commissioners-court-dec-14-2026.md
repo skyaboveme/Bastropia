@@ -75,6 +75,7 @@ tags:
   - development-services
   - roads
   - bastrop-county
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118120051525900"
 ---
 
 **Bastrop County Commissioners Court** meets at **9 a.m. today, Monday, Dec. 14**, and one item could affect anyone building a home or business on a county road: a revised set of **driveway standards** for county right-of-way.
