@@ -12,7 +12,7 @@ keyFacts:
   - "In 1837 he surveyed and laid out roads to Bastrop, La Grange and other Central Texas places."
   - "He was elected vice president of the Republic of Texas in 1841 and died in Austin on Dec. 26, 1851."
 stats:
-  - value: "1798"
+  - value: "Dec. 15, 1798"
     label: "Year Burleson was born"
   - value: "May 17, 1835"
     label: "Elected to the committee of safety at Bastrop"
