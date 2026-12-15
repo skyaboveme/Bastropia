@@ -71,6 +71,7 @@ tags:
   - holidays
   - community-events
   - bastrop-county
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118157401525900"
 ---
 
 Christmas week is close, and Bastrop County's calendar fills up from tonight's meetings to a busy Saturday. Two freezing mornings are in the forecast, so bundle up for early events ([see the freeze outlook](/news/bastrop-county-freeze-tuesday-wednesday-dec-15-16-2026-windy-cold-monday)).
