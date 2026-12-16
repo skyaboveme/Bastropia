@@ -56,6 +56,7 @@ tags:
   - restaurants
   - downtown
   - closings
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118339177525900"
 ---
 
 **Fat Cat Lounge and Cafe**, at **301 Main St.** in downtown Smithville, has permanently closed, Community Impact reported **Dec. 14, 2026**.

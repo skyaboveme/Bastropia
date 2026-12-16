@@ -28,6 +28,7 @@ tags:
   - this-day
 thread: this-day
 threadTitle: "This Day in Bastrop County"
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118428889525900"
 ---
 
 **On Dec. 15, 1798,** Edward Burleson was born in Buncombe County, North Carolina, according to the Handbook of Texas. He grew into one of the best-known early settlers of the Bastrop area and, later, a vice president of the Republic of Texas.
