@@ -408,9 +408,9 @@ test('the Dec. 14 snapshot keeps the unmarked $2.72 on the card', () => {
   assert.equal(smithville.stations.every((item) => item.regular === null), true);
 });
 
-test('the Dec. 15 snapshot is the newest file and the card is the unmarked $2.70', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-15');
+test('the Dec. 15 snapshot keeps the unmarked $2.70 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-15.md'), 'utf8');
+  const date = '2026-12-15';
   const snapshot = parseGasSnapshot(markdown, date);
   assert.equal(snapshot.checkedAt, 'Tuesday, Dec. 15, 2026');
   assert.equal(snapshot.card?.value, '$2.70');
@@ -429,4 +429,27 @@ test('the Dec. 15 snapshot is the newest file and the card is the unmarked $2.70
   const smithville = snapshot.groups.find((group) => group.title === 'Smithville');
   assert.ok(smithville);
   assert.equal(smithville.stations.every((item) => item.regular === null), true);
+});
+
+test('the Dec. 16 snapshot is the newest file and the card is the unmarked $2.73', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-16');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Wednesday, Dec. 16, 2026');
+  assert.equal(snapshot.card?.value, '$2.73');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'Shell, Elgin');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, 'Shell, 18810 E US-290');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  assert.equal(snapshot.lowestUnmarked?.place, 'Elgin');
+  assert.equal(snapshot.lowest?.regularText, '$2.65');
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Shell, 212 SH-71 E');
+  for (const clause of ['Valero, 521 SH-71 W', 'Shell, 902 Chestnut St']) {
+    const cash = station(snapshot, clause);
+    assert.equal(cash.regularText, '$2.65');
+    assert.equal(cash.cash, true);
+  }
 });

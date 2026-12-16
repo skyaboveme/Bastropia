@@ -67,6 +67,7 @@ tags:
   - schools
   - tea
   - accountability
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118326457525900"
 ---
 
 **Seven Bastrop County public school campuses** are on the Texas Education Agency's final **2027–28 Public Education Grant list**, released **Dec. 11, 2026**. Families at those schools may ask to transfer their children for next school year.
