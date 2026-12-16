@@ -1,95 +1,95 @@
 {
- "generated_at": "2026-12-14T05:50:05-06:00",
- "total_jobs": 1176,
+ "generated_at": "2026-12-16T05:46:50-06:00",
+ "total_jobs": 1167,
  "pay": {
   "hourly": 56,
-  "salary": 47,
-  "unknown": 1073,
+  "salary": 48,
+  "unknown": 1063,
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 212,
-  "private": 964,
+  "government": 213,
+  "private": 954,
   "unknown": 0
  },
  "seasonal": 1,
  "by_city": {
-  "Bastrop": 821,
-  "Elgin": 177,
-  "Cedar Creek": 124,
-  "Smithville": 35,
+  "Bastrop": 799,
+  "Elgin": 187,
+  "Cedar Creek": 127,
+  "Smithville": 40,
   "McDade": 8,
-  "Red Rock": 6,
-  "Paige": 4,
-  "Camp Swift": 1
+  "Red Rock": 5,
+  "Rosanky": 1
  },
  "by_source": {
-  "SpaceX careers (Greenhouse board)": 586,
-  "LinkedIn (public guest job search)": 299,
+  "SpaceX careers (Greenhouse board)": 592,
+  "LinkedIn (public guest job search)": 282,
   "Bastrop ISD (SchoolSpring)": 90,
-  "Region 13 ESC Job Board (Elgin ISD feed)": 75,
+  "Region 13 ESC Job Board (Elgin ISD feed)": 74,
   "The Boring Company careers (Gem board)": 47,
-  "Hospitality Online (Hyatt Regency Lost Pines)": 32,
-  "Bastrop County HR (bastropcounty.gov)": 17,
-  "City of Elgin (CivicPlus jobs page)": 9,
+  "Hospitality Online (Hyatt Regency Lost Pines)": 34,
+  "Bastrop County HR (bastropcounty.gov)": 18,
+  "City of Elgin (CivicPlus jobs page)": 10,
   "Smithville ISD (SchoolSpring)": 8,
-  "City of Bastrop (governmentjobs.com)": 6,
   "McDade ISD (PowerSchool Applicant Tracking)": 6,
+  "City of Bastrop (governmentjobs.com)": 5,
   "City of Smithville (CivicPlus jobs page)": 1
  },
  "by_employment_type": {
-  "full-time": 750,
-  "unknown": 346,
-  "part-time": 40,
-  "contract": 17,
+  "full-time": 758,
+  "unknown": 334,
+  "part-time": 41,
   "internship": 16,
+  "contract": 11,
   "temporary": 7
  },
  "by_government_level": {
-  "school_district": 179,
-  "county": 17,
-  "city": 16
+  "school_district": 178,
+  "county": 18,
+  "city": 16,
+  "other": 1
  },
  "employer_groups": {
   "boring_company": 47,
-  "spacex": 591,
+  "spacex": 593,
   "xai": 0,
   "tesla": 0,
   "x_corp": 0,
-  "musk_total": 638
+  "musk_total": 640
  },
  "top_employers": {
-  "SpaceX": 586,
+  "SpaceX": 592,
   "Bastrop ISD": 90,
-  "Elgin ISD": 75,
+  "Elgin ISD": 74,
   "The Boring Company": 47,
-  "Hyatt Regency Lost Pines Resort and Spa": 32,
-  "Satori Mortgage (NMLS: 4190)": 13,
+  "Hyatt Regency Lost Pines Resort and Spa": 34,
   "Pacifico Energy": 11,
+  "Satori Mortgage (NMLS: 4190)": 11,
   "The Home Depot": 11,
   "Worley": 11,
-  "Texas Roadhouse": 10,
-  "City of Elgin": 9,
-  "Agilent Technologies": 9,
+  "City of Elgin": 10,
   "Smithville ISD": 8,
+  "Agilent Technologies": 8,
   "Candor Consulting & Diagnostics": 8,
-  "Insurance Office of America": 8,
-  "KBP Brands": 8,
-  "City of Bastrop": 6,
+  "Texas Roadhouse": 8,
   "McDade ISD": 6,
-  "Chuy's Restaurants": 6,
+  "Ascension": 6,
+  "Bradford Health Services": 6,
+  "Insurance Office of America": 6,
   "JC Davis Power": 6,
+  "Tractor Supply Company": 6,
   "Ulta Beauty": 6,
-  "Ascension": 5,
-  "O'Reilly Auto Parts": 5,
+  "City of Bastrop": 5,
+  "KBP Brands": 5,
   "Positive Behavior Supports Corp.": 5,
-  "SpaceX Super Intelligence": 5
+  "Walmart": 5
  },
- "duplicates_merged": 47,
+ "duplicates_merged": 38,
  "dropped_outside_county": {
-  "count": 4,
+  "count": 3,
   "reasons": {
-   "work location not in Bastrop County": 4
+   "work location not in Bastrop County": 3
   },
   "examples": [
    {
@@ -101,13 +101,6 @@
    },
    {
     "title": "Teacher Assistant, Special Education (2026-2027)",
-    "company": "Bastrop ISD",
-    "location_raw": "Camino Real Elementary School – Dale, Texas",
-    "source": "Bastrop ISD (SchoolSpring)",
-    "reason": "work location not in Bastrop County"
-   },
-   {
-    "title": "Teacher Assistant, RTI/LPAC Clerk (2026-2027 School Year)",
     "company": "Bastrop ISD",
     "location_raw": "Camino Real Elementary School – Dale, Texas",
     "source": "Bastrop ISD (SchoolSpring)",
