@@ -11,7 +11,7 @@ import { isClosedDirectorySlug } from '../../lib/directoryFollow';
 import { directoryInquireHref } from '../../lib/directoryAds';
 import { directoryLabelInfo } from '../../lib/directoryGroups';
 import { specialsForSlug } from '../../data/listingSpecials';
-import { eatsViewBySlug } from '../../lib/listingView';
+import { eatsViewBySlug, listingViewIndexable } from '../../lib/listingView';
 import { partnerLinkFor } from '../../data/partners';
 
 const slug = Astro.params.slug ?? '';
@@ -20,6 +20,7 @@ const view = await eatsViewBySlug(slug);
 if (!view) Astro.response.status = 404;
 const posted = view ? specialsForSlug(view.slug) : null;
 const info = view ? directoryLabelInfo(view.category) : null;
+const indexable = view ? listingViewIndexable(view) : false;
 const map = eatsMapBySlug(slug);
 const schema = view
   ? directoryBusiness(
@@ -59,7 +60,7 @@ const schema = view
 ---
 
 {view && info && schema ? (
-  <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} stickyBar canonicalPath={`/eats/${view.slug}`} trail={[{ name: 'Eats', path: '/eats' }, { name: view.name, path: `/eats/${view.slug}` }]}>
+  <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} noindex={!indexable} nofollow={false} stickyBar canonicalPath={`/eats/${view.slug}`} trail={[{ name: 'Eats', path: '/eats' }, { name: view.name, path: `/eats/${view.slug}` }]}>
     <DirectoryDetail
       headerLabel="Eats"
       slug={view.slug}

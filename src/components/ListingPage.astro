@@ -13,6 +13,7 @@ import { googlePhoneForSlug } from '../lib/directoryFollow';
 import { specialsForSlug, type ListingSpecial } from '../data/listingSpecials';
 import { listingIsFeatured } from '../lib/directoryAds';
 import { partnerLinkFor } from '../data/partners';
+import { listingIndexable } from '../lib/listingIndex';
 import DirectoryDetail from './DirectoryDetail.astro';
 import MemberReviews from './MemberReviews.astro';
 import ListingTrack from './ListingTrack.astro';
@@ -66,6 +67,13 @@ const verifiedLabel = (() => {
 })();
 const posted = specialsForSlug(business.slug);
 const featuredListing = posted.featured || listingIsFeatured({ id: business.id, name: business.name, href: `/${business.slug}`, tier: business.tier });
+const indexable = listingIndexable({
+  ownerVerified: owned,
+  featured: featuredListing,
+  tier: business.tier,
+  partnerHref: partnerLinkFor({ name: business.name, href: `/${business.slug}` }),
+  description: business.details,
+});
 const specialItems: ListingSpecial[] = [
   ...posted.specials,
   ...(business.daily_special ? [{ title: 'Daily special', description: business.daily_special }] : []),
@@ -76,7 +84,7 @@ const related = (await loadDirectoryEntries())
   .slice(0, 5);
 ---
 
-<BaseLayout title={business.name} description={description} extra={[directoryBusiness({ ...business, phone, website, address }, mapsSchemaExtras(maps, owned || Boolean(fields.hours)))]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: business.name, path: `/${business.slug}` }]}>
+<BaseLayout title={business.name} description={description} noindex={!indexable} nofollow={false} extra={[directoryBusiness({ ...business, phone, website, address }, mapsSchemaExtras(maps, owned || Boolean(fields.hours)))]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: business.name, path: `/${business.slug}` }]}>
   <DirectoryDetail
     slug={business.slug}
     name={business.name}

@@ -61,8 +61,8 @@ const mapData = JSON.stringify({
             {forecast.daily.map((day) => (
               <article>
                 <p class="kicker">{labelFromKey(day.date)}</p>
-                <strong>{day.high}°</strong>
-                <p class="meta">Low {day.low}°</p>
+                <strong>{day.hasHigh !== false ? `${day.high}°` : 'Tonight'}</strong>
+                {day.hasLow !== false && <p class="meta">Low {day.low}°</p>}
                 <p class="meta">{weatherLabel(day.code)}</p>
                 <p class="meta">{day.rain}% chance</p>
                 <p class="meta">{rainAmount(day.inches)}</p>

@@ -7,6 +7,7 @@ import { directoryLabelInfo } from '../lib/directoryGroups';
 import { directoryInquireHref } from '../lib/directoryAds';
 import { specialsForSlug } from '../data/listingSpecials';
 import { partnerLinkFor } from '../data/partners';
+import { listingIndexable } from '../lib/listingIndex';
 import DirectoryDetail from './DirectoryDetail.astro';
 import ListingTrack from './ListingTrack.astro';
 
@@ -26,6 +27,12 @@ const ratingLabel = mapsRatingLabel(row.rating, row.reviewCount);
 const info = directoryLabelInfo(row.category);
 const description = row.description || `${row.category} in ${row.town}.`;
 const posted = specialsForSlug(row.slug);
+const indexable = listingIndexable({
+  ownerVerified: row.ownerVerified,
+  featured: posted.featured,
+  partnerHref: partnerLinkFor({ name: row.name, href: `/${row.slug}` }),
+  description: row.description,
+});
 const schema = directoryBusiness(
   {
     slug: row.slug,
@@ -44,7 +51,7 @@ const schema = directoryBusiness(
 );
 ---
 
-<BaseLayout title={row.name} description={description} extra={[schema]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: row.name, path: `/${row.slug}` }]}>
+<BaseLayout title={row.name} description={description} extra={[schema]} noindex={!indexable} nofollow={false} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: row.name, path: `/${row.slug}` }]}>
   <DirectoryDetail
     slug={row.slug}
     name={row.name}

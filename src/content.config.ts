@@ -35,6 +35,10 @@ const events = defineCollection({
     ticketUrl: z.string().url().optional(),
     streamUrl: z.string().url().optional(),
     image: z.string().optional(),
+    /** When the listing was first posted. Sitemap lastmod falls back to this. */
+    published: z.coerce.date().optional(),
+    /** Last edit to the listing. Sitemap lastmod uses this first. BCC fills it from updatedAt. */
+    updated: z.coerce.date().optional(),
   }),
 });
 
