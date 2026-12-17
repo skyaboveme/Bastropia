@@ -4,6 +4,7 @@ description: "Wagon Wheel Circle near Settlement Estates and Burleson Crossing E
 answerQuestion: "When will Wagon Wheel Circle in Bastrop reopen to cars?"
 answer: "No reopening date has been announced. Community Impact reported Dec. 15, 2026, that Wagon Wheel Circle will stay closed to vehicles until the city finishes the Blakey Lane extension and adds more pedestrian safety measures near Settlement Estates. Three nearby business owners asked City Council on Dec. 8 to open the road and for a timeline."
 pubDate: 2026-12-16T05:15:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118574509525900"
 place: Bastrop
 keyFacts:
   - "Wagon Wheel Circle, near Settlement Estates and Burleson Crossing East off SH 71, will stay closed to vehicles until the Blakey Lane extension is finished, Community Impact reported Dec. 15, 2026."

@@ -4,6 +4,7 @@ description: "Bastrop City Council gave final approval Dec. 8, 2026, to an ordin
 answerQuestion: "Can you ride a scooter on the sidewalk in downtown Bastrop?"
 answer: "Not on Main Street between Farm Street and Pine Street. Bastrop City Council approved the final reading of Ordinance No. 2026-53 on its consent agenda Dec. 8, 2026, adding a rule that bars riding motorized scooters on those Main Street sidewalks. Scooters are still allowed on sidewalks elsewhere in the city under existing rules."
 pubDate: 2026-12-16T05:20:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118559407525900"
 place: Bastrop
 author: larry-duke
 keyFacts:
