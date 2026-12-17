@@ -4,6 +4,7 @@ description: "Brakes Plus is building a 4,900-square-foot auto repair shop at Th
 answerQuestion: "When will Brakes Plus open in Bastrop?"
 answer: "Brakes Plus expects to open its Bastrop shop at The Grove, 640 SH 71 W., in late spring 2027, Community Impact reported Dec. 15, 2026. Construction had been set to wrap up in early November, but delays pushed it back. No exact opening date has been announced."
 pubDate: 2026-12-16T05:10:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118627213525900"
 place: Bastrop
 keyFacts:
   - "Brakes Plus is building a 4,900-square-foot auto repair shop at The Grove, 640 SH 71 W. in Bastrop, Community Impact reported Dec. 15, 2026."
