@@ -26,6 +26,7 @@ tags:
   - this-day
 thread: this-day
 threadTitle: "This Day in Bastrop County"
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118669003525900"
 ---
 
 **On Dec. 16, 1982,** the Bastrop Advertiser and County News reported on its front page that most of the land the Texas Highway Department needed to turn Highway 71 into a divided road between Bastrop and Alum Creek had been bought.
