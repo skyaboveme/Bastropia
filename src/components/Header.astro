@@ -38,8 +38,8 @@ if (forecast && todayForecast) {
   menuLines['/weather'] = weatherMenuLine({
     temp: forecast.temp,
     condition: weatherLabel(forecast.code).toLowerCase(),
-    high: todayForecast.high,
-    low: todayForecast.low,
+    high: todayForecast.hasHigh !== false ? todayForecast.high : null,
+    low: todayForecast.hasLow !== false ? todayForecast.low : null,
     alert: alert || undefined,
   });
 }

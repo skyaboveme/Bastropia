@@ -353,6 +353,7 @@ export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | 
   const summary = event.summary || event.description.slice(0, 240) || event.title;
   const image = event.image && /^https?:\/\//i.test(event.image) ? event.image : undefined;
   const ticketUrl = ticketUrlFor(event);
+  const updated = event.updatedAt ? new Date(event.updatedAt) : null;
   const data: ListedEvent['data'] = {
     title: event.title,
     summary,
@@ -372,6 +373,7 @@ export function toListedEvent(event: BccPublicEvent, id: string): ListedEvent | 
     ...(event.address ? { address: event.address } : {}),
     ...(image ? { image } : {}),
     ...(ticketUrl ? { ticketUrl } : {}),
+    ...(updated && !Number.isNaN(updated.getTime()) ? { updated } : {}),
   };
   if (event.description.trim()) (data as { details?: string }).details = event.description.trim();
   return { id, collection: 'events', data } as ListedEvent;

@@ -41,7 +41,7 @@ export type MenuPreviewInput = {
   events: MenuEvent[];
   jobTotal: number;
   jobsInTown: number;
-  weather: { temp: number; condition: string; high: number; low: number; alert?: string } | null;
+  weather: { temp: number; condition: string; high: number | null; low: number | null; alert?: string } | null;
   gas: { county?: string; town?: string } | null;
   cattle: { price: number; week: string } | null;
   churches: { total: number; inTown: number };
@@ -80,7 +80,10 @@ function eventWhen(event: MenuEvent) {
 }
 
 export function weatherMenuLine(weather: NonNullable<MenuPreviewInput['weather']>) {
-  const sky = `${weather.temp}° and ${weather.condition}. High ${weather.high}°, low ${weather.low}°.`;
+  const range = [weather.high != null ? `High ${weather.high}°` : '', weather.low != null ? `${weather.high != null ? 'low' : 'Low'} ${weather.low}°` : '']
+    .filter(Boolean)
+    .join(', ');
+  const sky = `${weather.temp}° and ${weather.condition}.${range ? ` ${range}.` : ''}`;
   return weather.alert ? `${weather.alert}. ${sky}` : sky;
 }
 

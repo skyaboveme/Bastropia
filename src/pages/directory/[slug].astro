@@ -15,7 +15,7 @@ import { bumpStat, getBusiness, listBizEvents, listingIsPublic, listSpecials } f
 import { directoryInquireHref } from '../../lib/directoryAds';
 import { directoryLabelInfo } from '../../lib/directoryGroups';
 import { specialsForSlug } from '../../data/listingSpecials';
-import { directoryViewBySlug } from '../../lib/listingView';
+import { directoryViewBySlug, listingViewIndexable } from '../../lib/listingView';
 import { partnerLinkFor } from '../../data/partners';
 import { directoryClaimHref, showClaimButton } from '../../lib/directoryClaim';
 
@@ -31,6 +31,7 @@ const view = added || liveListing ? null : await directoryViewBySlug(slug);
 if (!added && !liveListing && !view) Astro.response.status = 404;
 const posted = view ? specialsForSlug(view.slug) : null;
 const info = view ? directoryLabelInfo(view.category) : null;
+const indexable = view ? listingViewIndexable(view) : false;
 const schema = view
   ? directoryBusiness(
       {
@@ -56,7 +57,7 @@ const schema = view
 ) : added ? (
   <AddedListing slug={added.slug} />
 ) : view && info && schema ? (
-  <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: view.name, path: `/directory/${view.slug}` }]}>
+  <BaseLayout title={view.name} description={`${view.name} in ${view.town || 'Bastrop County'}.`} extra={[schema]} noindex={!indexable} nofollow={false} stickyBar trail={[{ name: 'Directory', path: '/directory' }, { name: view.name, path: `/directory/${view.slug}` }]}>
     <DirectoryDetail
       slug={view.slug}
       name={view.name}

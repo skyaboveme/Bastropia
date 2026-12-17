@@ -13,7 +13,7 @@ import { offsiteAttrs } from '../../lib/links';
 import ListingTrack from '../../components/ListingTrack.astro';
 import LostPinesBanner from '../../components/LostPinesBanner.astro';
 import { activeUpgrades, resolveTier } from '../../lib/intake';
-import { eventCrawlMap } from '../../lib/eventCrawl';
+import { eventCrawlMap, isPastListing } from '../../lib/eventCrawl';
 import { legacyEventRedirect, listedEventFor, listEvents } from '../../lib/eventSource';
 import { listingSlugOk } from '../../lib/ownerPlans';
 import { eventNode } from '../../lib/schema';
@@ -28,7 +28,11 @@ if (target) return Astro.redirect(target, 301);
 const locals = await getCollection('events');
 const local = locals.find((item) => item.id === id);
 const event = local ?? picked;
-const crawl = event ? eventCrawlMap(listed).get(event.id) : undefined;
+// A desk Markdown listing can render here while the BCC feed is the list.
+// Fold it into the crawl map so past, thin, and repeat rules still apply.
+const crawlPool = event && !listed.some((item) => item.id === event.id) ? [...listed, event] : listed;
+const crawl = event ? eventCrawlMap(crawlPool).get(event.id) : undefined;
+const pastListing = event ? isPastListing(event) : false;
 const pagePath = event ? `/events/${event.id}` : '';
 const extra = event?.data as { details?: unknown } | undefined;
 const details = typeof extra?.details === 'string' ? extra.details : '';
@@ -46,10 +50,10 @@ const calendarHref = event ? googleCalendarUrl(event, pageUrl) : '';
   description={event?.data.summary ?? 'That listing is not on the Bastropia calendar.'}
   image={event?.data.image}
   imageAlt={event?.data.title}
-  noindex={!event || Boolean(crawl?.noindex)}
+  noindex={!event || pastListing || Boolean(crawl?.noindex)}
   nofollow={false}
   canonicalPath={crawl?.canonicalPath ?? (event ? pagePath : undefined)}
-  extra={event && !crawl?.noindex ? [eventNode(event, crawl?.canonicalPath ?? pagePath)] : []}
+  extra={event && !pastListing && !crawl?.noindex ? [eventNode(event, crawl?.canonicalPath ?? pagePath)] : []}
 >
   {event ? (
     <div class="wrap">

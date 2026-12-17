@@ -1,6 +1,6 @@
 import type { SchoolDay } from './interruptions.ts';
 import type { Forecast, WeatherAlert } from './weather.ts';
-import { weatherLabel } from './weather.ts';
+import { highLowPhrase, weatherLabel } from './weather.ts';
 import { eventKey, formatLong, formatTime, labelFromKey } from './time.ts';
 
 const chicagoStamp = new Intl.DateTimeFormat('en-US', {
@@ -71,8 +71,9 @@ export function weekendAnswer(input: {
 export function weatherSentence(forecast: Forecast | null) {
   if (!forecast) return null;
   const today = forecast.daily[0];
-  if (!today) return `${forecast.temp}° and ${weatherLabel(forecast.code).toLowerCase()} in ${forecast.town}.`;
-  return `${forecast.temp}° and ${weatherLabel(forecast.code).toLowerCase()} in ${forecast.town}, high ${today.high}° and low ${today.low}°.`;
+  const range = highLowPhrase(today, 'short');
+  if (!range) return `${forecast.temp}° and ${weatherLabel(forecast.code).toLowerCase()} in ${forecast.town}.`;
+  return `${forecast.temp}° and ${weatherLabel(forecast.code).toLowerCase()} in ${forecast.town}, ${range}.`;
 }
 
 function alertSentence(alerts: WeatherAlert[] | null) {
@@ -84,7 +85,7 @@ function alertSentence(alerts: WeatherAlert[] | null) {
 }
 
 export function nextFreeze(forecast: Forecast | null) {
-  const night = forecast?.daily.find((day) => day.low <= 32);
+  const night = forecast?.daily.find((day) => day.hasLow !== false && day.low <= 32);
   if (!night) return null;
   return { date: night.date, label: labelFromKey(night.date), low: night.low };
 }
@@ -103,7 +104,8 @@ export function weatherCopy(forecast: Forecast | null, alerts: WeatherAlert[] | 
   const todayKey = eventKey(now);
   const today = forecast.daily.find((day) => day.date === todayKey) ?? forecast.daily[0];
   const sky = weatherLabel(forecast.code).toLowerCase();
-  const highLow = today ? `, with a high of ${today.high}° and a low of ${today.low}° today` : '';
+  const range = highLowPhrase(today);
+  const highLow = range ? `, with ${range} today` : '';
   const freeze = nextFreeze(forecast);
   const freezeLine = freeze
     ? `The next night with a forecast low at or below 32° is ${freeze.label} (${freeze.low}°).`
@@ -120,7 +122,7 @@ export function weatherCopy(forecast: Forecast | null, alerts: WeatherAlert[] | 
 function weatherFaqs(forecast: Forecast | null, alerts: WeatherAlert[] | null, now: Date): { q: string; a: string }[] {
   const today = forecast?.daily.find((day) => day.date === eventKey(now)) ?? forecast?.daily[0];
   const todayAnswer = forecast
-    ? `${forecast.temp}° and ${weatherLabel(forecast.code).toLowerCase()} at ${formatTime(now)} CT${today ? `, high ${today.high}° and low ${today.low}°` : ''}. ${alertSentence(alerts)}`
+    ? `${forecast.temp}° and ${weatherLabel(forecast.code).toLowerCase()} at ${formatTime(now)} CT${highLowPhrase(today, 'short') ? `, ${highLowPhrase(today, 'short')}` : ''}. ${alertSentence(alerts)}`
     : 'The forecast did not load, so this page does not state a temperature.';
   const freeze = nextFreeze(forecast);
   const freezeAnswer = !forecast

@@ -63,7 +63,7 @@ function sky(code: number) {
             <strong class="wx-temp">{forecast.temp}°</strong>
             <span class="wx-place">{town}</span>
             <span class="wx-sky">{weatherLabel(forecast.code)}</span>
-            {day && <span class="wx-range">H {day.high}° · L {day.low}°</span>}
+            {day && (day.hasHigh !== false || day.hasLow !== false) && <span class="wx-range">{[day.hasHigh !== false ? `H ${day.high}°` : '', day.hasLow !== false ? `L ${day.low}°` : ''].filter(Boolean).join(' · ')}</span>}
           </a>
         ))}
       </ScrollRow>

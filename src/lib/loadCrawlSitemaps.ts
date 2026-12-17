@@ -7,6 +7,7 @@ import { isClosedDirectorySlug } from './directoryFollow.ts';
 import { allTopicSlugs } from './newsThreads.ts';
 import { crawlSitemaps } from './crawlSitemap.ts';
 import { listEvents } from './eventSource.ts';
+import { indexableEatsSlugs } from './listingView.ts';
 
 /** Stories, section pages, and the upcoming events that are not repeat listings. */
 export async function loadCrawlSitemaps() {
@@ -18,6 +19,9 @@ export async function loadCrawlSitemaps() {
     getCollection('updates'),
   ]);
   const events = listed.events;
+  const openEats = (eatsMaps as { slug: string; photo: string | null }[]).filter((place) => place.slug && !isClosedDirectorySlug(place.slug));
+  // Auto-generated Eats rows render noindex, follow. Keep them out of the sitemap too.
+  const keepEats = await indexableEatsSlugs(openEats.map((place) => place.slug));
   const sets = crawlSitemaps({
     news,
     guides,
@@ -27,7 +31,7 @@ export async function loadCrawlSitemaps() {
     partners: publishedPartners,
     social,
     updates,
-    eats: (eatsMaps as { slug: string; photo: string | null }[]).filter((place) => place.slug && !isClosedDirectorySlug(place.slug)),
+    eats: openEats.filter((place) => keepEats.has(place.slug)),
   });
   return {
     ...sets,

@@ -1,4 +1,5 @@
 import { hasEnded, isClassListing, isWorshipListing, type ListedEvent } from './events.ts';
+import { eventKey } from './time.ts';
 
 export type EventCrawlReason = 'upcoming' | 'past' | 'repeat' | 'worship' | 'class' | 'thin';
 
@@ -21,6 +22,18 @@ function seriesKey(event: ListedEvent) {
     .replace(/\s+/g, ' ')
     .trim();
   return `${event.data.city}|${title}`;
+}
+
+/**
+ * Past for crawl purposes: the last day of the listing (end, or start when
+ * there is no end) is before today in America/Chicago. An end that sits
+ * before the start (a date-only BCC end on a timed listing) is ignored.
+ * A multi-week run that started earlier but ends later is still current.
+ */
+export function isPastListing(event: ListedEvent, now = new Date()) {
+  const { start, end } = event.data;
+  const last = end && end.getTime() >= start.getTime() ? end : start;
+  return eventKey(last) < eventKey(now);
 }
 
 function thinSummary(summary: string) {
@@ -57,7 +70,7 @@ export function eventCrawlMap(events: ListedEvent[], now = new Date()): Map<stri
     const repeat = Boolean(head && head !== event.id);
     const worship = isWorshipListing(event);
     const klass = isClassListing(event);
-    const past = hasEnded(event, now);
+    const past = isPastListing(event, now);
     const thin = thinSummary(event.data.summary);
     let reason: EventCrawlReason = 'upcoming';
     if (worship) reason = 'worship';

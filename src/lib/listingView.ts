@@ -3,6 +3,10 @@ import { loadDirectoryEntries } from './directoryFeed.ts';
 import { directoryMapBySlug, directoryMapFor, mapsRatingLabel, type DirectoryMap } from './directoryMaps.ts';
 import { eatsMapBySlug, type EatsMap } from './eatsMaps.ts';
 import liveGap from '../data/eatsLiveGap.json' with { type: 'json' };
+import { specialsForSlug } from '../data/listingSpecials.ts';
+import { partnerLinkFor } from '../data/partners.ts';
+import { listingIsFeatured } from './directoryAds.ts';
+import { listingIndexable } from './listingIndex.ts';
 
 export type ListingView = {
   name: string;
@@ -21,6 +25,10 @@ export type ListingView = {
   slug: string;
   id: string;
   ownerVerified: boolean;
+  /** Owner, chamber, or partner text. Empty for maps-only rows. */
+  summary: string;
+  tier: string;
+  source: string;
 };
 
 function hrefSlug(href: string | undefined) {
@@ -51,6 +59,9 @@ function fromParts(input: {
   hoursText?: string;
   id?: string;
   ownerVerified?: boolean;
+  summary?: string;
+  tier?: string;
+  source?: string;
 }): ListingView {
   const phone = (input.phone || '').trim();
   const ratingLabel = mapsRatingLabel(input.rating, input.reviewCount);
@@ -71,6 +82,9 @@ function fromParts(input: {
     hoursWeek: input.hoursText?.trim() ? null : input.hours?.length ? input.hours : null,
     id: input.id || '',
     ownerVerified: Boolean(input.ownerVerified),
+    summary: (input.summary || '').trim(),
+    tier: input.tier || '',
+    source: input.source || '',
   };
 }
 
@@ -97,6 +111,9 @@ function viewFromEntry(entry: DirectoryEntry, map: DirectoryMap | EatsMap | null
     hours: owned ? null : map?.hours,
     id: entry.id,
     ownerVerified: owned,
+    summary: entry.summary,
+    tier: entry.tier,
+    source: entry.source,
   });
 }
 
@@ -134,10 +151,10 @@ export async function directoryViewBySlug(slug: string): Promise<ListingView | n
 
 type Gap = { name: string; href: string; category: string; town: string; place: string; phone: string; website: string | null };
 
-export async function eatsViewBySlug(slug: string): Promise<ListingView | null> {
+export async function eatsViewBySlug(slug: string, preloaded?: DirectoryEntry[]): Promise<ListingView | null> {
   const key = slug.toLowerCase();
   const map = eatsMapBySlug(key);
-  const entries = await loadDirectoryEntries();
+  const entries = preloaded ?? (await loadDirectoryEntries());
   const entry =
     entries.find((item) => hrefSlug(item.href) === key) ||
     (map
@@ -177,4 +194,29 @@ export async function eatsViewBySlug(slug: string): Promise<ListingView | null> 
     mapsUrl: map.mapsUrl,
     hours: map.hours,
   });
+}
+
+/** Claimed, featured, partner, or owner-described. Everything else is noindex, follow. See listingIndex.ts. */
+export function listingViewIndexable(view: ListingView) {
+  return listingIndexable({
+    ownerVerified: view.ownerVerified,
+    featured:
+      specialsForSlug(view.slug).featured ||
+      listingIsFeatured({ id: view.id || view.slug, name: view.name, href: `/${view.slug}`, tier: view.tier }),
+    tier: view.tier,
+    source: view.source,
+    partnerHref: partnerLinkFor({ name: view.name, href: `/${view.slug}` }),
+    description: view.summary,
+  });
+}
+
+/** Eats slugs whose pages are indexable. Loads the directory once. */
+export async function indexableEatsSlugs(slugs: string[]): Promise<Set<string>> {
+  const entries = await loadDirectoryEntries();
+  const out = new Set<string>();
+  for (const slug of slugs) {
+    const view = await eatsViewBySlug(slug, entries);
+    if (view && listingViewIndexable(view)) out.add(slug);
+  }
+  return out;
 }

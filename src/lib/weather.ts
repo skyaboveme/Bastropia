@@ -13,12 +13,26 @@ export type DailyForecast = {
   date: string;
   high: number;
   low: number;
+  /** False when no daytime period fed this day (the evening "Tonight" row). Then high is not a real high. */
+  hasHigh?: boolean;
+  /** False when no overnight period fed this day. Then low is not a real low. */
+  hasLow?: boolean;
   code: number;
   /** Chance of rain, 0–100. */
   rain: number;
   /** Forecast amount for the day, in inches. */
   inches: number;
 };
+
+/** "a high of 61° and a low of 38°", only the halves the forecast really has. Empty when neither. */
+export function highLowPhrase(day: DailyForecast | undefined, style: 'long' | 'short' = 'long') {
+  if (!day) return '';
+  const parts = [
+    day.hasHigh !== false ? (style === 'long' ? `a high of ${day.high}°` : `high ${day.high}°`) : '',
+    day.hasLow !== false ? (style === 'long' ? `a low of ${day.low}°` : `low ${day.low}°`) : '',
+  ].filter(Boolean);
+  return parts.join(' and ');
+}
 
 export type Forecast = {
   town: TownName;
@@ -253,6 +267,8 @@ async function forecastFromNws(town: TownName): Promise<Forecast> {
         date,
         high: period.temperature,
         low: period.temperature,
+        hasHigh: Boolean(period.isDaytime),
+        hasLow: !period.isDaytime,
         code: codeFromPhrase(period.shortForecast),
         rain,
         inches: amounts.get(date) ?? 0,
@@ -260,11 +276,13 @@ async function forecastFromNws(town: TownName): Promise<Forecast> {
       continue;
     }
     if (period.isDaytime) {
-      existing.high = Math.max(existing.high, period.temperature);
+      existing.high = existing.hasHigh ? Math.max(existing.high, period.temperature) : period.temperature;
+      existing.hasHigh = true;
       existing.code = codeFromPhrase(period.shortForecast);
       existing.rain = Math.max(existing.rain, rain);
     } else {
-      existing.low = Math.min(existing.low, period.temperature);
+      existing.low = existing.hasLow ? Math.min(existing.low, period.temperature) : period.temperature;
+      existing.hasLow = true;
       existing.rain = Math.max(existing.rain, rain);
     }
   }

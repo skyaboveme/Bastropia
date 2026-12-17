@@ -1,5 +1,6 @@
 import { eventCrawlMap } from './eventCrawl.ts';
 import { newsArchivePaths } from './newsArchive.ts';
+import { eventKey } from './time.ts';
 import type { ListedEvent } from './events.ts';
 
 export type SitemapEntry = { path: string; lastmod?: Date; priority?: string; image?: string };
@@ -62,7 +63,6 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/submit', priority: '0.6' },
   { path: '/tips', priority: '0.6' },
   { path: '/press-release', priority: '0.6' },
-  { path: '/upgrade', priority: '0.6' },
   { path: '/bastrop', priority: '0.8' },
   { path: '/elgin', priority: '0.8' },
   { path: '/smithville', priority: '0.8' },
@@ -108,6 +108,23 @@ function unique(entries: SitemapEntry[]) {
   });
 }
 
+/** Today in America/Chicago, at UTC noon so stamp() prints that same day. */
+function chicagoToday(now: Date) {
+  return new Date(`${eventKey(now)}T12:00:00Z`);
+}
+
+/** Sitemap lastmod never runs past today in America/Chicago. */
+export function capLastmod(date: Date | undefined, now: Date) {
+  if (!date || Number.isNaN(date.getTime())) return undefined;
+  return stamp(date) > eventKey(now) ? chicagoToday(now) : date;
+}
+
+/** Last edit, then first post, then the build date. Never the event's own start date. */
+export function eventLastmod(event: ListedEvent, now: Date) {
+  const data = event.data as { updated?: Date; published?: Date };
+  return capLastmod(data.updated ?? data.published ?? chicagoToday(now), now);
+}
+
 function newest(dates: Date[]) {
   return dates.reduce<Date | undefined>((latest, date) => (!latest || date > latest ? date : latest), undefined);
 }
@@ -131,7 +148,7 @@ export function crawlSitemaps(input: CrawlCollections): CrawlSitemaps {
   const events = input.events.flatMap((event) => {
     const decision = crawl.get(event.id);
     if (!decision?.indexable) return [];
-    return [{ path: decision.path, lastmod: event.data.start, priority: '0.6', image: event.data.image }];
+    return [{ path: decision.path, lastmod: eventLastmod(event, now), priority: '0.6', image: event.data.image }];
   });
   const pages = unique([
     ...pageHubs,
@@ -155,7 +172,8 @@ export function crawlSitemaps(input: CrawlCollections): CrawlSitemaps {
   ]);
   const home = newest(input.news.map((story) => story.data.updated ?? story.data.pubDate));
   if (home && pages[0]?.path === '/') pages[0] = { ...pages[0], lastmod: home };
-  return { stories, pages, events };
+  const capped = (entries: SitemapEntry[]) => entries.map((entry) => (entry.lastmod ? { ...entry, lastmod: capLastmod(entry.lastmod, now) } : entry));
+  return { stories: capped(stories), pages: capped(pages), events: capped(events) };
 }
 
 export function xmlEscape(value: string) {
