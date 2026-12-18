@@ -1,0 +1,537 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import { offsiteAttrs } from '../lib/links';
+import { faqPage } from '../lib/schema';
+import { builtLottery } from '../lib/lotterySnapshot';
+import {
+  TEXAS_LOTTERY_CLAIM,
+  TEXAS_LOTTERY_CLAIM_CENTERS,
+  TEXAS_LOTTERY_HOME,
+  TEXAS_LOTTERY_RESPONSIBLE,
+  TEXAS_LOTTERY_RETAILERS,
+  TEXAS_LOTTERY_SCHEDULE,
+  biggestJackpot,
+  checkedLabel,
+  gameView,
+  lotteryAnswer,
+  lotteryFaqs,
+  shortPrize,
+} from '../lib/lottery';
+
+const snapshot = builtLottery;
+const now = new Date(snapshot.fetchedAt);
+const views = snapshot.games.map((game) => gameView(game));
+const answer = lotteryAnswer(snapshot, now);
+const faqs = lotteryFaqs(snapshot, now);
+const top = biggestJackpot(snapshot, now);
+const checked = checkedLabel(snapshot.fetchedAt);
+const description = top
+  ? `Latest Texas Lottery winning numbers for Powerball, Mega Millions, Lotto Texas, Texas Two Step, and Cash Five. Biggest jackpot: ${top.name}, est. ${shortPrize(top.prizeAmount)}. From texaslottery.com.`
+  : 'Latest Texas Lottery winning numbers and jackpots for Powerball, Mega Millions, Lotto Texas, Texas Two Step, and Cash Five, from texaslottery.com.';
+const officialLinks = [
+  { href: TEXAS_LOTTERY_HOME, label: 'Texas Lottery results', note: 'The official numbers' },
+  { href: TEXAS_LOTTERY_RETAILERS, label: 'Find a retailer', note: 'Texas Lottery locator' },
+  { href: TEXAS_LOTTERY_CLAIM, label: 'How to claim a prize', note: 'Forms and deadlines' },
+  { href: TEXAS_LOTTERY_CLAIM_CENTERS, label: 'Claim centers', note: 'Where to claim in person' },
+  { href: TEXAS_LOTTERY_SCHEDULE, label: 'Drawing schedule', note: 'All draw games' },
+];
+---
+
+<BaseLayout
+  title="Texas Lottery winning numbers and jackpots"
+  description={description}
+  canonicalPath="/lottery"
+  modified={now}
+  extra={[faqPage('/lottery', faqs)]}
+>
+  <header class="page-head wrap">
+    <p class="kicker">Texas Lottery</p>
+    <h1>Texas Lottery numbers and jackpots</h1>
+    <p class="lede direct-answer" data-lotto-answer>{answer}</p>
+  </header>
+
+  <div class="wrap lotto-page" data-lotto-root data-fetched-at={snapshot.fetchedAt}>
+    <p class="lotto-checked">
+      From texaslottery.com · Updated <time datetime={snapshot.fetchedAt} data-lotto-checked>{checked}</time>
+    </p>
+
+    <nav class="lotto-tabs" aria-label="Lottery games" data-lotto-tabs>
+      {views.map((view) => (
+        <a class="lotto-tab" href={`#${view.id}`} data-lotto-tab={view.id}>
+          <span class="lotto-tab-name">{view.name}</span>
+          <strong class="lotto-tab-prize" data-lotto-field="tabPrize">{view.tabPrize}</strong>
+          <span class="lotto-tab-when" data-lotto-field="tabWhen">{view.tabWhen}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="lotto-panels">
+      {views.map((view) => (
+        <section class="service lotto-panel" id={view.id} aria-labelledby={`${view.id}-name`} data-lotto-panel={view.id}>
+          <div class="lotto-panel-head">
+            <h2 id={`${view.id}-name`}>{view.name}</h2>
+            <a href={view.page} {...offsiteAttrs(view.page)}>Official page</a>
+          </div>
+          <div class="lotto-panel-body">
+            <div class="lotto-now">
+              <p class="lotto-prize">
+                <span class="lotto-prize-label" data-lotto-field="prizeLabel">{view.prizeLabel}</span>
+                <strong data-lotto-field="prizeText">{view.prizeText}</strong>
+                <span class="lotto-cash" data-lotto-field="cashText">{view.cashText}</span>
+              </p>
+              <p class="lotto-next">
+                <span>Next drawing</span>
+                <strong data-lotto-field="nextText">{view.nextText || view.scheduleText}</strong>
+              </p>
+              <div class="lotto-latest">
+                <p class="lotto-latest-head">
+                  Latest numbers · <span data-lotto-field="latestDate">{view.latest?.dateText ?? 'Not posted yet'}</span>
+                </p>
+                <div data-lotto-latest>
+                  {view.latest && (
+                    <>
+                      <ol class="lotto-balls is-large" aria-label={view.latest.aria}>
+                        {view.latest.balls.map((item) => (
+                          <li class={`lotto-ball is-${item.kind}`}>{item.n}</li>
+                        ))}
+                      </ol>
+                      {view.latest.multText && <p class="lotto-mult">{view.latest.multText}</p>}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+            {view.history.length > 0 && (
+              <div class="lotto-history">
+                <h3>Previous draws</h3>
+                <ol class="lotto-history-list" data-lotto-history>
+                  {view.history.map((draw) => (
+                    <li>
+                      <span class="lotto-history-date">{draw.dateText}</span>
+                      <ol class="lotto-balls" aria-label={draw.aria}>
+                        {draw.balls.map((item) => (
+                          <li class={`lotto-ball is-${item.kind}`}>{item.n}</li>
+                        ))}
+                      </ol>
+                      {draw.multText && <span class="lotto-history-mult">{draw.multText}</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section class="service lotto-links" aria-labelledby="lotto-links-title">
+      <h2 id="lotto-links-title">Official Texas Lottery links</h2>
+      <ul>
+        {officialLinks.map((link) => (
+          <li>
+            <a href={link.href} {...offsiteAttrs(link.href)}>
+              <strong>{link.label}</strong>
+              <span>{link.note}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <FaqList faqs={faqs} />
+
+    <p class="disclaimer lotto-disclaimer">
+      These results are unofficial. Bastropia copies them from the Texas Lottery’s public files and is not affiliated with the
+      Texas Lottery. Always check your ticket against
+      <a class="text-link" href={TEXAS_LOTTERY_HOME} {...offsiteAttrs(TEXAS_LOTTERY_HOME)}>texaslottery.com</a> or at a
+      retailer before you claim. You must be 18 or older to buy a Texas Lottery ticket. Play for fun and only with money
+      you can afford to lose. If gambling stops being fun, the National Council on Problem Gambling’s 24/7 helpline is
+      1-800-MY-RESET (800-522-4700), and the Texas Lottery lists more help on its
+      <a class="text-link" href={TEXAS_LOTTERY_RESPONSIBLE} {...offsiteAttrs(TEXAS_LOTTERY_RESPONSIBLE)}>responsible gambling page</a>.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    checkedLabel,
+    gameView,
+    isLotterySnapshot,
+    lotteryAnswer,
+    type DrawView,
+    type LotterySnapshot,
+  } from '../lib/lottery';
+
+  function balls(draw: DrawView, large: boolean) {
+    const list = document.createElement('ol');
+    list.className = large ? 'lotto-balls is-large' : 'lotto-balls';
+    list.setAttribute('aria-label', draw.aria);
+    for (const item of draw.balls) {
+      const ball = document.createElement('li');
+      ball.className = `lotto-ball is-${item.kind}`;
+      ball.textContent = String(item.n);
+      list.append(ball);
+    }
+    return list;
+  }
+
+  function setField(scope: ParentNode, name: string, value: string) {
+    scope.querySelectorAll<HTMLElement>(`[data-lotto-field="${name}"]`).forEach((node) => {
+      node.textContent = value;
+    });
+  }
+
+  function paint(root: HTMLElement, snapshot: LotterySnapshot) {
+    const answer = document.querySelector('[data-lotto-answer]');
+    if (answer) answer.textContent = lotteryAnswer(snapshot);
+    const checked = root.querySelector<HTMLTimeElement>('[data-lotto-checked]');
+    if (checked) {
+      checked.dateTime = snapshot.fetchedAt;
+      checked.textContent = checkedLabel(snapshot.fetchedAt);
+    }
+    for (const game of snapshot.games) {
+      const view = gameView(game);
+      const tab = root.querySelector<HTMLElement>(`[data-lotto-tab="${view.id}"]`);
+      if (tab) {
+        setField(tab, 'tabPrize', view.tabPrize);
+        setField(tab, 'tabWhen', view.tabWhen);
+      }
+      const panel = root.querySelector<HTMLElement>(`[data-lotto-panel="${view.id}"]`);
+      if (!panel) continue;
+      setField(panel, 'prizeLabel', view.prizeLabel);
+      setField(panel, 'prizeText', view.prizeText);
+      setField(panel, 'cashText', view.cashText);
+      setField(panel, 'nextText', view.nextText || view.scheduleText);
+      setField(panel, 'latestDate', view.latest?.dateText ?? 'Not posted yet');
+      const latest = panel.querySelector<HTMLElement>('[data-lotto-latest]');
+      if (latest) {
+        latest.replaceChildren();
+        if (view.latest) {
+          latest.append(balls(view.latest, true));
+          if (view.latest.multText) {
+            const mult = document.createElement('p');
+            mult.className = 'lotto-mult';
+            mult.textContent = view.latest.multText;
+            latest.append(mult);
+          }
+        }
+      }
+      const history = panel.querySelector<HTMLElement>('[data-lotto-history]');
+      if (history && view.history.length) {
+        history.replaceChildren(
+          ...view.history.map((draw) => {
+            const row = document.createElement('li');
+            const date = document.createElement('span');
+            date.className = 'lotto-history-date';
+            date.textContent = draw.dateText;
+            row.append(date, balls(draw, false));
+            if (draw.multText) {
+              const mult = document.createElement('span');
+              mult.className = 'lotto-history-mult';
+              mult.textContent = draw.multText;
+              row.append(mult);
+            }
+            return row;
+          }),
+        );
+      }
+    }
+  }
+
+  async function refresh(root: HTMLElement) {
+    try {
+      const response = await fetch('/api/lottery');
+      if (!response.ok) return;
+      const data: unknown = await response.json();
+      if (!isLotterySnapshot(data)) return;
+      const shown = Date.parse(root.dataset.fetchedAt ?? '');
+      if (Number.isFinite(shown) && Date.parse(data.fetchedAt) <= shown) return;
+      paint(root, data);
+      root.dataset.fetchedAt = data.fetchedAt;
+    } catch {
+      /* Keep the numbers already on the page. */
+    }
+  }
+
+  function bindTabs(root: HTMLElement) {
+    const nav = root.querySelector<HTMLElement>('[data-lotto-tabs]');
+    if (!nav || nav.dataset.bound === '1') return;
+    nav.dataset.bound = '1';
+    const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('[data-lotto-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-lotto-panel]')];
+    if (!tabs.length || tabs.length !== panels.length) return;
+    nav.setAttribute('role', 'tablist');
+    root.classList.add('has-tabs');
+    tabs.forEach((tab) => {
+      const id = tab.dataset.lottoTab ?? '';
+      tab.setAttribute('role', 'tab');
+      tab.id = `tab-${id}`;
+      tab.setAttribute('aria-controls', id);
+    });
+    panels.forEach((panel) => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `tab-${panel.dataset.lottoPanel}`);
+      panel.tabIndex = 0;
+    });
+
+    function select(id: string, focus: boolean) {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.lottoTab === id;
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.lottoPanel !== id;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        const id = tab.dataset.lottoTab ?? '';
+        select(id, false);
+        history.replaceState(null, '', `#${id}`);
+      });
+      tab.addEventListener('keydown', (event) => {
+        let next = -1;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        event.preventDefault();
+        select(tabs[next].dataset.lottoTab ?? '', true);
+      });
+    });
+
+    const fromHash = location.hash.slice(1);
+    const first = tabs.some((tab) => tab.dataset.lottoTab === fromHash) ? fromHash : (tabs[0].dataset.lottoTab ?? '');
+    select(first, false);
+  }
+
+  function boot() {
+    const root = document.querySelector<HTMLElement>('[data-lotto-root]');
+    if (!root) return;
+    bindTabs(root);
+    refresh(root);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .lotto-page { padding-bottom: 2rem; }
+  .lotto-checked {
+    margin: 0 0 0.6rem;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  .lotto-tabs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.1rem 0.1rem 0.5rem;
+    margin: 0 -0.1rem 0.2rem;
+  }
+  .lotto-tabs::-webkit-scrollbar { display: none; }
+  .lotto-tab {
+    flex: 1 0 8.4rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "name name" "prize when";
+    align-items: baseline;
+    gap: 0.1rem 0.4rem;
+    padding: 0.55rem 0.75rem 0.5rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 14px rgba(16, 24, 20, 0.07);
+    color: var(--ink);
+    text-decoration: none;
+    min-width: 0;
+  }
+  .lotto-tab:hover { background: #fffcf8; }
+  .lotto-tab:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .lotto-tab[aria-selected="true"] {
+    background: var(--pine-deep);
+    color: #fbfaf6;
+    box-shadow: 0 6px 18px rgba(16, 40, 31, 0.22);
+  }
+  .lotto-tab-name {
+    grid-area: name;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--river-deep);
+  }
+  .lotto-tab[aria-selected="true"] .lotto-tab-name { color: #9fe3f0; }
+  .lotto-tab-prize {
+    grid-area: prize;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .lotto-tab-when { grid-area: when; font-size: 0.75rem; font-weight: 650; opacity: 0.75; }
+
+  .lotto-panels { display: grid; gap: 0.9rem; }
+  .lotto-panel {
+    padding: 1rem 1.1rem 1.1rem;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 24px rgba(16, 24, 20, 0.07);
+    scroll-margin-top: 5rem;
+  }
+  .lotto-panel[hidden] { display: none; }
+  .lotto-panel:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+  .lotto-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+  }
+  .lotto-panel-head h2 { font-family: var(--serif); font-size: 1.45rem; line-height: 1.15; }
+  .lotto-panel-head a {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+    white-space: nowrap;
+  }
+  .lotto-panel-body { display: grid; gap: 1rem; }
+  .lotto-now { display: grid; gap: 0.75rem; align-content: start; }
+  .lotto-prize { display: grid; gap: 0.1rem; margin: 0; }
+  .lotto-prize-label,
+  .lotto-next span,
+  .lotto-latest-head,
+  .lotto-history h3 {
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+    margin: 0;
+  }
+  .lotto-prize strong {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--pine-deep);
+  }
+  .lotto-cash { font-size: 0.88rem; color: var(--ink-soft); }
+  .lotto-cash:empty { display: none; }
+  .lotto-next { display: grid; gap: 0.1rem; margin: 0; }
+  .lotto-next strong { font-size: 0.98rem; font-weight: 650; }
+  .lotto-latest { display: grid; gap: 0.45rem; padding: 0.75rem 0.8rem 0.8rem; border-radius: 14px; background: #f4f7f5; }
+  .lotto-latest-head span { text-transform: none; letter-spacing: 0; font-weight: 650; color: var(--ink); font-size: 0.82rem; }
+  [data-lotto-latest] { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+
+  .lotto-balls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lotto-ball {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 50%;
+    font-size: 0.82rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: radial-gradient(circle at 32% 28%, #fff 0%, #fff 38%, #e9ece8 100%);
+    box-shadow: inset 0 -2px 3px rgba(16, 24, 20, 0.12), 0 1px 2px rgba(16, 24, 20, 0.18);
+  }
+  .lotto-balls.is-large { gap: 0.4rem; }
+  .lotto-balls.is-large .lotto-ball { width: 2.6rem; height: 2.6rem; font-size: 1.12rem; }
+  .lotto-ball.is-powerball {
+    color: #fff;
+    background: radial-gradient(circle at 32% 28%, #f06a6a 0%, #d0202c 45%, #9b1420 100%);
+  }
+  .lotto-ball.is-megaball {
+    color: #3a2a00;
+    background: radial-gradient(circle at 32% 28%, #fff3b8 0%, #f2c230 48%, #c99700 100%);
+  }
+  .lotto-ball.is-bonus {
+    color: #fff;
+    background: radial-gradient(circle at 32% 28%, #6fd0e4 0%, #1595b3 48%, #0a6378 100%);
+  }
+  .lotto-mult {
+    margin: 0;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 20, 0.12);
+    font-size: 0.78rem;
+    font-weight: 750;
+    color: var(--pine-deep);
+  }
+
+  .lotto-history { display: grid; gap: 0.45rem; align-content: start; }
+  .lotto-history-list {
+    display: grid;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lotto-history-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 12px;
+    background: #f7f8f6;
+  }
+  .lotto-history-date { flex: 0 0 9.5rem; font-size: 0.8rem; color: var(--ink-soft); }
+  .lotto-history .lotto-ball { width: 1.6rem; height: 1.6rem; font-size: 0.74rem; }
+  .lotto-history-mult { font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); }
+
+  .lotto-links { margin-top: 1.1rem; padding: 1rem 1.1rem; }
+  .lotto-links h2 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 0.6rem; }
+  .lotto-links ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lotto-links a {
+    display: grid;
+    gap: 0.1rem;
+    height: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    background: #f4f7f5;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .lotto-links a:hover strong { text-decoration: underline; text-underline-offset: 0.1em; }
+  .lotto-links strong { font-size: 0.95rem; color: var(--river-deep); }
+  .lotto-links span { font-size: 0.8rem; color: var(--ink-soft); }
+  .lotto-disclaimer { font-size: 0.85rem; max-width: 52rem; }
+
+  @media (min-width: 800px) {
+    .lotto-panel { padding: 1.2rem 1.4rem 1.3rem; }
+    .lotto-panel-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.4rem; }
+    .lotto-tab { flex-basis: 0; }
+  }
+</style>

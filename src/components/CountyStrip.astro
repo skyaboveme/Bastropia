@@ -3,6 +3,8 @@ import BurnMark from './BurnMark.astro';
 import { burnBan } from '../data/burnBan';
 import { burnView } from '../lib/burnBanView';
 import { gasSnapshot } from '../lib/gasSnapshot';
+import { lotteryCard } from '../lib/lottery';
+import { currentLottery } from '../lib/lotteryStore';
 import { moonReading } from '../lib/moon';
 import { getForecast, isTown, weatherLabel } from '../lib/weather';
 import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
@@ -21,6 +23,8 @@ const weatherTown =
 const forecast = await getForecast(weatherTown);
 const moon = moonReading(new Date());
 const burn = burnView(new Date());
+// Homepage only. The homepage renders per request, so this reads the hourly KV copy.
+const lottery = path === '/' ? lotteryCard(await currentLottery()) : null;
 ---
 
 <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County">
@@ -53,6 +57,16 @@ const burn = burnView(new Date());
         <span class="now-label">{gasSnapshot.card.label}</span>
         <span class="now-detail">{gasSnapshot.card.detail}</span>
         <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6.5 3.5h8.2V16H6.5zM8.4 6.6h4.2M14.7 8.2h1.7a1.6 1.6 0 0 1 1.6 1.6v3.1M18 13v1.8M6.5 16h8.2M7.6 19.5h6"/></svg>
+      </a>
+    </li>
+    )}
+    {lottery && (
+    <li>
+      <a class="now-card now-lottery" href="/lottery" title={lottery.title} data-lotto-card>
+        <strong class="now-value" data-lotto-card-value>{lottery.value}</strong>
+        <span class="now-label">Jackpot</span>
+        <span class="now-detail" data-lotto-card-detail>{lottery.detail}</span>
+        <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
       </a>
     </li>
     )}
@@ -232,9 +246,25 @@ const burn = burnView(new Date());
     })
     .catch(() => {});
     }
+    function fillLottery() {
+      var card = document.querySelector('[data-lotto-card]');
+      if (!card) return;
+      fetch('/api/lottery')
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          if (!data || !data.card) return;
+          var value = card.querySelector('[data-lotto-card-value]');
+          var detail = card.querySelector('[data-lotto-card-detail]');
+          if (value && data.card.value) value.textContent = data.card.value;
+          if (detail && data.card.detail) detail.textContent = data.card.detail;
+          if (data.card.title) card.title = data.card.title;
+        })
+        .catch(function () {});
+    }
     if (!window.__bpNowStrip) {
       window.__bpNowStrip = true;
       window.addEventListener('load', fillNow);
+      window.addEventListener('load', fillLottery);
       window.addEventListener('resize', function () {
         var root = document.querySelector('[data-now-scroll]');
         if (root && root.__sync) root.__sync();
@@ -245,10 +275,14 @@ const burn = burnView(new Date());
         });
         bindStrip();
         fillNow();
+        fillLottery();
       });
     }
     bindStrip();
-    if (document.readyState === 'complete') fillNow();
+    if (document.readyState === 'complete') {
+      fillNow();
+      fillLottery();
+    }
   })();
 </script>
 <script>
