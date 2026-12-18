@@ -1,0 +1,107 @@
+---
+import { offsiteAttrs } from '../lib/links';
+import type { GameVideoView } from '../lib/scoreboardView';
+
+interface Props {
+  clip: GameVideoView;
+}
+
+const { clip } = Astro.props;
+---
+
+<a
+  class="gv-card"
+  href={clip.href}
+  {...offsiteAttrs(clip.href)}
+  style={`--team:${clip.color}`}
+  data-score-item
+  data-school={clip.school}
+  data-sport={clip.sport}
+>
+  <span class="gv-thumb">
+    <img src={clip.image} alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer" />
+    <span class="gv-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" /></svg>
+    </span>
+    <span class="gv-school">{clip.schoolName}</span>
+  </span>
+  <span class="gv-copy">
+    <span class="gv-kind">{[clip.kind, 'Football', clip.note].filter(Boolean).join(' · ')}</span>
+    <strong>{clip.matchup}</strong>
+    <span class="gv-watch">Watch on NFHS Network <span aria-hidden="true">&gt;</span></span>
+  </span>
+</a>
+
+<style is:global>
+  .gv-card {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+    width: min(78vw, 17.5rem);
+    padding: 0.55rem 0.55rem 0.85rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #fafcfb 0%, #f2f6f4 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 1px 2px rgba(16, 24, 20, 0.05),
+      0 6px 18px rgba(16, 24, 20, 0.05);
+    color: inherit;
+    text-decoration: none;
+  }
+  .gv-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #0f2a22;
+  }
+  .gv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+  .gv-card:hover .gv-thumb img { transform: scale(1.03); }
+  @media (prefers-reduced-motion: reduce) { .gv-thumb img { transition: none; } }
+  .gv-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2.9rem;
+    height: 2.9rem;
+    margin: -1.45rem 0 0 -1.45rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--pine-deep);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  .gv-play svg { width: 1.2rem; height: 1.2rem; margin-left: 0.15rem; }
+  .gv-school {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  .gv-school::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--team, var(--pine)); }
+  .gv-copy { display: grid; gap: 0.25rem; padding: 0 0.35rem; min-width: 0; }
+  .gv-kind { font-size: 0.7rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--river-deep); }
+  .gv-copy strong {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .gv-watch { margin-top: 0.15rem; color: var(--pine); font-size: 0.86rem; font-weight: 650; }
+  .gv-card:hover strong { text-decoration: underline; text-underline-offset: 0.08em; }
+</style>
