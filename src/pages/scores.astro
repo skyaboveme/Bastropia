@@ -5,18 +5,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
-import DailyFeature from '../components/DailyFeature.astro';
 import ScoreSchoolCard from '../components/ScoreSchoolCard.astro';
 import { getCollegeScores } from '../lib/collegeScores';
-import { currentDailyVideo } from '../lib/dailyVideo';
 import { footballSchools, getSportScores, scoreboardHasLive, type SchoolScore } from '../lib/fridayScores';
 import { offsiteAttrs } from '../lib/links';
 
-const [football, basketball, colleges, dailyVideo] = await Promise.all([
+const [football, basketball, colleges] = await Promise.all([
   getSportScores('football', 60_000),
   getSportScores('basketball', 60_000),
   getCollegeScores(),
-  currentDailyVideo(),
 ]);
 const liveNow = scoreboardHasLive([football, basketball]);
 Astro.response.headers.set('Cache-Control', 'public, max-age=30, s-maxage=60');
@@ -50,7 +47,6 @@ const footballAlive = football.some((score) => score.live || score.next);
     lede="Bastrop, Cedar Creek, Smithville, Elgin, and McDade. Basketball is the sport in season. Football stays up when a team is still playing. Scores come from MaxPreps."
   />
   <div class="wrap" id="scoreboard" data-live={liveNow ? '1' : '0'}>
-    <DailyFeature level="h2" video={dailyVideo} kicker="Latest episode" />
     {!football.length && !basketball.length && (
       <p class="score-empty">No scores are listed right now. This page only shows games MaxPreps has posted.</p>
     )}
