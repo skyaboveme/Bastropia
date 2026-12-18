@@ -528,3 +528,45 @@ export function moviesCard(snapshot: MoviesSnapshot | null | undefined, now = ne
       : MOVIES_CARD_TITLE,
   };
 }
+
+export type MoviesFeatureRow = { title: string; sub: string };
+
+/**
+ * Rows for the homepage carousel "Movies" card, from the stored copy only.
+ * Today first: movies with showtimes still ahead, soonest first, each with
+ * its next three times. When nothing is left today, the next day the feed
+ * has, labeled with that day. Titles and times come straight from the
+ * snapshot; with nothing usable it returns no rows.
+ */
+export function moviesFeatureRows(snapshot: MoviesSnapshot | null | undefined, now = new Date(), limit = 3): MoviesFeatureRow[] {
+  if (!snapshot) return [];
+  const today = centralDateKey(now);
+  const localNow = centralLocalStamp(now);
+  const timesOn = (movie: Movie, day: string) =>
+    (movie.showtimes[day] ?? []).map((showtime) => showtime.startsAt).filter((startsAt) => LOCAL_TIME.test(startsAt)).sort();
+  const labels = (times: string[], count: number) => times.slice(0, count).map(showtimeLabel).join(', ');
+
+  const playing = moviesOn(snapshot, today);
+  const ahead = playing
+    .map((movie) => ({ movie, times: timesOn(movie, today).filter((startsAt) => !isPastShowtime(startsAt, localNow)) }))
+    .filter((row) => row.times.length)
+    .sort((a, b) => a.times[0].localeCompare(b.times[0]));
+  if (ahead.length) {
+    const rows = ahead.map(({ movie, times }) => ({ title: movie.title, sub: `${labels(times, 3)} · Film Alley` }));
+    const done = playing.filter((movie) => !ahead.some((row) => row.movie === movie));
+    for (const movie of done) rows.push({ title: movie.title, sub: 'Earlier today · Film Alley' });
+    return rows.slice(0, limit);
+  }
+
+  const nextDay = snapshot.dates.find((day) => day > today && moviesOn(snapshot, day).length);
+  if (nextDay) {
+    return moviesOn(snapshot, nextDay)
+      .map((movie) => ({ movie, times: timesOn(movie, nextDay) }))
+      .filter((row) => row.times.length)
+      .sort((a, b) => a.times[0].localeCompare(b.times[0]))
+      .slice(0, limit)
+      .map(({ movie, times }) => ({ title: movie.title, sub: `${shortDayLabel(nextDay)} · ${labels(times, 2)} · Film Alley` }));
+  }
+
+  return playing.slice(0, limit).map((movie) => ({ title: movie.title, sub: 'Earlier today · Film Alley' }));
+}

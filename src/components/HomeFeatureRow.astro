@@ -3,6 +3,8 @@ import HebDealRotator from './HebDealRotator.astro';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
+import { moviesFeatureRows, type MoviesFeatureRow } from '../lib/movies';
+import { readStoredMovies } from '../lib/moviesStore';
 import { comingStatusLabel, comingUpcoming } from '../data/comingToBastrop';
 import { newestJustOpenedStoryHref } from '../lib/justOpened';
 import { loadJustOpened } from '../lib/justOpenedLoad';
@@ -22,6 +24,14 @@ const source = eventsSourceMode();
 const justOpened = loadJustOpened();
 const coming = comingUpcoming().slice(0, 3);
 const history = await getCollection('news');
+// Reads the stored KV copy only; never fetches Film Alley from the homepage.
+let movies: MoviesFeatureRow[] = [];
+try {
+  movies = moviesFeatureRows(await readStoredMovies());
+} catch (error) {
+  console.error('movies feature card failed', error);
+  movies = [];
+}
 const thisDayCards = thisDayStories(history).map((story) => thisDayCard(story, thisDayCardIds));
 const thisDay = latestThisDay(history, thisDayCardIds);
 const justOpenedStory = newestJustOpenedStoryHref(
@@ -77,6 +87,26 @@ const justOpenedStory = newestJustOpenedStoryHref(
         </ul>
       ) : (
         <p class="feature-empty">No scores are listed right now. <a href="/scores">Open the scoreboard <span aria-hidden="true">&gt;</span></a></p>
+      )}
+    </section>
+    <section class="feature-card">
+      <div class="feature-card-head">
+        <h2>Movies</h2>
+        <a href="/movies">Showtimes <span aria-hidden="true">&gt;</span></a>
+      </div>
+      {movies.length ? (
+        <ul class="feature-list">
+          {movies.map((movie) => (
+            <li>
+              <a href="/movies">
+                <strong>{movie.title}</strong>
+                <span>{movie.sub}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="feature-empty">Showtimes are not posted right now. <a href="/movies">See Film Alley times <span aria-hidden="true">&gt;</span></a></p>
       )}
     </section>
     <section class="feature-card">
@@ -140,6 +170,7 @@ const justOpenedStory = newestJustOpenedStoryHref(
     <button type="button" data-feature-dot aria-label="H-E-B Weekly Specials" aria-current="true"></button>
     <button type="button" data-feature-dot aria-label="This weekend"></button>
     <button type="button" data-feature-dot aria-label="Scores"></button>
+    <button type="button" data-feature-dot aria-label="Movies"></button>
     <button type="button" data-feature-dot aria-label="Coming to Bastrop"></button>
     <button type="button" data-feature-dot aria-label="Just opened"></button>
     <button type="button" data-feature-dot aria-label="This day"></button>
