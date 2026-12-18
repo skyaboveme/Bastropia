@@ -11,6 +11,7 @@ import {
   isMoviesSnapshot,
   isPastShowtime,
   moviesFaqs,
+  moviesCard,
   moviesOn,
   moviesSummary,
   parseMovieDetails,
@@ -208,4 +209,21 @@ test('summary and FAQ answers name no titles or times', () => {
   for (const title of titles) assert.ok(!text.includes(title), title);
   assert.ok(!/\d{1,2}:\d{2}/.test(text));
   assert.ok(text.includes('1600 Chestnut Street'));
+});
+
+test('homepage movies card counts today and shows the next time, or a plain link', () => {
+  const snap = snapshot();
+  // 8:00 a.m. CST: the 8:00 show has started, so 8:15 is next.
+  assert.deepEqual(moviesCard(snap, new Date('2026-12-18T14:00:00Z')), {
+    value: '2 playing',
+    label: 'At the movies',
+    detail: 'Next 8:15 a.m.',
+    title: 'Movie times at Film Alley Bastrop: 2 movies today, next at 8:15 a.m.',
+  });
+  // 11:30 p.m.: only the after-midnight show on the feed day is left.
+  assert.equal(moviesCard(snap, new Date('2026-12-19T05:30:00Z')).detail, 'Next 12:15 a.m.');
+  const plain = { value: 'Showtimes', label: 'At the movies', detail: 'Film Alley · Bastrop', title: 'Movie times at Film Alley Bastrop' };
+  // Dec. 20 has no showtimes, though later days do.
+  assert.deepEqual(moviesCard(snap, new Date('2026-12-20T18:00:00Z')), plain);
+  assert.deepEqual(moviesCard(null), plain);
 });

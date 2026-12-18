@@ -5,6 +5,8 @@ import { burnView } from '../lib/burnBanView';
 import { gasSnapshot } from '../lib/gasSnapshot';
 import { lotteryCard } from '../lib/lottery';
 import { currentLottery } from '../lib/lotteryStore';
+import { moviesCard } from '../lib/movies';
+import { readStoredMovies } from '../lib/moviesStore';
 import { moonReading } from '../lib/moon';
 import { getForecast, isTown, weatherLabel } from '../lib/weather';
 import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
@@ -25,6 +27,16 @@ const moon = moonReading(new Date());
 const burn = burnView(new Date());
 // Homepage only. The homepage renders per request, so this reads the hourly KV copy.
 const lottery = path === '/' ? lotteryCard(await currentLottery()) : null;
+// Homepage only. Reads the stored KV copy; never fetches Film Alley from here.
+let movies: ReturnType<typeof moviesCard> | null = null;
+if (path === '/') {
+  try {
+    movies = moviesCard(await readStoredMovies());
+  } catch (error) {
+    console.error('movies card failed', error);
+    movies = moviesCard(null);
+  }
+}
 ---
 
 <section class="now-board" id="county-strip" aria-label="Right now in Bastrop County">
@@ -67,6 +79,16 @@ const lottery = path === '/' ? lotteryCard(await currentLottery()) : null;
         <span class="now-label">Jackpot</span>
         <span class="now-detail" data-lotto-card-detail>{lottery.detail}</span>
         <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </a>
+    </li>
+    )}
+    {movies && (
+    <li>
+      <a class="now-card now-movies" href="/movies" title={movies.title}>
+        <strong class:list={['now-value', { 'is-phrase': movies.value.length > 8 }]}>{movies.value}</strong>
+        <span class="now-label">{movies.label}</span>
+        <span class="now-detail">{movies.detail}</span>
+        <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 10h15v9.5h-15zM4.5 10l-.6-3.2 14.7-2.7.6 3.2zM8.2 6.1l2.1 3M12.6 5.3l2.1 3"/></svg>
       </a>
     </li>
     )}
