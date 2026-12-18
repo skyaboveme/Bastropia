@@ -54,7 +54,7 @@ Elgin's Parks & Recreation Advisory Board meets **tonight at 5:30 p.m.** at the 
 
 The Pentecostals of Bastrop, 261 FM 20, worship Sundays at 11 a.m. with a livestream on YouTube; Sunday's message, "The God who can set or turn tables," is here: https://www.youtube.com/watch?v=rlcEcPwnTeM. In Elgin, St. Peter's Lutheran Church plans a live nativity at Veterans Memorial Park on Saturday, Dec. 5.
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/groups/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.
 
 **Sources**
 

@@ -42,6 +42,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/phone-numbers', priority: '0.8' },
   { path: '/burn-ban', priority: '0.8' },
   { path: '/about', priority: '0.6' },
+  { path: '/behind-the-scenes', priority: '0.6' },
   { path: '/viewership', priority: '0.5' },
   { path: '/staff', priority: '0.5' },
   { path: '/authors', priority: '0.4' },

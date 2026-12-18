@@ -71,12 +71,4 @@ export const viewershipGroups: ViewershipGroup[] = [
       { value: '18', label: 'subscribers' },
     ],
   },
-  {
-    name: 'Instagram @bastropiatx',
-    period: 'Nov. 9 to Dec. 8, 2026',
-    stats: [
-      { value: '175', label: 'views' },
-      { value: '58', label: 'posts' },
-    ],
-  },
 ];

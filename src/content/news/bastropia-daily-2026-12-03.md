@@ -51,7 +51,7 @@ Bastrop County Commissioners Court next meets **Monday, Dec. 14**, at 804 Pecan 
 
 The Pentecostals of Bastrop, 261 FM 20, worship Sundays at 11 a.m. with a livestream on YouTube. Its newest message, "Not A Concept," posted Wednesday night: https://www.youtube.com/watch?v=ahJc0BPML0Q. In Elgin, St. Peter's Lutheran Church presents a live nativity after Saturday's parade.
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/groups/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.
 
 **Sources**
 

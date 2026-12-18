@@ -1,7 +1,4 @@
 ---
-// Unlisted preview. To make it public: drop noindex below, remove the
-// draft banner, add '/behind-the-scenes' to pageHubs in src/lib/crawlSitemap.ts,
-// remove it from UNLISTED in scripts/indexnow.mjs, and link it from /about.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import SummaryBox from '../components/SummaryBox.astro';
@@ -121,11 +118,7 @@ const desks = [
 <BaseLayout
   title="Behind the scenes"
   description="How Bastropia's Super Intelligent newsroom turns Bastrop County public records into plain-English local news, and where people stay in charge."
-  noindex={true}
 >
-  <!-- draft-banner: remove when public -->
-  <div class="wrap bts-draft"><p class="bts-draft-pill">Preview · Unlisted draft — not yet linked publicly</p></div>
-
   <PageHead
     kicker="Behind the scenes"
     title="How a Bastropia story gets made"
@@ -303,20 +296,6 @@ const desks = [
 </script>
 
 <style>
-  .bts-draft { padding-top: 0.6rem; }
-  .bts-draft-pill {
-    display: inline-block;
-    margin: 0;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-    background: #fdf3dc;
-    color: var(--sun-deep);
-    font-family: var(--sans);
-    font-size: 0.74rem;
-    font-weight: 650;
-    letter-spacing: 0.02em;
-  }
-
   .bts-page { padding-bottom: 2rem; }
   .bts-visually-hidden {
     position: absolute;
