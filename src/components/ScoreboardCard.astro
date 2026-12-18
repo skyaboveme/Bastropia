@@ -1,0 +1,193 @@
+---
+import { offsiteAttrs } from '../lib/links';
+import type { ScoreCardView } from '../lib/scoreboardView';
+
+interface Props {
+  view: ScoreCardView;
+}
+
+const { view } = Astro.props;
+const sportLabel = view.school === 'college' ? 'College football' : view.sport === 'football' ? 'Football' : 'Basketball';
+const statusLabel = { live: 'Live', final: 'Final', upcoming: 'Up next', none: 'No game listed' }[view.status];
+const markClass = view.mark === 'W' ? 'is-win' : view.mark === 'L' ? 'is-loss' : 'is-tie';
+---
+
+<article
+  class:list={['sb-card', `is-${view.status}`]}
+  style={`--team:${view.color}`}
+  data-score-item
+  data-school={view.school}
+  data-sport={view.sport}
+>
+  <div class="sb-card-body">
+  <header class="sb-card-head">
+    {view.logo ? (
+      <img class="sb-logo" src={view.logo} alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer" />
+    ) : (
+      <span class="sb-logo sb-logo-fallback" aria-hidden="true">{view.name.slice(0, 1)}</span>
+    )}
+    <div class="sb-card-title">
+      <h3>{view.name} <span>{view.mascot}</span></h3>
+      {view.sub && <p class="sb-card-sub">{view.sub}</p>}
+    </div>
+  </header>
+
+  <p class="sb-badges">
+    <span class="sb-badge sb-badge-sport">{sportLabel}</span>
+    <span class:list={['sb-badge', 'sb-badge-status', `is-${view.status}`]}>
+      {view.status === 'live' && <span class="sb-live-dot" aria-hidden="true"></span>}
+      {statusLabel}
+    </span>
+    {view.mark && view.status === 'final' && <span class:list={['sb-badge', 'sb-mark', markClass]}>{view.mark}</span>}
+  </p>
+
+  <div class="sb-result">
+    {view.rows.length ? (
+      <>
+        <dl class="sb-rows">
+          {view.rows.map((row) => (
+            <div class:list={['sb-row', { 'is-winner': row.winner }]}>
+              <dt>{row.name}</dt>
+              <dd>{row.score ?? '–'}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="sb-detail">{view.detail}</p>
+      </>
+    ) : (
+      <p class="sb-detail sb-detail-empty">No final is listed yet.</p>
+    )}
+  </div>
+
+  <div class="sb-card-foot">
+    <p class="sb-next">
+      <span class="sb-next-label">Next</span>
+      <span>{view.next || 'No upcoming game is listed.'}</span>
+    </p>
+    <p class="sb-links">
+      {view.video && (
+        <a class="sb-watch" href={view.video.href} {...offsiteAttrs(view.video.href)}>
+          <span class="sb-watch-icon" aria-hidden="true">▶</span>
+          Game video<span class="sr"> for {view.name} on NFHS Network</span>
+        </a>
+      )}
+      {view.links.map((link) => (
+        <a class="sb-link" href={link.href} {...offsiteAttrs(link.href)}>{link.label}</a>
+      ))}
+    </p>
+  </div>
+  </div>
+</article>
+
+<style is:global>
+  .sb-card {
+    container-type: inline-size;
+    min-width: 0;
+    padding: 1rem 1rem 1.05rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #fafcfb 0%, #f2f6f4 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(16, 24, 20, 0.04),
+      0 1px 2px rgba(16, 24, 20, 0.05),
+      0 6px 18px rgba(16, 24, 20, 0.05);
+  }
+  .sb-card-body { display: grid; grid-template-rows: auto auto auto 1fr; gap: 0.75rem; height: 100%; }
+  .sb-card.is-live { background: linear-gradient(180deg, #fff9f5 0%, #fdf0e8 100%); }
+  .sb-card-head { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
+  .sb-logo {
+    flex: none;
+    width: 3.4rem;
+    height: 3.4rem;
+    object-fit: contain;
+    padding: 0.3rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(16, 24, 20, 0.1), inset 0 0 0 1px color-mix(in srgb, var(--team, #10281f) 10%, transparent);
+  }
+  .sb-logo-fallback {
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--team, var(--ink));
+  }
+  .sb-card-title { min-width: 0; }
+  .sb-card-title h3 { font-size: 1.28rem; line-height: 1.15; }
+  .sb-card-title h3 span { color: var(--ink-soft); font-weight: 500; }
+  .sb-card-sub { margin-top: 0.2rem; color: var(--ink-soft); font-size: 0.86rem; }
+  .sb-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .sb-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 1.55rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 650;
+    box-shadow: 0 1px 2px rgba(16, 24, 20, 0.07);
+  }
+  .sb-badge-sport { color: var(--pine); }
+  .sb-badge-status.is-final { color: var(--ink-soft); }
+  .sb-badge-status.is-upcoming { color: var(--river-deep); }
+  .sb-badge-status.is-none { color: var(--ink-soft); }
+  .sb-badge-status.is-live { background: var(--stop); color: #fff; }
+  .sb-live-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #fff; animation: sb-pulse 1.4s ease-in-out infinite; }
+  @keyframes sb-pulse { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .sb-live-dot { animation: none; } }
+  .sb-mark.is-win { background: var(--ok-bg); color: var(--ok); }
+  .sb-mark.is-loss { background: var(--stop-bg); color: var(--stop); }
+  .sb-mark.is-tie { background: #fff4e5; color: var(--sun-deep); }
+  .sb-result {
+    padding: 0.7rem 0.85rem 0.75rem;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(16, 24, 20, 0.06);
+  }
+  .sb-rows { display: grid; gap: 0.3rem; margin: 0; }
+  .sb-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; color: var(--ink-soft); }
+  .sb-row dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+  .sb-row dd { margin: 0; font-family: var(--serif); font-size: 1.55rem; font-weight: 550; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .sb-row.is-winner { color: var(--ink); }
+  .sb-row.is-winner dt { font-weight: 700; }
+  .sb-row.is-winner dd { font-weight: 700; }
+  .sb-detail { margin-top: 0.45rem; color: var(--ink-soft); font-size: 0.84rem; }
+  .sb-detail-empty { margin: 0; }
+  .sb-card-foot { display: grid; gap: 0.65rem; align-content: end; }
+  .sb-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.92rem; line-height: 1.4; }
+  .sb-next-label {
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .sb-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .sb-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.1rem;
+    padding: 0.15rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .sb-link { background: #fff; color: var(--pine); box-shadow: 0 1px 2px rgba(16, 24, 20, 0.08); }
+  .sb-link:hover { background: #e7eee9; }
+  .sb-watch { background: var(--pine-deep); color: #fbfaf6; }
+  .sb-watch:hover { background: var(--pine); }
+  .sb-watch-icon { font-size: 0.62rem; }
+  @container (min-width: 40rem) {
+    .sb-card-body { grid-template-columns: minmax(12rem, 1fr) minmax(14rem, 1.1fr) minmax(12rem, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 1.25rem; }
+    .sb-card-head { grid-column: 1; grid-row: 1; }
+    .sb-badges { grid-column: 1; grid-row: 2; }
+    .sb-result { grid-column: 2; grid-row: 1 / span 2; }
+    .sb-card-foot { grid-column: 3; grid-row: 1 / span 2; }
+  }
+</style>

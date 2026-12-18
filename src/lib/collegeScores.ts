@@ -73,7 +73,7 @@ type EspnEvent = {
   }[];
 };
 
-type EspnSchedule = {
+export type EspnSchedule = {
   team?: {
     color?: string;
     logo?: string;
@@ -201,11 +201,38 @@ export function parseCollegeSchedule(data: EspnSchedule, team: (typeof collegeTe
   };
 }
 
-async function loadTeam(team: (typeof collegeTeams)[number], season: number) {
-  const url = `https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/${team.id}/schedule?season=${season}`;
+/**
+ * During bowl season ESPN's default schedule only carries postseason games.
+ * Fold the regular season in so the card still has the latest final.
+ */
+export function mergeSchedules(primary: EspnSchedule, extra: EspnSchedule | null): EspnSchedule {
+  if (!extra?.events?.length) return primary;
+  const seen = new Set<string>();
+  const events = [...(extra.events ?? []), ...(primary.events ?? [])]
+    .filter((event) => {
+      const key = event.date ?? '';
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+  return { team: primary.team ?? extra.team, events };
+}
+
+async function fetchSchedule(team: (typeof collegeTeams)[number], season: number, seasonType?: number) {
+  const type = seasonType ? `&seasontype=${seasonType}` : '';
+  const url = `https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/${team.id}/schedule?season=${season}${type}`;
   const response = await fetch(url, { headers, signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`${team.school} ${response.status}`);
-  return parseCollegeSchedule((await response.json()) as EspnSchedule, team);
+  return (await response.json()) as EspnSchedule;
+}
+
+async function loadTeam(team: (typeof collegeTeams)[number], season: number) {
+  const data = await fetchSchedule(team, season);
+  const first = parseCollegeSchedule(data, team);
+  if (first?.last) return first;
+  const regular = await fetchSchedule(team, season, 2).catch(() => null);
+  return parseCollegeSchedule(mergeSchedules(data, regular), team) ?? first;
 }
 
 export async function getCollegeScores(): Promise<CollegeScore[]> {
