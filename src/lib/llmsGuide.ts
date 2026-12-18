@@ -11,7 +11,7 @@ import { entryToIndexRow } from './directoryIndex';
 import { directoryTowns } from '../data/taxonomy';
 import { aggregatorTimesCount, churchesWithTimes, churchesWithoutTimes, officialTimesCount, officialTimesNote, aggregatorTimesNote } from '../data/churches';
 import { eatDayGroups, offerText } from '../data/eatsSpecials';
-import { facebookPage, instagramProfile, siteDescription, siteUrl, spotifyShow, youtubeChannel } from '../data/site';
+import { facebookPage, siteDescription, siteUrl, spotifyShow, youtubeChannel } from '../data/site';
 import { electionDay, voteIsLive, voteSource } from '../data/vote';
 import { gasSnapshot } from './gasSnapshot';
 import { addDays, chicagoParts, eventKey, formatLong, labelFromKey, whenLabel } from './time';
@@ -62,7 +62,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/traffic', label: 'Traffic', note: 'A Right now summary of the latest Waze pull, then Waze reports from the last 3 hours, and a map of those pins and slowdowns. The Waze live map opens from a button. A work zone stays on /roads.' },
   { path: '/government/court-decisions', label: 'What the court decided', note: 'Three bullets after each Commissioners Court meeting, once the minutes are posted' },
   { path: '/about', label: 'About', note: 'Independent daily news for Bastrop County, run by Steve Gibson, a local resident of Rosanky, Texas. Editor Michael Smith. Reporters Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent' },
-  { path: '/viewership', label: 'Viewership', note: 'Public audience figures for the website, newsletter, Facebook, YouTube, and Instagram. The numbers live in src/data/viewership.ts' },
+  { path: '/viewership', label: 'Viewership', note: 'Public audience figures for the website, newsletter, Facebook, and YouTube. The numbers live in src/data/viewership.ts' },
   { path: '/staff', label: 'Staff', note: 'Masthead. Michael Smith is the editor. Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent are the reporters' },
   { path: '/authors', label: 'Authors', note: 'Author pages for Michael Smith, Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent, with the stories under each name' },
   { path: '/editorial-policy', label: 'Editorial policy', note: 'Accuracy, independence from Steve Gibson and from advertisers, sourcing, sponsored content, and photos. AI tools may help with research and drafting. A published fact is the newsroom\'s responsibility.' },
@@ -122,7 +122,6 @@ export async function llmsIndex() {
     `- [Bastropia Facebook page](${facebookPage}): The public page`,
     `- [YouTube](${youtubeChannel}): County video`,
     `- [Spotify](${spotifyShow}): Bastropia Daily, the video show`,
-    `- [Instagram](${instagramProfile}): Photos from the county`,
   ];
   return `${lines.join('\n')}\n`;
 }

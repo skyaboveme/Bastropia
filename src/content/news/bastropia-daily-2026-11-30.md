@@ -43,7 +43,7 @@ In Elgin, the EDC board meets Tuesday, Dec. 1, at 5 p.m., and City Council meets
 
 The Pentecostals of Bastrop, 261 FM 20, posted Sunday's message, "The God who can set or turn tables," on YouTube: https://www.youtube.com/watch?v=rlcEcPwnTeM. Sunday worship is at 11 a.m. and is livestreamed. In Elgin, St. Peter's Lutheran Church plans a live nativity at Veterans Memorial Park on Saturday, Dec. 5.
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/groups/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.
 
 **Sources**
 

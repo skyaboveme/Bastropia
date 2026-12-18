@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Conversion from '../components/Conversion.astro';
 import PageHead from '../components/PageHead.astro';
 import { purchasePlan, purchaseThanks } from '../config/tracking';
-import { facebookPage, instagramProfile, newsletterDoubleOptIn, youtubeChannel } from '../data/site';
+import { facebookPage, newsletterDoubleOptIn, youtubeChannel } from '../data/site';
 import { deskConversion, newsletterConversion, purchaseConversion } from '../lib/conversions';
 import { money } from '../lib/format';
 import { getIntake } from '../lib/intake';
@@ -37,7 +37,6 @@ const expect = 'You’re in. Bastrop County news, weather, and events will land 
 const follow = [
   { label: 'Facebook', href: facebookPage },
   { label: 'YouTube', href: youtubeChannel },
-  { label: 'Instagram', href: instagramProfile },
 ];
 
 const copy: Record<string, string> = {
