@@ -41,13 +41,6 @@
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
-.guide-page .direct-answer {
-  max-width: none;
-  margin: 0.75rem 0 0;
-  color: var(--ink);
-  font-size: 1.08rem;
-  line-height: 1.55;
-}
 .guide-page .guide-intro .meta { margin: 0.45rem 0 0; }
 
 .guide-facts {

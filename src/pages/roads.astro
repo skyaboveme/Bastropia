@@ -4,6 +4,7 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { getCountyNow } from '../lib/countyNow';
 import { roadCopy } from '../lib/pageAnswers';
 import { faqPage } from '../lib/schema';
@@ -23,7 +24,6 @@ const copy = roadCopy({ roads: now.roads, closures, loaded }, checked);
     lede="A closure or a crash is listed first. Construction on SH 71 and US 290 is a work zone, and it stays in its own row."
   />
   <div class="wrap">
-    <p class="story-lede">{copy.answer}</p>
     <section class="section">
       <h2>Closed or a crash</h2>
       {closures.length > 0 ? (
@@ -75,6 +75,9 @@ const copy = roadCopy({ roads: now.roads, closures, loaded }, checked);
       Phone for conditions: (800) 452-9292.
     </p>
     <FaqList faqs={copy.faqs} />
+    <SummaryBox>
+      <p class="story-lede">{copy.answer}</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
 

@@ -4,6 +4,7 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { getSchoolDays } from '../lib/interruptions';
 import { schoolCopy } from '../lib/pageAnswers';
 import { faqPage } from '../lib/schema';
@@ -20,7 +21,6 @@ const copy = schoolCopy(days, now);
     lede="Each line is what that district’s homepage is posting. A failed check is not a normal day."
   />
   <div class="wrap">
-    <p class="story-lede">{copy.answer}</p>
     <div class="score-grid">
       {days.map((day) => (
         <article class="score-card">
@@ -40,6 +40,9 @@ const copy = schoolCopy(days, now);
       If a homepage does not load and there is no earlier reading, this page does not call that a normal day.
       Call the campus if a child is already on the way.
     </p>
+    <SummaryBox>
+      <p class="story-lede">{copy.answer}</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
 

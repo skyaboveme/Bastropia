@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import MoonDisc from '../components/MoonDisc.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import SkyDome from '../components/SkyDome.astro';
 import SkyMark from '../components/SkyMark.astro';
 import SkySponsor from '../components/SkySponsor.astro';
@@ -67,8 +68,6 @@ const cards = [
     lede="Stars, planets, the Moon, and the dark hours for Bastrop County, calculated for 30.11° N, 97.32° W."
   />
   <div class="wrap sky-page" data-sky-app>
-    <p class="story-lede">{sky.answer}</p>
-
     <div class="sky-row">
       <section class="sky-card" aria-labelledby="sky-moon">
         <h2 id="sky-moon">Tonight's Moon</h2>
@@ -215,6 +214,9 @@ const cards = [
 
     <FaqList faqs={faqs} />
     <p class="sky-note">Positions are calculated for the Bastrop County courthouse area, 30.1105° N, 97.3153° W, in Central Time. Star coordinates are J2000. A bright sky, trees, and city lights hide faint objects even when the altitude is above zero.</p>
+    <SummaryBox>
+      <p class="story-lede">{sky.answer}</p>
+    </SummaryBox>
   </div>
 <script>
   function bootSkyApp(root: HTMLElement) {

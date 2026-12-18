@@ -2070,30 +2070,10 @@ body.bar-page { --sticky-offset: 60px; }
   border-radius: 18px;
   background: #f4f7f5;
 }
-.story-answer {
-  margin: 0.4rem 0 0.65rem;
-  padding: 0.6rem 0.75rem 0.65rem;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
-  border-top: 4px solid var(--pine);
-}
-.story-answer h2 {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.05rem, 2.2vw, 1.22rem);
-  font-weight: 560;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-.story-answer p {
-  margin: 0.3rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.42;
-}
+.story .summary-box.story-answer { max-width: none; margin-top: 1.4rem; }
 @media (max-width: 760px) {
   .story .story-answer h2 { font-size: 1.15rem; line-height: 1.25; }
-  .story .story-answer p { font-size: 1rem; line-height: 1.5; }
+  .story .story-answer p:not(.summary-box-label) { font-size: 1rem; line-height: 1.5; }
   .story .story-hero .photo-credit,
   .story .story-body figcaption,
   .story .story-body p:has(> img:only-child) + p:has(> em:only-child) {
@@ -2105,6 +2085,45 @@ body.bar-page { --sticky-offset: 60px; }
   font-size: 1.2rem;
   line-height: 1.5;
 }
+
+/* End-of-page summary card (AEO answer block). */
+.summary-box {
+  max-width: 46rem;
+  margin: 1.6rem 0 0.4rem;
+  padding: 0.85rem 1rem 0.95rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 0;
+  color: var(--ink);
+}
+.summary-box .summary-box-label {
+  margin: 0 0 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pine);
+}
+.summary-box h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 2.2vw, 1.22rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.summary-box p,
+.summary-box .story-lede,
+.summary-box .direct-answer {
+  max-width: none;
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.summary-box .summary-box-label + p,
+.summary-box .summary-box-label + h2 { margin-top: 0; }
 .story-end {
   max-width: 68ch;
   margin: 1.5rem auto 0;
