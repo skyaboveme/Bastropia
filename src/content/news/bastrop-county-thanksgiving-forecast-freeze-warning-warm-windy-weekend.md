@@ -41,6 +41,7 @@ tags:
   - thanksgiving
   - freeze
   - forecast
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114011845525900"
 ---
 
 Thanksgiving is starting cold in Bastrop County, but a warm-up is on the way for the long weekend.

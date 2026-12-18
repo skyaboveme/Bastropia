@@ -41,6 +41,7 @@ tags:
   - turkey-trot
   - parks
   - weekend
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114460789525900"
 ---
 
 If you're looking for something to do Saturday morning before the shops get busy, Smithville's annual Turkey Trot is a short drive down SH 71.

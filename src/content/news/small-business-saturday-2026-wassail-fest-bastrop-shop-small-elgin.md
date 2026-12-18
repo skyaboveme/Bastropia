@@ -39,6 +39,7 @@ tags:
   - downtown-bastrop
   - elgin
   - holidays
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113819131525900"
 ---
 
 The weekend after Thanksgiving is a big one for local shops. Here's where to spend Small Business Saturday, **Nov. 28**, in Bastrop County.

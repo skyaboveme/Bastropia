@@ -41,6 +41,7 @@ tags:
   - museum
   - churches
   - holidays
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114146653525900"
 ---
 
 Thanksgiving weekend is packed with things to do close to home. Here is what's on the calendar for Friday through Sunday, plus a look at next week.

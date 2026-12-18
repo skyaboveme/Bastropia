@@ -53,6 +53,7 @@ tags:
   - elon-musk
   - fm-1209
   - technology
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118969183525900"
 ---
 
 A single engineer sitting inside **The Boring Company's Global Operations Control Center in Bastrop** is now running two tunnel-boring machines hundreds of miles apart at the same time — one in **San Antonio** and another in **Las Vegas** — according to public posts from the company this week.

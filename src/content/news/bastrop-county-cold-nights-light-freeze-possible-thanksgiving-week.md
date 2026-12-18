@@ -34,6 +34,7 @@ sourceLabel: "National Weather Service"
 tags:
   - weather
   - thanksgiving
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113562949525900"
 ---
 
 Bastrop County is in for a run of cold nights this week, and a light freeze is possible on Thanksgiving Eve.

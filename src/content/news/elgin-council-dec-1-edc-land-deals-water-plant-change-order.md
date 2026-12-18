@@ -55,6 +55,7 @@ tags:
   - city-government
   - economic-development
   - water
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113499997525900"
 ---
 
 Elgin City Council has posted its agenda for **Tuesday, Dec. 1, at 6:30 p.m.** The meeting is at the Elgin Public Library Annex council chambers, 404 N. Main St., and can be watched on the city's YouTube channel.

@@ -58,6 +58,7 @@ tags:
   - smithville
   - elgin
   - bastrop
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118984963525900"
 ---
 
 Bastrop County's final weekend before Christmas (**Dec. 18–20, 2026**) pairs dry, low-60s afternoons with more than 70 listings across Paige, Smithville, Bastrop and Elgin — from a free pancake breakfast with Santa to Viking Yule festivities and downtown caroling.

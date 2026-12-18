@@ -41,6 +41,7 @@ tags:
   - forecast
   - tree-lighting
   - weekend
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114375715525900"
 ---
 
 The freeze has passed, and Bastrop County has a sunny Friday for holiday events, followed by a warmer Saturday and a windy, dry front on Sunday.

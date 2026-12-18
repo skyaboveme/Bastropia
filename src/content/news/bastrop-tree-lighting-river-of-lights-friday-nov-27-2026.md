@@ -38,6 +38,7 @@ tags:
   - fishermans-park
   - river-of-lights
   - christmas
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114054391525900"
 ---
 
 Bastrop's holiday season officially kicks off Friday night, the day after Thanksgiving, with the city's Christmas tree lighting at Fisherman's Park.

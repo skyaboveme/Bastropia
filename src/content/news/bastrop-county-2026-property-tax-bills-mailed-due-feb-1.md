@@ -50,6 +50,7 @@ tags:
   - county-government
   - taxes
   - bastrop-isd
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113448367525900"
 ---
 
 Property owners across Bastrop County should start finding their 2026 tax bills in the mailbox this week.

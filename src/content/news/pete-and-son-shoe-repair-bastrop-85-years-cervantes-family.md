@@ -30,6 +30,7 @@ tags:
   - small-business
   - downtown-bastrop
   - history
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114078949525900"
 ---
 
 On a holiday weekend built around shopping local, here is one of downtown Bastrop's longest-running family businesses.

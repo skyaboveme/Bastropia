@@ -54,6 +54,7 @@ tags:
   - development
   - taxes
   - housing
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113530099525900"
 ---
 
 Families who buy the last 196 homes planned at Double Eagle Ranch would pay a yearly assessment on top of their property taxes. Bastrop County has scheduled a public hearing on those charges for **Monday, Dec. 14**.

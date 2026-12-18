@@ -35,6 +35,7 @@ tags:
   - txdot
   - spacex
   - traffic
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113752627525900"
 ---
 
 Drivers who use the intersection of FM 969 and FM 1209 in Bastrop County should soon see a working traffic signal instead of a flashing beacon.
