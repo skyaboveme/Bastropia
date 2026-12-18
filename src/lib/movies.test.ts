@@ -12,6 +12,7 @@ import {
   isPastShowtime,
   moviesFaqs,
   moviesCard,
+  moviesFeatureRows,
   moviesOn,
   moviesSummary,
   parseMovieDetails,
@@ -226,4 +227,30 @@ test('homepage movies card counts today and shows the next time, or a plain link
   // Dec. 20 has no showtimes, though later days do.
   assert.deepEqual(moviesCard(snap, new Date('2026-12-20T18:00:00Z')), plain);
   assert.deepEqual(moviesCard(null), plain);
+});
+
+test('homepage carousel movies rows list upcoming times today, else the next day, never invented', () => {
+  const snap = snapshot();
+  // 5:00 p.m. CST: soonest upcoming first, next three times each.
+  assert.deepEqual(moviesFeatureRows(snap, new Date('2026-12-18T23:00:00Z')), [
+    { title: 'Avengers: Doomsday', sub: '6:02 p.m., 6:15 p.m., 6:30 p.m. · Film Alley' },
+    { title: 'Dune: Part Three', sub: '6:45 p.m., 7:25 p.m., 10:30 p.m. · Film Alley' },
+  ]);
+  // 11:30 p.m.: a movie with times left comes before one that is done for the day.
+  assert.deepEqual(moviesFeatureRows(snap, new Date('2026-12-19T05:30:00Z')), [
+    { title: 'Avengers: Doomsday', sub: '12:15 a.m. · Film Alley' },
+    { title: 'Dune: Part Three', sub: 'Earlier today · Film Alley' },
+  ]);
+});
+
+test('homepage carousel movies rows fall back to the next day, then to nothing', () => {
+  const snap = snapshot();
+  // Dec. 20 has no showtimes; Dec. 22 is next.
+  assert.deepEqual(moviesFeatureRows(snap, new Date('2026-12-20T18:00:00Z')), [
+    { title: 'Avengers: Doomsday', sub: 'Tue 22 · 8:45 a.m., 9:15 a.m. · Film Alley' },
+    { title: 'Dune: Part Three', sub: 'Tue 22 · 9:00 a.m., 9:35 a.m. · Film Alley' },
+    { title: 'Elf', sub: 'Tue 22 · 6:30 p.m. · Film Alley' },
+  ]);
+  assert.deepEqual(moviesFeatureRows(snap, new Date('2026-12-23T18:00:00Z')), []);
+  assert.deepEqual(moviesFeatureRows(null), []);
 });
