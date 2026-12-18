@@ -42,6 +42,7 @@ tags:
   - county-government
   - trash
   - holiday-hours
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113712247525900"
 ---
 
 Thanksgiving is Thursday, and most local government offices in Bastrop County will be closed for two days. Here's what to know before you run errands or roll the trash cart out.

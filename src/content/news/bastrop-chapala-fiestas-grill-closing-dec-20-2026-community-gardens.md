@@ -49,6 +49,7 @@ tags:
   - local-business
   - sh-71
   - closings
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118952473525900"
 ---
 
 **Chapala Fiestas & Grill** inside Bastrop's Community Gardens at **1067 SH 71** will permanently close after **Sunday, Dec. 20, 2026**, ending a more than two-year run, [Community Impact reported Dec. 17](https://communityimpact.com/bastrop-cedar-creek/dining/chapala-fiestas-grill-sets-dec-20-closure/).

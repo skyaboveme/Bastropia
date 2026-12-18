@@ -5,6 +5,7 @@ pubDate: 2026-11-15T07:30:00-06:00
 place: Countywide
 sourceUrl: https://bastropia.com/events/bastrop-county-hazard-mitigation-plan-workshop-2026-11-16
 sourceLabel: Bastrop County calendar
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122110811379525900"
 ---
 
 Bastrop County's Office of Emergency Management has scheduled a working session for Monday, Nov. 16, at 2 p.m. to review the county's Hazard Mitigation Plan and talk through possible future projects.

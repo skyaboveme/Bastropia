@@ -65,6 +65,7 @@ tags:
   - dunesday
   - weekend
   - events
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119024251525900"
 ---
 
 **"Dunesday" weekend is here, and both of its movies are playing at Film Alley Bastrop.** *Dune: Part Three* and *Avengers: Doomsday* opened in theaters on Friday, Dec. 18, 2026, and Film Alley, at 1600 Chestnut St., is showing both films Friday, Saturday and Sunday, Dec. 18–20, from early-morning shows through late-night ones.

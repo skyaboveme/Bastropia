@@ -41,6 +41,7 @@ tags:
   - food-pantry
   - smithville
   - nonprofit
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122114419359525900"
 ---
 
 Three organizations that work in Bastrop County are getting foundation money to help residents enroll in — and hold onto — public benefits such as SNAP, Medicaid, CHIP and WIC.

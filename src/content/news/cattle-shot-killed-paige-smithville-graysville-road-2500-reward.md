@@ -36,6 +36,7 @@ tags:
   - cattle
   - paige
   - smithville
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122113777983525900"
 ---
 
 A rancher's herd between Paige and Smithville lost five animals last week, and investigators are asking neighbors for help.
