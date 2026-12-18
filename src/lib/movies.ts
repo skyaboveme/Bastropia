@@ -496,3 +496,35 @@ export function moviesFaqs(): { q: string; a: string }[] {
     },
   ];
 }
+
+export type MoviesCard = { value: string; label: string; detail: string; title: string };
+
+const MOVIES_CARD_FALLBACK = 'Film Alley · Bastrop';
+const MOVIES_CARD_TITLE = 'Movie times at Film Alley Bastrop';
+
+/**
+ * The homepage "At the movies" card, from the stored copy only. Counts and
+ * times come straight from the snapshot; with nothing usable it shows a plain link.
+ */
+export function moviesCard(snapshot: MoviesSnapshot | null | undefined, now = new Date()): MoviesCard {
+  const fallback = { value: 'Showtimes', label: 'At the movies', detail: MOVIES_CARD_FALLBACK, title: MOVIES_CARD_TITLE };
+  if (!snapshot) return fallback;
+  const today = centralDateKey(now);
+  const playing = moviesOn(snapshot, today);
+  if (!playing.length) return fallback;
+  const localNow = centralLocalStamp(now);
+  const next = playing
+    .flatMap((movie) => movie.showtimes[today] ?? [])
+    .map((showtime) => showtime.startsAt)
+    .filter((startsAt) => LOCAL_TIME.test(startsAt) && !isPastShowtime(startsAt, localNow))
+    .sort()[0];
+  const nextLabel = next ? showtimeLabel(next) : '';
+  return {
+    value: `${playing.length} playing`,
+    label: 'At the movies',
+    detail: nextLabel ? `Next ${nextLabel}` : MOVIES_CARD_FALLBACK,
+    title: nextLabel
+      ? `${MOVIES_CARD_TITLE}: ${playing.length} ${playing.length === 1 ? 'movie' : 'movies'} today, next at ${nextLabel}`
+      : MOVIES_CARD_TITLE,
+  };
+}
