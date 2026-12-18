@@ -4,6 +4,7 @@ description: "On Dec. 17, 1981, the Bastrop Advertiser reported that Bastrop Cou
 answerQuestion: "What happened on Dec. 17 in Bastrop County history?"
 answer: "On Dec. 17, 1981, the Bastrop Advertiser and County News reported that Bastrop County commissioners had approved an imported fire ant control plan but decided against massive aerial spraying. Instead, the county planned to make a newly approved bait called Amdro available through the Texas Department of Agriculture for residents to spread themselves."
 pubDate: 2026-12-17T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118842151525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:
