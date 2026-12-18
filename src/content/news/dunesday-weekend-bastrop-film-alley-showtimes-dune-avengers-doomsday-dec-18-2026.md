@@ -5,7 +5,7 @@ answerQuestion: "Where can I see Dune: Part Three and Avengers: Doomsday in Bast
 answer: "Both halves of \"Dunesday\" — Dune: Part Three and Avengers: Doomsday — opened Friday, Dec. 18, 2026, and Film Alley Bastrop (1600 Chestnut St.) is showing both all weekend, Dec. 18–20, with roughly eight Dune showings and 15 or more Avengers showings a day, starting as early as 8 a.m. and running past 10 p.m. As of Friday afternoon, Dec. 18, some Avengers shows were listed as nearly sold out, so check Film Alley's live showtimes and book ahead."
 pubDate: 2026-12-18T16:45:00-06:00
 place: Bastrop
-lead: false
+lead: true
 author: anne
 thread: community-events
 threadTitle: Community events
