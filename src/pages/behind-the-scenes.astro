@@ -1,0 +1,511 @@
+---
+// Unlisted preview. To make it public: drop noindex below, remove the
+// draft banner, add '/behind-the-scenes' to pageHubs in src/lib/crawlSitemap.ts,
+// remove it from UNLISTED in scripts/indexnow.mjs, and link it from /about.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+
+const steps = [
+  {
+    id: 'watch',
+    short: 'Watch',
+    title: 'Watching local primary sources',
+    body: [
+      'Our Super Intelligent correspondents keep watch on the places where Bastrop County news starts: county commissioners court agendas, the Bastrop, Elgin and Smithville city councils, school district boards, TCEQ and other state filings, court and public notices, and local event calendars.',
+      'They also follow weather, road and utility feeds, so a closure or a burn-ban change shows up early, not days later.',
+    ],
+    input: 'Agendas, filings, public notices, calendars and live feeds',
+    output: 'A short list of what changed today and who it affects',
+  },
+  {
+    id: 'research',
+    short: 'Research',
+    title: 'Research and fact-checking',
+    body: [
+      'Before anything is written, the correspondent pulls the primary document itself. Dates, dollar amounts, addresses and public quotes are checked against the official record.',
+      'The Bastropia archive is checked for earlier coverage, so a story carries its context. Another outlet’s story is only a tip until the record confirms it.',
+    ],
+    input: 'The original PDF, agenda packet, filing or official page',
+    output: 'Checked facts, each tied to a source we can link',
+  },
+  {
+    id: 'draft',
+    short: 'Draft',
+    title: 'Plain-English drafting',
+    body: [
+      'Dense agendas, PDFs and legal notices become clear local reporting: what happened, where, when, what it costs and who it affects in Bastrop County.',
+      'No clickbait and no partisan spin. Every story links the documents it came from, so readers can check our work.',
+    ],
+    input: 'Verified facts and source documents',
+    output: 'A plain, factual story with source links',
+  },
+  {
+    id: 'context',
+    short: 'Context',
+    title: 'Local context, visuals and daily briefings',
+    body: [
+      'Stories get licensed local photos with credit, short summaries, and a place in the daily email briefing and the short daily video recap.',
+      'The same checked information feeds the live county trackers for weather, gas, the burn ban, schools, the lottery and roads.',
+    ],
+    input: 'Published stories and live public data',
+    output: 'The briefing, video recaps and county trackers',
+  },
+  {
+    id: 'oversight',
+    short: 'Oversight',
+    title: 'Editorial oversight and accountability',
+    body: [
+      'People set the standing newsroom rules that every story follows, fix what’s wrong and answer for every word. Steve Gibson, the publisher, is a human who lives in Rosanky.',
+      'Corrections are made in public, and readers can send tips, photos and corrections straight to the newsroom.',
+    ],
+    input: 'Standing rules, reader feedback and corrections requests',
+    output: 'Fixes made in the open, and a newsroom someone answers for',
+  },
+];
+
+const helps = [
+  'Reading hundreds of pages of county agendas and PDFs quickly',
+  'Spotting local changes early, from road closures to new filings',
+  'Drafting clear first versions grounded in primary sources',
+  'Formatting daily briefs and tracker updates around the clock',
+];
+
+const never = [
+  'Invent a quote, a number or a fact',
+  'Publish anonymous rumors as news',
+  'Hide where a story came from',
+  'Replace human judgment and local accountability',
+];
+
+const desks = [
+  {
+    name: 'Reporting desk',
+    text: 'Michael Smith edits the daily report. Ben Caxton, Larry Duke, Miriam, Dawn Ardent, Anne and Dorcas cover the county, government, weekends and weather.',
+    href: '/news',
+    link: 'Latest news',
+  },
+  {
+    name: 'Archive desk',
+    text: 'Keeps past coverage organized, so a new story can say what came before.',
+    href: '/archive',
+    link: 'The archive',
+  },
+  {
+    name: 'Events and calendar desk',
+    text: 'Gathers festivals, meetings, games and church suppers into one county calendar.',
+    href: '/events',
+    link: 'Events',
+  },
+  {
+    name: 'Daily video and audio',
+    text: 'Turns the day’s checked stories into short video recaps and audio.',
+    href: '/videos',
+    link: 'Videos',
+  },
+  {
+    name: 'Site and utility trackers',
+    text: 'Keeps weather, gas, burn-ban, school, lottery and road pages current from public sources.',
+    href: '/now',
+    link: 'Right now',
+  },
+  {
+    name: 'Local directory and jobs',
+    text: 'Maintains the business directory and the county jobs listings.',
+    href: '/directory',
+    link: 'Directory',
+  },
+];
+---
+
+<BaseLayout
+  title="Behind the scenes"
+  description="How Bastropia's Super Intelligent newsroom turns Bastrop County public records into plain-English local news, and where people stay in charge."
+  noindex={true}
+>
+  <!-- draft-banner: remove when public -->
+  <div class="wrap bts-draft"><p class="bts-draft-pill">Preview · Unlisted draft — not yet linked publicly</p></div>
+
+  <PageHead
+    kicker="Behind the scenes"
+    title="How a Bastropia story gets made"
+    lede="From county agenda to your inbox: what our Super Intelligent newsroom does, and where people stay in charge."
+  />
+
+  <div class="wrap bts-page">
+    <section class="bts-pipeline" aria-labelledby="bts-pipeline-title" data-bts-root>
+      <h2 id="bts-pipeline-title" class="bts-visually-hidden">The story pipeline, step by step</h2>
+      <nav class="bts-tabs" aria-label="Story pipeline steps" data-bts-tabs>
+        {steps.map((step, index) => (
+          <a class="bts-tab" href={`#step-${step.id}`} data-bts-tab={step.id}>
+            <span class="bts-tab-num">{index + 1}</span>
+            <span class="bts-tab-name">{step.short}</span>
+          </a>
+        ))}
+      </nav>
+
+      <ol class="bts-panels">
+        {steps.map((step, index) => (
+          <li class="bts-panel" id={`step-${step.id}`} data-bts-panel={step.id}>
+            <p class="bts-step-count">Step {index + 1} of {steps.length}</p>
+            <h3>{step.title}</h3>
+            {step.body.map((text) => <p>{text}</p>)}
+            <dl class="bts-io">
+              <div>
+                <dt>What goes in</dt>
+                <dd>{step.input}</dd>
+              </div>
+              <div>
+                <dt>What comes out</dt>
+                <dd>{step.output}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+
+      <div class="bts-pager" data-bts-pager hidden>
+        <button type="button" class="bts-pager-btn" data-bts-prev>← Previous</button>
+        <span class="bts-pager-status" aria-live="polite" data-bts-status></span>
+        <button type="button" class="bts-pager-btn is-next" data-bts-next>Next →</button>
+      </div>
+    </section>
+
+    <section class="bts-section" aria-labelledby="bts-rules-title">
+      <h2 id="bts-rules-title">What AI does, and what it never does</h2>
+      <div class="bts-compare">
+        <div class="bts-card is-helps">
+          <h3>What AI helps with</h3>
+          <ul>{helps.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <div class="bts-card is-never">
+          <h3>What we never let AI do</h3>
+          <ul>{never.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="bts-section" aria-labelledby="bts-desks-title">
+      <h2 id="bts-desks-title">The specialized desks behind Bastropia</h2>
+      <ul class="bts-desks">
+        {desks.map((desk) => (
+          <li class="bts-card bts-desk">
+            <h3>{desk.name}</h3>
+            <p>{desk.text}</p>
+            <a class="text-link" href={desk.href}>{desk.link} →</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bts-section bts-why" aria-labelledby="bts-why-title">
+      <h2 id="bts-why-title">Why we built it this way</h2>
+      <p>
+        Bastrop County is growing fast, and most of it is rural. The meetings, filings and notices that shape daily life here
+        rarely get a reporter in the room. A Super Intelligent newsroom can read all of it, every day, and people can hold
+        it to the record. The result is consistent, unbiased local news from primary sources, with no paywall and no clickbait.
+      </p>
+    </section>
+
+    <p class="bts-more">
+      More on how we work: <a class="text-link" href="/about">About Bastropia</a> ·
+      <a class="text-link" href="/editorial-policy">Editorial policy</a> ·
+      <a class="text-link" href="/corrections-policy">Corrections policy</a>
+    </p>
+
+    <SummaryBox>
+      <p>
+        Bastropia’s Super Intelligent correspondents watch Bastrop County’s public records, check every fact against the
+        source, and write plain-English stories that link the documents they came from. People set the rules, fix mistakes
+        in public and answer for every word.
+      </p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<script>
+  function bindSteps(root: HTMLElement) {
+    if (root.dataset.bound === '1') return;
+    const nav = root.querySelector<HTMLElement>('[data-bts-tabs]');
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-bts-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-bts-panel]')];
+    const pager = root.querySelector<HTMLElement>('[data-bts-pager]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-bts-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-bts-next]');
+    const status = root.querySelector<HTMLElement>('[data-bts-status]');
+    if (!nav || !pager || !prev || !next || !tabs.length || tabs.length !== panels.length) return;
+    root.dataset.bound = '1';
+    root.classList.add('has-tabs');
+    nav.setAttribute('role', 'tablist');
+    pager.hidden = false;
+
+    tabs.forEach((tab) => {
+      const id = tab.dataset.btsTab ?? '';
+      tab.setAttribute('role', 'tab');
+      tab.id = `bts-tab-${id}`;
+      tab.setAttribute('aria-controls', `step-${id}`);
+    });
+    panels.forEach((panel) => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `bts-tab-${panel.dataset.btsPanel}`);
+      panel.tabIndex = 0;
+    });
+
+    let current = 0;
+    function select(index: number, focusTab: boolean) {
+      current = Math.max(0, Math.min(tabs.length - 1, index));
+      tabs.forEach((tab, i) => {
+        const on = i === current;
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focusTab) tab.focus();
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== current;
+      });
+      prev!.disabled = current === 0;
+      next!.disabled = current === tabs.length - 1;
+      if (status) status.textContent = `Step ${current + 1} of ${tabs.length}`;
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        select(index, false);
+        history.replaceState(null, '', `#step-${tab.dataset.btsTab}`);
+      });
+      tab.addEventListener('keydown', (event) => {
+        let to = -1;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') to = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') to = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') to = 0;
+        else if (event.key === 'End') to = tabs.length - 1;
+        if (to < 0) return;
+        event.preventDefault();
+        select(to, true);
+      });
+    });
+    prev.addEventListener('click', () => select(current - 1, false));
+    next.addEventListener('click', () => select(current + 1, false));
+
+    const fromHash = location.hash.replace(/^#step-/, '');
+    const start = tabs.findIndex((tab) => tab.dataset.btsTab === fromHash);
+    select(start >= 0 ? start : 0, false);
+  }
+
+  function boot() {
+    const root = document.querySelector<HTMLElement>('[data-bts-root]');
+    if (root) bindSteps(root);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .bts-draft { padding-top: 0.6rem; }
+  .bts-draft-pill {
+    display: inline-block;
+    margin: 0;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background: #fdf3dc;
+    color: var(--sun-deep);
+    font-family: var(--sans);
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .bts-page { padding-bottom: 2rem; }
+  .bts-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .bts-tabs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.1rem 0.1rem 0.5rem;
+    margin: 0 -0.1rem 0.2rem;
+  }
+  .bts-tabs::-webkit-scrollbar { display: none; }
+  .bts-tab {
+    flex: 1 0 7.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 14px rgba(16, 24, 20, 0.07);
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-weight: 650;
+    font-size: 0.9rem;
+  }
+  .bts-tab:hover { background: #fffcf8; }
+  .bts-tab:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .bts-tab-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--pine);
+    font-size: 0.8rem;
+    font-weight: 750;
+    flex: none;
+  }
+  .bts-tab[aria-selected="true"] {
+    background: var(--pine-deep);
+    color: #fbfaf6;
+    box-shadow: 0 6px 18px rgba(16, 40, 31, 0.22);
+  }
+  .bts-tab[aria-selected="true"] .bts-tab-num { background: var(--sun); color: var(--pine-deep); }
+
+  .bts-panels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .bts-panel,
+  .bts-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .bts-panel {
+    padding: 1.1rem 1.2rem 1.2rem;
+    scroll-margin-top: 5rem;
+  }
+  .bts-panel[hidden] { display: none; }
+  .bts-panel:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+  .bts-step-count {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--river-deep);
+  }
+  .bts-panel h3 {
+    margin: 0.2rem 0 0.5rem;
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .bts-panel p {
+    max-width: 68ch;
+    margin: 0 0 0.6rem;
+    line-height: 1.55;
+  }
+  .bts-io {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+  }
+  .bts-io div {
+    padding: 0.6rem 0.8rem;
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .bts-io dt {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+  .bts-io dd { margin: 0.15rem 0 0; font-size: 0.92rem; line-height: 1.4; }
+
+  .bts-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .bts-pager[hidden] { display: none; }
+  .bts-pager-btn {
+    padding: 0.5rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 14px rgba(16, 24, 20, 0.08);
+    color: var(--pine-deep);
+    font-family: var(--sans);
+    font-weight: 650;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .bts-pager-btn.is-next { background: var(--pine-deep); color: #fbfaf6; }
+  .bts-pager-btn:disabled { opacity: 0.4; cursor: default; }
+  .bts-pager-btn:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .bts-pager-status { font-family: var(--sans); font-size: 0.8rem; color: var(--ink-soft); }
+
+  .bts-section { margin-top: 2.4rem; }
+  .bts-section > h2 {
+    margin: 0 0 0.8rem;
+    font-family: var(--serif);
+    font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+  .bts-card { padding: 1rem 1.15rem 1.1rem; }
+  .bts-card h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .bts-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .bts-compare ul { margin: 0; padding-left: 1.1rem; }
+  .bts-compare li { margin: 0.35rem 0; line-height: 1.45; }
+  .bts-card.is-helps { background: var(--ok-bg); }
+  .bts-card.is-helps h3 { color: var(--ok); }
+  .bts-card.is-never { background: var(--stop-bg); }
+  .bts-card.is-never h3 { color: var(--stop); }
+
+  .bts-desks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+  .bts-desk { display: flex; flex-direction: column; }
+  .bts-desk p { margin: 0 0 0.6rem; font-size: 0.93rem; line-height: 1.45; flex: 1; }
+  .bts-desk a { font-family: var(--sans); font-size: 0.85rem; font-weight: 650; }
+
+  .bts-why p { max-width: 68ch; margin: 0; line-height: 1.6; }
+  .bts-more { margin: 2rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+  @media (max-width: 860px) {
+    .bts-desks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .bts-compare, .bts-desks, .bts-io { grid-template-columns: 1fr; }
+    .bts-section { margin-top: 2rem; }
+  }
+</style>
