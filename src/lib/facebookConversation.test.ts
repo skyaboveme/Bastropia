@@ -15,7 +15,7 @@ test('Comment on Facebook opens the story post, or the Bastropia page when none 
 
 test('a story thread and a page follow use different copy, and share uses the canonical URL', () => {
   const post = 'https://www.facebook.com/bastropia/posts/123';
-  assert.deepEqual(facebookStoryLink(post), { href: post, label: 'Join the Facebook thread' });
+  assert.deepEqual(facebookStoryLink(post), { href: post, label: 'Comment on Facebook' });
   assert.deepEqual(facebookStoryLink(undefined), { href: BASTROPIA_FACEBOOK, label: 'Follow us on Facebook' });
   assert.deepEqual(facebookStoryLink('  '), { href: BASTROPIA_FACEBOOK, label: 'Follow us on Facebook' });
   const story = 'https://bastropia.com/news/friday-night';
