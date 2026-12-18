@@ -4,6 +4,7 @@ description: "Residents from several Texas counties gathered outside TCEQ headqu
 answerQuestion: "What happened at TCEQ on Dec. 16 about the Cedar Creek gas plant and the records outage?"
 answer: "Residents from several Texas counties gathered in front of TCEQ headquarters in Austin on Wednesday, Dec. 16, 2026, asking the agency to pause data center-related permits until information lost to its IT outage is restored, CBS Austin reported. The outage began Dec. 2. As of early Dec. 17, no TCEQ decision on Pacifico's proposed Cedar Creek gas plant had been reported."
 pubDate: 2026-12-17T05:20:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118781353525900"
 place: Cedar Creek
 author: dawn-ardent
 keyFacts:

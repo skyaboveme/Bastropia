@@ -4,6 +4,7 @@ description: "Freebirds World Burrito plans a $90,000 finish-out of a 2,200-squa
 answerQuestion: "When will Freebirds World Burrito open in Bastrop?"
 answer: "Freebirds World Burrito expects to open at Burleson Crossing, 747 SH 71 W., in late spring 2027, Community Impact reported Dec. 16, 2026. A state filing puts construction completion at April 19, 2027, but that is not the opening date, and no exact opening day has been announced."
 pubDate: 2026-12-17T05:10:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122118796629525900"
 place: Bastrop
 keyFacts:
   - "Freebirds World Burrito plans to open at Burleson Crossing, 747 SH 71 W. in Bastrop, in late spring 2027, Community Impact reported Dec. 16, 2026."
