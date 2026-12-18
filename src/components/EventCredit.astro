@@ -2,12 +2,14 @@
 interface Props {
   compact?: boolean;
   content?: string;
+  button?: boolean;
+  class?: string;
 }
 
-const { compact = false } = Astro.props;
+const { compact = false, button = true, class: extra } = Astro.props;
 ---
 
-<p class:list={['event-credit', { compact }]}>
+<p class:list={['event-credit', { compact }, extra]}>
   <span>Full event details are on Bastropia. Bastrop County Calendar supplies the feed.</span>
-  <a class="button" href="/submit">Add an event</a>
+  {button && <a class="button" href="/submit">Add an event</a>}
 </p>
