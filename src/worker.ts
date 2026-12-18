@@ -5,6 +5,7 @@ import { refreshDailyVideo } from './lib/dailyVideo';
 import { refreshBccEvents, runWithEventsSource, type EventsSourceMode } from './lib/eventSource';
 import { HEB_CRON, refreshHebWeekly } from './lib/hebWeekly';
 import { RAIN_CRON } from './lib/rainReport';
+import { refreshLottery } from './lib/lotteryStore';
 import { refreshRainReport } from './lib/rainStore';
 import { WAZERUN_CRON } from './lib/wazeTraffic';
 import { refreshWazeTraffic } from './lib/wazeTrafficStore';
@@ -196,6 +197,12 @@ export default {
       ctx.waitUntil(
         refreshRainReport().catch((error) => {
           console.error('rain refresh failed', error);
+        }),
+      );
+      // Texas Lottery: hourly is enough. Draws are at 10:12 p.m. CT and post within the hour.
+      ctx.waitUntil(
+        refreshLottery().catch((error) => {
+          console.error('lottery refresh failed', error);
         }),
       );
       return;

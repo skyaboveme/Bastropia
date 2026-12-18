@@ -3733,6 +3733,8 @@ body.no-metrics { --metrics: 0rem; }
 .site-head .now-weather .now-icon,
 .site-head .now-weather .now-moon-icon path { color: #b45309; }
 .site-head .now-gas { border-top-color: var(--pine); }
+.site-head .now-lottery { border-top-color: #a16207; }
+.site-head .now-lottery .now-icon { color: #a16207; }
 .site-head .now-rain { border-top-color: var(--river); }
 .site-head .now-rain .now-icon { color: var(--river-deep); }
 .site-head .now-traffic { border-top-color: #c2410c; }

@@ -22,6 +22,23 @@ if (!existsSync(gasModulePath) || readFileSync(gasModulePath, 'utf8') !== gasMod
   mkdirSync(dirname(gasModulePath), { recursive: true });
   writeFileSync(gasModulePath, gasModule);
 }
+// Texas Lottery numbers and jackpots, fetched from texaslottery.com once per
+// build and merged over src/data/lottery-fallback.json. A failed or slow fetch
+// keeps the fallback, so the build never stops here. The worker cron refreshes
+// the KV copy between deploys. LOTTERY_OFFLINE=1 skips the network.
+const lotteryFallback = JSON.parse(readFileSync(resolve('./src/data/lottery-fallback.json'), 'utf8'));
+const lotteryModulePath = resolve('./src/generated/lotteryLatest.json');
+let lotteryBuilt = lotteryFallback;
+if (!process.env.LOTTERY_OFFLINE) {
+  try {
+    const { loadLotterySnapshot } = await import('./src/lib/lottery.ts');
+    lotteryBuilt = await loadLotterySnapshot(lotteryFallback, fetch, { timeoutMs: 12_000 });
+  } catch (error) {
+    console.warn('[lottery] build fetch failed, using the fallback snapshot', error);
+  }
+}
+mkdirSync(dirname(lotteryModulePath), { recursive: true });
+writeFileSync(lotteryModulePath, `${JSON.stringify(lotteryBuilt)}\n`);
 
 // https://astro.build/config
 export default defineConfig({

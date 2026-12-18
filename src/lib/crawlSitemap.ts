@@ -27,6 +27,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/metrics', priority: '0.8' },
   { path: '/cattle', priority: '0.8' },
   { path: '/gas', priority: '0.8' },
+  { path: '/lottery', priority: '0.7' },
   { path: '/heb-specials', priority: '0.7' },
   { path: '/government', priority: '0.8' },
   { path: '/government/court-decisions', priority: '0.7' },
