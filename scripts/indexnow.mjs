@@ -14,9 +14,6 @@ const HOST = 'bastropia.com';
 const ORIGIN = `https://${HOST}`;
 const KEY = 'fd5ac567213d0f904e3bed61361c9b84';
 const CAP = 10000;
-// Unlisted noindex previews. Do not announce them until they go public.
-const UNLISTED = new Set(['behind-the-scenes']);
-
 function git(command) {
   return execSync(command, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
@@ -97,7 +94,6 @@ function urlsFor(file) {
   if (route.endsWith('/index')) route = route.slice(0, -'/index'.length);
   if (route === 'index') return [`${ORIGIN}/`];
   if (route.startsWith('desk')) return [];
-  if (UNLISTED.has(route)) return [];
   if (route.includes('[')) {
     const section = route.split('[')[0].replace(/\/$/, '');
     return [section ? `${ORIGIN}/${section}` : `${ORIGIN}/`];
