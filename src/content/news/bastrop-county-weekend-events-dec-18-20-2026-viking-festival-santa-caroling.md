@@ -66,7 +66,7 @@ Here are the highlights by town, built from [Bastrop County Calendar](https://ba
 
 ### Paige & Smithville
 
-- **Texas Viking Festival and Skaldic Althing (Fri.–Sun., Dec. 18–20):** Valkyrie Ranch in Paige hosts its second December weekend of music, artisan markets and Saturday's Yule celebration; gates open at 10 a.m. Friday. See our [earlier Bastropia preview](/news/texas-viking-festival-paige-december-2026) for background.
+- **Texas Viking Festival and Skaldic Althing (Fri.–Sun., Dec. 18–20):** Valkyrie Ranch in Paige hosts its second December weekend of music, artisan markets and Saturday's Yule celebration; gates open at 10 a.m. Friday. See our [earlier Bastropia preview](/news/texas-viking-festival-paige-dec-12-13-19-20-2026) for background.
 - **Free Breakfast With Santa (Sat., Dec. 19, 8–11 a.m.):** Smithville First United Methodist Church welcomes families for a free morning meal and Santa visit.
 - **Scream Hollow Twisted Christmas (Fri. & Sat., 7 p.m.):** The Smithville haunt venue switches to holiday horror for the weekend. Also Friday in Smithville: the 5th Annual Dinah 4 Christmas gathering.
 
