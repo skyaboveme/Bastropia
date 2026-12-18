@@ -90,6 +90,22 @@ export function nextFreeze(forecast: Forecast | null) {
   return { date: night.date, label: labelFromKey(night.date), low: night.low };
 }
 
+const freezeWatchDay = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+});
+
+/** Compact pill for the selected town. Null when no night in the 7-day forecast is at or below 32°. */
+export function freezeWatchLabel(forecast: Forecast | null) {
+  const freeze = nextFreeze(forecast);
+  if (!freeze) return null;
+  const [year, month, day] = freeze.date.split('-').map(Number);
+  const when = freezeWatchDay.format(new Date(Date.UTC(year, month - 1, day, 12)));
+  return `Freeze watch: ${when} (${freeze.low}°)`;
+}
+
 export function weatherCopy(forecast: Forecast | null, alerts: WeatherAlert[] | null, now = new Date()) {
   const stamp = checkedStamp(now);
   const title = 'Bastrop, TX weather today and 7-day forecast, freeze and storm alerts';

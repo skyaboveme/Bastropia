@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isWorshipListing, selectWeekendFeatures } from './events.ts';
 import { rememberedSchool, schoolSummary, type SchoolDay } from './interruptions.ts';
-import { roadCopy, schoolCopy, weatherCopy, weekendAnswer, weekendPickLines, withMatinee } from './pageAnswers.ts';
+import { freezeWatchLabel, roadCopy, schoolCopy, weatherCopy, weekendAnswer, weekendPickLines, withMatinee } from './pageAnswers.ts';
+import type { Forecast } from './weather.ts';
 
 function day(status: SchoolDay['status'], fromMemory = false): SchoolDay {
   return {
@@ -38,6 +39,47 @@ test('a missed DriveTexas read does not invent a clear road report', () => {
   const copy = roadCopy({ roads: [], closures: [], loaded: false }, new Date('2026-12-02T18:00:00Z'));
   assert.match(copy.answer, /did not load/);
   assert.doesNotMatch(copy.answer, /no road closures/);
+});
+
+function forecastWithLows(lows: { date: string; low: number; hasLow?: boolean }[]): Forecast {
+  return {
+    town: 'Smithville',
+    temp: 48,
+    feels: 46,
+    humidity: 40,
+    wind: 8,
+    code: 1,
+    scene: 'sunny',
+    daily: lows.map((day) => ({
+      date: day.date,
+      high: 55,
+      low: day.low,
+      hasHigh: true,
+      hasLow: day.hasLow !== false,
+      code: 1,
+      rain: 0,
+      inches: 0,
+    })),
+  };
+}
+
+test('freeze watch names the first night at or below 32 for the selected town', () => {
+  const label = freezeWatchLabel(forecastWithLows([
+    { date: '2026-12-22', low: 40 },
+    { date: '2026-12-23', low: 29 },
+    { date: '2026-12-24', low: 27 },
+  ]));
+  assert.equal(label, 'Freeze watch: Wed, Dec 23 (29°)');
+});
+
+test('freeze watch includes a low of exactly 32 and skips a night with no low', () => {
+  assert.equal(
+    freezeWatchLabel(forecastWithLows([{ date: '2026-12-23', low: 32 }])),
+    'Freeze watch: Wed, Dec 23 (32°)',
+  );
+  assert.equal(freezeWatchLabel(forecastWithLows([{ date: '2026-12-23', low: 20, hasLow: false }])), null);
+  assert.equal(freezeWatchLabel(forecastWithLows([{ date: '2026-12-23', low: 33 }])), null);
+  assert.equal(freezeWatchLabel(null), null);
 });
 
 test('a missed forecast does not invent a temperature', () => {

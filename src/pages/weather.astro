@@ -9,7 +9,7 @@ import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import county from '../data/bastropCounty.json';
 import { forecastTowns, getAlerts, getCountySpots, getForecast, isTown, rainAmount, weatherLabel, type TownName } from '../lib/weather';
-import { weatherCopy } from '../lib/pageAnswers';
+import { freezeWatchLabel, weatherCopy } from '../lib/pageAnswers';
 import { faqPage } from '../lib/schema';
 import { labelFromKey } from '../lib/time';
 
@@ -18,6 +18,7 @@ const town: TownName = isTown(requested) ? requested : 'Bastrop';
 const now = new Date();
 const [forecast, alerts, spots] = await Promise.all([getForecast(town), getAlerts(), getCountySpots()]);
 const copy = town === 'Bastrop' ? weatherCopy(forecast, alerts, now) : null;
+const freezeLabel = freezeWatchLabel(forecast);
 const mapData = JSON.stringify({
   county,
   selected: town,
@@ -43,6 +44,7 @@ const mapData = JSON.stringify({
         <a class="chip" href={`/weather?town=${encodeURIComponent(name)}`} aria-current={name === town ? 'true' : undefined}>{name}</a>
       ))}
     </div>
+    {freezeLabel && <p class="pill freeze-watch">{freezeLabel}</p>}
     {forecast ? (
       <>
         <section class="notice" style="margin-top:1rem;">
@@ -106,6 +108,15 @@ const mapData = JSON.stringify({
 </BaseLayout>
 
 <style>
+  .freeze-watch {
+    margin: 0.7rem 0 0;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background: #e7f3fb;
+    color: #1a4d73;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
   .map-note { margin: 0.35rem 0 0; color: var(--ink-soft); }
   .county-map {
     height: min(32rem, 70vh);

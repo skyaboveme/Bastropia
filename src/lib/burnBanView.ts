@@ -1,5 +1,5 @@
-import { burnBan, burnStatus } from '../data/burnBan';
-import { eventKey } from './time';
+import { burnBan, burnStatus } from '../data/burnBan.ts';
+import { eventKey } from './time.ts';
 
 /** A reading older than this is shown as unconfirmed, not as the current order. */
 export const BURN_STALE_DAYS = 3;
@@ -36,6 +36,7 @@ export function burnView(now = new Date()) {
       aria: `Status not confirmed since ${checkedLong}. Check the county page.`,
       sub: `Since ${checkedLabel}`,
       pageTitle: 'Status not confirmed',
+      pageIntro: 'This desk has not confirmed the order in the last three days.',
       pageLede: `Status not confirmed since ${checkedLong}. The last reading on this desk was “${burnStatus}.” The county page is the order.`,
     };
   }
@@ -49,6 +50,7 @@ export function burnView(now = new Date()) {
     aria: `${burnStatus} in Bastrop County. Checked ${checkedLabel}.`,
     sub: `Checked ${checkedLabel}`,
     pageTitle: burnBan.headline,
+    pageIntro: 'Outdoor burning in Bastrop County, from the county page.',
     pageLede: burnBan.summary,
   };
 }
