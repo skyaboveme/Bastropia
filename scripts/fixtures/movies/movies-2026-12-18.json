@@ -1,0 +1,38 @@
+[
+ {
+  "id": "269068",
+  "title": "Avengers: Doomsday",
+  "runtime": 9060,
+  "genres": "Adventure, Action",
+  "poster": "https://all.web.img.acsta.net/img/ff/c8/ffc84e9d6b0b162043993122009160db.jpg",
+  "certificate": "PG-13",
+  "synopsis": "In \u201cAvengers: Doomsday,\u201d beloved heroes from three distinct universes will be set on a deadly collision course and face an existential threat unlike anything they\u2019ve ever encountered.",
+  "release": "2026-12-18T00:00:00.000Z",
+  "originalTitle": "Avengers: Doomsday",
+  "__typename": "Movie"
+ },
+ {
+  "id": "324508",
+  "title": "Dune: Part Three",
+  "runtime": 9060,
+  "genres": "Science fiction, Adventure, Action",
+  "poster": "https://all.web.img.acsta.net/img/cb/b8/cbb8b30248894d8f10b8ea7d88157b4a.jpg",
+  "certificate": "PG-13",
+  "synopsis": "Directed by Denis Villeneuve and written by Villeneuve and Brian K. Vaughan, Dune: Part Three is based on the novel Dune Messiah by Frank Herbert and delivers the epic conclusion to Villeneuve\u2019s trilogy.",
+  "release": "2026-12-18T00:00:00.000Z",
+  "originalTitle": "Dune: Part Three",
+  "__typename": "Movie"
+ },
+ {
+  "id": "45156",
+  "title": "Elf",
+  "runtime": 5820,
+  "genres": "Comedy, Fantasy, Family",
+  "poster": "https://all.web.img.acsta.net/img/dc/c5/dcc5483c70d12dae9f0346e0e96bd974.jpg",
+  "certificate": "PG",
+  "synopsis": "As a baby, Buddy crawls into Santa's toy bag and is whisked off to the North Pole, where he is raised as an elf. A misfit who grows to be three times the size of his elf family, Buddy ultimately heads to his birthplace of New York City to seek out his roots. Unfortunately, they turn out to be a \"Scrooge\"-like father and a cynical ten-year-old stepbrother who doesn't believe in Santa. Worst of all, everyone seems to have forgotten the true meaning of Christmas. But using his simple elf ways, Buddy sets out to single-handedly win over his family and save Christmas in New York, hoping to at last find his true place in the world.",
+  "release": "2003-11-07T00:00:00.000Z",
+  "originalTitle": "Elf",
+  "__typename": "Movie"
+ }
+]

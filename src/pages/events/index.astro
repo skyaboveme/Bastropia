@@ -246,7 +246,10 @@ const resetHref = view === 'month' ? '/events?view=month' : '/events';
         </form>
       )}
       {view === 'month' && showReset && <a class="ev-reset" href={resetHref}>Reset</a>}
-      <EventCredit content="events" button={false} class="ev-credit" />
+      <div class="ev-foot">
+        <EventCredit content="events" button={false} class="ev-credit" />
+        <a class="ev-movies" href="/movies">Movie times</a>
+      </div>
     </section>
     {view === 'month' ? (
       <>
@@ -516,6 +519,21 @@ const resetHref = view === 'month' ? '/events?view=month' : '/events';
     justify-self: start;
   }
   .ev-selects .ev-reset { margin-left: 0.15rem; }
+  .ev-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.8rem;
+  }
+  .ev-movies {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--river-deep);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .ev-movies:hover { text-decoration: underline; }
   .ev-controls :global(.ev-credit) {
     display: block;
     margin: 0;

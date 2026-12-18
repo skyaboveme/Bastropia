@@ -1,0 +1,444 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { offsiteAttrs } from '../lib/links';
+import { absolute, faqPage } from '../lib/schema';
+import {
+  FANDANGO_NEARBY,
+  FILM_ALLEY_SHOWTIMES,
+  FILM_ALLEY_THEATER_PAGE,
+  THEATER,
+  THEATER_ADDRESS,
+  THEATER_DIRECTIONS,
+  centralDateKey,
+  centralLocalStamp,
+  dateTabs,
+  formatRuntime,
+  isPastShowtime,
+  moviesFaqs,
+  moviesOn,
+  moviesSummary,
+  pickDate,
+  posterThumb,
+  showtimeLabel,
+  updatedLabel,
+} from '../lib/movies';
+import { currentMovies } from '../lib/moviesStore';
+
+const { snapshot, stale } = await currentMovies();
+const now = new Date();
+const today = centralDateKey(now);
+const localNow = centralLocalStamp(now);
+const tabs = snapshot ? dateTabs(snapshot.dates, today) : [];
+const openDates = tabs.map((tab) => tab.key);
+const selected = snapshot ? pickDate(openDates, today, Astro.url.searchParams.get('date')) : null;
+const selectedTab = tabs.find((tab) => tab.key === selected);
+// Cards for every movie still playing. Each holds its own list per day; the
+// date pills show one day at a time.
+const cards = snapshot
+  ? snapshot.movies
+      .map((movie) => ({ movie, days: openDates.filter((key) => (movie.showtimes[key]?.length ?? 0) > 0) }))
+      .filter((card) => card.days.length > 0)
+  : [];
+const shownCount = snapshot && selected ? moviesOn(snapshot, selected).length : 0;
+const updated = snapshot ? updatedLabel(snapshot.fetchedAt) : '';
+const faqs = moviesFaqs();
+const summary = moviesSummary();
+const title = 'Bastrop movie times at Film Alley';
+const description =
+  'Showtimes today and this week at Film Alley Bastrop, 1600 Chestnut Street, the movie theater in Bastrop County. Ratings, run times, and ticket links from the theater.';
+const theaterNode = {
+  '@type': 'MovieTheater',
+  '@id': `${absolute('/movies')}#theater`,
+  name: THEATER.name,
+  telephone: '+1-512-321-0123',
+  url: FILM_ALLEY_THEATER_PAGE,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: THEATER.street,
+    addressLocality: THEATER.city,
+    addressRegion: THEATER.region,
+    postalCode: THEATER.postalCode,
+    addressCountry: 'US',
+  },
+};
+const unit = (count: number) => `${count} ${count === 1 ? 'movie' : 'movies'}`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/movies"
+  modified={snapshot ? new Date(snapshot.fetchedAt) : undefined}
+  extra={[theaterNode, faqPage('/movies', faqs)]}
+>
+  <PageHead kicker="Movies" title="Bastrop movie times" lede="Showtimes at Film Alley Bastrop, the county’s movie theater." />
+
+  <div class="wrap mv-page" data-mv-root data-mv-today={today}>
+    {selected && snapshot ? (
+      <>
+        <nav class="mv-dates" aria-label="Pick a day" data-mv-tabs>
+          {tabs.map((tab) => (
+            <a
+              class="mv-date"
+              href={tab.key === today ? '/movies' : `/movies?date=${tab.key}`}
+              aria-current={tab.key === selected ? 'date' : undefined}
+              aria-label={tab.long}
+              data-mv-tab={tab.key}
+              data-mv-long={tab.long}
+            >
+              <span class="mv-date-label">{tab.label}</span>
+              <span class="mv-date-sub">{tab.sub}</span>
+            </a>
+          ))}
+        </nav>
+
+        <p class="mv-status">
+          <span data-mv-count>{unit(shownCount)} · {selectedTab?.long}</span>
+          <span class="mv-status-src">
+            From Film Alley · Updated <time datetime={snapshot.fetchedAt}>{updated}</time>
+          </span>
+        </p>
+
+        {stale && (
+          <p class="mv-notice" role="status">
+            Film Alley’s schedule did not load just now, so these are the times saved at {updated}. Check
+            <a class="text-link" href={FILM_ALLEY_SHOWTIMES} {...offsiteAttrs(FILM_ALLEY_SHOWTIMES)}>Film Alley’s showtimes</a> before you go.
+          </p>
+        )}
+
+        <div class="mv-layout">
+          <div class="mv-list">
+            {cards.map(({ movie, days }) => {
+              const poster = posterThumb(movie.poster);
+              const runtime = formatRuntime(movie.runtimeMinutes);
+              return (
+                <article class="mv-card" data-mv-dates={days.join(' ')} hidden={!days.includes(selected)} aria-labelledby={`mv-${movie.id}`}>
+                  <div class="mv-poster">
+                    {poster && (
+                      <img src={poster} alt={`Poster for ${movie.title}`} width="300" height="445" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                    )}
+                  </div>
+                  <div class="mv-body">
+                    <h2 class="mv-title" id={`mv-${movie.id}`}>{movie.title}</h2>
+                    {(movie.rating || runtime || movie.genres.length > 0) && (
+                      <p class="mv-meta">
+                        {movie.rating && <span class="mv-rating">{movie.rating}</span>}
+                        {runtime && <span>{runtime}</span>}
+                        {movie.genres.length > 0 && <span class="mv-genres">{movie.genres.slice(0, 3).join(', ')}</span>}
+                      </p>
+                    )}
+                    {days.map((day) => (
+                      <ul class="mv-times" data-mv-day={day} hidden={day !== selected} aria-label={`Showtimes for ${movie.title}`}>
+                        {movie.showtimes[day].map((showtime) => {
+                          const href = showtime.ticketUrl ?? FILM_ALLEY_SHOWTIMES;
+                          const label = showtimeLabel(showtime.startsAt);
+                          const past = day === today && isPastShowtime(showtime.startsAt, localNow);
+                          const note = showtime.badges.length ? `, ${showtime.badges.join(', ')}` : '';
+                          return (
+                            <li>
+                              <a
+                                class:list={['mv-time', { 'is-past': past }]}
+                                href={href}
+                                {...offsiteAttrs(href)}
+                                data-mv-start={showtime.startsAt}
+                                aria-label={`Tickets for ${movie.title} at ${label}${note}`}
+                              >
+                                <span class="mv-time-at">{label}</span>
+                                {showtime.badges.map((badge) => (
+                                  <span class:list={['mv-badge', { 'is-hot': /sold out/i.test(badge) }]}>{badge}</span>
+                                ))}
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <aside class="mv-side">
+            <section class="service mv-theater" aria-labelledby="mv-theater-title">
+              <h2 id="mv-theater-title">{THEATER.name}</h2>
+              <p class="mv-address">{THEATER_ADDRESS}</p>
+              <p><a class="mv-phone" href={THEATER.phoneHref}>{THEATER.phone}</a></p>
+              <ul class="mv-amenities" aria-label="At the theater">
+                {THEATER.amenities.map((item) => <li>{item}</li>)}
+              </ul>
+              <div class="mv-links">
+                <a href={THEATER_DIRECTIONS} {...offsiteAttrs(THEATER_DIRECTIONS)}>Directions</a>
+                <a href={FILM_ALLEY_SHOWTIMES} {...offsiteAttrs(FILM_ALLEY_SHOWTIMES)}>Film Alley showtimes</a>
+                <a href={FANDANGO_NEARBY} {...offsiteAttrs(FANDANGO_NEARBY)}>More theaters nearby on Fandango</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </>
+    ) : (
+      <div class="mv-layout">
+        <section class="service mv-fallback" aria-labelledby="mv-fallback-title">
+          <h2 id="mv-fallback-title">Showtimes did not load</h2>
+          <p>
+            We could not reach Film Alley’s schedule just now. The theater’s own page has every showtime and ticket link.
+          </p>
+          <p>
+            <a class="button" href={FILM_ALLEY_SHOWTIMES} {...offsiteAttrs(FILM_ALLEY_SHOWTIMES)}>See Film Alley showtimes</a>
+          </p>
+        </section>
+        <aside class="mv-side">
+          <section class="service mv-theater" aria-labelledby="mv-theater-title">
+            <h2 id="mv-theater-title">{THEATER.name}</h2>
+            <p class="mv-address">{THEATER_ADDRESS}</p>
+            <p><a class="mv-phone" href={THEATER.phoneHref}>{THEATER.phone}</a></p>
+            <div class="mv-links">
+              <a href={THEATER_DIRECTIONS} {...offsiteAttrs(THEATER_DIRECTIONS)}>Directions</a>
+              <a href={FANDANGO_NEARBY} {...offsiteAttrs(FANDANGO_NEARBY)}>More theaters nearby on Fandango</a>
+            </div>
+          </section>
+        </aside>
+      </div>
+    )}
+
+    <FaqList faqs={faqs} />
+
+    <SummaryBox>
+      <p class="lede direct-answer">{summary}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<script>
+  import { centralLocalStamp, isPastShowtime } from '../lib/movies';
+
+  function markPast(root: HTMLElement) {
+    const today = root.dataset.mvToday ?? '';
+    const localNow = centralLocalStamp(new Date());
+    root.querySelectorAll<HTMLElement>('[data-mv-start]').forEach((link) => {
+      const start = link.dataset.mvStart ?? '';
+      const list = link.closest<HTMLElement>('[data-mv-day]');
+      const past = list?.dataset.mvDay === today && isPastShowtime(start, localNow);
+      link.classList.toggle('is-past', past);
+    });
+  }
+
+  function select(root: HTMLElement, day: string) {
+    let count = 0;
+    root.querySelectorAll<HTMLElement>('[data-mv-dates]').forEach((card) => {
+      const on = (card.dataset.mvDates ?? '').split(' ').includes(day);
+      card.hidden = !on;
+      if (on) count += 1;
+      card.querySelectorAll<HTMLElement>('[data-mv-day]').forEach((list) => {
+        list.hidden = list.dataset.mvDay !== day;
+      });
+    });
+    let long = '';
+    root.querySelectorAll<HTMLAnchorElement>('[data-mv-tab]').forEach((tab) => {
+      const on = tab.dataset.mvTab === day;
+      if (on) {
+        tab.setAttribute('aria-current', 'date');
+        long = tab.dataset.mvLong ?? '';
+      } else tab.removeAttribute('aria-current');
+    });
+    const counter = root.querySelector('[data-mv-count]');
+    if (counter) counter.textContent = `${count} ${count === 1 ? 'movie' : 'movies'} · ${long}`;
+  }
+
+  function boot() {
+    const root = document.querySelector<HTMLElement>('[data-mv-root]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    root.querySelectorAll<HTMLAnchorElement>('[data-mv-tab]').forEach((tab) => {
+      tab.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const day = tab.dataset.mvTab ?? '';
+        select(root, day);
+        history.replaceState(null, '', tab.getAttribute('href') ?? '/movies');
+      });
+    });
+    const nav = root.querySelector<HTMLElement>('[data-mv-tabs]');
+    const current = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (nav && current && current.offsetLeft + current.offsetWidth > nav.clientWidth) {
+      nav.scrollLeft = current.offsetLeft - nav.offsetLeft - 16;
+    }
+    markPast(root);
+    const timer = window.setInterval(() => {
+      if (!document.body.contains(root)) window.clearInterval(timer);
+      else markPast(root);
+    }, 60_000);
+  }
+
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>
+
+<style>
+  .mv-page { padding-bottom: 2rem; }
+  .mv-dates {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.15rem 0.1rem 0.55rem;
+    margin: 0 -0.1rem 0.1rem;
+  }
+  .mv-dates::-webkit-scrollbar { display: none; }
+  .mv-date {
+    flex: 0 0 auto;
+    display: grid;
+    justify-items: center;
+    gap: 0.05rem;
+    min-width: 4.4rem;
+    padding: 0.45rem 0.8rem 0.4rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 14px rgba(16, 24, 20, 0.07);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .mv-date:hover { background: #fffcf8; }
+  .mv-date:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .mv-date[aria-current] {
+    background: var(--pine-deep);
+    color: #fbfaf6;
+    box-shadow: 0 6px 18px rgba(16, 40, 31, 0.22);
+  }
+  .mv-date-label { font-size: 0.86rem; font-weight: 750; line-height: 1.2; }
+  .mv-date-sub { font-size: 0.72rem; font-weight: 650; opacity: 0.7; white-space: nowrap; }
+
+  .mv-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+  .mv-status [data-mv-count] { font-weight: 700; color: var(--ink); }
+  .mv-notice {
+    margin: 0 0 0.9rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 14px;
+    background: #fff6e0;
+    font-size: 0.9rem;
+  }
+
+  .mv-layout { display: grid; gap: 1rem; align-items: start; }
+  .mv-list { display: grid; gap: 0.8rem; }
+  .mv-card {
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 0.8rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .mv-card[hidden] { display: none; }
+  .mv-poster {
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #eef2ef;
+    align-self: start;
+  }
+  .mv-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mv-body { display: grid; gap: 0.45rem; align-content: start; min-width: 0; }
+  .mv-title { font-family: var(--serif); font-size: 1.2rem; line-height: 1.15; margin: 0; }
+  .mv-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .mv-rating {
+    padding: 0.08rem 0.4rem;
+    border-radius: 6px;
+    background: #f1f4f2;
+    font-weight: 750;
+    color: var(--ink);
+  }
+  .mv-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0.15rem 0 0;
+    padding: 0;
+  }
+  .mv-times[hidden] { display: none; }
+  .mv-time {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    min-width: 5.2rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 12px;
+    background: #f4f7f5;
+    color: var(--pine-deep);
+    text-decoration: none;
+    line-height: 1.15;
+  }
+  .mv-time:hover { background: #e7f1ec; }
+  .mv-time:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .mv-time-at { font-size: 0.92rem; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mv-badge { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.02em; color: var(--river-deep); white-space: nowrap; }
+  .mv-badge.is-hot { color: var(--sun-deep); }
+  .mv-time.is-past { opacity: 0.42; background: #f6f6f4; }
+  .mv-time.is-past .mv-time-at { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .mv-theater { display: grid; gap: 0.35rem; padding: 1rem 1.1rem; }
+  .mv-theater h2 { font-family: var(--serif); font-size: 1.2rem; margin: 0; }
+  .mv-theater p { margin: 0; }
+  .mv-address { font-size: 0.92rem; }
+  .mv-phone { font-weight: 700; color: var(--river-deep); text-decoration: none; }
+  .mv-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0.3rem 0 0;
+    padding: 0;
+  }
+  .mv-amenities li {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: #f4f7f5;
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--ink-soft);
+  }
+  .mv-links { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+  .mv-links a {
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    background: #f4f7f5;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--river-deep);
+    text-decoration: none;
+  }
+  .mv-links a:hover { background: #e7f1ec; }
+  .mv-fallback { display: grid; gap: 0.6rem; padding: 1.1rem 1.2rem; }
+  .mv-fallback h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0; }
+  .mv-fallback p { margin: 0; }
+
+  @media (min-width: 760px) {
+    .mv-card { grid-template-columns: 6.6rem minmax(0, 1fr); padding: 0.9rem; gap: 1rem; }
+  }
+  @media (min-width: 1000px) {
+    .mv-layout { grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.2rem; }
+    .mv-side { position: sticky; top: calc(var(--sticky-offset) + 0.8rem); }
+  }
+</style>

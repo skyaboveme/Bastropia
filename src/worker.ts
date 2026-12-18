@@ -6,6 +6,7 @@ import { refreshBccEvents, runWithEventsSource, type EventsSourceMode } from './
 import { HEB_CRON, refreshHebWeekly } from './lib/hebWeekly';
 import { RAIN_CRON } from './lib/rainReport';
 import { refreshLottery } from './lib/lotteryStore';
+import { refreshMovies } from './lib/moviesStore';
 import { refreshRainReport } from './lib/rainStore';
 import { WAZERUN_CRON } from './lib/wazeTraffic';
 import { refreshWazeTraffic } from './lib/wazeTrafficStore';
@@ -203,6 +204,12 @@ export default {
       ctx.waitUntil(
         refreshLottery().catch((error) => {
           console.error('lottery refresh failed', error);
+        }),
+      );
+      // Film Alley Bastrop showtimes. /movies also fetches live when this copy is old.
+      ctx.waitUntil(
+        refreshMovies().catch((error) => {
+          console.error('movies refresh failed', error);
         }),
       );
       return;
