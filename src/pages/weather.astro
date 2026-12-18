@@ -4,11 +4,12 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import county from '../data/bastropCounty.json';
 import { forecastTowns, getAlerts, getCountySpots, getForecast, isTown, rainAmount, weatherLabel, type TownName } from '../lib/weather';
-import { weatherCopy, nextFreeze } from '../lib/pageAnswers';
+import { weatherCopy } from '../lib/pageAnswers';
 import { faqPage } from '../lib/schema';
 import { labelFromKey } from '../lib/time';
 
@@ -17,7 +18,6 @@ const town: TownName = isTown(requested) ? requested : 'Bastrop';
 const now = new Date();
 const [forecast, alerts, spots] = await Promise.all([getForecast(town), getAlerts(), getCountySpots()]);
 const copy = town === 'Bastrop' ? weatherCopy(forecast, alerts, now) : null;
-const freeze = nextFreeze(forecast);
 const mapData = JSON.stringify({
   county,
   selected: town,
@@ -38,10 +38,6 @@ const mapData = JSON.stringify({
     lede="Conditions at the county seat are not the conditions in Smithville or Cedar Creek. Pick the town you are actually standing in."
   />
   <div class="wrap">
-    {copy && <p class="story-lede">{copy.answer}</p>}
-    {freeze && (
-      <p class="lede">Next forecast low at or below 32°: {freeze.label}, {freeze.low}°.</p>
-    )}
     <div class="filter-row">
       {Object.keys(forecastTowns).map((name) => (
         <a class="chip" href={`/weather?town=${encodeURIComponent(name)}`} aria-current={name === town ? 'true' : undefined}>{name}</a>
@@ -101,6 +97,11 @@ const mapData = JSON.stringify({
       <p class="meta" style="margin-top:0.8rem;"><a class="text-link" href="https://www.weather.gov/ewx/">National Weather Service, Austin/San Antonio</a></p>
     </section>
     {copy && <FaqList faqs={copy.faqs} />}
+    {copy && (
+      <SummaryBox>
+        <p class="story-lede">{copy.answer}</p>
+      </SummaryBox>
+    )}
   </div>
 </BaseLayout>
 

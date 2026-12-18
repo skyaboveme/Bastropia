@@ -4,6 +4,7 @@ import '../../styles/guide.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
 import { townPages } from '../../data/towns';
 import { filterEvents } from '../../lib/events';
 import { offsiteAttrs } from '../../lib/links';
@@ -59,7 +60,6 @@ const showBusinessCtas = guide.id === 'get-found';
         <header class="page-head guide-intro">
           <h1>{guide.data.title}</h1>
           <p class="meta">Last updated {formatLong(guide.data.updated)}</p>
-          <p class="lede direct-answer">{guide.data.answer}</p>
         </header>
         <div class="guide-body">
           {facts.length > 0 && (
@@ -106,6 +106,9 @@ const showBusinessCtas = guide.id === 'get-found';
             </ul>
             <p class="meta">Bastropia is a community site. It is not the county, a city, or an emergency service. If a page above and this guide disagree, follow the official page.</p>
           </section>
+          <SummaryBox>
+            <p class="lede direct-answer">{guide.data.answer}</p>
+          </SummaryBox>
           <NewsletterSignup />
         </div>
       </div>

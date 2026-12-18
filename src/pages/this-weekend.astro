@@ -4,6 +4,7 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import EventCredit from '../components/EventCredit.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import EventPoster from '../components/EventPoster.astro';
@@ -120,7 +121,6 @@ function posterFlags(image?: string | null) {
     lede="Events that have already ended are left off. If your plans are not here, the desk has not heard about them yet."
   />
   <div class="wrap">
-    <p class="story-lede">{answer}</p>
     {worship.length > 0 && (
       <p class="lede">Sunday worship is listed on the <a class="text-link" href="/churches">churches page</a>, not in this list.</p>
     )}
@@ -152,6 +152,9 @@ function posterFlags(image?: string | null) {
       <p class="lede">Nothing is listed for this weekend. <a class="text-link" href="/submit">Submit a listing</a> if the desk has not heard about it yet.</p>
     )}
     <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{answer}</p>
+    </SummaryBox>
     <div class="site-banner">
       <HomeBanner />
     </div>

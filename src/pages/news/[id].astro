@@ -97,12 +97,6 @@ const videoTitle = clip?.title || story.data.title;
       <FacebookAction href={shareHref} label="Share on Facebook" />
       <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
     </div>
-    {showAnswerBox && (
-      <aside class="story-answer" aria-labelledby="story-answer-q">
-        <h2 id="story-answer-q">{answerQuestion}</h2>
-        <p>{answerText}</p>
-      </aside>
-    )}
     {story.data.image && (
       <figure class="story-photo story-hero">
         <img
@@ -183,6 +177,13 @@ const videoTitle = clip?.title || story.data.title;
           ))}
         </ul>
       </section>
+    )}
+    {showAnswerBox && (
+      <aside class="summary-box story-answer" aria-labelledby="story-answer-q">
+        <p class="summary-box-label">Summary</p>
+        <h2 id="story-answer-q">{answerQuestion}</h2>
+        <p>{answerText}</p>
+      </aside>
     )}
     <aside class="story-talk">
       <p>{hasThread ? 'Talk about this story with your neighbors on Facebook.' : 'This story does not have a Facebook thread yet.'}</p>

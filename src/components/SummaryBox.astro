@@ -1,0 +1,15 @@
+---
+// Compact summary card shown at the end of a page. The short answer that
+// search engines and assistants read sits here, below the page's own
+// content, so the heading and the live tools stay above the fold.
+interface Props {
+  label?: string;
+}
+
+const { label = 'Summary' } = Astro.props;
+---
+
+<aside class="summary-box" aria-label={label}>
+  {label && <p class="summary-box-label">{label}</p>}
+  <slot />
+</aside>
