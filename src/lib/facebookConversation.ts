@@ -14,6 +14,6 @@ export function facebookShareHref(pageUrl: string) {
 /** Invite readers into a story thread, or to the Page when no thread is posted yet. */
 export function facebookStoryLink(url: string | undefined) {
   const post = url?.trim();
-  if (post) return { href: post, label: 'Join the Facebook thread' };
+  if (post) return { href: post, label: 'Comment on Facebook' };
   return { href: BASTROPIA_FACEBOOK, label: 'Follow us on Facebook' };
 }
