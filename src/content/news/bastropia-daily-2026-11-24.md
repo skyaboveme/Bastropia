@@ -42,4 +42,4 @@ The Pentecostals of Bastrop, 261 FM 20, posted Sunday's message, "My God Shall S
 
 Bastrop County Commissioners Court has public hearings set for Monday, Dec. 14, including the Double Eagle Ranch assessments and a Mesa Vista replat, and a Dec. 28 hearing on a Hidden Oaks replat. No new county agenda had posted early Tuesday. In Elgin, the Historic Review Board meets Wednesday at 7:30 a.m.; the EDC board meets Dec. 1 at 5 p.m., City Council at 6:30 p.m., and the Parks & Recreation Advisory Board Dec. 2 at 5:30 p.m. Agendas: https://elgintx.portal.civicclerk.com/.
 
-Follow Bastropia on Facebook at https://www.facebook.com/bastropia, join neighbors in the group at https://www.facebook.com/groups/bastropia, and find us on Instagram at https://www.instagram.com/bastropiatx.
+Follow Bastropia on Facebook at https://www.facebook.com/bastropia and join neighbors in the group at https://www.facebook.com/groups/bastropia.
