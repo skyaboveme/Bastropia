@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { currentTvCatalog } from '../../lib/tvCatalogStore';
+import { toClientVideo } from '../../lib/tvCatalog';
 
 export const prerender = false;
 
@@ -9,7 +10,7 @@ export const prerender = false;
  */
 export const GET: APIRoute = async () => {
   const catalog = await currentTvCatalog();
-  return new Response(JSON.stringify({ now: Date.now(), version: catalog.version, videos: catalog.videos }), {
+  return new Response(JSON.stringify({ now: Date.now(), version: catalog.version, videos: catalog.videos.map(toClientVideo) }), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 };
