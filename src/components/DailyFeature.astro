@@ -9,9 +9,11 @@ interface Props {
   /** Pass a record already loaded for schema. Omit it and the component reads KV. */
   video?: DailyVideoRecord | null;
   kicker?: string;
+  /** One tight row: title with an inline badge, no dek. Used on /news. */
+  compact?: boolean;
 }
 
-const { level = 'h2', kicker = 'Latest episode' } = Astro.props;
+const { level = 'h2', kicker = 'Latest episode', compact = false } = Astro.props;
 const Title = level;
 
 /**
@@ -26,10 +28,19 @@ const subscribeHref = `${youtubeChannel}?sub_confirmation=1`;
 const episodesHref = `${youtubeChannel}/videos`;
 ---
 
-<section class="daily-feature" aria-labelledby="daily-heading">
-  <p class="kicker">{kicker}</p>
-  <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
-  <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
+<section class:list={['daily-feature', compact && 'is-compact']} aria-labelledby="daily-heading">
+  {compact ? (
+    <div class="daily-head">
+      <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
+      <span class="daily-badge">{kicker}</span>
+    </div>
+  ) : (
+    <>
+      <p class="kicker">{kicker}</p>
+      <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
+      <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
+    </>
+  )}
   <div class="daily-player">
     <iframe
       data-daily-player
