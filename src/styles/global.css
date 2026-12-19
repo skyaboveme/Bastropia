@@ -641,7 +641,13 @@ main { padding-bottom: 3rem; }
 @media (min-width: 760px) {
   .banner-strip { display: flex; flex-direction: column; align-items: center; }
   .banner-strip .home-banner-frame,
-  .banner-strip .home-banner-controls { width: min(100%, 34rem); }
+  .banner-strip .home-banner-controls { width: min(100%, 1000px); }
+  .banner-strip .home-banner-frame {
+    border-radius: 18px;
+    border-bottom: 0;
+    background: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px rgba(16, 24, 20, 0.08);
+  }
 }
 .home-banner-slide { position: absolute; inset: 0; }
 .home-banner-slide[hidden] { display: none; }
@@ -2799,6 +2805,9 @@ a.feature-card { color: inherit; text-decoration: none; }
 .home-stack .banner-strip,
 .home-stack .banner-strip .home-banner-frame,
 .home-stack .banner-strip .home-banner-controls { width: 100%; }
+@media (min-width: 760px) {
+  .home-stack .banner-strip { width: min(100%, 1000px); margin-left: auto; margin-right: auto; }
+}
 .home-stack .banner-strip .home-banner-frame { aspect-ratio: 12 / 5; }
 .home-stack .banner-strip .home-banner-slide :is(img, video) {
   object-fit: cover;
