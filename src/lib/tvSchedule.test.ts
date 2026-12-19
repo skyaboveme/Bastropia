@@ -13,7 +13,7 @@ import {
   videoSeconds,
 } from './tvSchedule.ts';
 
-const video = (id: string, durationSeconds: number) => ({ videoId: id.padEnd(11, 'x'), title: id, durationSeconds });
+const video = (id: string, durationSeconds: number, source: 'youtube' | 'mp4' = 'youtube') => ({ source, videoId: id.padEnd(11, 'x'), title: id, durationSeconds });
 const three = [video('a', 100), video('b', 200), video('c', 60)];
 
 test('empty list gives no slots and no schedule', () => {
@@ -144,4 +144,15 @@ test('clock labels', () => {
   assert.equal(formatClock(3725), '1:02:05');
   assert.equal(formatClock(-3), '0:00');
   assert.equal(formatClock(9.9), '0:09');
+});
+
+test('mixed YouTube and MP4 slots keep their source and share one clock', () => {
+  const slots = buildSlots([video('a', 100), video('clip', 31, 'mp4'), video('c', 60)], [{ kind: 'weather', seconds: 20 }]);
+  // a100 w20 clip31 w20 c60 w20 = 251
+  assert.equal(cycleSeconds(slots), 251);
+  const at = scheduleAt(slots, 251_000 * 3 + 125_000)!;
+  assert.equal(at.slot.type === 'video' && at.slot.video.source, 'mp4');
+  assert.equal(at.offsetSeconds, 5);
+  const next = upNext(slots, 251_000 * 3 + 125_000, 3);
+  assert.deepEqual(next.map((q) => q.slot.type), ['bumper', 'video', 'bumper']);
 });

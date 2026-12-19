@@ -14,6 +14,7 @@ import { currentLottery } from '../lib/lotteryStore';
 import { currentMovies } from '../lib/moviesStore';
 import { faqPage } from '../lib/schema';
 import { currentTvCatalog } from '../lib/tvCatalogStore';
+import { toClientVideo } from '../lib/tvCatalog';
 import { eventRows, headlineList, lotteryRows, movieRows, weatherSlate } from '../lib/tvBumpers';
 import { DEFAULT_BUMPERS, DEFAULT_VIDEO_SECONDS } from '../lib/tvSchedule';
 import { getAlerts, getForecast, weatherLabel } from '../lib/weather';
@@ -47,10 +48,8 @@ const headlines = headlineList(news, now, 10);
 // A story that embeds one of our videos is the better link than YouTube.
 const storyFor = new Map(news.filter((s) => s.data.video).map((s) => [s.data.video!.youtube, `/news/${s.id}`]));
 const videos = catalog.videos.map((v) => ({
-  videoId: v.videoId,
-  title: v.title,
-  durationSeconds: v.durationSeconds,
-  href: storyFor.get(v.videoId) ?? `https://www.youtube.com/watch?v=${v.videoId}`,
+  ...toClientVideo(v),
+  href: v.source === 'mp4' ? v.src! : (storyFor.get(v.videoId) ?? `https://www.youtube.com/watch?v=${v.videoId}`),
 }));
 
 const bumperMeta = {
@@ -107,7 +106,10 @@ const youtubeHref = `${youtubeChannel}/videos`;
     </header>
 
     <div class="tv-viewport" data-tv-viewport data-slate="boot">
-      <div class="tv-video" aria-hidden="false"><div id="tv-yt"></div></div>
+      <div class="tv-video" data-tv-media="yt" aria-hidden="false">
+        <div id="tv-yt"></div>
+        <video class="tv-mp4" data-tv-mp4 playsinline muted preload="auto"></video>
+      </div>
 
       <section class="tv-slate tv-slate-boot" data-kind="boot" aria-live="polite">
         <p class="tv-bug">Bastropia TV</p>
@@ -302,6 +304,10 @@ const youtubeHref = `${youtubeChannel}/videos`;
   body.tv-noscroll { overflow: hidden; }
   .tv-video, .tv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .tv-video iframe { pointer-events: none; background: #000; }
+  /* Vertical Shorts are letterboxed, never cropped. */
+  .tv-mp4 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; visibility: hidden; }
+  .tv-video[data-tv-media='mp4'] .tv-mp4 { visibility: visible; }
+  .tv-video[data-tv-media='mp4'] iframe { visibility: hidden; }
 
   .tv-slate {
     position: absolute;
@@ -453,7 +459,18 @@ const youtubeHref = `${youtubeChannel}/videos`;
     type Slot,
   } from '../lib/tvSchedule';
 
-  type TvVideo = { videoId: string; title: string; durationSeconds: number; href: string };
+  type TvVideo = {
+    source: 'youtube' | 'mp4';
+    videoId: string;
+    title: string;
+    durationSeconds: number;
+    short?: boolean;
+    src?: string;
+    poster?: string;
+    href: string;
+  };
+  const defaultHref = (v: { source: string; videoId: string; src?: string }) =>
+    v.source === 'mp4' && v.src ? v.src : `https://www.youtube.com/watch?v=${v.videoId}`;
   type TvData = {
     serverNow: number;
     version: string;
@@ -498,6 +515,8 @@ const youtubeHref = `${youtubeChannel}/videos`;
     const fsBtn = root.querySelector<HTMLButtonElement>('[data-tv-fs]')!;
     const tapBtn = root.querySelector<HTMLButtonElement>('[data-tv-tap]')!;
     const progress = root.querySelector<HTMLElement>('[data-tv-progress]')!;
+    const mediaBox = root.querySelector<HTMLElement>('.tv-video')!;
+    const mp4 = root.querySelector<HTMLVideoElement>('[data-tv-mp4]')!;
     const nowTitle = root.querySelector<HTMLElement>('[data-tv-now-title]')!;
     const nowMeta = root.querySelector<HTMLElement>('[data-tv-now-meta]')!;
     const nextList = root.querySelector<HTMLElement>('[data-tv-next]')!;
@@ -523,6 +542,8 @@ const youtubeHref = `${youtubeChannel}/videos`;
     let failedId: string | null = null; // this viewer could not play this slot
     let heldId: string | null = null; // the video ended before its slot did
     let lastSlate = '';
+    let mp4Src = '';
+    let mp4Seeked = '';
     let tapTimer = 0;
     let destroyed = false;
     const timers: number[] = [];
@@ -607,9 +628,72 @@ const youtubeHref = `${youtubeChannel}/videos`;
       return queue[0]?.slot.type === 'video' ? queue[0].slot.video : null;
     }
 
+    const showMedia = (kind: 'yt' | 'mp4') => {
+      mediaBox.dataset.tvMedia = kind;
+    };
+
+    function loadMp4(video: TvVideo) {
+      const src = video.src ?? '';
+      if (!src) return;
+      if (mp4Src !== src) {
+        mp4Src = src;
+        mp4Seeked = '';
+        mp4.poster = video.poster ?? '';
+        mp4.src = src;
+        mp4.load();
+      }
+    }
+
+    function stopMp4() {
+      mp4.pause();
+    }
+
+    function playMp4(cur: NowPlaying<Slot<TvVideo>>) {
+      if (cur.slot.type !== 'video') return;
+      const slotId = cur.slot.id;
+      player?.pauseVideo();
+      showMedia('mp4');
+      loadMp4(cur.slot.video);
+      mp4.muted = !unmuted;
+      const start = () => {
+        if (current?.slot.id !== slotId) return;
+        const at = clock();
+        const live = scheduleAt(slots, at);
+        const offset = live && live.slot.id === slotId ? live.offsetSeconds : cur.offsetSeconds;
+        try {
+          mp4.currentTime = Math.min(offset, Math.max(0, (mp4.duration || offset + 1) - 0.25));
+        } catch {
+          /* not seekable yet */
+        }
+        mp4Seeked = slotId;
+        play();
+      };
+      const play = () => {
+        const attempt = mp4.play();
+        if (attempt && typeof attempt.catch === 'function') {
+          attempt.catch(() => {
+            // Autoplay refused: offer Tap to play on this slot.
+            if (current?.slot.id === slotId) {
+              setSlate('none');
+              tapBtn.hidden = false;
+            }
+          });
+        }
+      };
+      if (mp4.readyState >= 1) start();
+      else mp4.addEventListener('loadedmetadata', start, { once: true });
+    }
+
     function playCurrentVideo(cur: NowPlaying<Slot<TvVideo>>) {
-      if (cur.slot.type !== 'video' || !player || !playerReady) return;
+      if (cur.slot.type !== 'video') return;
+      if (cur.slot.video.source === 'mp4') {
+        playMp4(cur);
+        return;
+      }
+      if (!player || !playerReady) return;
       const video = cur.slot.video;
+      stopMp4();
+      showMedia('yt');
       player.loadVideoById({ videoId: video.videoId, startSeconds: Math.floor(cur.offsetSeconds) });
       if (!unmuted) player.mute();
       clearTimeout(tapTimer);
@@ -629,13 +713,15 @@ const youtubeHref = `${youtubeChannel}/videos`;
       renderQueue(t);
       if (cur.slot.type === 'bumper') {
         player?.pauseVideo();
+        stopMp4();
         setSlate(cur.slot.kind);
         startBar(cur.remainingMs, cur.slot.durationSeconds * 1000);
         const next = nextVideoAfter(cur);
-        if (next && playerReady) player?.cueVideoById({ videoId: next.videoId, startSeconds: 0 });
+        if (next?.source === 'mp4') loadMp4(next); // warm the next file while the slate airs
+        else if (next && playerReady) player?.cueVideoById({ videoId: next.videoId, startSeconds: 0 });
       } else {
         viewport.dataset.bumper = '';
-        setSlate(playerReady ? 'none' : 'boot');
+        setSlate(cur.slot.video.source === 'mp4' ? (mp4.readyState >= 2 ? 'none' : 'boot') : playerReady ? 'none' : 'boot');
         say(bootTitle, 'Tuning in…');
         playCurrentVideo(cur);
       }
@@ -656,6 +742,35 @@ const youtubeHref = `${youtubeChannel}/videos`;
       pending = null;
       shownId = null;
       current = scheduleAt(slots, t);
+    }
+
+    function holdSlate(t: number) {
+      const next = upNext(slots, t, 1)[0];
+      say(holdTitle, 'Up next');
+      say(holdNote, next ? labelFor(next.slot).text : 'Back in a moment.');
+      setSlate('hold');
+    }
+
+    function tickMp4(cur: NowPlaying<Slot<TvVideo>>, t: number, force: boolean) {
+      if (heldId === cur.slot.id) return;
+      if (mp4.ended && cur.remainingSeconds > 1.5) {
+        // Shorter than scheduled: hold on a slate until the slot ends.
+        heldId = cur.slot.id;
+        holdSlate(t);
+        return;
+      }
+      if (!mp4.paused && mp4.readyState >= 2 && mp4Seeked === cur.slot.id) {
+        setSlate('none');
+        hideTap();
+        mp4.muted = !unmuted;
+        const drift = Math.abs(mp4.currentTime - cur.offsetSeconds);
+        if (drift > (force ? 1.2 : DRIFT_LIMIT)) mp4.currentTime = Math.min(cur.offsetSeconds, Math.max(0, (mp4.duration || cur.offsetSeconds + 1) - 0.25));
+      } else if (mp4.paused && mp4Seeked === cur.slot.id && tapBtn.hidden && lastSlate !== 'boot') {
+        void mp4.play().catch(() => {
+          setSlate('none');
+          tapBtn.hidden = false;
+        });
+      }
     }
 
     function tick(force = false) {
@@ -681,17 +796,18 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
       tickMeta(cur);
       if (cur.slot.type !== 'video') return;
-      if (failedId === cur.slot.id) return localFallback(cur);
+      if (failedId === cur.slot.id) {
+        stopMp4();
+        return localFallback(cur);
+      }
+      if (cur.slot.video.source === 'mp4') return tickMp4(cur, t, force);
       if (!player || !playerReady) return;
       const state = player.getPlayerState();
       if (heldId === cur.slot.id) return;
       if (state === ENDED && cur.remainingSeconds > 1.5) {
         // Shorter than scheduled: hold on a slate until the slot ends.
         heldId = cur.slot.id;
-        const next = upNext(slots, t, 1)[0];
-        say(holdTitle, 'Up next');
-        say(holdNote, next ? labelFor(next.slot).text : 'Back in a moment.');
-        setSlate('hold');
+        holdSlate(t);
         return;
       }
       if (state === PLAYING) {
@@ -707,13 +823,10 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     // YouTube player ------------------------------------------------------
     function makePlayer() {
-      if (!w.YT?.Player || player || !videos.length) return;
+      if (!w.YT?.Player || player || !videos.some((v) => v.source === 'youtube')) return;
       const startNow = scheduleAt(slots, clock());
-      const first =
-        startNow?.slot.type === 'video'
-          ? startNow.slot.video
-          : ((upNext(slots, clock(), slots.length).find((q) => q.slot.type === 'video')?.slot as { video: TvVideo } | undefined)?.video ??
-            videos[0]);
+      const firstYoutube = (upNext(slots, clock(), slots.length).find((q) => q.slot.type === 'video' && q.slot.video.source === 'youtube')?.slot as { video: TvVideo } | undefined)?.video;
+      const first = startNow?.slot.type === 'video' && startNow.slot.video.source === 'youtube' ? startNow.slot.video : (firstYoutube ?? videos.find((v) => v.source === 'youtube'));
       player = new w.YT.Player('tv-yt', {
         host: 'https://www.youtube-nocookie.com',
         width: '100%',
@@ -748,7 +861,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
       });
     }
 
-    if (videos.length) {
+    if (videos.some((v) => v.source === 'youtube')) {
       if (w.YT?.Player) makePlayer();
       else {
         const prior = w.onYouTubeIframeAPIReady;
@@ -772,6 +885,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     // Sound + fullscreen -------------------------------------------------
     soundBtn.addEventListener('click', () => {
       unmuted = !unmuted;
+      mp4.muted = !unmuted;
       if (player && playerReady) {
         if (unmuted) {
           player.unMute();
@@ -785,8 +899,19 @@ const youtubeHref = `${youtubeChannel}/videos`;
     tapBtn.addEventListener('click', () => {
       hideTap();
       tick(true);
-      player?.playVideo();
+      if (current?.slot.type === 'video' && current.slot.video.source === 'mp4') void mp4.play().catch(() => undefined);
+      else player?.playVideo();
     });
+
+    mp4.addEventListener('error', () => {
+      // Missing or undecodable file. Local only: the schedule is unchanged.
+      if (destroyed || !mp4Src || current?.slot.type !== 'video' || current.slot.video.source !== 'mp4') return;
+      mp4Src = ''; // reload on the next airing
+      failedId = current.slot.id;
+      tick();
+    });
+    mp4.addEventListener('playing', () => tick());
+    mp4.addEventListener('ended', () => tick());
 
     const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void; webkitFullscreenEnabled?: boolean };
     const el = viewport as HTMLElement & { webkitRequestFullscreen?: () => void };
@@ -843,7 +968,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
         if (Array.isArray(body.videos)) {
           const fresh = body.videos.map((v) => ({
             ...v,
-            href: (videos.find((old) => old.videoId === v.videoId)?.href) ?? `https://www.youtube.com/watch?v=${v.videoId}`,
+            href: (videos.find((old) => old.videoId === v.videoId)?.href) ?? defaultHref(v),
           }));
           if (body.version !== version) pending = { version: body.version, videos: fresh };
           else pending = null;
@@ -875,6 +1000,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
       document.removeEventListener('webkitfullscreenchange', onFsChange);
       document.removeEventListener('keydown', onKey);
       setPseudo(false);
+      stopMp4();
+      mp4.removeAttribute('src');
+      mp4.load();
       try {
         player?.destroy();
       } catch {
