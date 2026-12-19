@@ -4,6 +4,7 @@ description: "On Dec. 18, 1837, Republic of Texas President Sam Houston signed a
 answerQuestion: "What happened on Dec. 18 in Bastrop County history?"
 answer: "On Dec. 18, 1837, Republic of Texas President Sam Houston signed a joint resolution from Congress changing the name of the county and town of Mina to Bastrop, honoring the Baron de Bastrop. According to the Handbook of Texas, the town was also incorporated under Texas law the same day."
 pubDate: 2026-12-18T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119034643525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:
