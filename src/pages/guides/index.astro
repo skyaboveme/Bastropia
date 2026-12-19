@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { linkList } from '../../lib/schema';
+import SummaryBox from '../../components/SummaryBox.astro';
+import { faqPage, linkList } from '../../lib/schema';
 import { formatLong } from '../../lib/time';
 
 const guides = await getCollection('guides');
@@ -27,31 +28,151 @@ function places(towns: string[]) {
   if (!named.length || towns.includes('Countywide') && named.length >= 6) return 'Countywide';
   return named.join(', ');
 }
+
+const groups: Record<string, string> = {
+  elgin: 'towns',
+  smithville: 'towns',
+  paige: 'towns',
+  'moving-to-bastrop-county': 'living',
+  'things-to-do-in-bastrop-county': 'living',
+  'get-found': 'living',
+  'burn-bans-and-fire-safety': 'safety',
+  'bastrop-county-government': 'safety',
+};
+const chips = [
+  { value: 'all', label: 'All' },
+  { value: 'towns', label: 'Towns' },
+  { value: 'living', label: 'Living & Local' },
+  { value: 'safety', label: 'Safety & Gov' },
+];
+
+const summary =
+  'Bastropia’s evergreen Bastrop County guides cover moving here, things to do, getting a business found, burn bans and fire safety, county government, and the towns of Elgin, Smithville, and Paige. Each guide is written from city, county, and state pages and shows the date it was last checked. Use the official source linked in each guide for current hours, rules, and meeting times.';
+const faqs = [{ q: 'What do Bastropia’s Bastrop County guides cover?', a: summary }];
 ---
 
 <BaseLayout
   title="Bastrop County guides"
   description="Evergreen guides to moving, parks, burn bans, county government, and the towns of Bastrop County, Texas."
-  extra={[linkList('Bastrop County guides', sorted.map((guide) => ({ name: guide.data.title, path: `/guides/${guide.id}` })))]}
+  extra={[linkList('Bastrop County guides', sorted.map((guide) => ({ name: guide.data.title, path: `/guides/${guide.id}` }))), faqPage('/guides', faqs)]}
 >
-  <PageHead
-    kicker="Evergreen"
-    title="Bastrop County guides"
-    lede="Practical answers for living here, written from city, county, and state pages. Each guide names the source and the date it was checked."
-  />
-  <div class="wrap">
-    <div class="news-list list-cards">
+  <div class="wrap gd-page">
+    <header class="gd-head">
+      <p class="kicker">Evergreen</p>
+      <h1>Bastrop County guides</h1>
+      <p class="gd-sub">Practical answers for living here, with the source and check date named in each guide.</p>
+    </header>
+
+    <div class="gd-filters" role="group" aria-label="Filter guides" data-guide-filters>
+      {chips.map((chip, index) => (
+        <button type="button" class="gd-chip" data-filter={chip.value} aria-pressed={index === 0 ? 'true' : 'false'}>
+          {chip.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="gd-grid" data-guide-grid>
       {sorted.map((guide) => (
-        <article class="story-card">
-          <p class="kicker">{places(guide.data.towns)} · Last updated {formatLong(guide.data.updated)}</p>
-          <h3><a href={`/guides/${guide.id}`}>{guide.data.title}</a></h3>
-          <p class="meta">{guide.data.description}</p>
+        <article class="gd-card" data-group={groups[guide.id] ?? 'living'}>
+          <p class="gd-meta">
+            <span class="gd-pill">{places(guide.data.towns)}</span>
+            <span>Updated {formatLong(guide.data.updated)}</span>
+          </p>
+          <h2><a href={`/guides/${guide.id}`}>{guide.data.title}</a></h2>
+          <p class="gd-desc">{guide.data.description}</p>
+          <span class="gd-more" aria-hidden="true">Read guide →</span>
         </article>
       ))}
     </div>
-    <p class="disclaimer">
+
+    <SummaryBox>
+      <p class="lede direct-answer">{summary}</p>
+    </SummaryBox>
+    <p class="disclaimer gd-disclaimer">
       These pages are a community desk, not an ordinance or a tax bill. Hours, bans, and meeting times change.
       The official page linked in each guide is the one to follow.
     </p>
   </div>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-guide-filters]').forEach((bar) => {
+    const grid = document.querySelector<HTMLElement>('[data-guide-grid]');
+    if (!grid) return;
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.filter ?? 'all';
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        grid.querySelectorAll<HTMLElement>('.gd-card').forEach((card) => {
+          card.classList.toggle('is-hidden', value !== 'all' && card.dataset.group !== value);
+        });
+      });
+    });
+  });
+</script>
+
+<style is:global>
+  .gd-page { padding-top: 0.6rem; padding-bottom: 1.5rem; }
+  .gd-head { padding: 0.2rem 0 0.7rem; }
+  .gd-head .kicker { margin: 0; color: var(--river-deep); }
+  .gd-head h1 { font-size: clamp(1.45rem, 2.2vw, 1.85rem); line-height: 1.15; margin: 0.05rem 0 0; max-width: none; }
+  .gd-sub { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.35; }
+  .gd-filters {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.55rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .gd-filters::-webkit-scrollbar { display: none; }
+  .gd-chip {
+    flex: none;
+    min-height: 2.35rem;
+    padding: 0.2rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: #f3f6f4;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(16, 24, 20, 0.06);
+  }
+  .gd-chip:hover { background: #e7eee9; }
+  .gd-chip[aria-pressed='true'] { background: var(--pine-deep); color: #fbfaf6; box-shadow: 0 2px 8px rgba(16, 40, 31, 0.25); }
+  .gd-chip:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .gd-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 700px) { .gd-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .gd-grid { grid-template-columns: repeat(3, 1fr); } }
+  .gd-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.1rem 1.15rem 1.05rem;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .gd-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 24, 20, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .gd-card.is-hidden { display: none; }
+  .gd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+  .gd-pill { padding: 0.15rem 0.6rem; border-radius: 999px; background: #e7f2ee; color: var(--pine); font-weight: 700; }
+  .gd-card h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+  .gd-card h2 a { color: var(--ink); text-decoration: none; }
+  .gd-card h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+  .gd-card h2 a:focus-visible { outline: none; }
+  .gd-card h2 a:focus-visible::after { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .gd-desc { margin: 0; color: var(--ink-soft); font-size: 0.96rem; line-height: 1.45; }
+  .gd-more { margin-top: auto; padding-top: 0.25rem; color: var(--pine); font-weight: 700; font-size: 0.92rem; }
+  .gd-card:hover .gd-more { text-decoration: underline; text-underline-offset: 0.15em; }
+  .gd-page .summary-box { max-width: none; margin-top: 1.8rem; }
+  .gd-disclaimer { max-width: 46rem; margin: 0.8rem 0 0; padding: 0 0.25rem; font-size: 0.88rem; }
+</style>
