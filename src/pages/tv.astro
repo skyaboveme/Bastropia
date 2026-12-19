@@ -1,0 +1,889 @@
+---
+export const prerender = false;
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { facebookPage, youtubeChannel } from '../data/site';
+import { burnView } from '../lib/burnBanView';
+import { filterEvents, capOrganizer } from '../lib/events';
+import { listEvents } from '../lib/eventSource';
+import { offsiteAttrs } from '../lib/links';
+import { currentLottery } from '../lib/lotteryStore';
+import { currentMovies } from '../lib/moviesStore';
+import { faqPage } from '../lib/schema';
+import { currentTvCatalog } from '../lib/tvCatalogStore';
+import { eventRows, headlineList, lotteryRows, movieRows, weatherSlate } from '../lib/tvBumpers';
+import { DEFAULT_BUMPERS, DEFAULT_VIDEO_SECONDS } from '../lib/tvSchedule';
+import { getAlerts, getForecast, weatherLabel } from '../lib/weather';
+
+Astro.response.headers.set('cache-control', 'no-store');
+
+function soon<T>(work: Promise<T>, ms = 4500): Promise<T | null> {
+  return Promise.race([work.catch(() => null), new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
+}
+
+const now = new Date();
+const [catalog, forecast, alerts, eventList, movies, lottery, news] = await Promise.all([
+  currentTvCatalog().catch(() => ({ version: 'empty', checkedAt: '', videos: [] })),
+  soon(getForecast('Bastrop')),
+  soon(getAlerts()),
+  soon(listEvents()),
+  soon(currentMovies().then((m) => m.snapshot), 6000),
+  soon(currentLottery()),
+  getCollection('news').catch(() => []),
+]);
+
+const burn = burnView(now);
+const weather = weatherSlate(forecast, weatherLabel, alerts);
+const events = eventList
+  ? eventRows(capOrganizer(filterEvents(eventList.events, { when: 'upcoming' }, now).filter((e) => e.data.category !== 'government')), 4)
+  : [];
+const movieList = movieRows(movies, now, 3);
+const lotteryList = lotteryRows(lottery, now);
+const headlines = headlineList(news, now, 10);
+
+// A story that embeds one of our videos is the better link than YouTube.
+const storyFor = new Map(news.filter((s) => s.data.video).map((s) => [s.data.video!.youtube, `/news/${s.id}`]));
+const videos = catalog.videos.map((v) => ({
+  videoId: v.videoId,
+  title: v.title,
+  durationSeconds: v.durationSeconds,
+  href: storyFor.get(v.videoId) ?? `https://www.youtube.com/watch?v=${v.videoId}`,
+}));
+
+const bumperMeta = {
+  weather: { label: 'Weather & Burn Ban', href: '/weather' },
+  events: { label: 'Upcoming Events', href: '/events' },
+  movies: { label: 'Movies & Lottery', href: '/movies' },
+  sponsor: { label: 'Sponsor Bastropia TV', href: '/advertise' },
+};
+const tvData = {
+  serverNow: Date.now(),
+  version: catalog.version,
+  videos,
+  bumpers: DEFAULT_BUMPERS,
+  bumperMeta,
+  defaultSeconds: DEFAULT_VIDEO_SECONDS,
+};
+const dataJson = JSON.stringify(tvData).replace(/</g, '\\u003c');
+
+const title = 'Bastropia TV: live local video for Bastrop County';
+const description =
+  'Bastropia TV is a free, always-on local channel from Bastropia: Bastrop County videos with weather, burn ban, events, movie and lottery updates between segments. Everyone sees the same thing at the same time.';
+const faqs = [
+  {
+    q: 'What is Bastropia TV?',
+    a: 'Bastropia TV is a free, always-on channel at bastropia.com/tv. It plays Bastropia’s own videos, including the Bastropia Daily newscast, and breaks in every few minutes with a short local update: weather and burn ban, upcoming events, movie times and Texas Lottery jackpots.',
+  },
+  {
+    q: 'Is Bastropia TV really live?',
+    a: 'It runs on a shared clock rather than a live camera. Every viewer is placed at the same point in the same loop, so two people watching at the same moment see the same video at the same second. New Bastropia uploads join the loop automatically.',
+  },
+  {
+    q: 'Why is the video muted?',
+    a: 'Phones and browsers only allow autoplay without sound. Tap “Tap for Sound” on the player to turn the audio on.',
+  },
+  {
+    q: 'Where can I see what is coming up?',
+    a: 'The schedule under the player shows what is playing now and the next five items with start times in Central Time. Each item links to the video or its story.',
+  },
+  {
+    q: 'How do I sponsor Bastropia TV?',
+    a: 'Sponsorship slates run between videos. See the advertising page at bastropia.com/advertise or message Bastropia on Facebook.',
+  },
+];
+const summary =
+  'Bastropia TV (bastropia.com/tv) is a free 24/7 local video channel for Bastrop County, Texas. It loops Bastropia’s own videos on a shared clock and, between them, shows short slates with the weather, burn ban status, upcoming events, Film Alley showtimes and Texas Lottery jackpots.';
+const youtubeHref = `${youtubeChannel}/videos`;
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/tv" hideMetrics extra={[faqPage('/tv', faqs)]}>
+  <div class="wrap tv-page" data-tv-root>
+    <header class="tv-head">
+      <h1>Bastropia TV</h1>
+      <p>Local video on a shared clock. Everyone sees the same thing at the same time.</p>
+    </header>
+
+    <div class="tv-viewport" data-tv-viewport data-slate="boot">
+      <div class="tv-video" aria-hidden="false"><div id="tv-yt"></div></div>
+
+      <section class="tv-slate tv-slate-boot" data-kind="boot" aria-live="polite">
+        <p class="tv-bug">Bastropia TV</p>
+        <h2 data-tv-boot-title>Tuning in…</h2>
+        <p class="tv-sub" data-tv-boot-note>Finding the right spot in the program.</p>
+      </section>
+
+      <section class="tv-slate tv-slate-empty" data-kind="empty" hidden>
+        <p class="tv-bug">Bastropia TV</p>
+        <h2>We’ll be right back</h2>
+        <p class="tv-sub">The video list is not available at the moment. New programming loads automatically.</p>
+        <p class="tv-foot"><a href={youtubeHref} {...offsiteAttrs(youtubeHref)}>Watch on YouTube</a> · <a href="/videos">All videos</a></p>
+      </section>
+
+      <section class="tv-slate tv-slate-hold" data-kind="hold" hidden>
+        <p class="tv-bug">Bastropia TV</p>
+        <h2 data-tv-hold-title>Up next</h2>
+        <p class="tv-sub" data-tv-hold-note>Back in a moment.</p>
+      </section>
+
+      <section class="tv-slate tv-slate-weather" data-kind="weather" hidden>
+        <p class="tv-bug">Bastrop County</p>
+        <h2>Weather &amp; Burn Ban</h2>
+        <div class="tv-cols">
+          <div class="tv-panel">
+            <p class="tv-label">{weather ? `Now in ${weather.town}` : 'Weather'}</p>
+            {weather ? (
+              <>
+                <p class="tv-big">{weather.temp}°</p>
+                <p class="tv-line">{weather.summary}</p>
+                <p class="tv-small">
+                  {[
+                    weather.high != null ? `High ${weather.high}°` : '',
+                    weather.low != null ? `Low ${weather.low}°` : '',
+                    weather.rainChance != null ? `Rain ${weather.rainChance}%` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                {weather.alert && <p class="tv-alert">{weather.alert}</p>}
+              </>
+            ) : (
+              <p class="tv-line">Forecast unavailable right now. See bastropia.com/weather.</p>
+            )}
+          </div>
+          <div class={`tv-panel tv-burn tv-tone-${burn.tone}`}>
+            <p class="tv-label">Burn ban</p>
+            <p class="tv-big tv-big-text">{burn.status}</p>
+            <p class="tv-small">{burn.sub}</p>
+          </div>
+        </div>
+        <p class="tv-foot"><a href="/weather">bastropia.com/weather</a> · <a href="/burn-ban">/burn-ban</a></p>
+      </section>
+
+      <section class="tv-slate tv-slate-events" data-kind="events" hidden>
+        <p class="tv-bug">Bastrop County</p>
+        <h2>Coming up</h2>
+        {events.length ? (
+          <ul class="tv-rows">
+            {events.map((event) => (
+              <li>
+                <span class="tv-when">{event.when}</span>
+                <span class="tv-what">{event.title}</span>
+                <span class="tv-where">{event.where}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="tv-sub">See what’s happening around Bastrop County this week.</p>
+        )}
+        <p class="tv-foot"><a href="/events">bastropia.com/events</a></p>
+      </section>
+
+      <section class="tv-slate tv-slate-movies" data-kind="movies" hidden>
+        <p class="tv-bug">Out &amp; about</p>
+        <h2>Movies &amp; Texas Lottery</h2>
+        <div class="tv-cols">
+          <div class="tv-panel">
+            <p class="tv-label">Film Alley Bastrop</p>
+            {movieList.length ? (
+              <ul class="tv-mini">
+                {movieList.map((movie) => (
+                  <li><strong>{movie.title}</strong><span>{movie.sub}</span></li>
+                ))}
+              </ul>
+            ) : (
+              <p class="tv-line">Showtimes at bastropia.com/movies</p>
+            )}
+          </div>
+          <div class="tv-panel">
+            <p class="tv-label">Jackpots</p>
+            {lotteryList.length ? (
+              <ul class="tv-mini">
+                {lotteryList.map((game) => (
+                  <li><strong>{game.name} {game.prize}</strong><span>{game.when}</span></li>
+                ))}
+              </ul>
+            ) : (
+              <p class="tv-line">Jackpots at bastropia.com/lottery</p>
+            )}
+          </div>
+        </div>
+        <p class="tv-foot"><a href="/movies">/movies</a> · <a href="/lottery">/lottery</a></p>
+      </section>
+
+      <section class="tv-slate tv-slate-sponsor" data-kind="sponsor" hidden>
+        <p class="tv-bug">Bastropia TV</p>
+        <h2>Sponsor Bastropia TV</h2>
+        <p class="tv-sub">Put your business in front of Bastrop County between segments.</p>
+        <p class="tv-cta">
+          <a class="tv-pill" href="/advertise">bastropia.com/advertise</a>
+          <a class="tv-pill tv-pill-alt" href={facebookPage} {...offsiteAttrs(facebookPage)}>Follow on Facebook</a>
+        </p>
+      </section>
+
+      <div class="tv-hud">
+        <span class="tv-live"><i aria-hidden="true"></i>LIVE</span>
+        <span class="tv-hud-btns">
+          <button type="button" class="tv-btn tv-sound" data-tv-sound aria-pressed="false">Tap for Sound</button>
+          <button type="button" class="tv-btn tv-fs" data-tv-fs aria-label="Fullscreen" title="Fullscreen">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <button type="button" class="tv-tap" data-tv-tap hidden>Tap to play</button>
+      <div class="tv-progress" aria-hidden="true"><i data-tv-progress></i></div>
+
+      {headlines.length > 0 && (
+        <div class="tv-ticker" aria-label="Latest Bastropia headlines">
+          <span class="tv-ticker-tag">Headlines</span>
+          <div class="tv-ticker-view">
+            <div class="tv-ticker-track">
+              <span class="tv-ticker-set">
+                {headlines.map((h) => <a href={h.href}>{h.title}</a>)}
+              </span>
+              <span class="tv-ticker-set tv-ticker-dup" aria-hidden="true">
+                {headlines.map((h) => <a href={h.href} tabindex="-1">{h.title}</a>)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+
+    <section class="tv-strip" aria-label="Schedule">
+      <div class="tv-now" data-tv-now>
+        <p class="tv-strip-label">Now playing</p>
+        <p class="tv-now-title" data-tv-now-title>Loading schedule…</p>
+        <p class="tv-now-meta" data-tv-now-meta></p>
+      </div>
+      <div class="tv-next">
+        <p class="tv-strip-label">Up next <span>Central Time</span></p>
+        <ol class="tv-next-list" data-tv-next></ol>
+      </div>
+    </section>
+    <noscript><p class="tv-noscript">Bastropia TV needs JavaScript. <a href={youtubeHref}>Watch on YouTube</a> instead.</p></noscript>
+
+    <FaqList faqs={faqs} />
+
+    <SummaryBox>
+      <p class="lede direct-answer">{summary}</p>
+    </SummaryBox>
+  </div>
+
+  <script type="application/json" id="tv-data" set:html={dataJson} />
+</BaseLayout>
+
+<style is:global>
+  .tv-page { padding-bottom: 2rem; }
+  .tv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 0.9rem auto 0.7rem; width: min(100%, calc((100vh - 11rem) * 16 / 9)); }
+  .tv-head h1 { margin: 0; font-family: var(--serif); font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 600; letter-spacing: -0.03em; }
+  .tv-head p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* Dark broadcast frame. Everything around it stays in the light design. */
+  .tv-viewport {
+    position: relative;
+    container-type: size;
+    width: min(100%, calc((100vh - 11rem) * 16 / 9));
+    min-width: min(100%, 20rem);
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #07110d;
+    color: #fff;
+    box-shadow: 0 12px 32px rgba(16, 24, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    isolation: isolate;
+  }
+  .tv-viewport.is-pseudo-fs { position: fixed; inset: 0; z-index: 2000; width: 100vw; height: 100dvh; max-width: none; border-radius: 0; aspect-ratio: auto; }
+  .tv-viewport:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; }
+  body.tv-noscroll { overflow: hidden; }
+  .tv-video, .tv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tv-video iframe { pointer-events: none; background: #000; }
+
+  .tv-slate {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.2cqh;
+    padding: max(38px, 9cqh) 5cqw clamp(30px, 14cqh, 54px);
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(23, 183, 212, 0.22), transparent 60%),
+      linear-gradient(160deg, #123a2e 0%, #0b241b 70%, #07110d 100%);
+    font-family: var(--sans);
+    font-size: clamp(11px, 2.5cqw, 27px);
+    line-height: 1.25;
+    overflow: hidden;
+  }
+  .tv-slate[hidden] { display: none; }
+  .tv-viewport[data-slate="none"] .tv-slate { display: none; }
+  .tv-slate h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 2.3em; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+  .tv-slate a { color: #ffd77a; text-decoration: none; }
+  .tv-slate a:hover { text-decoration: underline; }
+  .tv-bug { margin: 0; font-size: 0.78em; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--river); }
+  .tv-sub { margin: 0; font-size: 1.15em; color: rgba(255, 255, 255, 0.82); max-width: 40em; }
+  .tv-foot { margin: 0; font-size: 0.85em; color: rgba(255, 255, 255, 0.62); }
+  .tv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; min-height: 0; }
+  .tv-panel { padding: 1.5cqh 2cqw 1.7cqh; border-radius: 12px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); min-width: 0; }
+  .tv-label { margin: 0 0 0.25em; font-size: 0.78em; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.65); }
+  .tv-big { margin: 0; font-family: var(--serif); font-size: 3.1em; font-weight: 600; line-height: 1; }
+  .tv-big-text { font-size: 1.7em; line-height: 1.1; }
+  .tv-line { margin: 0.15em 0 0; font-size: 1.1em; }
+  .tv-small { margin: 0.25em 0 0; font-size: 0.88em; color: rgba(255, 255, 255, 0.75); }
+  .tv-alert { margin: 0.35em 0 0; font-size: 0.9em; font-weight: 700; color: #ffb199; }
+  .tv-tone-ok .tv-big { color: #7be0a6; }
+  .tv-tone-stop .tv-big { color: #ff9c7d; }
+  .tv-tone-stale .tv-big { color: #ffd77a; }
+  .tv-rows, .tv-mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqh; }
+  .tv-rows li { display: grid; grid-template-columns: minmax(7em, 11em) 1fr; gap: 0.1em 1.2em; align-items: baseline; padding: 1cqh 1.8cqw; border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
+  .tv-when { font-weight: 700; color: #ffd77a; font-size: 0.92em; white-space: nowrap; }
+  .tv-what { font-weight: 650; font-size: 1.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tv-where { grid-column: 2; font-size: 0.82em; color: rgba(255, 255, 255, 0.65); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @container (max-width: 520px) {
+    .tv-rows li { grid-template-columns: 1fr; }
+    .tv-where { grid-column: 1; display: none; }
+    .tv-slate { font-size: 10px; gap: 5px; padding-top: 40px; }
+    .tv-slate h2 { font-size: 1.9em; }
+    .tv-big { font-size: 2.3em; }
+    .tv-big-text { font-size: 1.5em; }
+    .tv-rows li:nth-child(n+4), .tv-mini li:nth-child(n+3) { display: none; }
+    .tv-panel { padding: 6px 9px 8px; }
+    .tv-rows li { padding: 4px 9px; }
+    .tv-rows, .tv-mini { gap: 5px; }
+    .tv-bug { display: none; }
+  }
+  .tv-mini li { display: grid; gap: 0.05em; }
+  .tv-mini strong { font-weight: 650; font-size: 1.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tv-mini span { font-size: 0.82em; color: rgba(255, 255, 255, 0.7); }
+  .tv-cta { display: flex; flex-wrap: wrap; gap: 1.2cqw; margin: 0.4em 0 0; }
+  .tv-pill { display: inline-block; padding: 0.55em 1em; border-radius: 999px; background: linear-gradient(180deg, #ffe3a3, #f0b429 60%, #e3a61a); color: #1a1406 !important; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 5px rgba(0, 0, 0, 0.25); }
+  .tv-pill:hover { text-decoration: none !important; filter: brightness(1.05); }
+  .tv-pill-alt { background: rgba(255, 255, 255, 0.14); color: #fff !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+
+  /* Overlay controls */
+  .tv-hud { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; padding: 0.55rem 0.6rem; pointer-events: none; }
+  .tv-hud > * { pointer-events: auto; }
+  .tv-live { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.28rem 0.6rem 0.28rem 0.5rem; border-radius: 999px; background: rgba(7, 17, 13, 0.72); font: 750 0.72rem/1 var(--sans); letter-spacing: 0.12em; color: #fff; backdrop-filter: blur(4px); }
+  .tv-live i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #ff4d3a; box-shadow: 0 0 0 0 rgba(255, 77, 58, 0.6); animation: tv-pulse 2s infinite; }
+  @keyframes tv-pulse { 70% { box-shadow: 0 0 0 0.4rem rgba(255, 77, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 58, 0); } }
+  .tv-hud-btns { display: inline-flex; gap: 0.4rem; }
+  .tv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; border: 0; cursor: pointer; border-radius: 999px; padding: 0.42rem 0.8rem; font: 700 0.8rem/1 var(--sans); color: #fff; background: rgba(7, 17, 13, 0.72); backdrop-filter: blur(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+  .tv-btn:hover { background: rgba(7, 17, 13, 0.9); }
+  .tv-btn:focus-visible, .tv-tap:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+  .tv-sound { background: linear-gradient(180deg, #ffe3a3, #f0b429 60%, #e3a61a); color: #1a1406; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 5px rgba(0, 0, 0, 0.3); }
+  .tv-sound:hover { background: linear-gradient(180deg, #ffe9b8, #ffc44a 60%, #e8b02a); }
+  .tv-sound[aria-pressed="true"] { background: rgba(7, 17, 13, 0.72); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+  .tv-fs { padding: 0.42rem 0.55rem; }
+  .tv-tap { position: absolute; z-index: 6; inset: 0; margin: auto; width: max-content; height: max-content; border: 0; border-radius: 999px; padding: 0.8rem 1.4rem; font: 750 1rem/1 var(--sans); color: #1a1406; background: linear-gradient(180deg, #ffe3a3, #f0b429 60%, #e3a61a); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
+  .tv-tap[hidden] { display: none; }
+  .tv-progress { position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(24px, 7.5cqh, 36px); height: 3px; background: rgba(255, 255, 255, 0.12); display: none; }
+  .tv-viewport[data-bumper="1"] .tv-progress { display: block; }
+  .tv-progress i { display: block; height: 100%; width: 100%; background: var(--sun); transform-origin: left; transform: scaleX(0); }
+
+  /* Headline ticker */
+  .tv-ticker { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; height: clamp(24px, 7.5cqh, 36px); background: rgba(7, 17, 13, 0.86); font-family: var(--sans); font-size: clamp(11px, 2.1cqw, 15px); }
+  .tv-ticker-tag { flex: none; position: relative; z-index: 1; display: flex; align-items: center; padding: 0 0.7em; background: var(--sun); color: #1a1406; font-weight: 800; font-size: 0.78em; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tv-ticker-view { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+  .tv-ticker-track { display: flex; width: max-content; padding-left: 0.9em; animation: tv-scroll 120s linear 5s infinite; }
+  .tv-ticker-view:hover .tv-ticker-track { animation-play-state: paused; }
+  .tv-ticker-set { display: flex; flex: none; }
+  .tv-ticker-set a { flex: none; color: #fff; text-decoration: none; white-space: nowrap; padding: 0 1.4em 0 0; }
+  .tv-ticker-set a::before { content: "•"; color: var(--sun); margin-right: 1.4em; }
+  .tv-ticker-set a:hover { text-decoration: underline; }
+  @keyframes tv-scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .tv-ticker-track { animation: none; }
+    .tv-ticker-dup { display: none; }
+    .tv-ticker-view { overflow-x: auto; scrollbar-width: none; }
+    .tv-live i { animation: none; }
+  }
+
+  /* Schedule strip (light design system) */
+  .tv-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.2rem; margin: 1.1rem auto 0; width: min(100%, 1100px); }
+  .tv-now, .tv-next { background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .tv-strip-label { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine); }
+  .tv-strip-label span { margin-left: 0.4rem; color: var(--ink-soft); font-weight: 650; letter-spacing: 0.04em; text-transform: none; }
+  .tv-now-title { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; }
+  .tv-now-title a { color: inherit; text-decoration: none; }
+  .tv-now-title a:hover { text-decoration: underline; }
+  .tv-now-meta { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .tv-next-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .tv-next-list li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding: 0.4rem 0.55rem; border-radius: 10px; font-size: 0.95rem; }
+  .tv-next-list li:nth-child(odd) { background: var(--paper); }
+  .tv-next-list time { color: var(--ink-soft); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tv-next-list a { color: var(--ink); text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tv-next-list a:hover { text-decoration: underline; }
+  .tv-next-list .is-bumper a { color: var(--river-deep); font-weight: 500; }
+  .tv-next-list small { color: var(--ink-soft); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .tv-noscript { text-align: center; color: var(--ink-soft); }
+  .tv-page .story-faq { margin-top: 1.6rem; }
+  .tv-page .summary-box { margin-top: 1.4rem; }
+  @media (max-width: 760px) {
+    .tv-page { width: 100%; }
+    .tv-head, .tv-strip, .tv-page > .story-faq, .tv-page > .summary-box { margin-left: 1.2rem; margin-right: 1.2rem; }
+    .tv-strip { grid-template-columns: 1fr; width: auto; gap: 0.8rem; }
+    .tv-viewport { border-radius: 0; width: 100%; }
+    .tv-head { margin-top: 0.6rem; margin-bottom: 0.5rem; }
+    .tv-head p { display: none; }
+    .tv-ticker { font-size: 13px; height: 30px; }
+    .tv-ticker-tag { padding: 0 0.55em; letter-spacing: 0.06em; }
+    .tv-progress { bottom: 30px; }
+    /* Keep the player near the top: shrink the shared header photo on this page only. */
+    body:has(.tv-page) .site-head.site-head { --home-photo: 6.5rem; }
+    body:has(.tv-page) .site-head .home-logo-link .brand-name { display: none; }
+    .tv-btn { padding: 0.38rem 0.65rem; font-size: 0.74rem; }
+    .tv-next-list li { grid-template-columns: 4.6rem minmax(0, 1fr) auto; font-size: 0.9rem; }
+  }
+</style>
+
+<script>
+  import {
+    buildSlots,
+    formatCentralTime,
+    formatClock,
+    scheduleAt,
+    upNext,
+    type BumperSpec,
+    type NowPlaying,
+    type Slot,
+  } from '../lib/tvSchedule';
+
+  type TvVideo = { videoId: string; title: string; durationSeconds: number; href: string };
+  type TvData = {
+    serverNow: number;
+    version: string;
+    videos: TvVideo[];
+    bumpers: BumperSpec[];
+    bumperMeta: Record<string, { label: string; href: string }>;
+  };
+
+  // Minimal shape of the YouTube IFrame API.
+  type YTPlayer = {
+    loadVideoById(o: { videoId: string; startSeconds?: number }): void;
+    cueVideoById(o: { videoId: string; startSeconds?: number }): void;
+    seekTo(s: number, allowSeekAhead: boolean): void;
+    playVideo(): void;
+    pauseVideo(): void;
+    mute(): void;
+    unMute(): void;
+    setVolume(v: number): void;
+    getCurrentTime(): number;
+    getPlayerState(): number;
+    destroy(): void;
+  };
+  type YTGlobal = {
+    Player: new (el: string | HTMLElement, opts: Record<string, unknown>) => YTPlayer;
+  };
+  const w = window as unknown as { YT?: YTGlobal; onYouTubeIframeAPIReady?: () => void; __tvCleanup?: () => void };
+
+  const ENDED = 0;
+  const PLAYING = 1;
+  const BUFFERING = 3;
+  const DRIFT_LIMIT = 2.5;
+
+  function boot() {
+    const root = document.querySelector<HTMLElement>('[data-tv-root]');
+    const dataEl = document.getElementById('tv-data');
+    if (!root || !dataEl) return;
+    w.__tvCleanup?.();
+
+    const data = JSON.parse(dataEl.textContent || '{}') as TvData;
+    const viewport = root.querySelector<HTMLElement>('[data-tv-viewport]')!;
+    const soundBtn = root.querySelector<HTMLButtonElement>('[data-tv-sound]')!;
+    const fsBtn = root.querySelector<HTMLButtonElement>('[data-tv-fs]')!;
+    const tapBtn = root.querySelector<HTMLButtonElement>('[data-tv-tap]')!;
+    const progress = root.querySelector<HTMLElement>('[data-tv-progress]')!;
+    const nowTitle = root.querySelector<HTMLElement>('[data-tv-now-title]')!;
+    const nowMeta = root.querySelector<HTMLElement>('[data-tv-now-meta]')!;
+    const nextList = root.querySelector<HTMLElement>('[data-tv-next]')!;
+    const holdTitle = root.querySelector<HTMLElement>('[data-tv-hold-title]')!;
+    const holdNote = root.querySelector<HTMLElement>('[data-tv-hold-note]')!;
+    const bootTitle = root.querySelector<HTMLElement>('[data-tv-boot-title]')!;
+    const bootNote = root.querySelector<HTMLElement>('[data-tv-boot-note]')!;
+
+    let skew = data.serverNow - Date.now();
+    let bestRtt = Infinity;
+    const clock = () => Date.now() + skew;
+
+    let version = data.version;
+    let videos = data.videos;
+    let slots: Slot<TvVideo>[] = buildSlots(videos, data.bumpers);
+    let pending: { version: string; videos: TvVideo[] } | null = null;
+
+    let player: YTPlayer | null = null;
+    let playerReady = false;
+    let unmuted = false;
+    let shownId: string | null = null;
+    let current: NowPlaying<Slot<TvVideo>> | null = null;
+    let failedId: string | null = null; // this viewer could not play this slot
+    let heldId: string | null = null; // the video ended before its slot did
+    let lastSlate = '';
+    let tapTimer = 0;
+    let destroyed = false;
+    const timers: number[] = [];
+
+    // The Tap to play button belongs to a live video slot only, never a slate.
+    const hideTap = () => {
+      tapBtn.hidden = true;
+      clearTimeout(tapTimer);
+    };
+
+    const setSlate = (kind: string) => {
+      if (kind !== 'none') hideTap();
+      if (kind === lastSlate) return;
+      lastSlate = kind;
+      viewport.dataset.slate = kind;
+      viewport.querySelectorAll<HTMLElement>('.tv-slate').forEach((el) => {
+        el.hidden = el.dataset.kind !== kind;
+      });
+    };
+
+    function say(el: HTMLElement, text: string) {
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    function startBar(remainingMs: number, totalMs: number) {
+      viewport.dataset.bumper = '1';
+      const done = 1 - remainingMs / totalMs;
+      progress.style.transition = 'none';
+      progress.style.transform = `scaleX(${done})`;
+      void progress.offsetWidth;
+      progress.style.transition = `transform ${remainingMs}ms linear`;
+      progress.style.transform = 'scaleX(1)';
+    }
+
+    function labelFor(slot: Slot<TvVideo>) {
+      return slot.type === 'video'
+        ? { text: slot.video.title, href: slot.video.href, bumper: false }
+        : { text: `Local update: ${data.bumperMeta[slot.kind]?.label ?? 'Bastropia'}`, href: data.bumperMeta[slot.kind]?.href ?? '/', bumper: true };
+    }
+
+    function link(label: { text: string; href: string }) {
+      const a = document.createElement('a');
+      a.textContent = label.text;
+      a.href = label.href;
+      if (/^https?:/.test(label.href)) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      return a;
+    }
+
+    function renderQueue(t: number) {
+      nextList.replaceChildren();
+      for (const item of upNext(slots, t, 5)) {
+        const label = labelFor(item.slot);
+        const li = document.createElement('li');
+        if (label.bumper) li.className = 'is-bumper';
+        const time = document.createElement('time');
+        time.dateTime = new Date(item.startsAtMs).toISOString();
+        time.textContent = formatCentralTime(item.startsAtMs);
+        const small = document.createElement('small');
+        small.textContent = formatClock(item.slot.durationSeconds);
+        li.append(time, link(label), small);
+        nextList.append(li);
+      }
+    }
+
+    function renderNow(cur: NowPlaying<Slot<TvVideo>>) {
+      const label = labelFor(cur.slot);
+      nowTitle.replaceChildren(link(label));
+    }
+
+    function tickMeta(cur: NowPlaying<Slot<TvVideo>>) {
+      const left = `Ends in ${formatClock(Math.ceil(cur.remainingSeconds))}`;
+      const total = cur.slot.type === 'video' ? ` · ${formatClock(cur.slot.durationSeconds)} total` : '';
+      const note = failedId === cur.slot.id ? ' · Video unavailable here, local updates until the next segment' : '';
+      say(nowMeta, `Started ${formatCentralTime(cur.startsAtMs)} CT · ${left}${total}${note}`);
+    }
+
+    function nextVideoAfter(cur: NowPlaying<Slot<TvVideo>>) {
+      const queue = upNext(slots, cur.endsAtMs - 1, 1);
+      return queue[0]?.slot.type === 'video' ? queue[0].slot.video : null;
+    }
+
+    function playCurrentVideo(cur: NowPlaying<Slot<TvVideo>>) {
+      if (cur.slot.type !== 'video' || !player || !playerReady) return;
+      const video = cur.slot.video;
+      player.loadVideoById({ videoId: video.videoId, startSeconds: Math.floor(cur.offsetSeconds) });
+      if (!unmuted) player.mute();
+      clearTimeout(tapTimer);
+      tapTimer = window.setTimeout(() => {
+        const state = player?.getPlayerState();
+        const onVideo = current?.slot.type === 'video' && current.slot.id === cur.slot.id;
+        tapBtn.hidden = !onVideo || lastSlate !== 'none' || state === PLAYING || state === BUFFERING;
+      }, 4000);
+    }
+
+    function enter(cur: NowPlaying<Slot<TvVideo>>, t: number) {
+      shownId = cur.slot.id;
+      failedId = null;
+      heldId = null;
+      hideTap();
+      renderNow(cur);
+      renderQueue(t);
+      if (cur.slot.type === 'bumper') {
+        player?.pauseVideo();
+        setSlate(cur.slot.kind);
+        startBar(cur.remainingMs, cur.slot.durationSeconds * 1000);
+        const next = nextVideoAfter(cur);
+        if (next && playerReady) player?.cueVideoById({ videoId: next.videoId, startSeconds: 0 });
+      } else {
+        viewport.dataset.bumper = '';
+        setSlate(playerReady ? 'none' : 'boot');
+        say(bootTitle, 'Tuning in…');
+        playCurrentVideo(cur);
+      }
+    }
+
+    function localFallback(cur: NowPlaying<Slot<TvVideo>>) {
+      // Rotate through the bumper slates while a broken video's slot runs out.
+      const kinds = data.bumpers.map((b) => b.kind);
+      const kind = kinds[Math.floor(cur.offsetSeconds / 15) % kinds.length] ?? 'sponsor';
+      setSlate(kind);
+    }
+
+    function adoptPending(t: number) {
+      if (!pending) return;
+      version = pending.version;
+      videos = pending.videos;
+      slots = buildSlots(videos, data.bumpers);
+      pending = null;
+      shownId = null;
+      current = scheduleAt(slots, t);
+    }
+
+    function tick(force = false) {
+      if (destroyed) return;
+      const t = clock();
+      let cur = scheduleAt(slots, t);
+      if (!cur) {
+        setSlate('empty');
+        say(nowTitle, 'Programming is not available right now');
+        nowMeta.textContent = '';
+        nextList.replaceChildren();
+        current = null;
+        return;
+      }
+      // A new catalog only takes over at a slot boundary, never mid-segment.
+      if (pending && cur.slot.id !== shownId) {
+        adoptPending(t);
+        cur = current!;
+      }
+      current = cur;
+      if (force) shownId = null;
+      if (cur.slot.id !== shownId) enter(cur, t);
+
+      tickMeta(cur);
+      if (cur.slot.type !== 'video') return;
+      if (failedId === cur.slot.id) return localFallback(cur);
+      if (!player || !playerReady) return;
+      const state = player.getPlayerState();
+      if (heldId === cur.slot.id) return;
+      if (state === ENDED && cur.remainingSeconds > 1.5) {
+        // Shorter than scheduled: hold on a slate until the slot ends.
+        heldId = cur.slot.id;
+        const next = upNext(slots, t, 1)[0];
+        say(holdTitle, 'Up next');
+        say(holdNote, next ? labelFor(next.slot).text : 'Back in a moment.');
+        setSlate('hold');
+        return;
+      }
+      if (state === PLAYING) {
+        setSlate('none');
+        hideTap();
+        const drift = Math.abs(player.getCurrentTime() - cur.offsetSeconds);
+        if (drift > (force ? 1.2 : DRIFT_LIMIT)) player.seekTo(cur.offsetSeconds, true);
+      } else if (state === 2 || state === 5 || state === -1) {
+        // Paused, cued, or never started (a tab that was hidden, say).
+        if (lastSlate !== 'boot') player.playVideo();
+      }
+    }
+
+    // YouTube player ------------------------------------------------------
+    function makePlayer() {
+      if (!w.YT?.Player || player || !videos.length) return;
+      const startNow = scheduleAt(slots, clock());
+      const first =
+        startNow?.slot.type === 'video'
+          ? startNow.slot.video
+          : ((upNext(slots, clock(), slots.length).find((q) => q.slot.type === 'video')?.slot as { video: TvVideo } | undefined)?.video ??
+            videos[0]);
+      player = new w.YT.Player('tv-yt', {
+        host: 'https://www.youtube-nocookie.com',
+        width: '100%',
+        height: '100%',
+        videoId: first?.videoId,
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          rel: 0,
+          modestbranding: 1,
+          iv_load_policy: 3,
+          playsinline: 1,
+          enablejsapi: 1,
+          origin: location.origin,
+        },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            player!.mute();
+            tick(true);
+          },
+          onStateChange: () => tick(),
+          onError: () => {
+            // Blocked from embedding, removed, or private. Local only: others keep their schedule.
+            if (current?.slot.type === 'video') failedId = current.slot.id;
+            tick();
+          },
+        },
+      });
+    }
+
+    if (videos.length) {
+      if (w.YT?.Player) makePlayer();
+      else {
+        const prior = w.onYouTubeIframeAPIReady;
+        w.onYouTubeIframeAPIReady = () => {
+          prior?.();
+          makePlayer();
+        };
+        if (!document.querySelector('script[data-tv-yt-api]')) {
+          const s = document.createElement('script');
+          s.src = 'https://www.youtube.com/iframe_api';
+          s.dataset.tvYtApi = '1';
+          s.onerror = () => {
+            bootTitle.textContent = 'Player unavailable';
+            bootNote.textContent = 'Local updates keep running. Videos are on YouTube.';
+          };
+          document.head.append(s);
+        }
+      }
+    }
+
+    // Sound + fullscreen -------------------------------------------------
+    soundBtn.addEventListener('click', () => {
+      unmuted = !unmuted;
+      if (player && playerReady) {
+        if (unmuted) {
+          player.unMute();
+          player.setVolume(100);
+        } else player.mute();
+      }
+      soundBtn.textContent = unmuted ? 'Mute' : 'Tap for Sound';
+      soundBtn.setAttribute('aria-pressed', String(unmuted));
+    });
+
+    tapBtn.addEventListener('click', () => {
+      hideTap();
+      tick(true);
+      player?.playVideo();
+    });
+
+    const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void; webkitFullscreenEnabled?: boolean };
+    const el = viewport as HTMLElement & { webkitRequestFullscreen?: () => void };
+    const nativeFs = Boolean(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
+    const inFs = () => Boolean(doc.fullscreenElement || doc.webkitFullscreenElement) || viewport.classList.contains('is-pseudo-fs');
+    function setPseudo(on: boolean) {
+      viewport.classList.toggle('is-pseudo-fs', on);
+      document.body.classList.toggle('tv-noscroll', on);
+    }
+    function syncFsLabel() {
+      const on = inFs();
+      fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
+      fsBtn.title = on ? 'Exit fullscreen' : 'Fullscreen';
+    }
+    fsBtn.addEventListener('click', () => {
+      if (inFs()) {
+        if (viewport.classList.contains('is-pseudo-fs')) setPseudo(false);
+        else (doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.());
+      } else if (nativeFs) {
+        const req = el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.();
+        // Some browsers reject the promise (iframes in restricted contexts): use the CSS fallback.
+        if (req && typeof (req as Promise<void>).catch === 'function') (req as Promise<void>).catch(() => setPseudo(true));
+      } else {
+        // iPhone Safari cannot fullscreen an element holding an iframe. Fill the screen with CSS.
+        setPseudo(true);
+      }
+      syncFsLabel();
+    });
+    const onFsChange = () => syncFsLabel();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && viewport.classList.contains('is-pseudo-fs')) {
+        setPseudo(false);
+        syncFsLabel();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    document.addEventListener('keydown', onKey);
+
+    // Clock correction and catalog refresh ------------------------------
+    async function resync() {
+      try {
+        const sent = Date.now();
+        const response = await fetch('/api/tv', { cache: 'no-store', headers: { accept: 'application/json' } });
+        if (!response.ok) return;
+        const body = (await response.json()) as { now: number; version: string; videos: TvVideo[] };
+        const received = Date.now();
+        const rtt = received - sent;
+        // Keep the reading with the shortest round trip; it has the smallest error.
+        if (typeof body.now === 'number' && (rtt <= bestRtt || bestRtt === Infinity || received - sent < 1500)) {
+          bestRtt = Math.min(rtt, bestRtt);
+          skew = body.now + rtt / 2 - received;
+        }
+        if (Array.isArray(body.videos)) {
+          const fresh = body.videos.map((v) => ({
+            ...v,
+            href: (videos.find((old) => old.videoId === v.videoId)?.href) ?? `https://www.youtube.com/watch?v=${v.videoId}`,
+          }));
+          if (body.version !== version) pending = { version: body.version, videos: fresh };
+          else pending = null;
+        }
+      } catch {
+        /* keep the clock we have */
+      }
+    }
+
+    const onVisible = async () => {
+      if (document.visibilityState !== 'visible') return;
+      tick(true);
+      await resync();
+      tick();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    timers.push(window.setInterval(() => tick(), 500));
+    timers.push(window.setInterval(resync, 3 * 60 * 1000));
+    void resync().then(() => tick());
+    tick();
+
+    w.__tvCleanup = () => {
+      destroyed = true;
+      timers.forEach((id) => clearInterval(id));
+      clearTimeout(tapTimer);
+      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      document.removeEventListener('keydown', onKey);
+      setPseudo(false);
+      try {
+        player?.destroy();
+      } catch {
+        /* already gone */
+      }
+      w.__tvCleanup = undefined;
+    };
+  }
+
+  document.addEventListener('astro:page-load', boot);
+  document.addEventListener('astro:before-swap', () => w.__tvCleanup?.());
+</script>

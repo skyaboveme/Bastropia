@@ -19,6 +19,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/scores', priority: '0.8' },
   { path: '/results', priority: '0.8' },
   { path: '/videos', priority: '0.8' },
+  { path: '/tv', priority: '0.7' },
   { path: '/spotify', priority: '0.7' },
   { path: '/weather', priority: '0.8' },
   { path: '/sky', priority: '0.7' },
