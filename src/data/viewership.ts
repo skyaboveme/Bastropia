@@ -32,6 +32,17 @@ export const analyticsGroups: ViewershipGroup[] = [
   },
 ];
 
+/** Counts from BastropCountyCalendar.com, not visitor analytics. */
+export const calendarGroup: ViewershipGroup = {
+  name: 'Bastrop County Calendar',
+  period: 'As of Dec. 9, 2026, BastropCountyCalendar.com',
+  stats: [
+    { value: '444', label: 'upcoming events' },
+    { value: '79', label: 'events this weekend, Dec. 11–13' },
+    { value: '196', label: 'venue pages' },
+  ],
+};
+
 export const viewershipGroups: ViewershipGroup[] = [
   {
     name: 'Website',
