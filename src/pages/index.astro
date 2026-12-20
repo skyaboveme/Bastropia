@@ -374,14 +374,17 @@ const weekendDays = weekend
     <NewsletterSignup id="newsletter-weekend" />
 
     <div class="home-split">
-      <section class="home-block">
+      <section class="home-block home-coming-up">
         <div class="home-block-head">
           <h2>{boosted ? 'Featured events' : 'Coming up'}</h2>
-          <a href="/upgrade">Upgrade a listing <span aria-hidden="true">&gt;</span></a>
+          <div class="head-actions">
+            <span class="h-controls" id="coming-up-controls"></span>
+            <a href="/upgrade">Upgrade a listing <span aria-hidden="true">&gt;</span></a>
+          </div>
         </div>
         {picks.length ? (
-          <ScrollRow label="Coming up">
-            {picks.map((event) => <EventCard event={event} tier={tierOf(event)} />)}
+          <ScrollRow label="Coming up" controlsId="coming-up-controls">
+            {picks.map((event) => <EventCard event={event} tier={tierOf(event)} showSummary />)}
           </ScrollRow>
         ) : (
           <p class="meta">Nothing further out is listed yet.</p>

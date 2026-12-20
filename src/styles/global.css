@@ -3735,7 +3735,6 @@ body.no-metrics { --metrics: 0rem; }
     align-items: stretch;
     min-height: 0;
   }
-  .home-split .h-track > .event-card,
   .home-split .h-track > .notice-slide,
   .home-split .h-track > .stream-slide,
   .home-info .h-track > .wx-slide,
@@ -4504,3 +4503,86 @@ body:has(.author-page) .crumbs { padding-bottom: 0.85rem; }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 
 
+
+/* Homepage "Coming up" carousel: equal-height cards, header row + full-width text. */
+.home-split .h-track > .event-card {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  height: auto;
+  width: min(78vw, 20rem);
+  padding: 0.2rem 0.85rem 0.7rem;
+  background: #f4f7f5;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(16, 24, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.home-split .h-track > .event-card > a {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 0.75rem;
+  padding: 0.7rem 0 0.4rem;
+}
+.home-split .h-track > .event-card > a > .date-badge { grid-column: 1; grid-row: 1; }
+.home-split .h-track > .event-card .event-thumb {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: 4.4rem;
+  max-height: 4.4rem;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.home-split .h-track > .event-card > a > div { grid-column: 1 / -1; grid-row: 2; min-width: 0; padding-right: 0.35rem; }
+/* Image-less: kicker sits beside the date badge as a tinted chip. */
+.home-split .h-track > .event-card > a:not(.has-photo) > div { display: contents; }
+.home-split .h-track > .event-card > a:not(.has-photo) .kicker {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  background: #e5ede8;
+  border-radius: 999px;
+}
+.home-split .h-track > .event-card > a:not(.has-photo) > div > :not(.kicker) { grid-column: 1 / -1; grid-row: auto; padding-right: 0.35rem; }
+.home-split .h-track > .event-card h3,
+.home-split .h-track > .event-card .meta,
+.home-split .h-track > .event-card .event-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.home-split .h-track > .event-card h3 { -webkit-line-clamp: 3; line-height: 1.2; font-size: 1.15rem; }
+.home-split .h-track > .event-card .meta { -webkit-line-clamp: 2; }
+.home-split .h-track > .event-card .event-summary {
+  -webkit-line-clamp: 2;
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.home-split .h-track > .event-card .event-actions { margin: auto 0 0; padding: 0.35rem 0 0; }
+@media (min-width: 800px) {
+  .home-split > .home-block > .h-scroll:has(> .h-track > .event-card) { flex: 0 0 auto; }
+  .home-split .h-track:has(> .event-card) { flex: 0 0 auto; align-items: stretch; }
+  .home-split .h-track > .event-card { width: 20rem; }
+}
+
+/* "Coming up" header controls: prev/next live beside the upgrade link, not over cards. */
+.home-coming-up .head-actions { display: flex; align-items: center; gap: 0.6rem; }
+.home-coming-up .h-controls { display: inline-flex; gap: 0.35rem; }
+.home-coming-up .h-controls .h-arrow {
+  position: static;
+  width: 1.9rem;
+  height: 1.9rem;
+  box-shadow: 0 1px 4px rgba(16, 24, 20, 0.18);
+}
+.home-coming-up .h-controls .h-arrow svg { width: 1rem; height: 1rem; }
+.home-coming-up .h-controls .h-arrow[hidden] { display: grid; visibility: hidden; }
+.home-coming-up .h-scroll[data-controls] > .h-arrow { display: none; }
+@media (min-width: 800px) {
+  .home-split > .home-block.home-coming-up { align-self: start; }
+}

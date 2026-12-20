@@ -13,9 +13,14 @@ interface Props {
   event: CollectionEntry<'events'>;
   tier?: Tier;
   compact?: boolean;
+  showSummary?: boolean;
 }
 
-const { event, tier = event.data.tier, compact = false } = Astro.props;
+const { event, tier = event.data.tier, compact = false, showSummary = false } = Astro.props;
+const rawSummary = (event.data.summary ?? '').replace(/\s+/g, ' ').trim();
+const summary = showSummary && !compact && rawSummary
+  ? (rawSummary.length > 140 ? `${rawSummary.slice(0, 140).replace(/\s+\S*$/, '')}…` : rawSummary)
+  : '';
 const featured = isFeaturedListing(event, () => tier);
 const stamp = stampParts(event.data.start);
 const category = categoryMeta[event.data.category];
@@ -26,7 +31,7 @@ const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const calendarHref = googleCalendarUrl(event, pageUrl);
 ---
 
-<article class:list={['event-card', `tier-${tier}`, { compact }]}>
+<article class:list={['event-card', `tier-${tier}`, { compact, 'has-summary': Boolean(summary) }]}>
   <a class:list={[{ 'has-photo': Boolean(event.data.image) }]} href={href} {...offsiteAttrs(href)}>
     {!compact && (
       <time class="date-badge" datetime={event.data.start.toISOString()}>
@@ -39,6 +44,7 @@ const calendarHref = googleCalendarUrl(event, pageUrl);
       <p class="kicker">{category.label} · {event.data.city}</p>
       <h3>{event.data.title}</h3>
       <p class="meta">{whenLabel(event.data.schedule, event.data.start, event.data.end)}{compact ? '' : ` · ${event.data.venue}`}</p>
+      {summary && <p class="event-summary">{summary}</p>}
       {featured && <p class="badge badge-featured">Featured</p>}
       {!featured && tier !== 'community' && <p class="badge">{tier === 'lost-pines' ? 'Lost Pines' : tier}</p>}
     </div>
