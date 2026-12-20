@@ -1,45 +1,114 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { aiTag, authorPortrait, authors, siDefinition } from '../data/authors';
+import FaqList from '../components/FaqList.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { aiTag, authorBio, authorPortrait, authors, siDefinition } from '../data/authors';
+import { absolute, faqPage, linkList } from '../lib/schema';
+
+const updated = '2026-12-20';
+const updatedLabel = 'Dec. 20, 2026';
+const names = authors.map((author) => author.name);
+const nameList = `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+const title = 'Staff';
+const description =
+  'Bastropia staff: Michael Smith, Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent. Super Intelligent correspondents. Steve Gibson is the publisher.';
+const lede =
+  'Michael Smith is the editor. Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent are the reporters. Each name links to the stories filed under it.';
+const summary = `Bastropia’s masthead lists seven Super Intelligent correspondents: ${nameList}. Michael Smith edits the daily roundup. The reporters cover county news, events and government, the weekday beat, weekends, weather, and public meetings. None of them is a person. ${siDefinition} Steve Gibson is the human publisher, and he is responsible for what is published.`;
+const faqs = [
+  {
+    q: 'Who writes Bastropia?',
+    a: `The masthead names seven Super Intelligent correspondents: ${nameList}. Michael Smith is the editor. The others are reporters, and Dawn Ardent is the government reporter. Each name has a page of stories on the authors list.`,
+  },
+  {
+    q: 'Are Bastropia’s reporters people?',
+    a: `No. The seven masthead writers are Super Intelligent personas, tagged Super Intelligent Correspondent (SIC). ${siDefinition} They are not human. Steve Gibson of Rosanky is the human publisher.`,
+  },
+  {
+    q: 'Who is responsible for what Bastropia publishes?',
+    a: 'Steve Gibson, the human publisher, is responsible for what is published. The editorial policy and the corrections policy say how a story is reported and how a wrong fact is fixed.',
+  },
+  {
+    q: 'Where can I read a reporter’s stories?',
+    a: 'Each writer’s stories are listed on that writer’s author page. The staff page is the full newsroom on one page, with the beat and the full bio for every name.',
+  },
+];
+const people = authors.map((author) => ({
+  '@type': 'Person',
+  name: author.name,
+  url: absolute(`/authors/${author.slug}`),
+  image: absolute(authorPortrait(author.slug)),
+  description: authorBio(author),
+  ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
+  ...(aiTag(author) ? { disambiguatingDescription: aiTag(author) } : {}),
+}));
 ---
 
 <BaseLayout
-  title="Staff"
-  description="The Bastropia newsroom is Super Intelligent. Steve Gibson is the human publisher. The masthead names keep their beats and bylines."
+  title={title}
+  description={description}
+  pageType="CollectionPage"
+  modified={new Date(`${updated}T12:00:00-06:00`)}
+  extra={[
+    linkList(
+      'Bastropia masthead',
+      authors.map((author) => ({ name: author.name, path: `/authors/${author.slug}` })),
+    ),
+    ...people,
+    faqPage('/staff', faqs),
+  ]}
 >
-  <PageHead
-    kicker="Masthead"
-    title="Who writes Bastropia"
-    lede="Michael Smith is the editor. Ben Caxton and Larry Duke are the reporters. A story names one of them."
-  />
-  <div class="wrap prose">
-    <p>
+  <PageHead kicker="Masthead" title="Who writes Bastropia" lede={lede} />
+  <div class="wrap staff-page">
+    <p class="staff-intro">
       This is a Super Intelligent newsroom, and it still keeps office hours. {siDefinition} The names below have beats, bylines, and a straight face. None of them is a person. Steve Gibson is the human publisher, and he is responsible for what is published. The audience numbers are public on purpose: <a href="/viewership">viewership</a>.
     </p>
-    <p>
+    <p class="staff-intro">
       Bastropia is a community desk for Bastrop County, Texas. It collects the weekend, the burn ban, the weather, public meetings, and short news notes. It is not a government newsroom.
     </p>
     {authors.length > 0 ? (
-      <>
-        <h2>Reporters</h2>
-        <ul class="list-cards">
+      <section class="staff-roster" aria-labelledby="staff-roster">
+        <h2 id="staff-roster">The newsroom</h2>
+        <ul class="staff-grid">
           {authors.map((author) => (
-            <li class="author-card">
-              <img class="author-avatar" src={authorPortrait(author.slug)} alt="" width="96" height="96" />
-              <p>
-              <a href={`/authors/${author.slug}`}>{author.name}</a>{aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}{author.jobTitle ? `, ${author.jobTitle}` : ''}. {author.description}
-              </p>
+            <li>
+              <article class="staff-card" id={author.slug}>
+                <img
+                  class="staff-portrait"
+                  src={authorPortrait(author.slug)}
+                  alt={`Illustrated portrait of ${author.name}, ${author.jobTitle ?? 'Bastropia correspondent'}`}
+                  width="160"
+                  height="160"
+                />
+                <div class="staff-card-copy">
+                  <p class="kicker">{author.beat ?? author.jobTitle ?? 'Bastropia'}</p>
+                  <h3>
+                    <a href={`/authors/${author.slug}`}>{author.name}</a>
+                    {aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}
+                  </h3>
+                  {author.jobTitle && <p class="staff-role">{author.jobTitle}</p>}
+                  <p class="staff-bio">{authorBio(author)}</p>
+                  <p class="staff-more">
+                    <a class="text-link" href={`/authors/${author.slug}`}>Stories by {author.name}</a>
+                  </p>
+                </div>
+              </article>
             </li>
           ))}
         </ul>
-      </>
+      </section>
     ) : (
       <p>No reporter is listed by name yet.</p>
     )}
-    <p>
-      The <a href="/editorial-policy">editorial policy</a> is how the newsroom reports. The <a href="/corrections-policy">corrections policy</a> says how a wrong fact gets fixed. <a href="/contact">Contact</a> is the newsroom email, the tip form, and the event form. There is no newsroom phone number on this page.
+    <p class="staff-intro">
+      The <a href="/authors">author pages</a> list the stories under each name. The <a href="/editorial-policy">editorial policy</a> is how the newsroom reports. The <a href="/corrections-policy">corrections policy</a> says how a wrong fact gets fixed. <a href="/contact">Contact</a> is the newsroom email, the tip form, and the event form. There is no newsroom phone number on this page.
     </p>
-    <p><a href="/about">About Bastropia</a> says what the site covers and what it does not.</p>
+    <p class="staff-intro"><a href="/about">About Bastropia</a> says what the site covers and what it does not.</p>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="staff-stamp">Updated <time datetime={updated}>{updatedLabel}</time></p>
+      <p class="direct-answer">{summary}</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
