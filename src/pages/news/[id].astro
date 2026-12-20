@@ -19,8 +19,9 @@ import { articleImage, faqPage, newsNode } from '../../lib/schema';
 import { storyBlurb } from '../../lib/storySummary';
 import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
-import { facebookPage, siteUrl } from '../../data/site';
+import { facebookPage, siteUrl, youtubeChannel } from '../../data/site';
 import { facebookShareHref, facebookStoryLink } from '../../lib/facebookConversation';
+import { offsiteAttrs } from '../../lib/links';
 
 export async function getStaticPaths() {
   const stories = await getCollection('news');
@@ -167,6 +168,9 @@ const videoTitle = clip?.title || story.data.title;
         )}
       </p>
     </footer>
+    <p class="story-youtube">
+      Watch Bastrop County news on YouTube: <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>{youtubeChannel}</a>
+    </p>
     <FaqList faqs={faqs} />
     {showSources && (
       <section class="story-source-list" aria-labelledby="story-sources-heading">
