@@ -1,5 +1,6 @@
 ---
 import CountyStrip from './CountyStrip.astro';
+import HomeSearch from './HomeSearch.astro';
 import SectionNav from './SectionNav.astro';
 import SlimBar from './SlimBar.astro';
 import SocialIcons from './SocialIcons.astro';
@@ -165,6 +166,7 @@ const statusText = forecast
         <p class="topbar-date">{today}</p>
       </div>
       <div class="topbar-right">
+        <HomeSearch />
         <SocialIcons />
         <nav class="topbar-links" aria-label="More">
           <a href="/new-here">New here</a>

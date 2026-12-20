@@ -1,0 +1,41 @@
+---
+---
+
+<a class="home-search-open" href="/search" data-home-search-open>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="11" cy="11" r="6.25" fill="none" stroke="currentColor" stroke-width="1.8" />
+    <path d="M16 16.2 20.2 20.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </svg>
+  <span>Search</span>
+</a>
+<dialog class="home-search" id="home-search" aria-labelledby="home-search-title" aria-modal="true">
+  <div class="home-search-card">
+    <div class="home-search-head">
+      <p class="home-search-title" id="home-search-title">Search Bastropia</p>
+      <button class="home-search-close" type="button" data-home-search-close aria-label="Close search">×</button>
+    </div>
+    <form class="home-search-form" action="/search" method="get" role="search">
+      <label class="sr" for="home-search-q">Search the site</label>
+      <input
+        id="home-search-q"
+        name="q"
+        type="search"
+        placeholder="News, events, businesses, guides"
+        autocomplete="off"
+        enterkeyhint="search"
+      />
+    </form>
+    <p class="home-search-hint" id="home-search-hint">Type to find news, events, directory listings, guides, and pages.</p>
+    <p class="home-search-status" id="home-search-status" role="status" aria-live="polite"></p>
+    <div class="home-search-results" id="home-search-results"></div>
+    <p class="home-search-empty" id="home-search-empty" hidden>Nothing on the site matches that. Try a town, event, or business name.</p>
+    <noscript>
+      <p class="home-search-hint"><a href="/search">Open the search page</a></p>
+    </noscript>
+  </div>
+</dialog>
+<script>
+  import { bootHomeSearch } from '../scripts/homeSearch';
+  bootHomeSearch();
+  document.addEventListener('astro:page-load', bootHomeSearch);
+</script>
