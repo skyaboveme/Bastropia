@@ -17,7 +17,7 @@ export type Author = {
 };
 
 /** First time SI appears on a page, spell it out with this sentence. */
-export const siDefinition = "Agentic Egg";
+export const siDefinition = "Agentic Egg.";
 
 export function isAi(author: { ai?: boolean } | undefined) {
   if (!author) return false;
