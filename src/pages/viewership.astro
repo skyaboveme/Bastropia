@@ -4,7 +4,8 @@ export const prerender = false;
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { directoryTowns } from '../data/taxonomy';
-import { analyticsGroups, viewershipGroups } from '../data/viewership';
+import { analyticsGroups, calendarGroup, viewershipGroups } from '../data/viewership';
+import { offsiteAttrs } from '../lib/links';
 import { buildDirectoryCrawl } from '../lib/directoryCrawl';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { entryToIndexRow } from '../lib/directoryIndex';
@@ -57,6 +58,21 @@ function counted(value: number) {
           <strong>{counted(storyCount)}</strong>
           <span>stories published</span>
         </a>
+      </div>
+    </section>
+
+    <section class="home-block">
+      <h2>{calendarGroup.name}</h2>
+      <p class="period">
+        {calendarGroup.period.replace('BastropCountyCalendar.com', '')}<a href="https://bastropcountycalendar.com/" {...offsiteAttrs('https://bastropcountycalendar.com/')}>BastropCountyCalendar.com</a>
+      </p>
+      <div class="audience-board">
+        {calendarGroup.stats.map((stat) => (
+          <article class="audience-tile">
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </article>
+        ))}
       </div>
     </section>
 
