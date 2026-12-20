@@ -3,9 +3,12 @@ export const prerender = false;
 
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { directoryTowns } from '../data/taxonomy';
-import { analyticsGroups, calendarGroup, viewershipGroups } from '../data/viewership';
+import { analyticsGroups, calendarGroup, topPages, trafficSources, viewershipGroups } from '../data/viewership';
 import { offsiteAttrs } from '../lib/links';
+import { faqPage } from '../lib/schema';
 import { buildDirectoryCrawl } from '../lib/directoryCrawl';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { entryToIndexRow } from '../lib/directoryIndex';
@@ -18,11 +21,50 @@ const storyCount = (await getCollection('news')).filter((story) => story.data.pu
 function counted(value: number) {
   return value.toLocaleString('en-US');
 }
+
+function barWidth(value: number, peak: number) {
+  if (peak <= 0) return 0;
+  return Math.max(2, Math.round((value / peak) * 100));
+}
+
+const sourcePeak = Math.max(...trafficSources.rows.map((row) => row.value));
+const pagePeak = Math.max(...topPages.rows.map((row) => row.value));
+
+const faqs = [
+  {
+    q: 'How many people used the Bastropia website?',
+    a: 'From Nov. 4, 2026 through Dec. 20, 2026, Google Analytics recorded 13,529 page views, 6,750 sessions, 5,927 users, and 34,924 events. In the last 30 days through Dec. 19, 2026, the site had 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions.',
+  },
+  {
+    q: 'How many Bastropia visitors came from Texas and from Bastrop County towns?',
+    a: 'In the last 30 days through Dec. 19, 2026, 794 visitors came from Texas, accounting for 1,369 visits. About 210 visitors came from Bastrop County towns: Bastrop 136, Smithville 24, Elgin 23, Cedar Creek 18, and Camp Swift 9. Those town counts are approximate.',
+  },
+  {
+    q: 'Where do Bastropia visits come from?',
+    a: 'In the last 30 days through Dec. 19, 2026, sessions were Direct 3,963, Organic Social 752, Email 745, Paid Social 235, Organic Search 145, AI Assistant 81, Unassigned 52, Referral 35, Paid Search 5, and Organic Video 1.',
+  },
+  {
+    q: 'Which Bastropia pages were viewed most?',
+    a: 'In the last 30 days through Dec. 19, 2026, the most-viewed pages were /events (2,408 page views), the homepage (1,849), /directory (908), the Whataburger comeback story (193), /news (188), /weather (137), /jobs (126), and the Dec. 12–14 weekend weather story (113).',
+  },
+  {
+    q: 'How many people subscribe to the Bastropia newsletter?',
+    a: 'As of Dec. 20, 2026, Kit reported 448 newsletter subscribers. The Dec. 20 email went to 452 recipients; 140 opened it, a 30.97% open rate, and the click rate was 10.18%. You can join at https://bastropia.com/newsletter.',
+  },
+  {
+    q: 'What are the Bastropia YouTube and Facebook figures?',
+    a: 'On Dec. 20, 2026, the public YouTube channel @Bastropia showed 23 subscribers and 62 videos. Lifetime total views of 556 and watch time of 5.4 hours are as of Dec. 8, 2026, because those two figures could not be confirmed on Dec. 20. Facebook Page figures remain the Nov. 9 to Dec. 8, 2026 snapshot: 9,459 impressions, 847 link clicks, 196 posts, 107 reactions, and 22 shares. You can subscribe at https://www.youtube.com/@Bastropia?sub_confirmation=1.',
+  },
+];
+
+const summary =
+  'Bastropia viewership, checked Dec. 20, 2026: Google Analytics recorded 13,529 page views from Nov. 4 through Dec. 20, and 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions in the last 30 days through Dec. 19. In that same 30-day window, 794 visitors came from Texas and about 210 came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift. Direct traffic led with 3,963 sessions, and /events was the most-viewed page with 2,408 page views. The newsletter had 448 subscribers on Dec. 20. YouTube had 23 subscribers and 62 videos on Dec. 20; 556 total views and 5.4 hours of watch time remain the Dec. 8 figures. Facebook figures remain the Nov. 9 to Dec. 8 snapshot.';
 ---
 
 <BaseLayout
   title="Bastropia viewership"
   description="Who reads and watches Bastropia across the website, newsletter, Facebook, and YouTube."
+  extra={[faqPage('/viewership', faqs)]}
 >
   <div class="wrap home-stack neighbor-page">
     <section class="home-block">
@@ -45,6 +87,43 @@ function counted(value: number) {
         </div>
       </section>
     ))}
+
+    <section class="home-block">
+      <h2>{trafficSources.name}</h2>
+      <p class="period">{trafficSources.period}</p>
+      <ol class="audience-bars">
+        {trafficSources.rows.map((row) => (
+          <li>
+            <div class="audience-bar-copy">
+              <span>{row.label}</span>
+              <strong>{counted(row.value)} {trafficSources.unit}</strong>
+            </div>
+            <div class="audience-bar-track" aria-hidden="true">
+              <span style={`width:${barWidth(row.value, sourcePeak)}%`}></span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="home-block">
+      <h2>{topPages.name}</h2>
+      <p class="period">{topPages.period}</p>
+      <ol class="audience-bars">
+        {topPages.rows.map((row) => (
+          <li>
+            <div class="audience-bar-copy">
+              <a href={row.href}>{row.label}</a>
+              <strong>{counted(row.value)} {topPages.unit}</strong>
+            </div>
+            {row.detail && <p class="audience-bar-path">{row.detail}</p>}
+            <div class="audience-bar-track" aria-hidden="true">
+              <span style={`width:${barWidth(row.value, pagePeak)}%`}></span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <section class="home-block">
       <h2>On Bastropia</h2>
@@ -80,6 +159,9 @@ function counted(value: number) {
       <section class="home-block">
         <h2>{group.name}</h2>
         <p class="period">{group.period}</p>
+        {group.name === 'Website' && (
+          <p class="period">Bastrop 136, Smithville 24, Elgin 23, Cedar Creek 18, Camp Swift 9. Town counts are approximate.</p>
+        )}
         <div class="audience-board">
           {group.stats.map((stat) => (
             <article class="audience-tile">
@@ -88,12 +170,83 @@ function counted(value: number) {
             </article>
           ))}
         </div>
+        {group.join && (
+          <p class="audience-join">
+            <a class="button" href={group.join.href} {...offsiteAttrs(group.join.href)}>{group.join.label}</a>
+          </p>
+        )}
       </section>
     ))}
 
     <section class="home-block">
-      <p>Figures as of Dec. 8, 2026. Website numbers count engaged visits, meaning visits where someone read or clicked.</p>
+      <p>Each section above is dated. Website numbers include engaged sessions, meaning visits where someone read or clicked.</p>
       <p><a href="/about">About Bastropia</a></p>
     </section>
+
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{summary}</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
+
+<style>
+  .audience-bars {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .audience-bars li {
+    min-width: 0;
+    padding: 0.75rem 0.9rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .audience-bar-copy {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+  .audience-bar-copy span,
+  .audience-bar-copy a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .audience-bar-copy strong {
+    flex: none;
+    font-family: var(--serif);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    color: var(--pine-deep);
+  }
+  .audience-bar-path {
+    margin: 0.2rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+  }
+  .audience-bar-track {
+    margin-top: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: #dce6e1;
+    overflow: hidden;
+  }
+  .audience-bar-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pine);
+  }
+  .audience-join { margin-top: 0.9rem; }
+  .neighbor-page .story-faq { margin-top: 0.4rem; }
+  @media (max-width: 519px) {
+    .audience-bar-copy {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+  }
+</style>
