@@ -31,6 +31,73 @@ const labels: Record<SchoolState, string> = {
   unknown: 'Not posted',
 };
 
+const monthIndex: Record<string, string> = {
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+};
+
+const namedDate =
+  '(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\\s+(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2}),\\s+(\\d{4})';
+
+/** Known Bastrop ISD holiday break from the district homepage popup. Students return January 6. */
+export const bastropHolidayBreak = {
+  start: '2026-12-18',
+  staffReturn: '2027-01-04',
+  studentsReturn: '2027-01-06',
+  note: 'The district popup reports that all Bastrop ISD schools and district offices are closed beginning Friday, December 18, 2026, staff return Monday, January 4, 2027, and students return Wednesday, January 6, 2027.',
+};
+
+function dateKey(month: string, day: string, year: string) {
+  const monthNumber = monthIndex[month.toLowerCase()];
+  if (!monthNumber) return '';
+  return `${year}-${monthNumber}-${day.padStart(2, '0')}`;
+}
+
+function spokenDate(month: string, day: string, year: string, weekday?: string) {
+  const date = `${month} ${Number(day)}, ${year}`;
+  return weekday ? `${weekday}, ${date}` : date;
+}
+
+function plainHtml(html: string) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+/** Read a homepage popup that closes schools for a dated holiday range. */
+export function holidayPopupNote(html: string, today: string) {
+  const plain = plainHtml(html);
+  const closed = plain.match(
+    new RegExp(`schools and district offices will be closed beginning\\s+(${namedDate})`, 'i'),
+  );
+  if (!closed) return null;
+  const start = dateKey(closed[2], closed[3], closed[4]);
+  const staff = plain.match(new RegExp(`staff return:\\s+(${namedDate})`, 'i'));
+  const students = plain.match(new RegExp(`students return:\\s+(${namedDate})`, 'i'));
+  if (!start || !students) return null;
+  const studentsReturn = dateKey(students[2], students[3], students[4]);
+  if (!studentsReturn || today < start || today >= studentsReturn) return null;
+  const staffBit = staff
+    ? `, staff return ${spokenDate(staff[2], staff[3], staff[4], staff[1].split(',')[0])}`
+    : '';
+  return {
+    status: 'closed' as const,
+    note: `The district popup reports that schools and district offices are closed beginning ${spokenDate(closed[2], closed[3], closed[4], closed[1].split(',')[0])}${staffBit}, and students return ${spokenDate(students[2], students[3], students[4], students[1].split(',')[0])}.`,
+  };
+}
+
 /** A Finalsite calendar id uses midnight Central (05:00 or 06:00 UTC) as the date. */
 export function schoolNotesFromHtml(html: string, today: string) {
   const notes: { status: 'closed' | 'delayed'; note: string }[] = [];
@@ -44,11 +111,9 @@ export function schoolNotesFromHtml(html: string, today: string) {
     if (/closed|no school|holiday/i.test(title)) notes.push({ status: 'closed', note: title });
     else if (/delay|late start|early release|early dismissal/i.test(title)) notes.push({ status: 'delayed', note: title });
   }
-  const plain = html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ');
+  const popup = holidayPopupNote(html, today);
+  if (popup && !notes.some((item) => item.status === 'closed')) notes.push(popup);
+  const plain = plainHtml(html);
   if (/schools? (are|will be) closed today|closed for students today/i.test(plain) && !notes.some((item) => item.status === 'closed')) {
     notes.push({ status: 'closed', note: 'The district page says schools are closed today.' });
   }
@@ -56,6 +121,13 @@ export function schoolNotesFromHtml(html: string, today: string) {
     notes.push({ status: 'delayed', note: 'The district page says a delay today.' });
   }
   return notes;
+}
+
+/** Bastrop ISD stays closed for the published holiday break even if the homepage cannot be loaded. */
+export function knownDistrictClosure(short: string, today: string) {
+  if (short !== 'Bastrop') return null;
+  if (today < bastropHolidayBreak.start || today >= bastropHolidayBreak.studentsReturn) return null;
+  return { status: 'closed' as const, note: bastropHolidayBreak.note };
 }
 
 function dayFromNotes(district: (typeof districts)[number], notes: { status: 'closed' | 'delayed'; note: string }[]): SchoolDay {
@@ -134,6 +206,39 @@ async function writeSaved(day: SchoolDay) {
   }
 }
 
+/** Turn a live page, a known holiday closure, or a saved reading into today's school line. */
+export function resolveSchoolDay(
+  district: (typeof districts)[number],
+  today: string,
+  html: string,
+  saved: SavedSchool | null,
+  checkedAt = new Date().toISOString(),
+): SchoolDay {
+  const notes = html ? schoolNotesFromHtml(html, today) : [];
+  const known = knownDistrictClosure(district.short, today);
+  if (known) {
+    const withoutClosed = notes.filter((item) => item.status !== 'closed');
+    notes.length = 0;
+    notes.push(known, ...withoutClosed);
+  }
+  if (html || known) {
+    return {
+      ...dayFromNotes(district, notes),
+      checkedAt,
+      fromMemory: false,
+    };
+  }
+  if (saved) return rememberedSchool(district, saved);
+  return {
+    ...district,
+    status: 'unknown',
+    label: labels.unknown,
+    note: 'The district homepage did not load, and there is no earlier reading.',
+    checkedAt: '',
+    fromMemory: false,
+  };
+}
+
 async function readDistrict(district: (typeof districts)[number], today: string): Promise<SchoolDay> {
   let html = '';
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -147,24 +252,11 @@ async function readDistrict(district: (typeof districts)[number], today: string)
     }
   }
   if (html) {
-    const day: SchoolDay = {
-      ...dayFromNotes(district, schoolNotesFromHtml(html, today)),
-      checkedAt: new Date().toISOString(),
-      fromMemory: false,
-    };
+    const day = resolveSchoolDay(district, today, html, null);
     await writeSaved(day);
     return day;
   }
-  const saved = await readSaved(district.short);
-  if (saved) return rememberedSchool(district, saved);
-  return {
-    ...district,
-    status: 'unknown',
-    label: labels.unknown,
-    note: 'The district homepage did not load, and there is no earlier reading.',
-    checkedAt: '',
-    fromMemory: false,
-  };
+  return resolveSchoolDay(district, today, '', await readSaved(district.short));
 }
 
 export async function getSchoolDays(now = new Date()): Promise<SchoolDay[]> {
