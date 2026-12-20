@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { readSecret } from '../../lib/claimKit';
 import { parseNewsletterFields, subscribeNewsletter, type NewsletterFields } from '../../lib/newsletterSubscribe';
+import { grantFeaturedCompForEmail, type OfferDb } from '../../lib/featuredCompOffer';
 
 export const prerender = false;
 
@@ -73,6 +74,13 @@ export const POST: APIRoute = async ({ request }) => {
     if (result.error === 'config') console.warn('newsletter signup skipped because KIT_API_KEY is not set');
     const status = result.error === 'email' ? 400 : result.error === 'config' ? 503 : 502;
     return wantsJson(request) ? json({ ok: false, error: result.error }, status) : redirect(thanksLocation('', result.error));
+  }
+  const db = (env as { DB?: OfferDb }).DB;
+  if (db) {
+    await grantFeaturedCompForEmail(db, parsed.email, {
+      now: new Date().toISOString(),
+      kitKey: kitKey(),
+    }).catch(() => []);
   }
   return wantsJson(request) ? json({ ok: true, kind: 'newsletter', list }) : redirect(thanksLocation('newsletter', '', list));
 };
