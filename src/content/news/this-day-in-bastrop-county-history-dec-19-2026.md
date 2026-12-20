@@ -4,6 +4,7 @@ description: "Reported in The Bastrop Advertiser on Dec. 19, 2013: the Lost Pine
 answerQuestion: "What happened on Dec. 19 in Bastrop County history?"
 answer: "In its Dec. 19, 2013 edition, The Bastrop Advertiser reported that the Lost Pines Groundwater Conservation District board took no action at a Giddings rehearing on real estate developer Forestar's request to pump 45,000 acre-feet of groundwater a year from the Simsboro Aquifer in Bastrop and Lee counties. The board had permitted 12,000 acre-feet in August 2013 and kept written public comments open through Jan. 3, 2014."
 pubDate: 2026-12-19T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119217925525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:
