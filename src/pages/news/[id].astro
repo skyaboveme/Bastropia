@@ -168,6 +168,9 @@ const videoTitle = clip?.title || story.data.title;
         )}
       </p>
     </footer>
+    <p class="story-youtube">
+      Watch Bastrop County news on YouTube: <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>{youtubeChannel}</a>
+    </p>
     <FaqList faqs={faqs} />
     {showSources && (
       <section class="story-source-list" aria-labelledby="story-sources-heading">
@@ -186,9 +189,6 @@ const videoTitle = clip?.title || story.data.title;
         <p>{answerText}</p>
       </aside>
     )}
-    <p class="story-youtube">
-      Watch Bastrop County news on YouTube: <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>{youtubeChannel}</a>
-    </p>
     <aside class="story-talk">
       <p>{hasThread ? 'Talk about this story with your neighbors on Facebook.' : 'This story does not have a Facebook thread yet.'}</p>
       <span class="story-facebook-actions">
