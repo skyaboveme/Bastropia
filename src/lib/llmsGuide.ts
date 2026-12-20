@@ -114,6 +114,7 @@ export async function llmsIndex() {
     '',
     '## Local businesses',
     `- [Directory](${link('/directory')}): browse by category and town. A live listing is at /{slug}. /directory/l/{slug} redirects there.`,
+    `- [Featured free for 90 days](${link('/featured-special')}): Claim a listing and subscribe to the newsletter for a featured directory listing free for 90 days. The free period covers the featured listing only.`,
     `- [List your business free](${link('/directory/submit')})`,
     ...businesses.map((business) => `- [${business.name}](${link(vanityForLegacy(business.slug) || `/${business.slug}`)}): ${business.summary}`),
     '',
