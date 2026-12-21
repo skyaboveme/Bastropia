@@ -306,6 +306,7 @@ const robots = noindex
     </script>
     <script>
       import { bootCountyMap, stopCountyMap } from '../lib/countyMap';
+      import { bootSnapScroll } from '../lib/snapScroll';
       import { bootSponsors, stopSponsors } from '../lib/sponsorCarousel';
       const bootSponsorsOnce = () => bootSponsors(document);
       const sponsorFlag = window as Window & { __bpSponsors?: boolean };
@@ -315,6 +316,13 @@ const robots = noindex
         document.addEventListener('astro:before-swap', () => stopSponsors(document));
       }
       bootSponsorsOnce();
+      const bootSnapOnce = () => bootSnapScroll(document);
+      const snapFlag = window as Window & { __bpSnap?: boolean };
+      if (!snapFlag.__bpSnap) {
+        snapFlag.__bpSnap = true;
+        document.addEventListener('astro:page-load', bootSnapOnce);
+      }
+      bootSnapOnce();
       const bootMapOnce = () => bootCountyMap();
       const mapFlag = window as Window & { __bpCountyMap?: boolean };
       if (!mapFlag.__bpCountyMap) {

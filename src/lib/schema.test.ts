@@ -23,32 +23,52 @@ function event(data: Partial<CollectionEntry<'events'>['data']> = {}): Collectio
   } as CollectionEntry<'events'>;
 }
 
-test('a vague cost does not invent an offer', () => {
-  assert.equal(eventOffers('See the listing', 'https://bastropia.com/events/sample-night'), undefined);
-  assert.equal(eventOffers('Included with museum admission', 'https://bastropia.com/events/sample-night'), undefined);
-  assert.equal(eventOffers('Public meeting', 'https://bastropia.com/events/sample-night'), undefined);
+test('a vague cost does not invent a ticket price', () => {
+  const unknown = eventOffers('See the listing', 'https://bastropia.com/events/sample-night');
+  assert.equal(unknown?.['@type'], 'Offer');
+  assert.equal(unknown && 'price' in unknown, false);
+  assert.equal(unknown && 'url' in unknown ? unknown.url : '', 'https://bastropia.com/events/sample-night');
+  const included = eventOffers('Included with museum admission', 'https://bastropia.com/events/sample-night');
+  assert.equal(included && 'price' in included, false);
 });
 
-test('free and priced costs become offers', () => {
+test('free, public meetings, and priced costs become offers', () => {
   const free = eventOffers('Free for spectators', 'https://example.test/e');
   assert.equal(free && 'price' in free ? free.price : '', '0');
+  const meeting = eventOffers('Public meeting', 'https://example.test/e');
+  assert.equal(meeting && 'price' in meeting ? meeting.price : '', '0');
+  const zero = eventOffers('0', 'https://example.test/e');
+  assert.equal(zero && 'price' in zero ? zero.price : '', '0');
+  const bare = eventOffers('15', 'https://example.test/e');
+  assert.equal(bare && 'price' in bare ? bare.price : '', '15');
   const priced = eventOffers('$15 adult, $10 child or student', 'https://example.test/e');
   assert.equal(priced?.['@type'], 'AggregateOffer');
   assert.equal(priced && 'lowPrice' in priced ? priced.lowPrice : '', '10');
   assert.equal(priced && 'highPrice' in priced ? priced.highPrice : '', '15');
 });
 
-test('event schema keeps known fields and skips unknown ones', () => {
+test('event schema keeps known fields and fills url, offers, and endDate', () => {
   const plain = eventNode(event());
   assert.equal(plain.url, 'https://bastropia.com/events/sample-night');
   assert.equal(plain.eventStatus, 'https://schema.org/EventScheduled');
   assert.equal(plain.eventAttendanceMode, 'https://schema.org/OfflineEventAttendanceMode');
-  assert.equal('endDate' in plain, false);
-  assert.equal('offers' in plain, false);
+  assert.equal(typeof plain.endDate, 'string');
+  assert.match(String(plain.endDate), /^2026-11-21T20:00:00-06:00$/);
+  assert.equal((plain.offers as { url: string; availability: string }).url, 'https://bastropia.com/events/sample-night');
+  assert.equal((plain.offers as { availability: string }).availability, 'https://schema.org/InStock');
+  assert.equal('price' in (plain.offers as object), false);
   assert.equal('isAccessibleForFree' in plain, false);
   assert.deepEqual(plain.performer, { '@type': 'Organization', name: 'Main Street' });
   assert.deepEqual(plain.organizer, { '@type': 'Organization', name: 'Main Street' });
   assert.deepEqual(plain.image, ['https://bastropia.com/brand/og.png']);
+
+  const allDay = eventNode(event({ schedule: 'all-day', start: new Date('2026-11-21T00:00:00-06:00') }));
+  assert.equal(allDay.startDate, '2026-11-21');
+  assert.equal(allDay.endDate, '2026-11-21');
+
+  const ticketed = eventNode(event({ ticketUrl: 'https://tickets.example.test/sample-night', cost: '$12' }));
+  assert.equal((ticketed.offers as { price: string; url: string }).price, '12');
+  assert.equal((ticketed.offers as { url: string }).url, 'https://tickets.example.test/sample-night');
 
   const rich = eventNode(
     event({
