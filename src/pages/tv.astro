@@ -123,7 +123,7 @@ const faqs = [
   },
   {
     q: 'Where can I see what is coming up?',
-    a: 'The player shows an Up Next badge, and a Now Playing / Up Next strip sits under the frame. Channel pills switch Live 24/7, Today’s News, Stories, Classic Movies, Classic TV and City Council. Tap a card to play it on demand, then use Back to Live to return to the broadcast. City Council recordings stay on demand and are not part of the 24-hour loop.',
+    a: 'A Now Playing / Up Next strip sits under the frame. Channel pills switch Live 24/7, Today’s News, Stories, Classic Movies, Classic TV and City Council. Tap a card to play it on demand, then use Back to Live to return to the broadcast. City Council recordings stay on demand and are not part of the 24-hour loop.',
   },
   {
     q: 'How do I sponsor Bastropia TV?',
@@ -282,11 +282,6 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
       <button type="button" class="tv-tap" data-tv-tap hidden>Tap to play</button>
       <div class="tv-progress" aria-hidden="true"><i data-tv-progress></i></div>
-      <aside class="tv-upnext" data-tv-upnext hidden>
-        <p class="tv-upnext-kicker">Up Next</p>
-        <p class="tv-upnext-title" data-tv-upnext-title></p>
-        <p class="tv-upnext-when" data-tv-upnext-when></p>
-      </aside>
 
       {headlines.length > 0 && (
         <div class="tv-ticker" aria-label="Latest Bastropia headlines">
@@ -648,12 +643,6 @@ const youtubeHref = `${youtubeChannel}/videos`;
   .tv-progress { position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(24px, 7.5cqh, 36px); height: 3px; background: rgba(255, 255, 255, 0.12); display: none; }
   .tv-viewport[data-bumper="1"] .tv-progress { display: block; }
   .tv-progress i { display: block; height: 100%; width: 100%; background: var(--sun); transform-origin: left; transform: scaleX(0); }
-  .tv-upnext { position: absolute; z-index: 5; right: 0.6rem; bottom: calc(clamp(24px, 7.5cqh, 36px) + 0.45rem); max-width: min(18.5rem, 58%); padding: 0.42rem 0.65rem 0.48rem; border-radius: 12px; background: rgba(7, 17, 13, 0.78); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); pointer-events: none; }
-  .tv-upnext[hidden] { display: none; }
-  .tv-viewport:not([data-slate="none"]) .tv-upnext { display: none; }
-  .tv-upnext-kicker { margin: 0; font: 750 0.64rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sun); }
-  .tv-upnext-title { margin: 0.18rem 0 0; font: 650 0.82rem/1.25 var(--sans); color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tv-upnext-when { margin: 0.12rem 0 0; font: 600 0.72rem/1.2 var(--sans); color: rgba(255, 255, 255, 0.72); font-variant-numeric: tabular-nums; }
 
   /* Headline ticker */
   .tv-ticker { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; height: clamp(24px, 7.5cqh, 36px); background: rgba(7, 17, 13, 0.86); font-family: var(--sans); font-size: clamp(11px, 2.1cqw, 15px); }
@@ -757,8 +746,6 @@ const youtubeHref = `${youtubeChannel}/videos`;
     .tv-theater { width: 100%; }
     .tv-tune { grid-template-columns: 1fr; border-radius: 0; }
     .tv-strip { gap: 0.8rem; }
-    .tv-upnext { right: 0.45rem; max-width: min(16rem, 70%); padding: 0.34rem 0.5rem 0.38rem; }
-    .tv-upnext-title { font-size: 0.74rem; }
     .tv-today-list { grid-template-columns: 1fr; }
     .tv-council-source { margin-left: 0.15rem; }
     .tv-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -772,13 +759,11 @@ const youtubeHref = `${youtubeChannel}/videos`;
       aspect-ratio: 9 / 16;
       margin-inline: auto;
     }
-    .tv-viewport[data-vertical='1'] .tv-upnext { display: none; }
     .tv-head { margin-top: 0.6rem; margin-bottom: 0.5rem; }
     .tv-head p { display: none; }
     .tv-ticker { font-size: 13px; height: 30px; }
     .tv-ticker-tag { padding: 0 0.55em; letter-spacing: 0.06em; }
     .tv-progress { bottom: 30px; }
-    .tv-upnext { bottom: 38px; }
     /* Keep the player near the top: shrink the shared header photo on this page only. */
     body:has(.tv-page) .site-head.site-head { --home-photo: 6.5rem; }
     body:has(.tv-page) .site-head .home-logo-link .brand-name { display: none; }
@@ -890,9 +875,6 @@ const youtubeHref = `${youtubeChannel}/videos`;
     const holdNote = root.querySelector<HTMLElement>('[data-tv-hold-note]')!;
     const bootTitle = root.querySelector<HTMLElement>('[data-tv-boot-title]')!;
     const bootNote = root.querySelector<HTMLElement>('[data-tv-boot-note]')!;
-    const upNextBox = root.querySelector<HTMLElement>('[data-tv-upnext]')!;
-    const upNextTitle = root.querySelector<HTMLElement>('[data-tv-upnext-title]')!;
-    const upNextWhenEl = root.querySelector<HTMLElement>('[data-tv-upnext-when]')!;
     const vertBg = root.querySelector<HTMLElement>('[data-tv-vert-bg]')!;
     const todayRoot = root.querySelector<HTMLElement>('[data-tv-today]')!;
     const storiesRoot = root.querySelector<HTMLElement>('[data-tv-stories]')!;
@@ -1121,13 +1103,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     function renderUpNext(t: number) {
       const next = upNextForPlayer(grid, t);
-      if (!next) {
-        upNextBox.hidden = true;
-        return;
-      }
-      upNextBox.hidden = false;
-      say(upNextTitle, next.title);
-      say(upNextWhenEl, upNextWhen(next));
+      if (!next) return;
       say(tuneNextTitle, next.title);
       say(tuneNextWhen, upNextWhen(next));
     }
@@ -1527,13 +1503,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
       say(nowMeta, tune.mode === 'ondemand' ? 'Playing your pick. Back to Live returns to the broadcast.' : 'Channel playlist');
       const next = upNextInPlaylist(playlistFor(tune.channelId === 'live' ? 'news' : tune.channelId, clock()), video.videoId);
       if (next) {
-        upNextBox.hidden = false;
-        say(upNextTitle, next.title);
-        say(upNextWhenEl, 'Next on this channel');
         say(tuneNextTitle, next.title);
         say(tuneNextWhen, 'Next on this channel');
       } else {
-        upNextBox.hidden = true;
         say(tuneNextTitle, 'Back to Live');
         say(tuneNextWhen, '');
       }
@@ -1567,7 +1539,6 @@ const youtubeHref = `${youtubeChannel}/videos`;
         say(nowTitle, tune.channelId === 'news' ? data.noNewsNote : 'This channel has no videos right now');
         say(nowProg, '');
         nowMeta.textContent = '';
-        upNextBox.hidden = true;
         say(tuneNextTitle, 'Back to Live');
         say(tuneNextWhen, '');
         setVertical(undefined);
@@ -1623,7 +1594,6 @@ const youtubeHref = `${youtubeChannel}/videos`;
         say(nowTitle, 'Programming is not available right now');
         say(nowProg, '');
         nowMeta.textContent = '';
-        upNextBox.hidden = true;
         current = null;
         return;
       }
