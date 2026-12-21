@@ -1,0 +1,50 @@
+---
+interface Props {
+  phase: 'christmas' | 'newyear';
+}
+const { phase } = Astro.props;
+---
+
+{phase === 'christmas' ? (
+  <span class="masthead-decor christmas-only" aria-hidden="true">
+    <svg class="masthead-tree-lights" viewBox="0 0 120 90" focusable="false">
+      <path d="m46 4 3.4 7.4 8.1.4-6.3 5 2.2 7.8L46 20.6 38.6 24.6l2.2-7.8-6.3-5 8.1-.4Z" fill="#f0d27a"/>
+      <circle cx="40" cy="30" r="2.3" fill="#c4454d"/>
+      <circle cx="50" cy="33" r="2.3" fill="#f0d27a"/>
+      <circle cx="43" cy="39" r="2.2" fill="#fff4d2"/>
+      <circle cx="53" cy="41" r="2.3" fill="#c4454d"/>
+      <circle cx="46" cy="47" r="2.2" fill="#f0d27a"/>
+      <circle cx="68" cy="34" r="2.1" fill="#c4454d"/>
+      <circle cx="75" cy="38" r="2.1" fill="#f0d27a"/>
+      <circle cx="67" cy="43" r="2" fill="#fff4d2"/>
+      <circle cx="76" cy="46" r="2.1" fill="#c4454d"/>
+    </svg>
+    <svg class="masthead-wreath" viewBox="0 0 64 64" focusable="false">
+      <circle cx="32" cy="32" r="18" fill="none" stroke="#1f6b45" stroke-width="7"/>
+      <circle cx="32" cy="32" r="18" fill="none" stroke="#2f8a58" stroke-width="3.2" stroke-dasharray="3 4"/>
+      <circle cx="22" cy="20" r="1.7" fill="#f0d27a"/>
+      <circle cx="42" cy="20" r="1.7" fill="#c4454d"/>
+      <circle cx="48" cy="34" r="1.7" fill="#fff4d2"/>
+      <circle cx="20" cy="40" r="1.7" fill="#f0d27a"/>
+      <circle cx="34" cy="50" r="1.7" fill="#c4454d"/>
+      <path d="M26 48c2.4 3.4 4.2 5 6 5s3.6-1.6 6-5c-2.2.4-4 .2-6-1.2-2 1.4-3.8 1.6-6 1.2Z" fill="#9b2d3a"/>
+      <path d="M32 47.2c-1.6 2.6-3.8 4.6-6.4 5.4 1.8-3.2 2.4-5.4 2.2-7.6 1.5.8 2.8 1.4 4.2 2.2Z" fill="#b43342"/>
+      <path d="M32 47.2c1.6 2.6 3.8 4.6 6.4 5.4-1.8-3.2-2.4-5.4-2.2-7.6-1.5.8-2.8 1.4-4.2 2.2Z" fill="#8a2432"/>
+    </svg>
+  </span>
+) : (
+  <span class="masthead-decor newyear-only" aria-hidden="true">
+    <svg class="masthead-tree-lights" viewBox="0 0 120 90" focusable="false">
+      <circle cx="40" cy="30" r="2.2" fill="#f3e2b0"/>
+      <circle cx="50" cy="33" r="2.2" fill="#e8c872"/>
+      <circle cx="43" cy="39" r="2.1" fill="#fff8e4"/>
+      <circle cx="53" cy="41" r="2.2" fill="#d4af61"/>
+      <circle cx="46" cy="47" r="2.1" fill="#f3e2b0"/>
+      <circle cx="68" cy="34" r="2" fill="#e8c872"/>
+      <circle cx="75" cy="38" r="2" fill="#f3e2b0"/>
+      <circle cx="67" cy="43" r="1.9" fill="#fff8e4"/>
+      <circle cx="76" cy="46" r="2" fill="#d4af61"/>
+    </svg>
+    <span class="masthead-year">2027</span>
+  </span>
+)}

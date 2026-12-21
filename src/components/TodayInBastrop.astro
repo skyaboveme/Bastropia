@@ -1,6 +1,7 @@
 ---
 import { offsiteAttrs } from '../lib/links';
 import type { TodayBrief } from '../lib/todayBrief';
+import ChristmasMark from './ChristmasMark.astro';
 
 interface Props {
   brief: TodayBrief;
@@ -60,7 +61,7 @@ const facts = [brief.weather, brief.alert, brief.burn, brief.schools].filter((fa
   </script>
   {brief.story && (
     <p class="today-line">
-      <span class="today-kicker">Top story</span>
+      <span class="today-kicker"><ChristmasMark />Top story</span>
       <a href={brief.story.href} {...offsiteAttrs(brief.story.href)}>{brief.story.title}</a>
     </p>
   )}
