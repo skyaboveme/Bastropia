@@ -48,6 +48,12 @@ faq:
 image: /images/news/bastrop-county-commissioners-court-dec-28-2026-agenda-txdot-land-arpa-esd.jpg
 imageAlt: "A three-quarter view of the Bastrop County Courthouse, a light masonry building with a clock tower, seen across a green lawn and trees on a sunny day. File photo."
 imageCredit: "File photo: Bastrop County Courthouse, May 2009. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0)."
+video:
+  youtube: wrPwh7JsiE4
+  vertical: true
+  title: "Bastrop County Commissioners Court Dec. 28 Agenda"
+  heading: "Watch: the Dec. 28 agenda in 60 seconds"
+  caption: "AI-generated narration. Photos credited on screen."
 tags:
   - bastrop-county
   - commissioners-court
