@@ -2,14 +2,31 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { comingOpened, comingUpcoming } from './comingToBastrop.ts';
 
-test('the opera house annex has left the upcoming list', () => {
+const openedNames = [
+  'Whataburger',
+  'Bastrop Opera House annex',
+  'Mr. Brew',
+  "Lupita's Kitchen Bar & Grill",
+  'Magnolia Row Boutique',
+  "Doug's Boys Pig & Loaf",
+  'Si Baby-Q',
+];
+
+test('already-open places leave the upcoming list and sit under Already open', () => {
   const upcoming = comingUpcoming();
-  assert.equal(upcoming.some((item) => item.name === 'Bastrop Opera House annex'), false);
-  assert.equal(upcoming[0]?.name, 'National Bank & Trust');
-  assert.equal(upcoming[0]?.status, 'under construction');
-  assert.equal(upcoming[1]?.name, 'Whataburger');
-  assert.equal(upcoming[1]?.status, 'open now');
+  for (const name of openedNames) {
+    assert.equal(upcoming.some((item) => item.name === name), false);
+  }
+  assert.equal(upcoming.every((item) => item.status === 'announced' || item.status === 'under construction' || item.status === 'opening soon'), true);
+  assert.deepEqual(
+    upcoming.slice(0, 3).map((item) => item.name),
+    ['National Bank & Trust', 'Burlington', "Dick's Sporting Goods"],
+  );
+
   const opened = comingOpened();
-  assert.deepEqual(opened.map((item) => item.name), ['Bastrop Opera House annex']);
-  assert.equal(opened[0]?.status, 'open now');
+  assert.deepEqual(
+    opened.map((item) => item.name).sort(),
+    [...openedNames].sort(),
+  );
+  assert.equal(opened.every((item) => item.status === 'open now' || item.status === 'reopened'), true);
 });

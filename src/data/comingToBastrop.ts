@@ -49,6 +49,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: 'https://locations.whataburger.com/tx/bastrop/401-tx-71.html',
     updated: '2026-12-03',
     story: '/news/whataburger-bastrop-dec-8-opening-dec-7-ribbon-cutting-2026',
+    archive: true,
   },
   {
     name: 'Bastrop Opera House annex',
@@ -122,6 +123,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
     updated: '2026-11-16',
     story: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
+    archive: true,
   },
   {
     name: "Lupita's Kitchen Bar & Grill",
@@ -134,6 +136,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
     updated: '2026-11-16',
     story: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
+    archive: true,
   },
   {
     name: 'Magnolia Row Boutique',
@@ -146,6 +149,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
     updated: '2026-11-16',
     story: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
+    archive: true,
   },
   {
     name: 'HTeaO',
@@ -182,6 +186,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
     updated: '2026-11-16',
     story: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
+    archive: true,
   },
   {
     name: 'Si Baby-Q',
@@ -194,6 +199,7 @@ export const comingItems: ComingItem[] = [
     sourceUrl: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
     updated: '2026-11-16',
     story: '/news/bastrop-business-updates-burlington-dicks-taco-casa',
+    archive: true,
   },
 ];
 
@@ -201,12 +207,16 @@ export function comingByNewest(items: ComingItem[] = comingItems) {
   return [...items].sort((a, b) => b.updated.localeCompare(a.updated) || a.name.localeCompare(b.name));
 }
 
+export function comingIsOpen(item: ComingItem) {
+  return item.status === 'open now' || item.status === 'reopened';
+}
+
 export function comingUpcoming(items: ComingItem[] = comingItems) {
-  return comingByNewest(items.filter((item) => !item.archive));
+  return comingByNewest(items.filter((item) => !item.archive && !comingIsOpen(item)));
 }
 
 export function comingOpened(items: ComingItem[] = comingItems) {
-  return comingByNewest(items.filter((item) => item.archive));
+  return comingByNewest(items.filter((item) => item.archive || comingIsOpen(item)));
 }
 
 const categoryLabel: Record<ComingCategory, string> = {
