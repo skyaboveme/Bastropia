@@ -244,19 +244,19 @@
           "id": "r2:shows/dragnet/the-big-mother-s01e04.mp4",
           "episode": "The Big Mother (S1E4, 1952)",
           "durationSeconds": 1532,
-          "durationEstimated": true,
           "r2Key": "shows/dragnet/the-big-mother-s01e04.mp4",
           "sourceUrl": "https://archive.org/details/DragnetTheBigMother",
-          "sourceFile": "Dragnet-theBigMother.mp4"
+          "sourceFile": "Dragnet-theBigMother.mp4",
+          "poster": "https://media.bastropia.com/posters/dragnet/the-big-mother-s01e04.jpg"
         },
         {
           "id": "r2:shows/dragnet/the-big-hate-s02e14.mp4",
           "episode": "The Big Hate (S2E14, Feb 12, 1953)",
           "durationSeconds": 1564,
-          "durationEstimated": true,
           "r2Key": "shows/dragnet/the-big-hate-s02e14.mp4",
           "sourceUrl": "https://archive.org/details/DragnetTheBigHate",
-          "sourceFile": "Dragnet-theBigHate.mp4"
+          "sourceFile": "Dragnet-theBigHate.mp4",
+          "poster": "https://media.bastropia.com/posters/dragnet/the-big-hate-s02e14.jpg"
         },
         {
           "id": "r2:shows/dragnet/the-big-lease-s02e27.mp4",
@@ -271,10 +271,10 @@
           "id": "r2:shows/dragnet/the-big-will-s03e11.mp4",
           "episode": "The Big Will (S3E11, Nov 12, 1953)",
           "durationSeconds": 1562,
-          "durationEstimated": true,
           "r2Key": "shows/dragnet/the-big-will-s03e11.mp4",
           "sourceUrl": "https://archive.org/details/DragnetTheBigWill",
-          "sourceFile": "Dragnet-theBigWill.mp4"
+          "sourceFile": "Dragnet-theBigWill.mp4",
+          "poster": "https://media.bastropia.com/posters/dragnet/the-big-will-s03e11.jpg"
         }
       ]
     },
@@ -359,10 +359,10 @@
           "id": "r2:shows/burns-and-allen/gracie-gives-a-wedding-s01e26.mp4",
           "episode": "Gracie Gives a Wedding (S1E26)",
           "durationSeconds": 1348,
-          "durationEstimated": true,
           "r2Key": "shows/burns-and-allen/gracie-gives-a-wedding-s01e26.mp4",
           "sourceUrl": "https://archive.org/details/BurnsAndAllenGracieGivesAWedding",
-          "sourceFile": "BurnsAndAllen-gracieGivesAWedding.mp4 (720x540)"
+          "sourceFile": "BurnsAndAllen-gracieGivesAWedding.mp4 (720x540)",
+          "poster": "https://media.bastropia.com/posters/burns-and-allen/gracie-gives-a-wedding-s01e26.jpg"
         },
         {
           "id": "r2:shows/burns-and-allen/free-trip-to-hawaii-s03e01.mp4",
@@ -412,19 +412,19 @@
           "id": "r2:shows/sherlock-holmes-1954/01-cunningham-heritage.mp4",
           "episode": "The Case of the Cunningham Heritage",
           "durationSeconds": 1629,
-          "durationEstimated": true,
           "r2Key": "shows/sherlock-holmes-1954/01-cunningham-heritage.mp4",
           "sourceUrl": "https://archive.org/details/SherlockHolmes1954",
-          "sourceFile": "Sherlock Holmes 01 The Case of the Cunningham Heritage.mp4"
+          "sourceFile": "Sherlock Holmes 01 The Case of the Cunningham Heritage.mp4",
+          "poster": "https://media.bastropia.com/posters/sherlock-holmes-1954/01-cunningham-heritage.jpg"
         },
         {
           "id": "r2:shows/sherlock-holmes-1954/02-lady-beryl.mp4",
           "episode": "The Case of Lady Beryl",
-          "durationSeconds": 1613,
-          "durationEstimated": true,
+          "durationSeconds": 1614,
           "r2Key": "shows/sherlock-holmes-1954/02-lady-beryl.mp4",
           "sourceUrl": "https://archive.org/details/SherlockHolmes1954",
-          "sourceFile": "Sherlock Holmes 02 The Case Of Lady Beryl.mp4"
+          "sourceFile": "Sherlock Holmes 02 The Case Of Lady Beryl.mp4",
+          "poster": "https://media.bastropia.com/posters/sherlock-holmes-1954/02-lady-beryl.jpg"
         },
         {
           "id": "r2:shows/sherlock-holmes-1954/04-texas-cowgirl.mp4",
@@ -465,10 +465,10 @@
           "id": "r2:shows/one-step-beyond/s01e01-the-bride-possessed.mp4",
           "episode": "The Bride Possessed (S1E1)",
           "durationSeconds": 1540,
-          "durationEstimated": true,
           "r2Key": "shows/one-step-beyond/s01e01-the-bride-possessed.mp4",
           "sourceUrl": "https://archive.org/details/one-step-beyond-season-1-1959",
-          "sourceFile": "One Step Beyond - s01e01 - The Bride Possessed.mp4"
+          "sourceFile": "One Step Beyond - s01e01 - The Bride Possessed.mp4",
+          "poster": "https://media.bastropia.com/posters/one-step-beyond/s01e01-the-bride-possessed.jpg"
         },
         {
           "id": "r2:shows/one-step-beyond/s01e02-night-of-april-14.mp4",
@@ -483,10 +483,10 @@
           "id": "r2:shows/one-step-beyond/s01e04-the-dark-room.mp4",
           "episode": "The Dark Room (S1E4)",
           "durationSeconds": 1510,
-          "durationEstimated": true,
           "r2Key": "shows/one-step-beyond/s01e04-the-dark-room.mp4",
           "sourceUrl": "https://archive.org/details/one-step-beyond-season-1-1959",
-          "sourceFile": "One Step Beyond - s01e04 - The Dark Room.mp4 (1280x720)"
+          "sourceFile": "One Step Beyond - s01e04 - The Dark Room.mp4 (1280x720)",
+          "poster": "https://media.bastropia.com/posters/one-step-beyond/s01e04-the-dark-room.jpg"
         }
       ]
     },
@@ -650,19 +650,19 @@
           "id": "r2:shows/fleischer-superman/e01-the-mad-scientist.mp4",
           "episode": "The Mad Scientist (1941)",
           "durationSeconds": 621,
-          "durationEstimated": true,
           "r2Key": "shows/fleischer-superman/e01-the-mad-scientist.mp4",
           "sourceUrl": "https://archive.org/details/superman-fleischer-brothers-animated-series-1941-1943",
-          "sourceFile": "Superman E01 - The Mad Scientist (1941).mp4"
+          "sourceFile": "Superman E01 - The Mad Scientist (1941).mp4",
+          "poster": "https://media.bastropia.com/posters/fleischer-superman/e01-the-mad-scientist.jpg"
         },
         {
           "id": "r2:shows/fleischer-superman/e02-the-mechanical-monsters.mp4",
           "episode": "The Mechanical Monsters (1941)",
           "durationSeconds": 611,
-          "durationEstimated": true,
           "r2Key": "shows/fleischer-superman/e02-the-mechanical-monsters.mp4",
           "sourceUrl": "https://archive.org/details/superman-fleischer-brothers-animated-series-1941-1943",
-          "sourceFile": "Superman E02 - The Mechanical Monsters (1941).mp4"
+          "sourceFile": "Superman E02 - The Mechanical Monsters (1941).mp4",
+          "poster": "https://media.bastropia.com/posters/fleischer-superman/e02-the-mechanical-monsters.jpg"
         }
       ]
     },
@@ -676,7 +676,6 @@
       "year": 1947,
       "category": "western",
       "durationSeconds": 5971,
-      "durationEstimated": true,
       "short": false,
       "r2Key": "shows/classic-movies/angel-and-the-badman.mp4",
       "src": "https://media.bastropia.com/shows/classic-movies/angel-and-the-badman.mp4",
@@ -690,7 +689,8 @@
         "musicNotes": "No separate music/score claim found.",
         "trademarkNotes": "None known."
       },
-      "sourceFile": "angel_and_the_badman.mp4"
+      "sourceFile": "angel_and_the_badman.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/angel-and-the-badman.jpg"
     },
     {
       "id": "r2:shows/classic-movies/meet-john-doe.mp4",
@@ -728,7 +728,6 @@
       "year": 1940,
       "category": "classic comedy",
       "durationSeconds": 5505,
-      "durationEstimated": true,
       "short": false,
       "r2Key": "shows/classic-movies/his-girl-friday.mp4",
       "src": "https://media.bastropia.com/shows/classic-movies/his-girl-friday.mp4",
@@ -742,7 +741,8 @@
         "musicNotes": "Almost no music except the final fade-out (Wikipedia).",
         "trademarkNotes": "None known."
       },
-      "sourceFile": "his_girl_friday.mp4"
+      "sourceFile": "his_girl_friday.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/his-girl-friday.jpg"
     },
     {
       "id": "r2:shows/classic-movies/africa-screams.mp4",
@@ -806,7 +806,6 @@
       "year": 1946,
       "category": "mystery/noir",
       "durationSeconds": 5473,
-      "durationEstimated": true,
       "short": false,
       "r2Key": "shows/classic-movies/the-stranger.mp4",
       "src": "https://media.bastropia.com/shows/classic-movies/the-stranger.mp4",
@@ -820,7 +819,8 @@
         "musicNotes": "No separate music/score claim found.",
         "trademarkNotes": "None known."
       },
-      "sourceFile": "The_Stranger.mp4"
+      "sourceFile": "The_Stranger.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/the-stranger.jpg"
     },
     {
       "id": "r2:shows/classic-movies/doa.mp4",
@@ -858,7 +858,6 @@
       "year": 1945,
       "category": "mystery/noir",
       "durationSeconds": 4058,
-      "durationEstimated": true,
       "short": false,
       "r2Key": "shows/classic-movies/detour.mp4",
       "src": "https://media.bastropia.com/shows/classic-movies/detour.mp4",
@@ -872,7 +871,8 @@
         "musicNotes": "No separate music/score claim found.",
         "trademarkNotes": "None known."
       },
-      "sourceFile": "Detour.mp4"
+      "sourceFile": "Detour.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/detour.jpg"
     },
     {
       "id": "r2:shows/classic-movies/suddenly.mp4",
