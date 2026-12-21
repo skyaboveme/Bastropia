@@ -1,0 +1,26 @@
+---
+import { schoolMarkFor } from '../lib/schoolMarks';
+
+interface Props {
+  school?: string;
+  id?: string;
+  size?: number;
+}
+
+const { school = '', id = '', size = 34 } = Astro.props;
+const mark = schoolMarkFor(id) || schoolMarkFor(school);
+---
+
+{mark ? (
+  <img
+    class="school-mark"
+    src={mark.src}
+    alt=""
+    width={size}
+    height={size}
+    loading="lazy"
+    decoding="async"
+  />
+) : (
+  <span class="school-mark school-mark-fallback" aria-hidden="true">{(school || id).slice(0, 1)}</span>
+)}

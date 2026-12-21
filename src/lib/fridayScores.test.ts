@@ -78,7 +78,8 @@ test('a live game with no posted number does not invent a score', () => {
 });
 
 function card(school: string, next: UpcomingGame | null, last: GameResult | null = null) {
-  return { school, live: null, last, next };
+  const id = footballSchools.find((item) => item.school === school)?.id || school.toLowerCase().replace(/\s+/g, '-');
+  return { id, school, live: null, last, next };
 }
 
 function upcoming(opponent: string, at: string, when: string, kickoff = '7 pm'): UpcomingGame {
@@ -94,9 +95,9 @@ test('an empty score list shows the next three scheduled games', () => {
   ];
   const cards = homepageScoreCards(football, [football, basketball]);
   assert.deepEqual(cards, [
-    { school: 'Cedar Creek', line: 'vs Elgin · December 12, 2026, 7:30 pm' },
-    { school: 'Smithville', line: 'vs Bastrop · December 15, 2026, 6 pm' },
-    { school: 'McDade', line: 'vs Elgin · December 16, 2026, 7 pm' },
+    { id: 'cedar-creek', school: 'Cedar Creek', line: 'vs Elgin · December 12, 2026, 7:30 pm' },
+    { id: 'smithville', school: 'Smithville', line: 'vs Bastrop · December 15, 2026, 6 pm' },
+    { id: 'mcdade', school: 'McDade', line: 'vs Elgin · December 16, 2026, 7 pm' },
   ]);
 });
 
@@ -113,7 +114,7 @@ test('listed scores stay on the card when a schedule also has upcoming games', (
   };
   const football = [card('Bastrop', upcoming('Elgin', '2026-12-12T19:00:00', 'December 12, 2026'), last)];
   const cards = homepageScoreCards(football, [football]);
-  assert.deepEqual(cards, [{ school: 'Bastrop', line: 'W 21–14 Huntsville' }]);
+  assert.deepEqual(cards, [{ id: 'bastrop', school: 'Bastrop', line: 'W 21–14 Huntsville' }]);
 });
 
 test('the empty message stays available when nothing is scheduled', () => {

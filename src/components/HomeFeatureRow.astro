@@ -1,12 +1,13 @@
 ---
 import HebDealRotator from './HebDealRotator.astro';
+import SchoolMark from './SchoolMark.astro';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
 import { offsiteAttrs } from '../lib/links';
 import { whenLabel } from '../lib/time';
 import { moviesFeatureRows, type MoviesFeatureRow } from '../lib/movies';
 import { readStoredMovies } from '../lib/moviesStore';
 import { comingStatusLabel, comingUpcoming } from '../data/comingToBastrop';
-import { newestJustOpenedStoryHref } from '../lib/justOpened';
+import { JUST_OPENED_CARD_LIMIT, newestJustOpenedStoryHref, openedDateLabel } from '../lib/justOpened';
 import { loadJustOpened } from '../lib/justOpenedLoad';
 import { latestThisDay, thisDayCard, thisDayStories } from '../lib/thisDay';
 import { thisDayCardIds } from '../lib/thisDayCards';
@@ -15,13 +16,15 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   events: CollectionEntry<'events'>[];
-  scores?: { school: string; line: string }[];
+  scores?: { id?: string; school: string; line: string }[];
 }
 
 const { events, scores = [] } = Astro.props;
 const weekend = events.slice(0, 3);
 const source = eventsSourceMode();
-const justOpened = loadJustOpened();
+const justOpenedAll = loadJustOpened();
+const justOpened = justOpenedAll.slice(0, JUST_OPENED_CARD_LIMIT);
+const justOpenedMore = Math.max(0, justOpenedAll.length - justOpened.length);
 const coming = comingUpcoming().slice(0, 3);
 const history = await getCollection('news');
 // Reads the stored KV copy only; never fetches Film Alley from the homepage.
@@ -78,9 +81,12 @@ const justOpenedStory = newestJustOpenedStoryHref(
         <ul class="feature-list">
           {scores.map((score) => (
             <li>
-              <a href="/scores">
-                <strong>{score.school}</strong>
-                <span>{score.line}</span>
+              <a class="feature-score" href="/scores">
+                <SchoolMark id={score.id} school={score.school} />
+                <span class="feature-score-copy">
+                  <strong>{score.school}</strong>
+                  <span>{score.line}</span>
+                </span>
               </a>
             </li>
           ))}
@@ -108,6 +114,7 @@ const justOpenedStory = newestJustOpenedStoryHref(
       ) : (
         <p class="feature-empty">Showtimes are not posted right now. <a href="/movies">See Film Alley times <span aria-hidden="true">&gt;</span></a></p>
       )}
+      <a class="feature-cta" href="/movies">New movie times</a>
     </section>
     <section class="feature-card">
       <div class="feature-card-head">
@@ -134,16 +141,23 @@ const justOpenedStory = newestJustOpenedStoryHref(
         <h2>Just opened</h2>
         <a href={justOpenedStory}>Story <span aria-hidden="true">&gt;</span></a>
       </div>
-      <ul class="feature-list">
-        {justOpened.map((place) => (
-          <li>
-            <a href={place.directoryHref || justOpenedStory}>
-              <strong>{place.name}</strong>
-              <span>{place.town}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {justOpened.length ? (
+        <ul class="feature-list">
+          {justOpened.map((place) => (
+            <li>
+              <a href={place.directoryHref || place.storyHref || justOpenedStory}>
+                <strong>{place.name}</strong>
+                <span>{[place.town, openedDateLabel(place.openedDate)].filter(Boolean).join(' · ')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="feature-empty">No new openings are listed for the last 30 days. <a href={justOpenedStory}>Read the latest story <span aria-hidden="true">&gt;</span></a></p>
+      )}
+      {justOpenedMore > 0 && (
+        <a class="feature-more" href={justOpenedStory}>{justOpenedMore} more recently opened <span aria-hidden="true">&gt;</span></a>
+      )}
     </section>
     <section class="feature-card" data-this-day-root>
       <div class="feature-card-head">

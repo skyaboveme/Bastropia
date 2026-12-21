@@ -2683,7 +2683,7 @@ a.audience-tile {
 .home-stack .daily-feature { margin: 0; padding: 0.95rem 0.9rem 1.05rem; }
 .home-stack .daily-player { border-radius: 14px; overflow: hidden; }
 .home-feature-row { min-width: 0; }
-.feature-rotator { position: relative; }
+.feature-rotator { position: relative; padding-inline: 2.7rem; }
 .feature-track {
   display: flex;
   align-items: stretch;
@@ -2726,8 +2726,8 @@ a.audience-tile {
   padding: 0;
 }
 .feature-arrow svg { width: 1.15rem; height: 1.15rem; }
-.feature-prev { left: 0.2rem; }
-.feature-next { right: 0.2rem; }
+.feature-prev { left: 0; }
+.feature-next { right: 0; }
 .feature-arrow:hover { color: var(--pine); }
 .feature-arrow:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
 .feature-dots {
@@ -2761,6 +2761,56 @@ a.feature-card { color: inherit; text-decoration: none; }
 .feature-card-head a { color: var(--pine); font-weight: 650; font-size: 0.88rem; text-decoration: none; white-space: nowrap; }
 .feature-list { display: grid; gap: 0.45rem; margin-top: 0.15rem; }
 .feature-list a { display: grid; gap: 0.05rem; text-decoration: none; }
+.feature-list a.feature-score {
+  grid-template-columns: 2.125rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+}
+.feature-score-copy { display: grid; gap: 0.05rem; min-width: 0; }
+.school-mark {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(16, 24, 20, 0.12);
+}
+.school-mark-fallback {
+  display: grid;
+  place-items: center;
+  background: #eef3f0;
+  color: var(--pine-deep);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.feature-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: auto;
+  min-height: 1.9rem;
+  padding: 0.18rem 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e3f4e9 0%, #b7dfc6 100%);
+  color: var(--pine-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 107, 66, 0.12);
+}
+.feature-cta:hover { background: linear-gradient(180deg, #d7eedf 0%, #a9d6ba 100%); }
+.feature-cta:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+.feature-more {
+  margin-top: 0.45rem;
+  color: var(--pine);
+  font-weight: 650;
+  font-size: 0.86rem;
+  text-decoration: none;
+}
 .feature-list strong { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; line-height: 1.2; }
 .this-day-card {
   display: grid;
