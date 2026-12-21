@@ -13,7 +13,10 @@ import { offsiteAttrs } from '../lib/links';
 import { currentLottery } from '../lib/lotteryStore';
 import { currentMovies } from '../lib/moviesStore';
 import { faqPage } from '../lib/schema';
+import scheduleFile from '../data/tv-schedule.json';
+import catalogFile from '../data/tv-catalog.json';
 import { currentTvCatalog } from '../lib/tvCatalogStore';
+import { DAYPART_LABELS, createGrid, daypartAt, guideForDay, guideTime, resolveLocalPool, slimCatalog, type GridVideo, type TvScheduleFile } from '../lib/tvGrid';
 import { toClientVideo } from '../lib/tvCatalog';
 import { eventRows, headlineList, lotteryRows, movieRows, weatherSlate } from '../lib/tvBumpers';
 import { DEFAULT_BUMPERS, DEFAULT_VIDEO_SECONDS } from '../lib/tvSchedule';
@@ -52,6 +55,19 @@ const videos = catalog.videos.map((v) => ({
   href: v.source === 'mp4' ? v.src! : (storyFor.get(v.videoId) ?? `https://www.youtube.com/watch?v=${v.videoId}`),
 }));
 
+const gridCatalog = slimCatalog(catalogFile as never);
+const grid = createGrid(scheduleFile as unknown as TvScheduleFile, gridCatalog, resolveLocalPool(videos as GridVideo[]));
+const gridNow = grid.at(now.getTime());
+const guide = gridNow ? guideForDay(gridNow.day) : [];
+const activeDaypart = daypartAt(now.getTime());
+const nowProgramId = gridNow?.now.program?.id ?? '';
+const daypartRanges: Record<string, string> = {
+  'morning-news': '6 – 9 AM',
+  'daytime-classics': '9 AM – 5 PM',
+  'evening-primetime': '5 – 10 PM',
+  'late-night': '10 PM – 6 AM',
+};
+
 const bumperMeta = {
   weather: { label: 'Weather & Burn Ban', href: '/weather' },
   events: { label: 'Upcoming Events', href: '/events' },
@@ -63,6 +79,7 @@ const tvData = {
   version: catalog.version,
   videos,
   bumpers: DEFAULT_BUMPERS,
+  grid: gridCatalog,
   bumperMeta,
   defaultSeconds: DEFAULT_VIDEO_SECONDS,
 };
@@ -70,7 +87,7 @@ const dataJson = JSON.stringify(tvData).replace(/</g, '\\u003c');
 
 const title = 'Bastropia TV: live local video for Bastrop County';
 const description =
-  'Bastropia TV is a free, always-on local channel from Bastropia: Bastrop County videos with weather, burn ban, events, movie and lottery updates between segments. Everyone sees the same thing at the same time.';
+  'Bastropia TV is a free 24-hour local channel from Bastropia on Central Time: morning news, classic TV, a nightly classic movie and late-night reruns, with Bastrop County weather, burn ban, events, movie and lottery updates in between. Includes a full TV Guide.';
 const faqs = [
   {
     q: 'What is Bastropia TV?',
@@ -85,8 +102,12 @@ const faqs = [
     a: 'Phones and browsers only allow autoplay without sound. Tap “Tap for Sound” on the player to turn the audio on.',
   },
   {
+    q: 'What is on Bastropia TV and when?',
+    a: 'Morning News runs 6 to 9 AM, Daytime Classics 9 AM to 5 PM, the Evening News and Prime Time block 5 to 10 PM (with a classic movie at 7 PM every night) and Late Night 10 PM to 6 AM. All times are Central Time.',
+  },
+  {
     q: 'Where can I see what is coming up?',
-    a: 'The schedule under the player shows what is playing now and the next five items with start times in Central Time. Each item links to the video or its story.',
+    a: 'The TV Guide under the player lists every program for the day by daypart with start times in Central Time, and marks what is playing now. Pick Morning News, Daytime Classics, Evening News & Prime Time or Late Night to browse each part of the day.',
   },
   {
     q: 'How do I sponsor Bastropia TV?',
@@ -94,7 +115,7 @@ const faqs = [
   },
 ];
 const summary =
-  'Bastropia TV (bastropia.com/tv) is a free 24/7 local video channel for Bastrop County, Texas. It loops Bastropia’s own videos on a shared clock and, between them, shows short slates with the weather, burn ban status, upcoming events, Film Alley showtimes and Texas Lottery jackpots.';
+  'Bastropia TV (bastropia.com/tv) is a free 24-hour local video channel for Bastrop County, Texas, on a Central Time schedule: Morning News, Daytime Classics, Evening News & Prime Time with a classic movie at 7 PM, and Late Night. It runs on a shared clock with Bastropia’s own videos and short slates with the weather, burn ban status, events, Film Alley showtimes and Texas Lottery jackpots. A full TV Guide lists every program.';
 const youtubeHref = `${youtubeChannel}/videos`;
 ---
 
@@ -102,7 +123,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
   <div class="wrap tv-page" data-tv-root>
     <header class="tv-head">
       <h1>Bastropia TV</h1>
-      <p>Local video on a shared clock. Everyone sees the same thing at the same time.</p>
+      <p>A 24-hour local channel on Central Time. Everyone sees the same thing at the same time.</p>
     </header>
 
     <div class="tv-viewport" data-tv-viewport data-slate="boot">
@@ -215,6 +236,12 @@ const youtubeHref = `${youtubeChannel}/videos`;
         <p class="tv-foot"><a href="/movies">/movies</a> · <a href="/lottery">/lottery</a></p>
       </section>
 
+      <section class="tv-slate tv-slate-station" data-kind="station-id" hidden>
+        <p class="tv-bug">Bastrop County</p>
+        <h2>Bastropia TV</h2>
+        <p class="tv-sub">Local video for Bastrop County, 24 hours a day.</p>
+      </section>
+
       <section class="tv-slate tv-slate-sponsor" data-kind="sponsor" hidden>
         <p class="tv-bug">Bastropia TV</p>
         <h2>Sponsor Bastropia TV</h2>
@@ -259,12 +286,41 @@ const youtubeHref = `${youtubeChannel}/videos`;
       <div class="tv-now" data-tv-now>
         <p class="tv-strip-label">Now playing</p>
         <p class="tv-now-title" data-tv-now-title>Loading schedule…</p>
+        <p class="tv-now-prog" data-tv-now-prog></p>
         <p class="tv-now-meta" data-tv-now-meta></p>
       </div>
-      <div class="tv-next">
-        <p class="tv-strip-label">Up next <span>Central Time</span></p>
-        <ol class="tv-next-list" data-tv-next></ol>
-      </div>
+
+      <section class="tv-guide" aria-labelledby="tv-guide-title" data-tv-guide data-active={activeDaypart} data-day={gridNow?.day.dateKey ?? ''}>
+        <div class="tv-guide-head">
+          <h2 id="tv-guide-title">TV Guide</h2>
+          <span class="tv-guide-tz">Central Time</span>
+        </div>
+        <div class="tv-tabs" role="tablist" aria-label="Dayparts">
+          {guide.map((g) => (
+            <button type="button" role="tab" class="tv-tab" id={`tv-tab-${g.id}`} data-tv-tab={g.id} aria-controls={`tv-panel-${g.id}`} aria-selected={String(g.id === activeDaypart)} tabindex={g.id === activeDaypart ? 0 : -1}>
+              <span class="tv-tab-name">{DAYPART_LABELS[g.id]}</span>
+              <span class="tv-tab-range">{daypartRanges[g.id]}</span>
+            </button>
+          ))}
+        </div>
+        {guide.map((g) => (
+          <ol class="tv-guide-list" role="tabpanel" id={`tv-panel-${g.id}`} aria-labelledby={`tv-tab-${g.id}`} data-tv-panel={g.id} hidden={g.id !== activeDaypart}>
+            {g.entries.map((p) => (
+              <li class:list={['tv-row', { 'is-now': p.id === nowProgramId, 'is-movie': p.isMovie }]} data-start={p.startMs} data-end={p.endMs} data-program={p.id}>
+                <time datetime={new Date(p.startMs).toISOString()}>{guideTime(p.startMs)}</time>
+                <span class="tv-row-body">
+                  <span class="tv-row-title">{p.title}</span>
+                  {p.subtitle && <span class="tv-row-sub">{p.subtitle}</span>}
+                </span>
+                <span class="tv-row-tags">
+                  {p.isMovie && <span class="tv-tag tv-tag-movie">Movie · {guideTime(p.startMs)}</span>}
+                  {p.id === nowProgramId && <span class="tv-tag tv-tag-now">Now Playing</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ))}
+      </section>
     </section>
     <noscript><p class="tv-noscript">Bastropia TV needs JavaScript. <a href={youtubeHref}>Watch on YouTube</a> instead.</p></noscript>
 
@@ -409,30 +465,51 @@ const youtubeHref = `${youtubeChannel}/videos`;
     .tv-live i { animation: none; }
   }
 
-  /* Schedule strip (light design system) */
-  .tv-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.2rem; margin: 1.1rem auto 0; width: min(100%, 1100px); }
-  .tv-now, .tv-next { background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  /* Schedule strip and TV Guide (light design system) */
+  .tv-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin: 1.1rem auto 0; width: min(100%, 1100px); }
+  .tv-now, .tv-guide { background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); min-width: 0; }
   .tv-strip-label { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine); }
-  .tv-strip-label span { margin-left: 0.4rem; color: var(--ink-soft); font-weight: 650; letter-spacing: 0.04em; text-transform: none; }
-  .tv-now-title { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; }
+  .tv-now-title { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
   .tv-now-title a { color: inherit; text-decoration: none; }
   .tv-now-title a:hover { text-decoration: underline; }
+  .tv-now-prog { margin: 0.3rem 0 0; color: var(--river-deep); font-size: 0.92rem; font-weight: 600; }
+  .tv-now-prog:empty { display: none; }
   .tv-now-meta { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-  .tv-next-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
-  .tv-next-list li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding: 0.4rem 0.55rem; border-radius: 10px; font-size: 0.95rem; }
-  .tv-next-list li:nth-child(odd) { background: var(--paper); }
-  .tv-next-list time { color: var(--ink-soft); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tv-next-list a { color: var(--ink); text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tv-next-list a:hover { text-decoration: underline; }
-  .tv-next-list .is-bumper a { color: var(--river-deep); font-weight: 500; }
-  .tv-next-list small { color: var(--ink-soft); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+
+  .tv-guide-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; margin: 0 0 0.8rem; }
+  .tv-guide-head h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+  .tv-guide-tz { color: var(--ink-soft); font-size: 0.82rem; font-weight: 650; letter-spacing: 0.04em; }
+  .tv-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 0.8rem; }
+  .tv-tab { display: grid; gap: 0.1rem; justify-items: start; text-align: left; border: 0; cursor: pointer; border-radius: 14px; padding: 0.6rem 0.8rem; font-family: var(--sans); color: var(--ink); background: var(--paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(16, 24, 20, 0.06); min-width: 0; }
+  .tv-tab:hover { background: #eef3ee; }
+  .tv-tab:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .tv-tab[aria-selected="true"] { background: var(--pine); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 8px rgba(16, 24, 20, 0.18); }
+  .tv-tab-name { font-size: 0.92rem; font-weight: 700; line-height: 1.2; }
+  .tv-tab-range { font-size: 0.76rem; font-weight: 600; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .tv-guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .tv-guide-list[hidden] { display: none; }
+  .tv-row { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; align-items: center; padding: 0.55rem 0.8rem; border-radius: 12px; background: var(--paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .tv-row time { color: var(--ink-soft); font-size: 0.86rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tv-row-body { display: grid; gap: 0.05rem; min-width: 0; }
+  .tv-row-title { font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+  .tv-row-sub { color: var(--ink-soft); font-size: 0.82rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .tv-row-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; }
+  .tv-tag { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.03em; white-space: nowrap; }
+  .tv-tag-movie { background: #eef3ee; color: var(--pine); }
+  .tv-tag-now { background: linear-gradient(180deg, #ffe3a3, #f0b429 60%, #e3a61a); color: #1a1406; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+  .tv-row.is-now { background: #fff7df; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(240, 180, 41, 0.28); }
+  .tv-row.is-now .tv-row-title { color: var(--ink); }
   .tv-noscript { text-align: center; color: var(--ink-soft); }
   .tv-page .story-faq { margin-top: 1.6rem; }
   .tv-page .summary-box { margin-top: 1.4rem; }
   @media (max-width: 760px) {
     .tv-page { width: 100%; }
     .tv-head, .tv-strip, .tv-page > .story-faq, .tv-page > .summary-box { margin-left: 1.2rem; margin-right: 1.2rem; }
-    .tv-strip { grid-template-columns: 1fr; width: auto; gap: 0.8rem; }
+    .tv-strip { width: auto; gap: 0.8rem; }
+    .tv-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tv-row { grid-template-columns: 4.4rem minmax(0, 1fr); }
+    .tv-row-tags { grid-column: 2; justify-content: flex-start; }
+    .tv-row-tags:empty { display: none; }
     .tv-viewport { border-radius: 0; width: 100%; }
     .tv-head { margin-top: 0.6rem; margin-bottom: 0.5rem; }
     .tv-head p { display: none; }
@@ -443,32 +520,30 @@ const youtubeHref = `${youtubeChannel}/videos`;
     body:has(.tv-page) .site-head.site-head { --home-photo: 6.5rem; }
     body:has(.tv-page) .site-head .home-logo-link .brand-name { display: none; }
     .tv-btn { padding: 0.38rem 0.65rem; font-size: 0.74rem; }
-    .tv-next-list li { grid-template-columns: 4.6rem minmax(0, 1fr) auto; font-size: 0.9rem; }
   }
 </style>
 
 <script>
+  import schedule from '../data/tv-schedule.json';
   import {
-    buildSlots,
-    formatCentralTime,
-    formatClock,
-    scheduleAt,
-    upNext,
-    type BumperSpec,
-    type NowPlaying,
-    type Slot,
-  } from '../lib/tvSchedule';
+    createGrid,
+    daypartAt,
+    fallbackAt,
+    guideForDay,
+    guideTime,
+    resolveLocalPool,
+    type BroadcastDay,
+    type DaypartId,
+    type Grid,
+    type GridCatalog,
+    type GridVideo,
+    type Playing,
+    type Program,
+    type TvScheduleFile,
+  } from '../lib/tvGrid';
+  import { formatCentralTime, formatClock, type BumperSpec } from '../lib/tvSchedule';
 
-  type TvVideo = {
-    source: 'youtube' | 'mp4';
-    videoId: string;
-    title: string;
-    durationSeconds: number;
-    short?: boolean;
-    src?: string;
-    poster?: string;
-    href: string;
-  };
+  type TvVideo = GridVideo & { href: string };
   const defaultHref = (v: { source: string; videoId: string; src?: string }) =>
     v.source === 'mp4' && v.src ? v.src : `https://www.youtube.com/watch?v=${v.videoId}`;
   type TvData = {
@@ -477,6 +552,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     videos: TvVideo[];
     bumpers: BumperSpec[];
     bumperMeta: Record<string, { label: string; href: string }>;
+    grid: GridCatalog;
   };
 
   // Minimal shape of the YouTube IFrame API.
@@ -502,6 +578,13 @@ const youtubeHref = `${youtubeChannel}/videos`;
   const PLAYING = 1;
   const BUFFERING = 3;
   const DRIFT_LIMIT = 2.5;
+  /** An R2 file that has not produced a frame by now is treated as missing. */
+  const R2_LOAD_TIMEOUT_MS = 12000;
+  /** After this many distinct R2 failures with no success, skip R2 for the session. */
+  const R2_GIVE_UP_AFTER = 2;
+  const YT_GIVE_UP_MS = 15000;
+  const WARM_LEAD_MS = 45000;
+  const SCHEDULE = schedule as unknown as TvScheduleFile;
 
   function boot() {
     const root = document.querySelector<HTMLElement>('[data-tv-root]');
@@ -518,8 +601,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
     const mediaBox = root.querySelector<HTMLElement>('.tv-video')!;
     const mp4 = root.querySelector<HTMLVideoElement>('[data-tv-mp4]')!;
     const nowTitle = root.querySelector<HTMLElement>('[data-tv-now-title]')!;
+    const nowProg = root.querySelector<HTMLElement>('[data-tv-now-prog]')!;
     const nowMeta = root.querySelector<HTMLElement>('[data-tv-now-meta]')!;
-    const nextList = root.querySelector<HTMLElement>('[data-tv-next]')!;
+    const guideEl = root.querySelector<HTMLElement>('[data-tv-guide]')!;
     const holdTitle = root.querySelector<HTMLElement>('[data-tv-hold-title]')!;
     const holdNote = root.querySelector<HTMLElement>('[data-tv-hold-note]')!;
     const bootTitle = root.querySelector<HTMLElement>('[data-tv-boot-title]')!;
@@ -530,25 +614,46 @@ const youtubeHref = `${youtubeChannel}/videos`;
     const clock = () => Date.now() + skew;
 
     let version = data.version;
-    let videos = data.videos;
-    let slots: Slot<TvVideo>[] = buildSlots(videos, data.bumpers);
+    let videos: TvVideo[] = data.videos;
+    const makeGrid = (list: TvVideo[]): Grid => createGrid(SCHEDULE, data.grid, resolveLocalPool(list));
+    let grid = makeGrid(videos);
     let pending: { version: string; videos: TvVideo[] } | null = null;
 
     let player: YTPlayer | null = null;
     let playerReady = false;
+    let ytDead = false;
     let unmuted = false;
     let shownId: string | null = null;
-    let current: NowPlaying<Slot<TvVideo>> | null = null;
-    let failedId: string | null = null; // this viewer could not play this slot
-    let heldId: string | null = null; // the video ended before its slot did
+    let current: Playing | null = null;
+    let heldId: string | null = null; // the video ended before its segment did
     let lastSlate = '';
     let mp4Src = '';
     let mp4Seeked = '';
+    let mp4LoadedAt = 0;
+    let warmKey = '';
     let tapTimer = 0;
     let destroyed = false;
     const timers: number[] = [];
 
-    // The Tap to play button belongs to a live video slot only, never a slate.
+    // Failure bookkeeping. Each id fails at most once, so fallback can never loop.
+    const failedR2Segments = new Set<string>(); // scheduled R2 segments that could not play
+    const failedLive = new Set<string>(); // playable segments (YouTube, hosted, fallback) that failed on this viewer
+    const badSrc = new Set<string>();
+    let r2Ok = false;
+    const r2Blocked = (video: GridVideo | undefined) => Boolean(video?.r2 && ((video.src && badSrc.has(video.src)) || (!r2Ok && badSrc.size >= R2_GIVE_UP_AFTER)));
+    const ytStart = Date.now();
+
+    /** What is on air: the schedule, or Bastropia's own rotation when an R2 file cannot play. */
+    function live(t: number): Playing | null {
+      const base = grid.at(t)?.now;
+      if (!base) return null;
+      if (base.seg.type === 'video' && base.seg.video?.r2 && (failedR2Segments.has(base.seg.id) || r2Blocked(base.seg.video))) {
+        return fallbackAt(base.seg, base.program, videos, t, data.bumpers);
+      }
+      return base;
+    }
+
+    // The Tap to play button belongs to a live video segment only, never a slate.
     const hideTap = () => {
       tapBtn.hidden = true;
       clearTimeout(tapTimer);
@@ -570,7 +675,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     function startBar(remainingMs: number, totalMs: number) {
       viewport.dataset.bumper = '1';
-      const done = 1 - remainingMs / totalMs;
+      const done = 1 - remainingMs / Math.max(1, totalMs);
       progress.style.transition = 'none';
       progress.style.transform = `scaleX(${done})`;
       void progress.offsetWidth;
@@ -578,13 +683,22 @@ const youtubeHref = `${youtubeChannel}/videos`;
       progress.style.transform = 'scaleX(1)';
     }
 
-    function labelFor(slot: Slot<TvVideo>) {
-      return slot.type === 'video'
-        ? { text: slot.video.title, href: slot.video.href, bumper: false }
-        : { text: `Local update: ${data.bumperMeta[slot.kind]?.label ?? 'Bastropia'}`, href: data.bumperMeta[slot.kind]?.href ?? '/', bumper: true };
+    function labelFor(cur: Playing) {
+      const seg = cur.seg;
+      if (seg.type === 'bumper') {
+        const kind = seg.kind ?? 'sponsor';
+        const meta = data.bumperMeta[kind];
+        return { text: seg.title, href: meta?.href ?? '/' };
+      }
+      return { text: seg.title, href: seg.href };
     }
 
-    function link(label: { text: string; href: string }) {
+    function link(label: { text: string; href?: string }) {
+      if (!label.href) {
+        const span = document.createElement('span');
+        span.textContent = label.text;
+        return span;
+      }
       const a = document.createElement('a');
       a.textContent = label.text;
       a.href = label.href;
@@ -595,49 +709,148 @@ const youtubeHref = `${youtubeChannel}/videos`;
       return a;
     }
 
-    function renderQueue(t: number) {
-      nextList.replaceChildren();
-      for (const item of upNext(slots, t, 5)) {
-        const label = labelFor(item.slot);
-        const li = document.createElement('li');
-        if (label.bumper) li.className = 'is-bumper';
-        const time = document.createElement('time');
-        time.dateTime = new Date(item.startsAtMs).toISOString();
-        time.textContent = formatCentralTime(item.startsAtMs);
-        const small = document.createElement('small');
-        small.textContent = formatClock(item.slot.durationSeconds);
-        li.append(time, link(label), small);
-        nextList.append(li);
-      }
+    function renderNow(cur: Playing) {
+      nowTitle.replaceChildren(link(labelFor(cur)));
     }
 
-    function renderNow(cur: NowPlaying<Slot<TvVideo>>) {
-      const label = labelFor(cur.slot);
-      nowTitle.replaceChildren(link(label));
-    }
-
-    function tickMeta(cur: NowPlaying<Slot<TvVideo>>) {
+    function tickMeta(cur: Playing, t: number) {
+      const p = cur.program;
+      if (p) {
+        const nextP = grid.nextProgram(t);
+        const part = `${p.title} · ${guideTime(p.startMs)}–${guideTime(p.endMs)} CT`;
+        say(nowProg, nextP && nextP.id !== p.id ? `${part} · Next: ${nextP.title} at ${guideTime(nextP.startMs)}` : part);
+      } else say(nowProg, '');
       const left = `Ends in ${formatClock(Math.ceil(cur.remainingSeconds))}`;
-      const total = cur.slot.type === 'video' ? ` · ${formatClock(cur.slot.durationSeconds)} total` : '';
-      const note = failedId === cur.slot.id ? ' · Video unavailable here, local updates until the next segment' : '';
+      const total = cur.seg.type === 'video' && !cur.fallback ? ` · ${formatClock(cur.seg.durationSeconds)} total` : '';
+      let note = '';
+      if (failedLive.has(cur.seg.id)) note = ' · Video unavailable here, local updates until the next segment';
+      else if (cur.fallback) note = ' · Scheduled video is not available yet, showing Bastropia videos';
       say(nowMeta, `Started ${formatCentralTime(cur.startsAtMs)} CT · ${left}${total}${note}`);
     }
 
-    function nextVideoAfter(cur: NowPlaying<Slot<TvVideo>>) {
-      const queue = upNext(slots, cur.endsAtMs - 1, 1);
-      return queue[0]?.slot.type === 'video' ? queue[0].slot.video : null;
+    // Guide ---------------------------------------------------------------
+    let guideDay = guideEl.dataset.day ?? '';
+    let activeTab = (guideEl.dataset.active as DaypartId) || daypartAt(clock());
+    let userPicked = false;
+    let lastProgramId = '';
+
+    function rowFor(p: Program, nowId: string) {
+      const li = document.createElement('li');
+      li.className = `tv-row${p.isMovie ? ' is-movie' : ''}${p.id === nowId ? ' is-now' : ''}`;
+      li.dataset.start = String(p.startMs);
+      li.dataset.end = String(p.endMs);
+      li.dataset.program = p.id;
+      const time = document.createElement('time');
+      time.dateTime = new Date(p.startMs).toISOString();
+      time.textContent = guideTime(p.startMs);
+      const body = document.createElement('span');
+      body.className = 'tv-row-body';
+      const title = document.createElement('span');
+      title.className = 'tv-row-title';
+      title.textContent = p.title;
+      body.append(title);
+      if (p.subtitle) {
+        const sub = document.createElement('span');
+        sub.className = 'tv-row-sub';
+        sub.textContent = p.subtitle;
+        body.append(sub);
+      }
+      const tags = document.createElement('span');
+      tags.className = 'tv-row-tags';
+      li.append(time, body, tags);
+      syncTags(li, p.isMovie, p.startMs, p.id === nowId);
+      return li;
     }
 
+    function syncTags(li: HTMLElement, isMovie: boolean, startMs: number, isNow: boolean) {
+      const tags = li.querySelector<HTMLElement>('.tv-row-tags')!;
+      tags.replaceChildren();
+      if (isMovie) {
+        const m = document.createElement('span');
+        m.className = 'tv-tag tv-tag-movie';
+        m.textContent = `Movie · ${guideTime(startMs)}`;
+        tags.append(m);
+      }
+      if (isNow) {
+        const n = document.createElement('span');
+        n.className = 'tv-tag tv-tag-now';
+        n.textContent = 'Now Playing';
+        tags.append(n);
+      }
+    }
+
+    function selectTab(id: DaypartId, focus = false) {
+      activeTab = id;
+      guideEl.querySelectorAll<HTMLElement>('[data-tv-tab]').forEach((tab) => {
+        const on = tab.dataset.tvTab === id;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      });
+      guideEl.querySelectorAll<HTMLElement>('[data-tv-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.tvPanel !== id;
+      });
+    }
+
+    function renderGuide(day: BroadcastDay, nowId: string) {
+      guideDay = day.dateKey;
+      for (const group of guideForDay(day)) {
+        const panel = guideEl.querySelector<HTMLElement>(`[data-tv-panel="${group.id}"]`);
+        panel?.replaceChildren(...group.entries.map((p) => rowFor(p, nowId)));
+      }
+      selectTab(activeTab);
+    }
+
+    function updateGuide(cur: Playing, t: number) {
+      const day = grid.at(t)?.day;
+      const nowId = cur.program?.id ?? '';
+      if (day && day.dateKey !== guideDay) {
+        lastProgramId = '';
+        renderGuide(day, nowId);
+      }
+      if (nowId === lastProgramId) return;
+      lastProgramId = nowId;
+      guideEl.querySelectorAll<HTMLElement>('.tv-row').forEach((li) => {
+        const on = li.dataset.program === nowId;
+        const had = li.classList.contains('is-now');
+        li.classList.toggle('is-now', on);
+        if (on !== had) syncTags(li, li.classList.contains('is-movie'), Number(li.dataset.start), on);
+      });
+      // Follow the clock into the next daypart unless the viewer picked one.
+      if (!userPicked) selectTab(daypartAt(t));
+    }
+
+    guideEl.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-tv-tab]');
+      if (!tab) return;
+      userPicked = tab.dataset.tvTab !== daypartAt(clock());
+      selectTab(tab.dataset.tvTab as DaypartId);
+    });
+    guideEl.addEventListener('keydown', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-tv-tab]');
+      if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const tabs = [...guideEl.querySelectorAll<HTMLElement>('[data-tv-tab]')];
+      let i = tabs.indexOf(tab);
+      if (e.key === 'ArrowLeft') i = (i + tabs.length - 1) % tabs.length;
+      else if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+      else i = e.key === 'Home' ? 0 : tabs.length - 1;
+      e.preventDefault();
+      userPicked = true;
+      selectTab(tabs[i].dataset.tvTab as DaypartId, true);
+    });
+
+    // Media ---------------------------------------------------------------
     const showMedia = (kind: 'yt' | 'mp4') => {
       mediaBox.dataset.tvMedia = kind;
     };
 
-    function loadMp4(video: TvVideo) {
+    function loadMp4(video: GridVideo) {
       const src = video.src ?? '';
       if (!src) return;
       if (mp4Src !== src) {
         mp4Src = src;
         mp4Seeked = '';
+        mp4LoadedAt = Date.now();
         mp4.poster = video.poster ?? '';
         mp4.src = src;
         mp4.load();
@@ -648,32 +861,64 @@ const youtubeHref = `${youtubeChannel}/videos`;
       mp4.pause();
     }
 
-    function playMp4(cur: NowPlaying<Slot<TvVideo>>) {
-      if (cur.slot.type !== 'video') return;
-      const slotId = cur.slot.id;
+    /** Preload the next file shortly before it airs so the cut at the scheduled end is quick. */
+    const warmer = document.createElement('video');
+    warmer.preload = 'auto';
+    warmer.muted = true;
+    function warmNext(cur: Playing) {
+      if (cur.remainingMs > WARM_LEAD_MS && cur.seg.type !== 'bumper') return;
+      const upcoming = live(cur.endsAtMs)?.seg;
+      const v = upcoming?.video;
+      if (!v?.src || r2Blocked(v)) {
+        if (upcoming && !v && warmKey) warmKey = '';
+        return;
+      }
+      if (warmKey === v.src) return;
+      warmKey = v.src;
+      if (v.source === 'mp4' && mp4Src !== v.src) {
+        warmer.src = v.src;
+        warmer.load();
+      } else if (v.source === 'youtube' && playerReady) player?.cueVideoById({ videoId: v.videoId, startSeconds: 0 });
+    }
+
+    function failScheduled(cur: Playing, reason: string) {
+      const v = cur.seg.video;
+      if (!v) return;
+      if (v.r2) {
+        // Missing or undecodable R2 file: remember it, carry on with Bastropia's own rotation.
+        if (v.src) badSrc.add(v.src);
+        failedR2Segments.add(cur.seg.id);
+        mp4Src = '';
+        console.info('tv: R2 file unavailable, using the Bastropia rotation', v.src, reason);
+      } else failedLive.add(cur.seg.id);
+      tick(true);
+    }
+
+    function playMp4(cur: Playing) {
+      if (cur.seg.type !== 'video' || !cur.seg.video) return;
+      const segId = cur.seg.id;
       player?.pauseVideo();
       showMedia('mp4');
-      loadMp4(cur.slot.video);
+      loadMp4(cur.seg.video);
       mp4.muted = !unmuted;
       const start = () => {
-        if (current?.slot.id !== slotId) return;
-        const at = clock();
-        const live = scheduleAt(slots, at);
-        const offset = live && live.slot.id === slotId ? live.offsetSeconds : cur.offsetSeconds;
+        if (current?.seg.id !== segId) return;
+        const live1 = live(clock());
+        const offset = live1 && live1.seg.id === segId ? live1.offsetSeconds : cur.offsetSeconds;
         try {
           mp4.currentTime = Math.min(offset, Math.max(0, (mp4.duration || offset + 1) - 0.25));
         } catch {
           /* not seekable yet */
         }
-        mp4Seeked = slotId;
+        mp4Seeked = segId;
         play();
       };
       const play = () => {
         const attempt = mp4.play();
         if (attempt && typeof attempt.catch === 'function') {
           attempt.catch(() => {
-            // Autoplay refused: offer Tap to play on this slot.
-            if (current?.slot.id === slotId) {
+            // Autoplay refused: offer Tap to play on this segment.
+            if (current?.seg.id === segId && !mp4.error) {
               setSlate('none');
               tapBtn.hidden = false;
             }
@@ -684,14 +929,14 @@ const youtubeHref = `${youtubeChannel}/videos`;
       else mp4.addEventListener('loadedmetadata', start, { once: true });
     }
 
-    function playCurrentVideo(cur: NowPlaying<Slot<TvVideo>>) {
-      if (cur.slot.type !== 'video') return;
-      if (cur.slot.video.source === 'mp4') {
+    function playCurrentVideo(cur: Playing) {
+      if (cur.seg.type !== 'video' || !cur.seg.video) return;
+      if (cur.seg.video.source === 'mp4') {
         playMp4(cur);
         return;
       }
       if (!player || !playerReady) return;
-      const video = cur.slot.video;
+      const video = cur.seg.video;
       stopMp4();
       showMedia('yt');
       player.loadVideoById({ videoId: video.videoId, startSeconds: Math.floor(cur.offsetSeconds) });
@@ -699,36 +944,36 @@ const youtubeHref = `${youtubeChannel}/videos`;
       clearTimeout(tapTimer);
       tapTimer = window.setTimeout(() => {
         const state = player?.getPlayerState();
-        const onVideo = current?.slot.type === 'video' && current.slot.id === cur.slot.id;
+        const onVideo = current?.seg.type === 'video' && current.seg.id === cur.seg.id;
         tapBtn.hidden = !onVideo || lastSlate !== 'none' || state === PLAYING || state === BUFFERING;
       }, 4000);
     }
 
-    function enter(cur: NowPlaying<Slot<TvVideo>>, t: number) {
-      shownId = cur.slot.id;
-      failedId = null;
+    function enter(cur: Playing, t: number) {
+      shownId = cur.seg.id;
       heldId = null;
       hideTap();
       renderNow(cur);
-      renderQueue(t);
-      if (cur.slot.type === 'bumper') {
+      if (cur.seg.type === 'bumper') {
         player?.pauseVideo();
         stopMp4();
-        setSlate(cur.slot.kind);
-        startBar(cur.remainingMs, cur.slot.durationSeconds * 1000);
-        const next = nextVideoAfter(cur);
-        if (next?.source === 'mp4') loadMp4(next); // warm the next file while the slate airs
-        else if (next && playerReady) player?.cueVideoById({ videoId: next.videoId, startSeconds: 0 });
+        setSlate(cur.seg.kind ?? 'sponsor');
+        startBar(cur.remainingMs, cur.endsAtMs - cur.startsAtMs);
+        const next = live(cur.endsAtMs)?.seg.video;
+        if (next?.source === 'mp4' && !r2Blocked(next)) loadMp4(next); // warm the next file while the slate airs
+        else if (next && next.source === 'youtube' && playerReady) player?.cueVideoById({ videoId: next.videoId, startSeconds: 0 });
       } else {
         viewport.dataset.bumper = '';
-        setSlate(cur.slot.video.source === 'mp4' ? (mp4.readyState >= 2 ? 'none' : 'boot') : playerReady ? 'none' : 'boot');
+        const video = cur.seg.video!;
+        const ready = video.source === 'mp4' ? mp4Src === video.src && mp4.readyState >= 2 : playerReady;
+        setSlate(ready ? 'none' : 'boot');
         say(bootTitle, 'Tuning in…');
         playCurrentVideo(cur);
       }
     }
 
-    function localFallback(cur: NowPlaying<Slot<TvVideo>>) {
-      // Rotate through the bumper slates while a broken video's slot runs out.
+    function localFallback(cur: Playing) {
+      // Rotate through the bumper slates while a broken video's segment runs out.
       const kinds = data.bumpers.map((b) => b.kind);
       const kind = kinds[Math.floor(cur.offsetSeconds / 15) % kinds.length] ?? 'sponsor';
       setSlate(kind);
@@ -738,76 +983,87 @@ const youtubeHref = `${youtubeChannel}/videos`;
       if (!pending) return;
       version = pending.version;
       videos = pending.videos;
-      slots = buildSlots(videos, data.bumpers);
+      grid = makeGrid(videos);
       pending = null;
       shownId = null;
-      current = scheduleAt(slots, t);
+      current = live(t);
     }
 
-    function holdSlate(t: number) {
-      const next = upNext(slots, t, 1)[0];
+    function holdSlate(cur: Playing) {
+      const nextSeg = live(cur.endsAtMs)?.seg;
       say(holdTitle, 'Up next');
-      say(holdNote, next ? labelFor(next.slot).text : 'Back in a moment.');
+      say(holdNote, nextSeg ? nextSeg.title : 'Back in a moment.');
       setSlate('hold');
     }
 
-    function tickMp4(cur: NowPlaying<Slot<TvVideo>>, t: number, force: boolean) {
-      if (heldId === cur.slot.id) return;
+    function tickMp4(cur: Playing, force: boolean) {
+      const video = cur.seg.video!;
+      if (heldId === cur.seg.id) return;
       if (mp4.ended && cur.remainingSeconds > 1.5) {
-        // Shorter than scheduled: hold on a slate until the slot ends.
-        heldId = cur.slot.id;
-        holdSlate(t);
+        // Shorter than scheduled: hold on a slate until the segment ends.
+        heldId = cur.seg.id;
+        holdSlate(cur);
         return;
       }
-      if (!mp4.paused && mp4.readyState >= 2 && mp4Seeked === cur.slot.id) {
+      if (!mp4.paused && mp4.readyState >= 2 && mp4Seeked === cur.seg.id) {
         setSlate('none');
         hideTap();
         mp4.muted = !unmuted;
+        if (video.r2) r2Ok = true;
         const drift = Math.abs(mp4.currentTime - cur.offsetSeconds);
         if (drift > (force ? 1.2 : DRIFT_LIMIT)) mp4.currentTime = Math.min(cur.offsetSeconds, Math.max(0, (mp4.duration || cur.offsetSeconds + 1) - 0.25));
-      } else if (mp4.paused && mp4Seeked === cur.slot.id && tapBtn.hidden && lastSlate !== 'boot') {
+      } else if (mp4.paused && mp4Seeked === cur.seg.id && tapBtn.hidden && lastSlate !== 'boot') {
         void mp4.play().catch(() => {
+          if (mp4.error) return;
           setSlate('none');
           tapBtn.hidden = false;
         });
+      } else if (video.r2 && mp4.readyState < 2 && Date.now() - mp4LoadedAt > R2_LOAD_TIMEOUT_MS && tapBtn.hidden) {
+        failScheduled(cur, 'load timeout');
       }
     }
 
     function tick(force = false) {
       if (destroyed) return;
       const t = clock();
-      let cur = scheduleAt(slots, t);
+      let cur = live(t);
       if (!cur) {
         setSlate('empty');
         say(nowTitle, 'Programming is not available right now');
+        say(nowProg, '');
         nowMeta.textContent = '';
-        nextList.replaceChildren();
         current = null;
         return;
       }
-      // A new catalog only takes over at a slot boundary, never mid-segment.
-      if (pending && cur.slot.id !== shownId) {
+      // A new catalog only takes over at a program boundary, never mid-program.
+      if (pending && cur.seg.id !== shownId && cur.program && cur.startsAtMs === cur.program.startMs) {
         adoptPending(t);
-        cur = current!;
+        cur = current ?? cur;
       }
       current = cur;
       if (force) shownId = null;
-      if (cur.slot.id !== shownId) enter(cur, t);
+      if (cur.seg.id !== shownId) enter(cur, t);
 
-      tickMeta(cur);
-      if (cur.slot.type !== 'video') return;
-      if (failedId === cur.slot.id) {
+      tickMeta(cur, t);
+      updateGuide(cur, t);
+      if (cur.seg.type !== 'video' || !cur.seg.video) return;
+      warmNext(cur);
+      if (failedLive.has(cur.seg.id)) {
         stopMp4();
+        player?.pauseVideo();
         return localFallback(cur);
       }
-      if (cur.slot.video.source === 'mp4') return tickMp4(cur, t, force);
+      if (cur.seg.video.source === 'mp4') return tickMp4(cur, force);
+      if (ytDead || (!playerReady && Date.now() - ytStart > YT_GIVE_UP_MS)) {
+        ytDead = true;
+        return localFallback(cur);
+      }
       if (!player || !playerReady) return;
       const state = player.getPlayerState();
-      if (heldId === cur.slot.id) return;
+      if (heldId === cur.seg.id) return;
       if (state === ENDED && cur.remainingSeconds > 1.5) {
-        // Shorter than scheduled: hold on a slate until the slot ends.
-        heldId = cur.slot.id;
-        holdSlate(t);
+        heldId = cur.seg.id;
+        holdSlate(cur);
         return;
       }
       if (state === PLAYING) {
@@ -824,9 +1080,8 @@ const youtubeHref = `${youtubeChannel}/videos`;
     // YouTube player ------------------------------------------------------
     function makePlayer() {
       if (!w.YT?.Player || player || !videos.some((v) => v.source === 'youtube')) return;
-      const startNow = scheduleAt(slots, clock());
-      const firstYoutube = (upNext(slots, clock(), slots.length).find((q) => q.slot.type === 'video' && q.slot.video.source === 'youtube')?.slot as { video: TvVideo } | undefined)?.video;
-      const first = startNow?.slot.type === 'video' && startNow.slot.video.source === 'youtube' ? startNow.slot.video : (firstYoutube ?? videos.find((v) => v.source === 'youtube'));
+      const startNow = current?.seg.video?.source === 'youtube' ? current.seg.video : null;
+      const first = startNow ?? videos.find((v) => v.source === 'youtube');
       player = new w.YT.Player('tv-yt', {
         host: 'https://www.youtube-nocookie.com',
         width: '100%',
@@ -854,7 +1109,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
           onStateChange: () => tick(),
           onError: () => {
             // Blocked from embedding, removed, or private. Local only: others keep their schedule.
-            if (current?.slot.type === 'video') failedId = current.slot.id;
+            if (current?.seg.type === 'video') failedLive.add(current.seg.id);
             tick();
           },
         },
@@ -874,6 +1129,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
           s.src = 'https://www.youtube.com/iframe_api';
           s.dataset.tvYtApi = '1';
           s.onerror = () => {
+            ytDead = true;
             bootTitle.textContent = 'Player unavailable';
             bootNote.textContent = 'Local updates keep running. Videos are on YouTube.';
           };
@@ -899,18 +1155,20 @@ const youtubeHref = `${youtubeChannel}/videos`;
     tapBtn.addEventListener('click', () => {
       hideTap();
       tick(true);
-      if (current?.slot.type === 'video' && current.slot.video.source === 'mp4') void mp4.play().catch(() => undefined);
+      if (current?.seg.type === 'video' && current.seg.video?.source === 'mp4') void mp4.play().catch(() => undefined);
       else player?.playVideo();
     });
 
     mp4.addEventListener('error', () => {
-      // Missing or undecodable file. Local only: the schedule is unchanged.
-      if (destroyed || !mp4Src || current?.slot.type !== 'video' || current.slot.video.source !== 'mp4') return;
-      mp4Src = ''; // reload on the next airing
-      failedId = current.slot.id;
+      // Missing (404) or undecodable file.
+      if (destroyed || !mp4Src || !mp4.error || current?.seg.type !== 'video' || current.seg.video?.source !== 'mp4') return;
+      if (current.seg.video.src !== mp4Src) return; // a stale element from an earlier file
+      failScheduled(current, `media error ${mp4.error.code}`);
+    });
+    mp4.addEventListener('playing', () => {
+      if (current?.seg.video?.r2 && current.seg.video.src === mp4Src) r2Ok = true;
       tick();
     });
-    mp4.addEventListener('playing', () => tick());
     mp4.addEventListener('ended', () => tick());
 
     const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void; webkitFullscreenEnabled?: boolean };
@@ -1003,6 +1261,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
       stopMp4();
       mp4.removeAttribute('src');
       mp4.load();
+      warmer.removeAttribute('src');
       try {
         player?.destroy();
       } catch {

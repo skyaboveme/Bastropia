@@ -1,0 +1,1284 @@
+{
+  "schema": 1,
+  "mediaBaseUrl": "https://media.bastropia.com",
+  "bucket": "bastropia-tv-media",
+  "generatedAt": "2026-12-19",
+  "items": [
+    {
+      "id": "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+      "source": "mp4",
+      "kind": "news",
+      "show": "Bastropia Daily",
+      "title": "Bastropia Daily (full edition, latest)",
+      "durationSeconds": 130,
+      "short": false,
+      "r2Key": "shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+      "src": "https://media.bastropia.com/shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+      "tier": "local",
+      "promoAllowed": true,
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/media/bastropia-daily-2026-12-19.mp4",
+        "basis": "Bastropia original production, 100% owned.",
+        "musicNotes": "Measured Dec 19, 2026 edition: 129.8 s, 1280x720, -16.4 LUFS integrated. Use the 16:9 web edition, not the vertical short.",
+        "trademarkNotes": "Bastropia brand."
+      }
+    },
+    {
+      "id": "r2:shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4",
+      "source": "mp4",
+      "kind": "short",
+      "show": "Bastropia Daily",
+      "title": "Bastropia Daily short (vertical, latest)",
+      "durationSeconds": 34,
+      "short": true,
+      "r2Key": "shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4",
+      "src": "https://media.bastropia.com/shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4",
+      "tier": "local",
+      "promoAllowed": true,
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/media/bastropia-daily-2026-12-19-short.mp4",
+        "basis": "Bastropia original production, 100% owned.",
+        "musicNotes": "Measured Dec 19, 2026 short: 33.9 s, 1080x1920 vertical, -24.3 LUFS. Letterbox/pillarbox into 16:9 and normalize to -16 LUFS before airing.",
+        "trademarkNotes": "Bastropia brand."
+      }
+    },
+    {
+      "id": "r2:shows/morning-conditions/conditions-YYYY-MM-DD.mp4",
+      "source": "mp4",
+      "kind": "short",
+      "show": "Bastropia Morning Conditions",
+      "title": "Morning Conditions Reel (vertical, latest)",
+      "durationSeconds": 22,
+      "short": true,
+      "r2Key": "shows/morning-conditions/conditions-YYYY-MM-DD.mp4",
+      "src": "https://media.bastropia.com/shows/morning-conditions/conditions-YYYY-MM-DD.mp4",
+      "tier": "local",
+      "promoAllowed": true,
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "/workspace/bastropia-daily/conditions-reel/2026-12-19-conditions.mp4",
+        "basis": "Bastropia original production, 100% owned.",
+        "musicNotes": "Measured Dec 19, 2026 reel: 22.0 s, 1080x1920 vertical, -24.1 LUFS. Pillarbox into 16:9 and normalize to -16 LUFS.",
+        "trademarkNotes": "Bastropia brand."
+      }
+    },
+    {
+      "id": "r2:shows/week-ahead/week-ahead-YYYY-MM-DD.mp4",
+      "source": "mp4",
+      "kind": "news",
+      "show": "Bastropia Week Ahead",
+      "title": "Sunday Week Ahead (latest)",
+      "durationSeconds": 180,
+      "short": false,
+      "r2Key": "shows/week-ahead/week-ahead-YYYY-MM-DD.mp4",
+      "src": "https://media.bastropia.com/shows/week-ahead/week-ahead-YYYY-MM-DD.mp4",
+      "tier": "local",
+      "promoAllowed": true,
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "Bastropia Sunday Week Ahead production files",
+        "basis": "Bastropia original production, 100% owned.",
+        "musicNotes": "Duration not probed in this pass; measure with ffprobe before scheduling.",
+        "trademarkNotes": "Bastropia brand."
+      },
+      "durationEstimated": true
+    },
+    {
+      "id": "r2:shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+      "source": "mp4",
+      "kind": "news",
+      "show": "Bastropia Story Videos",
+      "title": "Weekday story video (latest)",
+      "durationSeconds": 120,
+      "short": false,
+      "r2Key": "shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+      "src": "https://media.bastropia.com/shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+      "tier": "local",
+      "promoAllowed": true,
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "Bastropia story video production files",
+        "basis": "Bastropia original production, 100% owned.",
+        "musicNotes": "Duration not probed in this pass; measure with ffprobe before scheduling.",
+        "trademarkNotes": "Bastropia brand."
+      },
+      "durationEstimated": true
+    },
+    {
+      "id": "bumper:weather",
+      "source": "slate",
+      "kind": "bumper",
+      "show": "Bastropia TV Bumpers",
+      "title": "Bastrop County Weather & Burn Ban slate",
+      "durationSeconds": 20,
+      "durationEstimated": true,
+      "short": false,
+      "tier": "local",
+      "promoAllowed": true,
+      "render": "Existing /tv HTML slates (src/lib/tvBumpers.ts) or pre-rendered MP4 uploaded to shows/bumpers/weather.mp4",
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/tv",
+        "basis": "Bastropia original slate built from site data.",
+        "musicNotes": "Use royalty-free or no music bed.",
+        "trademarkNotes": "Sponsor slate links /advertise."
+      }
+    },
+    {
+      "id": "bumper:events",
+      "source": "slate",
+      "kind": "bumper",
+      "show": "Bastropia TV Bumpers",
+      "title": "Upcoming Bastrop County Events slate",
+      "durationSeconds": 20,
+      "durationEstimated": true,
+      "short": false,
+      "tier": "local",
+      "promoAllowed": true,
+      "render": "Existing /tv HTML slates (src/lib/tvBumpers.ts) or pre-rendered MP4 uploaded to shows/bumpers/events.mp4",
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/tv",
+        "basis": "Bastropia original slate built from site data.",
+        "musicNotes": "Use royalty-free or no music bed.",
+        "trademarkNotes": "Sponsor slate links /advertise."
+      }
+    },
+    {
+      "id": "bumper:movies",
+      "source": "slate",
+      "kind": "bumper",
+      "show": "Bastropia TV Bumpers",
+      "title": "Movies & Texas Lottery slate",
+      "durationSeconds": 20,
+      "durationEstimated": true,
+      "short": false,
+      "tier": "local",
+      "promoAllowed": true,
+      "render": "Existing /tv HTML slates (src/lib/tvBumpers.ts) or pre-rendered MP4 uploaded to shows/bumpers/movies.mp4",
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/tv",
+        "basis": "Bastropia original slate built from site data.",
+        "musicNotes": "Use royalty-free or no music bed.",
+        "trademarkNotes": "Sponsor slate links /advertise."
+      }
+    },
+    {
+      "id": "bumper:sponsor",
+      "source": "slate",
+      "kind": "bumper",
+      "show": "Bastropia TV Bumpers",
+      "title": "Sponsor Bastropia TV / Follow on Facebook slate",
+      "durationSeconds": 15,
+      "durationEstimated": true,
+      "short": false,
+      "tier": "local",
+      "promoAllowed": true,
+      "render": "Existing /tv HTML slates (src/lib/tvBumpers.ts) or pre-rendered MP4 uploaded to shows/bumpers/sponsor.mp4",
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/tv",
+        "basis": "Bastropia original slate built from site data.",
+        "musicNotes": "Use royalty-free or no music bed.",
+        "trademarkNotes": "Sponsor slate links /advertise."
+      }
+    },
+    {
+      "id": "bumper:station-id",
+      "source": "mp4",
+      "kind": "bumper",
+      "show": "Bastropia TV Bumpers",
+      "title": "Bastropia TV station ID",
+      "durationSeconds": 8,
+      "durationEstimated": true,
+      "short": false,
+      "tier": "local",
+      "promoAllowed": true,
+      "render": "Existing /tv HTML slates (src/lib/tvBumpers.ts) or pre-rendered MP4 uploaded to shows/bumpers/station-id.mp4",
+      "rights": {
+        "status": "owned",
+        "source": "Bastropia",
+        "sourceUrl": "https://bastropia.com/tv",
+        "basis": "Bastropia original slate built from site data.",
+        "musicNotes": "Use royalty-free or no music bed.",
+        "trademarkNotes": "Sponsor slate links /advertise."
+      }
+    },
+    {
+      "id": "r2:shows/dragnet",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Dragnet (1951-1959)",
+      "title": "Dragnet (1951-1959)",
+      "year": 1952,
+      "category": "detective/police drama",
+      "durationSeconds": 1556,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/dragnet/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/DragnetTheBigMother",
+        "basis": "Only about half of the episodes are public domain (Wikipedia, Dragnet (1951 TV series): 'Half of the episodes of this series are in the public domain', ~52 episodes widely released on PD DVDs). Air only episodes on a verified lapsed list.",
+        "musicNotes": "Listen to the opening/closing music on each copy; if a print carries a later replacement or licensed cue, swap for royalty-free music.",
+        "trademarkNotes": "Dragnet name is associated with later rights holders; low promo risk but prefer generic 'classic police drama' wording if unsure."
+      },
+      "episodeCaveats": "Episode-level: confirm each new Dragnet episode against the PD episode lists (e.g. Festival Films drag.html) before upload. Archive items listed carry Public Domain Mark tags from uploaders, which is supporting evidence only.",
+      "episodes": [
+        {
+          "id": "r2:shows/dragnet/the-big-mother-s01e04.mp4",
+          "episode": "The Big Mother (S1E4, 1952)",
+          "durationSeconds": 1532,
+          "r2Key": "shows/dragnet/the-big-mother-s01e04.mp4",
+          "sourceUrl": "https://archive.org/details/DragnetTheBigMother",
+          "sourceFile": "Dragnet-theBigMother.mp4",
+          "poster": "https://media.bastropia.com/posters/dragnet/the-big-mother-s01e04.jpg"
+        },
+        {
+          "id": "r2:shows/dragnet/the-big-hate-s02e14.mp4",
+          "episode": "The Big Hate (S2E14, Feb 12, 1953)",
+          "durationSeconds": 1564,
+          "r2Key": "shows/dragnet/the-big-hate-s02e14.mp4",
+          "sourceUrl": "https://archive.org/details/DragnetTheBigHate",
+          "sourceFile": "Dragnet-theBigHate.mp4",
+          "poster": "https://media.bastropia.com/posters/dragnet/the-big-hate-s02e14.jpg"
+        },
+        {
+          "id": "r2:shows/dragnet/the-big-lease-s02e27.mp4",
+          "episode": "The Big Lease (S2E27, May 14, 1953)",
+          "durationSeconds": 1564,
+          "durationEstimated": true,
+          "r2Key": "shows/dragnet/the-big-lease-s02e27.mp4",
+          "sourceUrl": "https://archive.org/details/DragnetTheBigLease",
+          "sourceFile": "Dragnet-theBigLease.mp4"
+        },
+        {
+          "id": "r2:shows/dragnet/the-big-will-s03e11.mp4",
+          "episode": "The Big Will (S3E11, Nov 12, 1953)",
+          "durationSeconds": 1562,
+          "r2Key": "shows/dragnet/the-big-will-s03e11.mp4",
+          "sourceUrl": "https://archive.org/details/DragnetTheBigWill",
+          "sourceFile": "Dragnet-theBigWill.mp4",
+          "poster": "https://media.bastropia.com/posters/dragnet/the-big-will-s03e11.jpg"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/you-bet-your-life",
+      "source": "mp4",
+      "kind": "show",
+      "show": "You Bet Your Life (Groucho Marx)",
+      "title": "You Bet Your Life (Groucho Marx)",
+      "year": 1955,
+      "category": "comedy/game show",
+      "durationSeconds": 1717,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/you-bet-your-life/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/Groucho_Marx_Water",
+        "basis": "Wikipedia (You Bet Your Life) lists public-domain home-video releases of the TV episodes; episodes were not renewed.",
+        "musicNotes": "Episodes include original DeSoto sponsor commercials; trim them or keep as vintage ads. Check theme/cues if a copy was altered.",
+        "trademarkNotes": "Groucho Marx name/likeness: right-of-publicity claims are possible for endorsement-style promotion; fine to air, avoid using Groucho in ads for sponsors."
+      },
+      "episodeCaveats": "Prefer the 720x540 'Face' copy; the 'Water' and 'Clock' copies are 320x240 and will look soft upscaled to 720p.",
+      "episodes": [
+        {
+          "id": "r2:shows/you-bet-your-life/secret-word-water.mp4",
+          "episode": "Secret Word: Water",
+          "durationSeconds": 1621,
+          "durationEstimated": true,
+          "r2Key": "shows/you-bet-your-life/secret-word-water.mp4",
+          "sourceUrl": "https://archive.org/details/Groucho_Marx_Water",
+          "sourceFile": "Water_Groucho.mp4 (320x240, low-res)"
+        },
+        {
+          "id": "r2:shows/you-bet-your-life/secret-word-clock.mp4",
+          "episode": "Secret Word: Clock",
+          "durationSeconds": 1770,
+          "durationEstimated": true,
+          "r2Key": "shows/you-bet-your-life/secret-word-clock.mp4",
+          "sourceUrl": "https://archive.org/details/You_Bet_Your_Life_Clock",
+          "sourceFile": "YouBet_Your_Life_Clock.mp4 (320x240, low-res)"
+        },
+        {
+          "id": "r2:shows/you-bet-your-life/secret-word-face-1955-02-24.mp4",
+          "episode": "Secret Word: Face (Feb 24, 1955)",
+          "durationSeconds": 1761,
+          "durationEstimated": true,
+          "r2Key": "shows/you-bet-your-life/secret-word-face-1955-02-24.mp4",
+          "sourceUrl": "https://archive.org/details/youBetYourLife1955-SecretWordFace",
+          "sourceFile": "You_Bet_Your_Life_Face_02_24_1955.mp4 (720x540)"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/burns-and-allen",
+      "source": "mp4",
+      "kind": "show",
+      "show": "The George Burns and Gracie Allen Show",
+      "title": "The George Burns and Gracie Allen Show",
+      "year": 1952,
+      "category": "sitcom",
+      "durationSeconds": 1524,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/burns-and-allen/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/BurnsAndAllenGracieGivesAWedding",
+        "basis": "Wikipedia: kinescopes of the live 1950-1952 seasons 'are thought to be in the public domain'. Later filmed seasons are not necessarily PD.",
+        "musicNotes": "Thanksgiving episode includes original Carnation commercials; trim or keep as vintage ads.",
+        "trademarkNotes": "None known."
+      },
+      "episodeCaveats": "Stick to 1950-1952 kinescope episodes. Not every Burns and Allen episode on Archive is PD.",
+      "episodes": [
+        {
+          "id": "r2:shows/burns-and-allen/gracie-gives-a-wedding-s01e26.mp4",
+          "episode": "Gracie Gives a Wedding (S1E26)",
+          "durationSeconds": 1348,
+          "r2Key": "shows/burns-and-allen/gracie-gives-a-wedding-s01e26.mp4",
+          "sourceUrl": "https://archive.org/details/BurnsAndAllenGracieGivesAWedding",
+          "sourceFile": "BurnsAndAllen-gracieGivesAWedding.mp4 (720x540)",
+          "poster": "https://media.bastropia.com/posters/burns-and-allen/gracie-gives-a-wedding-s01e26.jpg"
+        },
+        {
+          "id": "r2:shows/burns-and-allen/free-trip-to-hawaii-s03e01.mp4",
+          "episode": "Free Trip to Hawaii (S3E1, Oct 9, 1952)",
+          "durationSeconds": 1453,
+          "durationEstimated": true,
+          "r2Key": "shows/burns-and-allen/free-trip-to-hawaii-s03e01.mp4",
+          "sourceUrl": "https://archive.org/details/BurnsAndAllenFreeTripToHawaii",
+          "sourceFile": "BurnsAndAllen-freeTripToHawaii.mp4 (320x240)"
+        },
+        {
+          "id": "r2:shows/burns-and-allen/thanksgiving-1951-11-22.mp4",
+          "episode": "Thanksgiving (Nov 22, 1951)",
+          "durationSeconds": 1772,
+          "durationEstimated": true,
+          "r2Key": "shows/burns-and-allen/thanksgiving-1951-11-22.mp4",
+          "sourceUrl": "https://archive.org/details/GeorgeBurnsGracieAllen-Thanksgiving",
+          "sourceFile": "burnsallen-thanksgiving.mp4 (640x480)"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/sherlock-holmes-1954",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Sherlock Holmes (1954, Ronald Howard)",
+      "title": "Sherlock Holmes (1954, Ronald Howard)",
+      "year": 1954,
+      "category": "detective/mystery",
+      "durationSeconds": 1622,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/sherlock-holmes-1954/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/SherlockHolmes1954",
+        "basis": "Archive item SherlockHolmes1954 describes 'Season 1 of the Public Domain series' and carries a Public Domain Mark; Festival Films sells the 39 episodes as PD (sh.html). Produced by US syndicator Guild Films and filmed in France. No renewal-record check was done in this pass.",
+        "musicNotes": "Composer Paul Durand; no separate score claim found.",
+        "trademarkNotes": "Sherlock Holmes characters: the Doyle stories are PD in the US."
+      },
+      "episodeCaveats": "All 39 episodes are in the one Archive item (490x360). Medium confidence: confirm renewal status before heavy promotion.",
+      "episodes": [
+        {
+          "id": "r2:shows/sherlock-holmes-1954/01-cunningham-heritage.mp4",
+          "episode": "The Case of the Cunningham Heritage",
+          "durationSeconds": 1629,
+          "r2Key": "shows/sherlock-holmes-1954/01-cunningham-heritage.mp4",
+          "sourceUrl": "https://archive.org/details/SherlockHolmes1954",
+          "sourceFile": "Sherlock Holmes 01 The Case of the Cunningham Heritage.mp4",
+          "poster": "https://media.bastropia.com/posters/sherlock-holmes-1954/01-cunningham-heritage.jpg"
+        },
+        {
+          "id": "r2:shows/sherlock-holmes-1954/02-lady-beryl.mp4",
+          "episode": "The Case of Lady Beryl",
+          "durationSeconds": 1614,
+          "r2Key": "shows/sherlock-holmes-1954/02-lady-beryl.mp4",
+          "sourceUrl": "https://archive.org/details/SherlockHolmes1954",
+          "sourceFile": "Sherlock Holmes 02 The Case Of Lady Beryl.mp4",
+          "poster": "https://media.bastropia.com/posters/sherlock-holmes-1954/02-lady-beryl.jpg"
+        },
+        {
+          "id": "r2:shows/sherlock-holmes-1954/04-texas-cowgirl.mp4",
+          "episode": "The Case of the Texas Cowgirl",
+          "durationSeconds": 1623,
+          "durationEstimated": true,
+          "r2Key": "shows/sherlock-holmes-1954/04-texas-cowgirl.mp4",
+          "sourceUrl": "https://archive.org/details/SherlockHolmes1954",
+          "sourceFile": "Sherlock Holmes 04 The Case Of The Texas Cowgirl.mp4"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/one-step-beyond",
+      "source": "mp4",
+      "kind": "show",
+      "show": "One Step Beyond (Alcoa Presents)",
+      "title": "One Step Beyond (Alcoa Presents)",
+      "year": 1959,
+      "category": "mystery/supernatural anthology",
+      "durationSeconds": 1544,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/one-step-beyond/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/one-step-beyond-season-1-1959",
+        "basis": "Wikipedia (Alcoa Presents One Step Beyond): 'public domain status for most episodes', while remaining copyrights belong to the distributor. So most, not all, episodes are PD.",
+        "musicNotes": "Some later reissue versions got new theme music; use original-title copies.",
+        "trademarkNotes": "None known."
+      },
+      "episodeCaveats": "Check each episode against a PD list before upload; skip any episode not confirmed lapsed.",
+      "episodes": [
+        {
+          "id": "r2:shows/one-step-beyond/s01e01-the-bride-possessed.mp4",
+          "episode": "The Bride Possessed (S1E1)",
+          "durationSeconds": 1540,
+          "r2Key": "shows/one-step-beyond/s01e01-the-bride-possessed.mp4",
+          "sourceUrl": "https://archive.org/details/one-step-beyond-season-1-1959",
+          "sourceFile": "One Step Beyond - s01e01 - The Bride Possessed.mp4",
+          "poster": "https://media.bastropia.com/posters/one-step-beyond/s01e01-the-bride-possessed.jpg"
+        },
+        {
+          "id": "r2:shows/one-step-beyond/s01e02-night-of-april-14.mp4",
+          "episode": "Night of April 14 (S1E2)",
+          "durationSeconds": 1583,
+          "durationEstimated": true,
+          "r2Key": "shows/one-step-beyond/s01e02-night-of-april-14.mp4",
+          "sourceUrl": "https://archive.org/details/OSBS01E02NightOfApril14",
+          "sourceFile": "OSB S01E02 Night of April 14.mp4"
+        },
+        {
+          "id": "r2:shows/one-step-beyond/s01e04-the-dark-room.mp4",
+          "episode": "The Dark Room (S1E4)",
+          "durationSeconds": 1510,
+          "r2Key": "shows/one-step-beyond/s01e04-the-dark-room.mp4",
+          "sourceUrl": "https://archive.org/details/one-step-beyond-season-1-1959",
+          "sourceFile": "One Step Beyond - s01e04 - The Dark Room.mp4 (1280x720)",
+          "poster": "https://media.bastropia.com/posters/one-step-beyond/s01e04-the-dark-room.jpg"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/roy-rogers-show",
+      "source": "mp4",
+      "kind": "show",
+      "show": "The Roy Rogers Show",
+      "title": "The Roy Rogers Show",
+      "year": 1951,
+      "category": "western",
+      "durationSeconds": 1548,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/roy-rogers-show/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/roy-rogers-show-tv-1951-s01e01-jailbreak",
+        "basis": "Wikipedia: 'Various episodes are known to be in the public domain today'. Only specific episodes lapsed.",
+        "musicNotes": "Colorized copies are derivative uploads; a colorized version made by someone else can carry its own claim. Prefer original black-and-white prints.",
+        "trademarkNotes": "Roy Rogers name/likeness were commercially licensed; keep names out of sponsor-style promos."
+      },
+      "episodeCaveats": "Verify each episode is one of the lapsed ones (Festival Films roy.html lists PD episodes).",
+      "episodes": [
+        {
+          "id": "r2:shows/roy-rogers-show/s01e01-jailbreak.mp4",
+          "episode": "Jailbreak (S1E1, Dec 30, 1951; colorized copy)",
+          "durationSeconds": 1548,
+          "durationEstimated": true,
+          "r2Key": "shows/roy-rogers-show/s01e01-jailbreak.mp4",
+          "sourceUrl": "https://archive.org/details/roy-rogers-show-tv-1951-s01e01-jailbreak",
+          "sourceFile": "Roy Rogers Show TV 1951 colorized s01e01 Jailbreak.mp4"
+        },
+        {
+          "id": "r2:shows/roy-rogers-show/outlaws-girl.mp4",
+          "episode": "Outlaw's Girl",
+          "durationSeconds": 1548,
+          "durationEstimated": true,
+          "r2Key": "shows/roy-rogers-show/outlaws-girl.mp4",
+          "sourceUrl": "https://archive.org/details/TheRoyRogersShow-OutlawsGirl",
+          "sourceFile": "The_Roy_Rogers_Show_-_Outlaws_Girl.avi (no MP4 derivative listed)"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/annie-oakley",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Annie Oakley",
+      "title": "Annie Oakley",
+      "year": 1954,
+      "category": "western",
+      "durationSeconds": 1489,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/annie-oakley/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/AnnieOakley-AnnieTrustsAConvict",
+        "basis": "Wikipedia: 'Approximately two dozen episodes lapsed into the public domain'. Only those episodes.",
+        "musicNotes": "None specific found.",
+        "trademarkNotes": "None known."
+      },
+      "episodeCaveats": "Archive copies are low resolution (320x240). Verify episode against the lapsed list (Festival Films annie.html).",
+      "episodes": [
+        {
+          "id": "r2:shows/annie-oakley/s01e02-annie-trusts-a-convict.mp4",
+          "episode": "Annie Trusts a Convict (S1E2)",
+          "durationSeconds": 1484,
+          "durationEstimated": true,
+          "r2Key": "shows/annie-oakley/s01e02-annie-trusts-a-convict.mp4",
+          "sourceUrl": "https://archive.org/details/AnnieOakley-AnnieTrustsAConvict",
+          "sourceFile": "AnnieOakley-AnnieTrustsAConvict.mp4 (352x262)"
+        },
+        {
+          "id": "r2:shows/annie-oakley/s01e04-the-dude-stagecoach.mp4",
+          "episode": "The Dude Stagecoach (S1E4)",
+          "durationSeconds": 1494,
+          "durationEstimated": true,
+          "r2Key": "shows/annie-oakley/s01e04-the-dude-stagecoach.mp4",
+          "sourceUrl": "https://archive.org/details/AnnieOakley-TheDudeStagecoach",
+          "sourceFile": "AnnieOakley-TheDudeStagecoach.mp4 (320x240)"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/kit-carson",
+      "source": "mp4",
+      "kind": "show",
+      "show": "The Adventures of Kit Carson",
+      "title": "The Adventures of Kit Carson",
+      "year": 1951,
+      "category": "western",
+      "durationSeconds": 1557,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/kit-carson/",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/KitCarsonDesperateSheriff1951",
+        "basis": "Listed as PD by Festival Films (kit.html), which Wikipedia cites. No independent renewal check in this pass.",
+        "musicNotes": "Badman of Briscoe includes a Coca-Cola commercial; trim or keep as vintage ad.",
+        "trademarkNotes": "None known."
+      },
+      "episodeCaveats": "Medium confidence. Treat as Tier 1 reserve, not Phase 1.",
+      "episodes": [
+        {
+          "id": "r2:shows/kit-carson/the-desperate-sheriff-1951.mp4",
+          "episode": "The Desperate Sheriff (Nov 10, 1951)",
+          "durationSeconds": 1539,
+          "durationEstimated": true,
+          "r2Key": "shows/kit-carson/the-desperate-sheriff-1951.mp4",
+          "sourceUrl": "https://archive.org/details/KitCarsonDesperateSheriff1951",
+          "sourceFile": "kitcarsonDesperateSheriff.mp4"
+        },
+        {
+          "id": "r2:shows/kit-carson/badman-of-briscoe.mp4",
+          "episode": "Badman of Briscoe (Dec 15, 1951)",
+          "durationSeconds": 1575,
+          "durationEstimated": true,
+          "r2Key": "shows/kit-carson/badman-of-briscoe.mp4",
+          "sourceUrl": "https://archive.org/details/BadmanOfBriscoe",
+          "sourceFile": "Badman of Briscoe.mp4"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/fleischer-superman",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Superman (Fleischer/Famous cartoons, 1941-1943)",
+      "title": "Superman (Fleischer/Famous cartoons, 1941-1943)",
+      "year": 1941,
+      "category": "classic cartoon",
+      "durationSeconds": 616,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/fleischer-superman/",
+      "tier": 1,
+      "promoAllowed": false,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/superman-fleischer-brothers-animated-series-1941-1943",
+        "basis": "Wikipedia: all 17 cartoons fell into the public domain because National Comics failed to renew; also listed on Wikipedia's PD films list.",
+        "musicNotes": "Original scores by Sammy Timberg; no separate claim found.",
+        "trademarkNotes": "Superman name and character are active DC trademarks. Air inside cartoon blocks, but promoAllowed false: no Superman name, shield, or image in promos, thumbnails or ads."
+      },
+      "episodeCaveats": "Episodes E10 'Japoteurs' and E15 'Jungle Drums' contain wartime ethnic stereotypes; skip those two.",
+      "episodes": [
+        {
+          "id": "r2:shows/fleischer-superman/e01-the-mad-scientist.mp4",
+          "episode": "The Mad Scientist (1941)",
+          "durationSeconds": 621,
+          "r2Key": "shows/fleischer-superman/e01-the-mad-scientist.mp4",
+          "sourceUrl": "https://archive.org/details/superman-fleischer-brothers-animated-series-1941-1943",
+          "sourceFile": "Superman E01 - The Mad Scientist (1941).mp4",
+          "poster": "https://media.bastropia.com/posters/fleischer-superman/e01-the-mad-scientist.jpg"
+        },
+        {
+          "id": "r2:shows/fleischer-superman/e02-the-mechanical-monsters.mp4",
+          "episode": "The Mechanical Monsters (1941)",
+          "durationSeconds": 611,
+          "r2Key": "shows/fleischer-superman/e02-the-mechanical-monsters.mp4",
+          "sourceUrl": "https://archive.org/details/superman-fleischer-brothers-animated-series-1941-1943",
+          "sourceFile": "Superman E02 - The Mechanical Monsters (1941).mp4",
+          "poster": "https://media.bastropia.com/posters/fleischer-superman/e02-the-mechanical-monsters.jpg"
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/classic-movies/angel-and-the-badman.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Angel and the Badman (1947)",
+      "title": "Angel and the Badman (1947)",
+      "year": 1947,
+      "category": "western",
+      "durationSeconds": 5971,
+      "short": false,
+      "r2Key": "shows/classic-movies/angel-and-the-badman.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/angel-and-the-badman.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/angel_and_the_badman",
+        "basis": "Entered PD in 1975, copyright not renewed (Wikipedia 'List of films in the public domain in the United States'; Wikipedia film article).",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "angel_and_the_badman.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/angel-and-the-badman.jpg"
+    },
+    {
+      "id": "r2:shows/classic-movies/meet-john-doe.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Meet John Doe (1941)",
+      "title": "Meet John Doe (1941)",
+      "year": 1941,
+      "category": "comedy/drama",
+      "durationSeconds": 7371,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/meet-john-doe.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/meet-john-doe.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/meet_john_doe",
+        "basis": "Entered PD in 1969, copyright not renewed (Wikipedia film article; Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "meet_john_doe.mp4"
+    },
+    {
+      "id": "r2:shows/classic-movies/his-girl-friday.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "His Girl Friday (1940)",
+      "title": "His Girl Friday (1940)",
+      "year": 1940,
+      "category": "classic comedy",
+      "durationSeconds": 5505,
+      "short": false,
+      "r2Key": "shows/classic-movies/his-girl-friday.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/his-girl-friday.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/his_girl_friday",
+        "basis": "Entered PD in 1969, copyright not renewed; the underlying play The Front Page left copyright in 2024, fully releasing the film (Wikipedia film article).",
+        "musicNotes": "Almost no music except the final fade-out (Wikipedia).",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "his_girl_friday.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/his-girl-friday.jpg"
+    },
+    {
+      "id": "r2:shows/classic-movies/africa-screams.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Africa Screams (1949)",
+      "title": "Africa Screams (1949)",
+      "year": 1949,
+      "category": "classic comedy",
+      "durationSeconds": 4735,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/africa-screams.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/africa-screams.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/AfricaScreams",
+        "basis": "Entered PD in 1977, copyright not renewed (Wikipedia 'List of films in the public domain in the United States'; Wikipedia film article).",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "Africa_Screams.mp4"
+    },
+    {
+      "id": "r2:shows/classic-movies/my-favorite-brunette.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "My Favorite Brunette (1947)",
+      "title": "My Favorite Brunette (1947)",
+      "year": 1947,
+      "category": "classic comedy",
+      "durationSeconds": 5212,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/my-favorite-brunette.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/my-favorite-brunette.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/my_favorite_brunette",
+        "basis": "Entered PD in 1975, copyright not renewed (Wikipedia film article; Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "my_favorite_brunette.mp4"
+    },
+    {
+      "id": "r2:shows/classic-movies/the-stranger.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "The Stranger (1946)",
+      "title": "The Stranger (1946)",
+      "year": 1946,
+      "category": "mystery/noir",
+      "durationSeconds": 5473,
+      "short": false,
+      "r2Key": "shows/classic-movies/the-stranger.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/the-stranger.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/TheStranger_0",
+        "basis": "Entered PD when copyright was not renewed (Wikipedia film article; Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "The_Stranger.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/the-stranger.jpg"
+    },
+    {
+      "id": "r2:shows/classic-movies/doa.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "D.O.A. (1949/1950)",
+      "title": "D.O.A. (1949/1950)",
+      "year": 1950,
+      "category": "mystery/noir",
+      "durationSeconds": 4990,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/doa.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/doa.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/doa_ipod",
+        "basis": "Fell into PD after a filing error left the renewal late (Wikipedia film article, citing copyrightdata.com; Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "doa.mp4 (320x240; higher-res copy at https://archive.org/details/DOA1950, 640x480)"
+    },
+    {
+      "id": "r2:shows/classic-movies/detour.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Detour (1945)",
+      "title": "Detour (1945)",
+      "year": 1945,
+      "category": "mystery/noir",
+      "durationSeconds": 4058,
+      "short": false,
+      "r2Key": "shows/classic-movies/detour.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/detour.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/Detour",
+        "basis": "Copyright not renewed (Wikipedia 'List of films in the public domain in the United States'); Wikipedia film article says it is in the public domain.",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "Detour.mp4",
+      "poster": "https://media.bastropia.com/posters/classic-movies/detour.jpg"
+    },
+    {
+      "id": "r2:shows/classic-movies/suddenly.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Suddenly (1954)",
+      "title": "Suddenly (1954)",
+      "year": 1954,
+      "category": "mystery/noir",
+      "durationSeconds": 4534,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/suddenly.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/suddenly.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/suddenly",
+        "basis": "Copyright not renewed in 1982; entered PD (Wikipedia film article; Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "suddenly.mp4",
+      "notes": "Plot involves an assassination attempt on the President; schedule late night, not family hours."
+    },
+    {
+      "id": "r2:shows/classic-movies/night-of-the-living-dead.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Night of the Living Dead (1968)",
+      "title": "Night of the Living Dead (1968)",
+      "year": 1968,
+      "category": "sci-fi/horror",
+      "durationSeconds": 5753,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/night-of-the-living-dead.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/night-of-the-living-dead.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/Night.Of.The.Living.Dead_1080p",
+        "basis": "Released without a copyright notice; PD on release (Wikipedia film article; Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "NightOfTheLivingDead_720p.mkv (960x720)",
+      "notes": "Graphic for its era; late night only."
+    },
+    {
+      "id": "r2:shows/classic-movies/carnival-of-souls.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Carnival of Souls (1962)",
+      "title": "Carnival of Souls (1962)",
+      "year": 1962,
+      "category": "sci-fi/horror",
+      "durationSeconds": 4980,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/carnival-of-souls.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/carnival-of-souls.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/CarnivalofSouls",
+        "basis": "US prints lacked a copyright notice (Wikipedia 'List of films in the public domain in the United States'); Wikipedia film article says the same but tags it citation needed.",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "CarnivalOfSouls.mp4",
+      "notes": "Theatrical cut ~78-80 min; this copy runs 83 min."
+    },
+    {
+      "id": "r2:shows/classic-movies/teenagers-from-outer-space.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Teenagers from Outer Space (1959)",
+      "title": "Teenagers from Outer Space (1959)",
+      "year": 1959,
+      "category": "sci-fi/creature feature",
+      "durationSeconds": 5129,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/teenagers-from-outer-space.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/teenagers-from-outer-space.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/teenagers_from_outerspace",
+        "basis": "Copyright not renewed (Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "Teenagers_from_Outer_Space.mp4"
+    },
+    {
+      "id": "r2:shows/classic-movies/the-bat-1959.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "The Bat (1959)",
+      "title": "The Bat (1959)",
+      "year": 1959,
+      "category": "mystery/horror",
+      "durationSeconds": 4777,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/the-bat-1959.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/the-bat-1959.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/The_Bat.mpeg",
+        "basis": "Wikipedia film article: 'Now in the public domain'; also on Wikipedia 'List of films in the public domain in the United States'.",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "The_Bat.mp4"
+    },
+    {
+      "id": "r2:shows/classic-movies/santa-claus-conquers-the-martians.mp4",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Classic Movies",
+      "episode": "Santa Claus Conquers the Martians (1964)",
+      "title": "Santa Claus Conquers the Martians (1964)",
+      "year": 1964,
+      "category": "family classic (holiday)",
+      "durationSeconds": 4857,
+      "durationEstimated": true,
+      "short": false,
+      "r2Key": "shows/classic-movies/santa-claus-conquers-the-martians.mp4",
+      "src": "https://media.bastropia.com/shows/classic-movies/santa-claus-conquers-the-martians.mp4",
+      "tier": 1,
+      "promoAllowed": true,
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/SantaClausConquerstheMartians1964",
+        "basis": "Missing copyright notice (Wikipedia 'List of films in the public domain in the United States'); Wikipedia film article notes its US public-domain status.",
+        "musicNotes": "No separate music/score claim found.",
+        "trademarkNotes": "None known."
+      },
+      "sourceFile": "SantaClausConquerstheMartians1964.mp4",
+      "notes": "Holiday programming, December."
+    },
+    {
+      "id": "r2:shows/bonanza",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Bonanza",
+      "title": "Bonanza",
+      "year": 1959,
+      "durationSeconds": 2893,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/bonanza/",
+      "tier": 2,
+      "promoAllowed": false,
+      "handling": "Only confirmed lapsed early episodes, each checked against a reliable lapsed-episode list; replace theme music; hold out of Phase 1.",
+      "rights": {
+        "status": "public-domain-music-replace",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/Bonanza_pd",
+        "basis": "Wikipedia (Bonanza): 'A handful of early episodes have fallen into the public domain.' Festival Films (bon.html) says only two episodes were not renewed. The Archive item Bonanza_pd holds 30 files (S1E19-S1E32, S2E2-S2E17), far more than 'a handful', so do NOT assume every file there is PD.",
+        "musicNotes": "Theme song (Evans-Livingston) is still copyrighted. Strip/replace intro and outro music with royalty-free western music before upload.",
+        "trademarkNotes": "Bonanza name is associated with active rights holders; avoid in promos."
+      }
+    },
+    {
+      "id": "r2:shows/beverly-hillbillies",
+      "source": "mp4",
+      "kind": "show",
+      "show": "The Beverly Hillbillies",
+      "title": "The Beverly Hillbillies",
+      "year": 1962,
+      "durationSeconds": 1500,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/beverly-hillbillies/",
+      "tier": 2,
+      "promoAllowed": false,
+      "handling": "Only Season 1 and the 19 lapsed Season 2 episodes; replace theme music.",
+      "rights": {
+        "status": "public-domain-music-replace",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/Beverly_Hillbillies_Ep01_The_Clampetts_Strike_Oil",
+        "basis": "Wikipedia: 55 episodes are PD (all 36 Season 1 episodes and 19 Season 2 episodes) because copyrights were not renewed. Later episodes are protected.",
+        "musicNotes": "Original theme music is still copyrighted; many PD prints already carry generic music. Strip/replace intro/outro music with royalty-free music before upload.",
+        "trademarkNotes": "None beyond the music."
+      }
+    },
+    {
+      "id": "r2:shows/lone-ranger",
+      "source": "mp4",
+      "kind": "show",
+      "show": "The Lone Ranger",
+      "title": "The Lone Ranger",
+      "year": 1949,
+      "durationSeconds": 1350,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/lone-ranger/",
+      "tier": 2,
+      "promoAllowed": false,
+      "handling": "Air only, inside the schedule. Never use the name, mask, or character in promos, thumbnails, guide art or ads.",
+      "rights": {
+        "status": "public-domain-no-promo",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/theloneranger_201705",
+        "basis": "Only specific episodes lapsed (Steve's caveat). The Archive item holds S1E1-S1E16 and is tagged public domain by the uploader; episode-level lapsed status not independently confirmed in this pass.",
+        "musicNotes": "Check the William Tell Overture cues on each copy; replace if a later copyrighted arrangement was used.",
+        "trademarkNotes": "Character and name are trademarked: fine to air, risky to promote."
+      }
+    },
+    {
+      "id": "r2:shows/three-stooges",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Three Stooges (4 PD shorts)",
+      "title": "Three Stooges (4 PD shorts)",
+      "year": 1936,
+      "durationSeconds": 990,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/three-stooges/",
+      "tier": 2,
+      "promoAllowed": false,
+      "handling": "Air only these four shorts. Never use the Stooges name or likenesses in promos, thumbnails or ads.",
+      "rights": {
+        "status": "public-domain-no-promo",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/disorder_in_the_court",
+        "basis": "Only four shorts are PD: Disorder in the Court (1936), Brideless Groom (1947), Sing a Song of Six Pants (1947), Malice in the Palace (1949); all four listed on Wikipedia 'List of films in the public domain in the United States' as copyright not renewed.",
+        "musicNotes": "None specific.",
+        "trademarkNotes": "Names and likenesses are actively licensed."
+      },
+      "episodes": [
+        {
+          "title": "Disorder in the Court (1936)",
+          "sourceUrl": "https://archive.org/details/disorder_in_the_court",
+          "durationSeconds": 997
+        },
+        {
+          "title": "Brideless Groom (1947)",
+          "sourceUrl": "https://archive.org/details/brideless_groom",
+          "durationSeconds": 999
+        },
+        {
+          "title": "Sing a Song of Six Pants (1947)",
+          "sourceUrl": "https://archive.org/details/sing_a_song_of_six_pants",
+          "durationSeconds": 1018
+        },
+        {
+          "title": "Malice in the Palace (1949)",
+          "sourceUrl": "https://archive.org/details/malice_in_the_palace",
+          "durationSeconds": 945
+        }
+      ]
+    },
+    {
+      "id": "r2:shows/mclintock",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "McLintock! (1963)",
+      "title": "McLintock! (1963)",
+      "year": 1963,
+      "durationSeconds": 7607,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/mclintock/",
+      "tier": 2,
+      "promoAllowed": false,
+      "handling": "SKIP unless the film is re-scored or the score is cleared.",
+      "rights": {
+        "status": "public-domain-music-replace",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/mclintok_widescreen",
+        "basis": "Film copyright not renewed; PD in 1991. A 1994 court ruling found the film PD but the music score remained under copyright (Wikipedia film article, citing Billboard, May 14, 1994). Batjac retains the score.",
+        "musicNotes": "Score still protected.",
+        "trademarkNotes": "None beyond the score."
+      },
+      "action": "skip"
+    },
+    {
+      "id": "r2:shows/robin-hood-1955",
+      "source": "mp4",
+      "kind": "show",
+      "show": "The Adventures of Robin Hood (1955)",
+      "title": "The Adventures of Robin Hood (1955)",
+      "year": "1955",
+      "durationSeconds": 1585,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/robin-hood-1955/",
+      "tier": 2,
+      "promoAllowed": true,
+      "handling": "Hold until URAA restoration / renewal status is checked. Not in Phase 1.",
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/AdventuresOfRobinHoodEp1TheComingOfRobinHood",
+        "basis": "British production (Sapphire Films for ITC). Widely sold as PD in the US (Festival Films robin.html; many Archive items carry PD tags), but foreign works that lost US copyright through formalities could have had copyright restored under the URAA (17 USC 104A). Restoration status not verified.",
+        "musicNotes": "Unknown.",
+        "trademarkNotes": "None known."
+      },
+      "action": "hold-verify"
+    },
+    {
+      "id": "r2:shows/petticoat-junction",
+      "source": "mp4",
+      "kind": "show",
+      "show": "Petticoat Junction",
+      "title": "Petticoat Junction",
+      "year": 1963,
+      "durationSeconds": 1500,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/petticoat-junction/",
+      "tier": 2,
+      "promoAllowed": false,
+      "handling": "Season 1 B&W only; replace theme music.",
+      "rights": {
+        "status": "public-domain-music-replace",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/PetticoatJunction",
+        "basis": "Wikipedia: the black-and-white Season 1 episodes are PD, copyrights lapsed.",
+        "musicNotes": "Opening and closing music still under copyright; PD DVD prints use generic music.",
+        "trademarkNotes": "None beyond the music."
+      }
+    },
+    {
+      "id": "r2:shows/charade-1963",
+      "source": "mp4",
+      "kind": "movie",
+      "show": "Charade (1963)",
+      "title": "Charade (1963)",
+      "year": 1963,
+      "durationSeconds": 6785,
+      "durationEstimated": true,
+      "short": false,
+      "r2KeyPrefix": "shows/charade-1963/",
+      "tier": 2,
+      "promoAllowed": true,
+      "handling": "Hold: Wikipedia PD list notes the original story by Peter Stone is still in copyright (derivative-work risk). Not in Phase 1.",
+      "rights": {
+        "status": "public-domain",
+        "source": "Internet Archive",
+        "sourceUrl": "https://archive.org/details/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie",
+        "basis": "Defective copyright notice (Wikipedia 'List of films in the public domain in the United States').",
+        "musicNotes": "Henry Mancini score.",
+        "trademarkNotes": "None."
+      },
+      "action": "hold-verify"
+    }
+  ],
+  "conditionalNotes": [
+    "Archive.org license tags are set by uploaders and are supporting evidence only, not proof of public-domain status.",
+    "For series where only some episodes lapsed (Dragnet, Roy Rogers, Annie Oakley, One Step Beyond, Bonanza, Beverly Hillbillies, Lone Ranger), clear each episode individually before upload.",
+    "Tier 2 items with promoAllowed false may air inside the schedule but must not appear by name or likeness in promos, thumbnails, TV guide art or ads.",
+    "Steve's caveats (Dec 19, 2026): Bonanza and Beverly Hillbillies only specific early episodes, theme songs still copyrighted, use copies with replaced music; Lone Ranger some episodes lapsed but name/character trademarked; McLintock! film lapsed but score commonly cited as still protected; Three Stooges only four PD shorts and names/likenesses actively licensed."
+  ],
+  "excluded": [
+    {
+      "title": "The Range Rider",
+      "reason": "Wikipedia: 'the series is not actually in the public domain', despite budget DVD appearances. Do not air.",
+      "sourceUrl": "https://archive.org/details/RangeRider1951CrookedFork"
+    },
+    {
+      "title": "The Adventures of Ozzie and Harriet",
+      "reason": "Wikipedia: PD presumption was incorrect; new copyrights registered for the episodes. Do not air."
+    },
+    {
+      "title": "It's a Wonderful Life (1946)",
+      "reason": "Film copyright lapsed, but rights holder enforced control via the underlying story 'The Greatest Gift' (Wikipedia). Do not air without clearance."
+    },
+    {
+      "title": "House on Haunted Hill (1959)",
+      "reason": "PD status not confirmed in this pass (not on the Wikipedia PD film list checked). Verify before use.",
+      "sourceUrl": "https://archive.org/details/House_On_Haunted_Hill.avi"
+    },
+    {
+      "title": "Plan 9 from Outer Space (1959)",
+      "reason": "On the Wikipedia PD list with reason missing; score built from library cues of uncertain provenance. Verify before use.",
+      "sourceUrl": "https://archive.org/details/plan-9-from-outer-space"
+    }
+  ],
+  "r2Layout": {
+    "shows": "shows/<show-slug>/<episode-slug>.mp4",
+    "movies": "shows/classic-movies/<movie-slug>.mp4",
+    "posters": "posters/<show-slug>/<episode-slug>.jpg",
+    "idFormat": "r2:<r2Key>"
+  }
+}
