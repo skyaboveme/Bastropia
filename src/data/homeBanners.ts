@@ -106,4 +106,12 @@ export const homeBanners: HomeBanner[] = [
     href: 'https://refer.highlinefast.com/stevegibson2',
     video: motion('highline'),
   },
+  {
+    id: 'featured-3-months',
+    name: 'Bastropia Featured Listing — 3 Months Free',
+    src: '/images/banners/featured-3-months.jpg',
+    alt: 'Limited-time offer. Get featured free for 3 months. Claim your Bastropia listing and join the newsletter. Normally $19.95/mo — $0 for 90 days. No charge unless you choose to continue.',
+    href: '/featured-special',
+    video: motion('featured-3-months'),
+  },
 ];
