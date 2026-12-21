@@ -341,18 +341,41 @@ export function articleImage(path?: string, size?: { width: number; height: numb
   return { path: brandedShareImage, width: 1200, height: 630 };
 }
 
+function hostedStoryMp4(video: NonNullable<CollectionEntry<'news'>['data']['video']>) {
+  if ('youtube' in video && video.youtube) return '';
+  const src = ('mp4' in video ? video.mp4 : undefined) || ('src' in video ? video.src : undefined) || '';
+  return /^https:\/\/media\.bastropia\.com\/.+\.mp4(?:$|\?)/i.test(src) ? src : '';
+}
+
 function storyVideo(story: CollectionEntry<'news'>) {
   const video = story.data.video;
-  if (!video || !isVideoId(video.youtube)) return undefined;
+  if (!video) return undefined;
   const name = video.title?.trim() || story.data.title;
+  const description = video.caption?.trim() || story.data.description;
+  if ('youtube' in video && isVideoId(video.youtube)) {
+    return {
+      '@type': 'VideoObject' as const,
+      name,
+      description,
+      thumbnailUrl: [`https://i.ytimg.com/vi/${video.youtube}/hqdefault.jpg`],
+      uploadDate: schemaDate(story.data.pubDate),
+      embedUrl: videoEmbed(video.youtube),
+      contentUrl: `https://www.youtube.com/watch?v=${video.youtube}`,
+      publisher: { '@id': orgId },
+    };
+  }
+  const hosted = hostedStoryMp4(video);
+  if (!hosted) return undefined;
+  const poster = 'poster' in video ? video.poster?.trim() : '';
+  const duration = 'durationSeconds' in video ? video.durationSeconds : undefined;
   return {
     '@type': 'VideoObject' as const,
     name,
-    description: video.caption?.trim() || story.data.description,
-    thumbnailUrl: [`https://i.ytimg.com/vi/${video.youtube}/hqdefault.jpg`],
+    description,
+    thumbnailUrl: poster ? [poster] : undefined,
     uploadDate: schemaDate(story.data.pubDate),
-    embedUrl: videoEmbed(video.youtube),
-    contentUrl: `https://www.youtube.com/watch?v=${video.youtube}`,
+    contentUrl: hosted,
+    ...(duration ? { duration: `PT${Math.round(duration)}S` } : {}),
     publisher: { '@id': orgId },
   };
 }

@@ -46,6 +46,13 @@ imageCredit: "Photo credit and license."
 #   title: "Player title"
 #   heading: "Watch: the story in 60 seconds"
 #   caption: "AI-generated narration. Photos credited on screen."
+# Hosted reel instead of YouTube:
+# video:
+#   mp4: https://media.bastropia.com/shows/story-videos/example-reel.mp4
+#   poster: https://media.bastropia.com/posters/story-videos/example.jpg
+#   durationSeconds: 44
+#   vertical: true
+#   title: "Player title"
 tags:
   - business
 ---

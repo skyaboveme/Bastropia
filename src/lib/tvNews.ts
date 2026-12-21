@@ -27,6 +27,8 @@ export type StoryVideoInput = {
   videoUrl?: string;
   mp4?: string;
   src?: string;
+  poster?: string;
+  durationSeconds?: number;
   vertical?: boolean;
   title?: string;
 };
@@ -92,6 +94,15 @@ function mp4From(video: StoryVideoInput) {
   return null;
 }
 
+function clipSeconds(value: number | undefined, fallback: number) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+function clipPoster(value: string | undefined) {
+  const poster = value?.trim() ?? '';
+  return poster || undefined;
+}
+
 /** Published story clips, including Shorts URLs and hosted MP4s. */
 export function storyVideosFromNews(stories: StoryInput[], catalog: NewsVideo[] = []): NewsVideo[] {
   const byId = new Map(catalog.map((v) => [v.videoId, v]));
@@ -111,12 +122,13 @@ export function storyVideosFromNews(stories: StoryInput[], catalog: NewsVideo[] 
         source: 'youtube',
         videoId: youtube,
         title: clip.title?.trim() || known?.title || story.title,
-        durationSeconds: known?.durationSeconds ?? (vertical ? DEFAULT_SHORT_SECONDS : DEFAULT_VIDEO_SECONDS),
+        durationSeconds: known?.durationSeconds ?? clipSeconds(clip.durationSeconds, vertical ? DEFAULT_SHORT_SECONDS : DEFAULT_VIDEO_SECONDS),
         short: vertical,
         vertical,
         story: true,
         published: known?.published ?? published,
         href,
+        poster: clipPoster(clip.poster) ?? known?.poster,
       });
       continue;
     }
@@ -130,12 +142,13 @@ export function storyVideosFromNews(stories: StoryInput[], catalog: NewsVideo[] 
       source: 'mp4',
       videoId,
       title: clip.title?.trim() || story.title,
-      durationSeconds: vertical ? DEFAULT_SHORT_SECONDS : 120,
+      durationSeconds: clipSeconds(clip.durationSeconds, vertical ? DEFAULT_SHORT_SECONDS : 120),
       short: vertical,
       vertical,
       story: true,
       published,
       src,
+      poster: clipPoster(clip.poster),
       href,
     });
   }
@@ -156,6 +169,8 @@ export function mergeStoryVideos(catalog: NewsVideo[], stories: NewsVideo[]): Ne
       href: story.href ?? video.href,
       published: video.published ?? story.published,
       title: video.title || story.title,
+      poster: video.poster ?? story.poster,
+      durationSeconds: video.durationSeconds || story.durationSeconds,
     };
   });
   const have = new Set(merged.map((v) => v.videoId));
@@ -175,6 +190,14 @@ export function filterTodayNews<T extends NewsVideo>(videos: T[], nowMs: number)
 export function todayNewsVideos<T extends NewsVideo>(videos: T[], nowMs: number): T[] {
   const today = chicagoDateKey(nowMs);
   return videos.filter((video) => isNewsVideo(video) && publishedDay(video) === today);
+}
+
+/** Every published story clip, newest first. Evergreen guides stay here after their publish day. */
+export function publishedStoryVideos<T extends NewsVideo>(videos: T[]): T[] {
+  return videos
+    .filter((video) => video.story)
+    .slice()
+    .sort((a, b) => Date.parse(b.published ?? '') - Date.parse(a.published ?? '') || a.title.localeCompare(b.title));
 }
 
 export function startsInLabel(ms: number) {

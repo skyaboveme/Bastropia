@@ -5,7 +5,7 @@
 import { councilPlaylist } from './tvCityCouncil.ts';
 import type { GridCatalog, GridItem, GridVideo } from './tvGrid.ts';
 
-export type ChannelId = 'live' | 'news' | 'movies' | 'classics' | 'council';
+export type ChannelId = 'live' | 'news' | 'stories' | 'movies' | 'classics' | 'council';
 export type PlayMode = 'live' | 'channel' | 'ondemand';
 
 export type ChannelDef = { id: ChannelId; label: string; live: boolean };
@@ -13,6 +13,7 @@ export type ChannelDef = { id: ChannelId; label: string; live: boolean };
 export const TV_CHANNELS: ChannelDef[] = [
   { id: 'live', label: 'Live 24/7', live: true },
   { id: 'news', label: "Today's News", live: false },
+  { id: 'stories', label: 'Stories', live: false },
   { id: 'movies', label: 'Classic Movies', live: false },
   { id: 'classics', label: 'Classic TV', live: false },
   { id: 'council', label: 'City Council', live: false },
@@ -20,7 +21,7 @@ export const TV_CHANNELS: ChannelDef[] = [
 
 export type PlayerTune = { channelId: ChannelId; mode: PlayMode; videoId: string | null };
 
-export type ChannelSources = { news: GridVideo[]; catalog: GridCatalog };
+export type ChannelSources = { news: GridVideo[]; stories?: GridVideo[]; catalog: GridCatalog };
 
 export function channelById(id: string): ChannelDef {
   return TV_CHANNELS.find((c) => c.id === id) ?? TV_CHANNELS[0];
@@ -68,6 +69,7 @@ function playableMovie(item: GridItem) {
 export function channelPlaylist(id: ChannelId, sources: ChannelSources): GridVideo[] {
   if (id === 'live') return [];
   if (id === 'news') return sources.news;
+  if (id === 'stories') return sources.stories ?? [];
   if (id === 'council') return councilPlaylist();
   if (id === 'movies') {
     return sources.catalog.items.filter(playableMovie).map((item) => hostedVideo(sources.catalog, item.r2Key!, item.promoAllowed ? item.title : 'Classic movie', item.durationSeconds, item.poster));

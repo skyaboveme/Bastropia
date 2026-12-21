@@ -19,12 +19,13 @@ const news: GridVideo[] = [
   { source: 'youtube', videoId: 'qrhLhiW4k4c', title: 'How Bastrop County Worships #Shorts', durationSeconds: 57, short: true, story: true, published: '2026-12-21T12:00:00-06:00' },
 ];
 
-test('channel pills are Live 24/7, Today’s News, Classic Movies, Classic TV and City Council', () => {
+test('channel pills are Live 24/7, Today’s News, Stories, Classic Movies, Classic TV and City Council', () => {
   assert.deepEqual(
     TV_CHANNELS.map((c) => [c.id, c.label]),
     [
       ['live', 'Live 24/7'],
       ['news', "Today's News"],
+      ['stories', 'Stories'],
       ['movies', 'Classic Movies'],
       ['classics', 'Classic TV'],
       ['council', 'City Council'],
@@ -37,6 +38,7 @@ test('channel pills are Live 24/7, Today’s News, Classic Movies, Classic TV an
 
 test('switching channels is keyboard-friendly and wraps', () => {
   assert.equal(nextChannelId('live', 1), 'news');
+  assert.equal(nextChannelId('news', 1), 'stories');
   assert.equal(nextChannelId('council', 1), 'live');
   assert.equal(nextChannelId('live', -1), 'council');
   const switched = switchChannel({ channelId: 'live', mode: 'live', videoId: null }, 'movies');
@@ -53,6 +55,44 @@ test('Today’s News playlist keeps vertical story videos; empty news stays empt
   assert.equal(list.length, 2);
   assert.ok(list.some((v) => v.videoId === 'qrhLhiW4k4c' && v.short));
   assert.deepEqual(channelPlaylist('news', { news: [], catalog }), []);
+});
+
+test('Stories channel lists evergreen story reels even when Today’s News is empty', () => {
+  const stories: GridVideo[] = [
+    {
+      source: 'mp4',
+      videoId: 'story:spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026',
+      title: 'SpaceX garage reel',
+      durationSeconds: 44,
+      short: true,
+      vertical: true,
+      story: true,
+      published: '2026-12-20T06:30:00-06:00',
+      src: 'https://media.bastropia.com/shows/story-videos/spacex-garage-reel.mp4',
+      poster: 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg',
+      href: '/news/spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026',
+    },
+    {
+      source: 'mp4',
+      videoId: 'story:small-towns-bastrop-county-rosanky-texas-guide',
+      title: 'Rosanky reel',
+      durationSeconds: 51,
+      short: true,
+      vertical: true,
+      story: true,
+      published: '2026-12-12T15:30:00-06:00',
+      src: 'https://media.bastropia.com/shows/story-videos/rosanky-reel.mp4',
+      poster: 'https://media.bastropia.com/posters/story-videos/rosanky.jpg',
+      href: '/news/small-towns-bastrop-county-rosanky-texas-guide',
+    },
+  ];
+  const list = channelPlaylist('stories', { news: [], stories, catalog });
+  assert.equal(list.length, 2);
+  assert.equal(list[0].durationSeconds, 44);
+  assert.equal(list[0].poster, 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg');
+  assert.equal(list[1].href, '/news/small-towns-bastrop-county-rosanky-texas-guide');
+  assert.ok(list.every((v) => v.vertical && v.story));
+  assert.deepEqual(channelPlaylist('news', { news: [], stories, catalog }), []);
 });
 
 test('Classic Movies and Classic TV list hosted Tier 1 titles', () => {

@@ -259,6 +259,38 @@ test('a story video is a privacy-friendly YouTube object', () => {
   assert.equal('video' in plain, false);
 });
 
+test('a hosted story reel is a VideoObject with the MP4 and poster', () => {
+  const story = {
+    id: 'spacex-garage',
+    data: {
+      title: 'SpaceX garage',
+      description: 'A hosted vertical reel.',
+      pubDate: new Date('2026-12-20T06:30:00-06:00'),
+      place: 'Bastrop',
+      video: {
+        mp4: 'https://media.bastropia.com/shows/story-videos/spacex-garage-reel.mp4',
+        poster: 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg',
+        durationSeconds: 44,
+        vertical: true,
+        title: 'SpaceX garage reel',
+      },
+    },
+  } as CollectionEntry<'news'>;
+  const node = newsNode(story);
+  const video = node.video as {
+    '@type': string;
+    name: string;
+    contentUrl: string;
+    thumbnailUrl?: string[];
+    duration?: string;
+  };
+  assert.equal(video['@type'], 'VideoObject');
+  assert.equal(video.name, 'SpaceX garage reel');
+  assert.equal(video.contentUrl, 'https://media.bastropia.com/shows/story-videos/spacex-garage-reel.mp4');
+  assert.equal(video.thumbnailUrl?.[0], 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg');
+  assert.equal(video.duration, 'PT44S');
+});
+
 test('a daily video uses the YouTube fields already on the record', () => {
   const node = dailyVideoNode({
     videoId: 'abcdefghijk',
