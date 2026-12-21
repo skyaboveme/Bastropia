@@ -1,0 +1,106 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  detail?: string;
+  tone?: 'freeze' | 'severe' | 'watch' | 'alert';
+}
+
+const { kicker, title, detail, tone = 'alert' } = Astro.props;
+---
+
+<aside class:list={['weather-advisory', `is-${tone}`]} role="status">
+  <span class="weather-advisory-icon" aria-hidden="true">
+    {tone === 'freeze' ? (
+      <svg viewBox="0 0 32 32" width="32" height="32" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <path d="M16 4v24M4 16h24" />
+          <path d="M7.5 7.5l17 17M24.5 7.5l-17 17" />
+          <path d="M16 4l-3 3.4M16 4l3 3.4M16 28l-3-3.4M16 28l3-3.4" />
+          <path d="M4 16l3.4-3M4 16l3.4 3M28 16l-3.4-3M28 16l-3.4 3" />
+        </g>
+      </svg>
+    ) : (
+      <svg viewBox="0 0 32 32" width="32" height="32" focusable="false">
+        <path d="M16 4.4 29.2 27.2H2.8L16 4.4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M16 12.2v8.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="16" cy="23.4" r="1.35" fill="currentColor" />
+      </svg>
+    )}
+  </span>
+  <div class="weather-advisory-copy">
+    <p class="weather-advisory-kicker">{kicker}</p>
+    <p class="weather-advisory-title">{title}</p>
+    {detail && <p class="weather-advisory-detail">{detail}</p>}
+  </div>
+</aside>
+
+<style>
+  .weather-advisory {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem 1rem;
+    align-items: center;
+    width: 100%;
+    margin: 0.55rem 0 0;
+    padding: 0.95rem 1.05rem 1rem;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(16, 24, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .weather-advisory-icon {
+    display: grid;
+    place-items: center;
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .weather-advisory-kicker {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .weather-advisory-title {
+    margin: 0.12rem 0 0;
+    font-family: var(--serif);
+    font-size: clamp(1.28rem, 2.6vw, 1.62rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .weather-advisory-detail {
+    margin: 0.28rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+  .is-freeze {
+    background: #0d3d66;
+    color: #f4fbff;
+  }
+  .is-freeze .weather-advisory-kicker { color: #b9e4ff; }
+  .is-freeze .weather-advisory-detail { color: #d7eefc; }
+  .is-severe {
+    background: #8f2410;
+    color: #fff7f4;
+  }
+  .is-severe .weather-advisory-kicker { color: #ffd2c6; }
+  .is-severe .weather-advisory-detail { color: #ffe8e1; }
+  .is-watch {
+    background: #8a4b08;
+    color: #fff8ee;
+  }
+  .is-watch .weather-advisory-kicker { color: #ffe0a8; }
+  .is-watch .weather-advisory-detail { color: #ffefd4; }
+  .is-alert {
+    background: #0a4f63;
+    color: #f3fcff;
+  }
+  .is-alert .weather-advisory-kicker { color: #b7eaf6; }
+  .is-alert .weather-advisory-detail { color: #d7f3fa; }
+  @media (max-width: 700px) {
+    .weather-advisory { padding: 0.85rem 0.9rem 0.9rem; }
+    .weather-advisory-icon { width: 2.7rem; height: 2.7rem; }
+  }
+</style>

@@ -89,6 +89,14 @@ test('a missed forecast does not invent a temperature', () => {
   assert.doesNotMatch(copy.answer, /\d+°/);
 });
 
+test('weather town FAQ no longer tells readers to use town buttons', () => {
+  const copy = weatherCopy(null, [], new Date('2026-12-02T18:00:00Z'));
+  const faq = copy.faqs.find((item) => item.q === 'Is the weather different in Smithville or Cedar Creek?');
+  assert.ok(faq);
+  assert.match(faq.a, /town menu/);
+  assert.doesNotMatch(faq.a, /town buttons/);
+});
+
 function listing(title: string, start: string, schedule = 'timed') {
   return { title, start: new Date(start), schedule };
 }
