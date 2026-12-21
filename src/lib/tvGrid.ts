@@ -103,6 +103,12 @@ export type GridVideo = {
   poster?: string;
   href?: string;
   r2?: boolean;
+  /** Publish stamp, used to keep /tv news on the current Chicago day. */
+  published?: string;
+  /** Came from a published Bastropia story. */
+  story?: boolean;
+  /** Portrait / Shorts framing, even when `short` is unset. */
+  vertical?: boolean;
 };
 
 export type LocalPool = {
@@ -123,10 +129,26 @@ export function resolveLocalPool(videos: GridVideo[]): LocalPool {
   const fulls = usable.filter((v) => !v.short);
   const shorts = usable.filter((v) => v.short);
   const daily = fulls.find((v) => /bastropia daily/i.test(v.title)) ?? fulls[0] ?? usable[0] ?? null;
-  const stories = fulls.filter((v) => v !== daily).slice(0, 12);
-  const weekAhead = fulls.find((v) => hasWord(v, /week ahead/i)) ?? stories[0] ?? daily;
-  const conditions = usable.find((v) => hasWord(v, /conditions/i)) ?? shorts[1] ?? shorts[0] ?? null;
-  return { daily, dailyShort: shorts[0] ?? null, stories: stories.length ? stories : daily ? [daily] : [], weekAhead, conditions, shorts };
+  const dailyShort = shorts.find((v) => /bastropia daily/i.test(v.title)) ?? null;
+  const weekAhead = fulls.find((v) => hasWord(v, /week ahead/i)) ?? shorts.find((v) => hasWord(v, /week ahead/i)) ?? null;
+  const conditions = usable.find((v) => hasWord(v, /conditions/i)) ?? null;
+  // Story videos include vertical Shorts. Older code kept only landscape fulls, so portrait story clips never aired.
+  const stories = usable
+    .filter((v) => {
+      if (v === daily || v === dailyShort || v === weekAhead || v === conditions) return false;
+      if (v.story) return true;
+      if (/bastropia daily/i.test(v.title) || /week ahead/i.test(v.title) || /conditions/i.test(v.title)) return false;
+      return true;
+    })
+    .slice(0, 12);
+  return {
+    daily,
+    dailyShort,
+    stories: stories.length ? stories : daily ? [daily] : [],
+    weekAhead: weekAhead ?? stories[0] ?? daily,
+    conditions,
+    shorts,
+  };
 }
 
 // ---------------------------------------------------------------- Central Time

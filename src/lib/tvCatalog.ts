@@ -328,7 +328,7 @@ export function isCatalogFresh(catalog: TvCatalog, now = Date.now()) {
 }
 
 /** The fields the /tv player reads, shared by the page and /api/tv. */
-export type TvClientVideo = Pick<TvCatalogVideo, 'source' | 'videoId' | 'title' | 'durationSeconds' | 'short' | 'src' | 'poster'>;
+export type TvClientVideo = Pick<TvCatalogVideo, 'source' | 'videoId' | 'title' | 'durationSeconds' | 'short' | 'src' | 'poster' | 'published'>;
 
 export function toClientVideo(v: TvCatalogVideo): TvClientVideo {
   return {
@@ -337,6 +337,7 @@ export function toClientVideo(v: TvCatalogVideo): TvClientVideo {
     title: v.title,
     durationSeconds: v.durationSeconds,
     short: v.short,
+    published: v.published,
     ...(v.src ? { src: v.src } : {}),
     ...(v.poster ? { poster: v.poster } : {}),
   };

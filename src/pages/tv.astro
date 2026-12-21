@@ -18,6 +18,8 @@ import catalogFile from '../data/tv-catalog.json';
 import { currentTvCatalog } from '../lib/tvCatalogStore';
 import { DAYPART_LABELS, createGrid, daypartAt, guideForDay, guideTime, resolveLocalPool, slimCatalog, type GridVideo, type TvScheduleFile } from '../lib/tvGrid';
 import { toClientVideo } from '../lib/tvCatalog';
+import { NO_NEWS_TODAY, filterTodayNews, isVerticalVideo, mergeStoryVideos, storyVideosFromNews, todayNewsVideos, type NewsVideo } from '../lib/tvNews';
+import { TV_CHANNELS, channelPlaylist } from '../lib/tvChannels';
 import { eventRows, headlineList, lotteryRows, movieRows, weatherSlate } from '../lib/tvBumpers';
 import { DEFAULT_BUMPERS, DEFAULT_VIDEO_SECONDS } from '../lib/tvSchedule';
 import { getAlerts, getForecast, weatherLabel } from '../lib/weather';
@@ -48,15 +50,21 @@ const movieList = movieRows(movies, now, 3);
 const lotteryList = lotteryRows(lottery, now);
 const headlines = headlineList(news, now, 10);
 
-// A story that embeds one of our videos is the better link than YouTube.
-const storyFor = new Map(news.filter((s) => s.data.video).map((s) => [s.data.video!.youtube, `/news/${s.id}`]));
-const videos = catalog.videos.map((v) => ({
+const catalogVideos: NewsVideo[] = catalog.videos.map((v) => ({
   ...toClientVideo(v),
-  href: v.source === 'mp4' ? v.src! : (storyFor.get(v.videoId) ?? `https://www.youtube.com/watch?v=${v.videoId}`),
+  href: v.source === 'mp4' ? v.src! : `https://www.youtube.com/watch?v=${v.videoId}`,
 }));
-
+const storyVideos = storyVideosFromNews(
+  news.map((s) => ({ id: s.id, title: s.data.title, pubDate: s.data.pubDate, video: s.data.video })),
+  catalogVideos,
+);
+const videos = mergeStoryVideos(catalogVideos, storyVideos);
+const todayVideos = filterTodayNews(videos, now.getTime());
+const todaysNews = todayNewsVideos(videos, now.getTime());
 const gridCatalog = slimCatalog(catalogFile as never);
-const grid = createGrid(scheduleFile as unknown as TvScheduleFile, gridCatalog, resolveLocalPool(videos as GridVideo[]));
+const moviePlaylist = channelPlaylist('movies', { news: todaysNews, catalog: gridCatalog });
+const classicPlaylist = channelPlaylist('classics', { news: todaysNews, catalog: gridCatalog });
+const grid = createGrid(scheduleFile as unknown as TvScheduleFile, gridCatalog, resolveLocalPool(todayVideos as GridVideo[]));
 const gridNow = grid.at(now.getTime());
 const guide = gridNow ? guideForDay(gridNow.day) : [];
 const activeDaypart = daypartAt(now.getTime());
@@ -76,12 +84,15 @@ const bumperMeta = {
 };
 const tvData = {
   serverNow: Date.now(),
-  version: catalog.version,
+  version: `${catalog.version}:${storyVideos.map((s) => s.videoId).join(',')}`,
   videos,
   bumpers: DEFAULT_BUMPERS,
   grid: gridCatalog,
   bumperMeta,
   defaultSeconds: DEFAULT_VIDEO_SECONDS,
+  noNewsNote: NO_NEWS_TODAY,
+  movies: moviePlaylist,
+  classics: classicPlaylist,
 };
 const dataJson = JSON.stringify(tvData).replace(/</g, '\\u003c');
 
@@ -107,7 +118,7 @@ const faqs = [
   },
   {
     q: 'Where can I see what is coming up?',
-    a: 'The TV Guide under the player lists every program for the day by daypart with start times in Central Time, and marks what is playing now. Pick Morning News, Daytime Classics, Evening News & Prime Time or Late Night to browse each part of the day.',
+    a: 'The player shows an Up Next badge, and a Now Playing / Up Next strip sits under the frame. Channel pills switch Live 24/7, Today’s News, Classic Movies and Classic TV. Tap a card to play it on demand, then use Back to Live to return to the broadcast.',
   },
   {
     q: 'How do I sponsor Bastropia TV?',
@@ -126,7 +137,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
       <p>A 24-hour local channel on Central Time. Everyone sees the same thing at the same time.</p>
     </header>
 
+    <div class="tv-theater" data-tv-theater>
     <div class="tv-viewport" data-tv-viewport data-slate="boot">
+      <div class="tv-vert-bg" data-tv-vert-bg hidden></div>
       <div class="tv-video" data-tv-media="yt" aria-hidden="false">
         <div id="tv-yt"></div>
         <video class="tv-mp4" data-tv-mp4 playsinline muted preload="auto"></video>
@@ -253,7 +266,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
       </section>
 
       <div class="tv-hud">
-        <span class="tv-live"><i aria-hidden="true"></i>LIVE</span>
+        <span class="tv-live"><i aria-hidden="true"></i><span data-tv-live-label>LIVE</span></span>
         <span class="tv-hud-btns">
           <button type="button" class="tv-btn tv-sound" data-tv-sound aria-pressed="false">Tap for Sound</button>
           <button type="button" class="tv-btn tv-fs" data-tv-fs aria-label="Fullscreen" title="Fullscreen">
@@ -264,6 +277,11 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
       <button type="button" class="tv-tap" data-tv-tap hidden>Tap to play</button>
       <div class="tv-progress" aria-hidden="true"><i data-tv-progress></i></div>
+      <aside class="tv-upnext" data-tv-upnext hidden>
+        <p class="tv-upnext-kicker">Up Next</p>
+        <p class="tv-upnext-title" data-tv-upnext-title></p>
+        <p class="tv-upnext-when" data-tv-upnext-when></p>
+      </aside>
 
       {headlines.length > 0 && (
         <div class="tv-ticker" aria-label="Latest Bastropia headlines">
@@ -281,14 +299,95 @@ const youtubeHref = `${youtubeChannel}/videos`;
         </div>
       )}
     </div>
-
-    <section class="tv-strip" aria-label="Schedule">
+    <div class="tv-tune" data-tv-tune>
       <div class="tv-now" data-tv-now>
         <p class="tv-strip-label">Now playing</p>
         <p class="tv-now-title" data-tv-now-title>Loading schedule…</p>
         <p class="tv-now-prog" data-tv-now-prog></p>
         <p class="tv-now-meta" data-tv-now-meta></p>
       </div>
+      <div class="tv-tune-next">
+        <p class="tv-strip-label">Up next</p>
+        <p class="tv-tune-next-title" data-tv-tune-next-title>Loading…</p>
+        <p class="tv-tune-next-when" data-tv-tune-next-when></p>
+      </div>
+    </div>
+    </div>
+
+    <div class="tv-channels" role="tablist" aria-label="Channels" data-tv-channels>
+      {TV_CHANNELS.map((channel) => (
+        <button type="button" class="tv-pill-channel" role="tab" data-tv-channel={channel.id} aria-selected={String(channel.id === 'live')} tabindex={channel.id === 'live' ? 0 : -1}>
+          {channel.label}
+        </button>
+      ))}
+      <button type="button" class="tv-pill-channel tv-back-live" data-tv-back-live hidden>Back to Live</button>
+    </div>
+
+    <section class="tv-today" aria-labelledby="tv-today-title" data-tv-today data-shelf="news">
+      <div class="tv-today-head">
+        <h2 id="tv-today-title">Today’s News</h2>
+        <p>Bastropia Daily and story videos from today, Central Time.</p>
+      </div>
+      {todaysNews.length ? (
+        <ul class="tv-today-list" data-tv-today-list>
+          {todaysNews.map((item) => (
+            <li>
+              <button type="button" class:list={['tv-today-card', { 'is-vertical': isVerticalVideo(item) }]} data-tv-play={item.videoId} data-tv-channel-card="news">
+                <span class="tv-today-thumb" style={`background-image:url('${item.source === 'youtube' ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : (item.poster ?? '')}')`}></span>
+                <span class="tv-today-copy">
+                  <strong>{item.title}</strong>
+                  <span>{item.story ? 'Story video' : 'Bastropia Daily'}{isVerticalVideo(item) ? ' · Vertical' : ''}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="tv-today-empty" data-tv-today-empty>{NO_NEWS_TODAY}</p>
+      )}
+    </section>
+
+    <section class="tv-today" data-tv-shelf="movies" hidden>
+      <div class="tv-today-head">
+        <h2>Classic Movies</h2>
+        <p>Hosted features you can start on demand.</p>
+      </div>
+      <ul class="tv-today-list">
+        {moviePlaylist.map((item) => (
+          <li>
+            <button type="button" class="tv-today-card" data-tv-play={item.videoId} data-tv-channel-card="movies">
+              <span class="tv-today-thumb"></span>
+              <span class="tv-today-copy">
+                <strong>{item.title}</strong>
+                <span>Classic movie</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tv-today" data-tv-shelf="classics" hidden>
+      <div class="tv-today-head">
+        <h2>Classic TV</h2>
+        <p>Hosted episodes you can start on demand.</p>
+      </div>
+      <ul class="tv-today-list">
+        {classicPlaylist.map((item) => (
+          <li>
+            <button type="button" class="tv-today-card" data-tv-play={item.videoId} data-tv-channel-card="classics">
+              <span class="tv-today-thumb"></span>
+              <span class="tv-today-copy">
+                <strong>{item.title}</strong>
+                <span>Classic TV</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tv-strip" aria-label="Schedule">
 
       <section class="tv-guide" aria-labelledby="tv-guide-title" data-tv-guide data-active={activeDaypart} data-day={gridNow?.day.dateKey ?? ''}>
         <div class="tv-guide-head">
@@ -336,7 +435,8 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
 <style is:global>
   .tv-page { padding-bottom: 2rem; }
-  .tv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 0.9rem auto 0.7rem; width: min(100%, calc((100vh - 11rem) * 16 / 9)); }
+  .tv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 0.9rem auto 0.7rem; width: min(100%, 1180px); }
+  .tv-theater { width: min(100%, 1180px); margin: 0 auto; }
   .tv-head h1 { margin: 0; font-family: var(--serif); font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 600; letter-spacing: -0.03em; }
   .tv-head p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
 
@@ -344,11 +444,11 @@ const youtubeHref = `${youtubeChannel}/videos`;
   .tv-viewport {
     position: relative;
     container-type: size;
-    width: min(100%, calc((100vh - 11rem) * 16 / 9));
+    width: 100%;
     min-width: min(100%, 20rem);
     margin: 0 auto;
     aspect-ratio: 16 / 9;
-    border-radius: 18px;
+    border-radius: 18px 18px 0 0;
     overflow: hidden;
     background: #07110d;
     color: #fff;
@@ -358,12 +458,30 @@ const youtubeHref = `${youtubeChannel}/videos`;
   .tv-viewport.is-pseudo-fs { position: fixed; inset: 0; z-index: 2000; width: 100vw; height: 100dvh; max-width: none; border-radius: 0; aspect-ratio: auto; }
   .tv-viewport:fullscreen { width: 100vw; height: 100vh; border-radius: 0; aspect-ratio: auto; }
   body.tv-noscroll { overflow: hidden; }
+  .tv-vert-bg { position: absolute; inset: -8%; z-index: 0; background: #07110d center / cover no-repeat; filter: blur(22px) saturate(1.05); transform: scale(1.08); opacity: 0.55; }
+  .tv-vert-bg[hidden] { display: none; }
   .tv-video, .tv-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tv-video { z-index: 1; }
   .tv-video iframe { pointer-events: none; background: #000; }
-  /* Vertical Shorts are letterboxed, never cropped. */
+  /* Vertical Shorts sit in a centered 9:16 frame and are never stretched. */
   .tv-mp4 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; visibility: hidden; }
   .tv-video[data-tv-media='mp4'] .tv-mp4 { visibility: visible; }
   .tv-video[data-tv-media='mp4'] iframe { visibility: hidden; }
+  .tv-viewport[data-vertical='1'] .tv-video iframe,
+  .tv-viewport[data-vertical='1'] .tv-mp4 {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 9 / 16;
+    transform: translate(-50%, -50%);
+    background: #000;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .tv-viewport[data-vertical='1'] .tv-mp4 { object-fit: contain; }
 
   .tv-slate {
     position: absolute;
@@ -446,6 +564,12 @@ const youtubeHref = `${youtubeChannel}/videos`;
   .tv-progress { position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(24px, 7.5cqh, 36px); height: 3px; background: rgba(255, 255, 255, 0.12); display: none; }
   .tv-viewport[data-bumper="1"] .tv-progress { display: block; }
   .tv-progress i { display: block; height: 100%; width: 100%; background: var(--sun); transform-origin: left; transform: scaleX(0); }
+  .tv-upnext { position: absolute; z-index: 5; right: 0.6rem; bottom: calc(clamp(24px, 7.5cqh, 36px) + 0.45rem); max-width: min(18.5rem, 58%); padding: 0.42rem 0.65rem 0.48rem; border-radius: 12px; background: rgba(7, 17, 13, 0.78); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); pointer-events: none; }
+  .tv-upnext[hidden] { display: none; }
+  .tv-viewport:not([data-slate="none"]) .tv-upnext { display: none; }
+  .tv-upnext-kicker { margin: 0; font: 750 0.64rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sun); }
+  .tv-upnext-title { margin: 0.18rem 0 0; font: 650 0.82rem/1.25 var(--sans); color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tv-upnext-when { margin: 0.12rem 0 0; font: 600 0.72rem/1.2 var(--sans); color: rgba(255, 255, 255, 0.72); font-variant-numeric: tabular-nums; }
 
   /* Headline ticker */
   .tv-ticker { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; height: clamp(24px, 7.5cqh, 36px); background: rgba(7, 17, 13, 0.86); font-family: var(--sans); font-size: clamp(11px, 2.1cqw, 15px); }
@@ -465,9 +589,37 @@ const youtubeHref = `${youtubeChannel}/videos`;
     .tv-live i { animation: none; }
   }
 
-  /* Schedule strip and TV Guide (light design system) */
-  .tv-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin: 1.1rem auto 0; width: min(100%, 1100px); }
-  .tv-now, .tv-guide { background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); min-width: 0; }
+  /* Today's News and schedule (light design system) */
+  .tv-tune { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0.8rem 1.2rem; padding: 0.75rem 1rem 0.85rem; background: #10241c; color: #fff; border-radius: 0 0 18px 18px; box-shadow: 0 12px 32px rgba(16, 24, 20, 0.18); }
+  .tv-tune .tv-strip-label { color: #ffd77a; }
+  .tv-tune .tv-now-title, .tv-tune-next-title { margin: 0; font-family: var(--serif); font-size: 1.05rem; font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .tv-tune .tv-now-title a { color: inherit; }
+  .tv-tune .tv-now-prog, .tv-tune .tv-now-meta, .tv-tune-next-when { margin: 0.25rem 0 0; color: rgba(255, 255, 255, 0.72); font-size: 0.82rem; }
+  .tv-channels { display: flex; gap: 0.5rem; overflow-x: auto; margin: 0.9rem auto 0; width: min(100%, 1180px); padding: 0.15rem 0.1rem 0.35rem; scrollbar-width: none; }
+  .tv-channels::-webkit-scrollbar { display: none; }
+  .tv-pill-channel { flex: none; border: 0; cursor: pointer; border-radius: 999px; padding: 0.55rem 0.95rem; font: 700 0.88rem/1 var(--sans); color: var(--ink); background: #fff; box-shadow: 0 6px 16px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+  .tv-pill-channel[aria-selected="true"], .tv-pill-channel.is-on { background: var(--pine); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 10px rgba(16, 24, 20, 0.16); }
+  .tv-pill-channel:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+  .tv-back-live { background: linear-gradient(180deg, #ffe3a3, #f0b429 60%, #e3a61a); color: #1a1406; }
+  .tv-back-live[hidden] { display: none; }
+  .tv-today { margin: 1.1rem auto 0; width: min(100%, 1180px); background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .tv-today[hidden] { display: none; }
+  button.tv-today-card { width: 100%; border: 0; text-align: left; cursor: pointer; font: inherit; }
+  .tv-today-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.8rem; margin: 0 0 0.75rem; }
+  .tv-today-head h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+  .tv-today-head p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+  .tv-today-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 0.7rem; }
+  .tv-today-card { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.7rem; align-items: center; min-height: 4.6rem; padding: 0.45rem; border-radius: 14px; background: #f4f7f5; color: inherit; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .tv-today-card:hover { background: #eef3ee; }
+  .tv-today-thumb { display: block; width: 5.4rem; height: 3.05rem; border-radius: 10px; background: linear-gradient(160deg, #1d4a3a, #0d241c) center / cover no-repeat; }
+  .tv-today-card.is-vertical { grid-template-columns: 3.1rem minmax(0, 1fr); }
+  .tv-today-card.is-vertical .tv-today-thumb { width: 3.1rem; height: 5.5rem; }
+  .tv-today-copy { display: grid; gap: 0.18rem; min-width: 0; }
+  .tv-today-copy strong { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.2; }
+  .tv-today-copy span { color: var(--ink-soft); font-size: 0.8rem; }
+  .tv-today-empty { margin: 0; padding: 0.85rem 0.95rem; border-radius: 14px; background: #f4f7f5; color: var(--ink-soft); font-size: 0.95rem; }
+  .tv-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin: 1.1rem auto 0; width: min(100%, 1180px); }
+  .tv-guide { background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); min-width: 0; }
   .tv-strip-label { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine); }
   .tv-now-title { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
   .tv-now-title a { color: inherit; text-decoration: none; }
@@ -504,8 +656,14 @@ const youtubeHref = `${youtubeChannel}/videos`;
   .tv-page .summary-box { margin-top: 1.4rem; }
   @media (max-width: 760px) {
     .tv-page { width: 100%; }
-    .tv-head, .tv-strip, .tv-page > .story-faq, .tv-page > .summary-box { margin-left: 1.2rem; margin-right: 1.2rem; }
-    .tv-strip { width: auto; gap: 0.8rem; }
+    .tv-head, .tv-channels, .tv-today, .tv-strip, .tv-page > .story-faq, .tv-page > .summary-box { margin-left: 1.2rem; margin-right: 1.2rem; }
+    .tv-head, .tv-today, .tv-strip, .tv-channels { width: auto; }
+    .tv-theater { width: 100%; }
+    .tv-tune { grid-template-columns: 1fr; border-radius: 0; }
+    .tv-strip { gap: 0.8rem; }
+    .tv-upnext { right: 0.45rem; max-width: min(16rem, 70%); padding: 0.34rem 0.5rem 0.38rem; }
+    .tv-upnext-title { font-size: 0.74rem; }
+    .tv-today-list { grid-template-columns: 1fr; }
     .tv-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tv-row { grid-template-columns: 4.4rem minmax(0, 1fr); }
     .tv-row-tags { grid-column: 2; justify-content: flex-start; }
@@ -516,6 +674,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     .tv-ticker { font-size: 13px; height: 30px; }
     .tv-ticker-tag { padding: 0 0.55em; letter-spacing: 0.06em; }
     .tv-progress { bottom: 30px; }
+    .tv-upnext { bottom: 38px; }
     /* Keep the player near the top: shrink the shared header photo on this page only. */
     body:has(.tv-page) .site-head.site-head { --home-photo: 6.5rem; }
     body:has(.tv-page) .site-head .home-logo-link .brand-name { display: none; }
@@ -541,9 +700,22 @@ const youtubeHref = `${youtubeChannel}/videos`;
     type Program,
     type TvScheduleFile,
   } from '../lib/tvGrid';
+  import { chicagoDateKey, filterTodayNews, isVerticalVideo, todayNewsVideos, upNextForPlayer, upNextWhen, type NewsVideo } from '../lib/tvNews';
+  import {
+    backToLive,
+    channelPlaylist,
+    isChannelId,
+    nextChannelId,
+    playOnDemand,
+    switchChannel,
+    upNextInPlaylist,
+    videoInPlaylist,
+    type ChannelId,
+    type PlayerTune,
+  } from '../lib/tvChannels';
   import { formatCentralTime, formatClock, type BumperSpec } from '../lib/tvSchedule';
 
-  type TvVideo = GridVideo & { href: string };
+  type TvVideo = GridVideo & NewsVideo & { href: string };
   const defaultHref = (v: { source: string; videoId: string; src?: string }) =>
     v.source === 'mp4' && v.src ? v.src : `https://www.youtube.com/watch?v=${v.videoId}`;
   type TvData = {
@@ -553,6 +725,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
     bumpers: BumperSpec[];
     bumperMeta: Record<string, { label: string; href: string }>;
     grid: GridCatalog;
+    noNewsNote: string;
+    movies: TvVideo[];
+    classics: TvVideo[];
   };
 
   // Minimal shape of the YouTube IFrame API.
@@ -608,16 +783,31 @@ const youtubeHref = `${youtubeChannel}/videos`;
     const holdNote = root.querySelector<HTMLElement>('[data-tv-hold-note]')!;
     const bootTitle = root.querySelector<HTMLElement>('[data-tv-boot-title]')!;
     const bootNote = root.querySelector<HTMLElement>('[data-tv-boot-note]')!;
+    const upNextBox = root.querySelector<HTMLElement>('[data-tv-upnext]')!;
+    const upNextTitle = root.querySelector<HTMLElement>('[data-tv-upnext-title]')!;
+    const upNextWhenEl = root.querySelector<HTMLElement>('[data-tv-upnext-when]')!;
+    const vertBg = root.querySelector<HTMLElement>('[data-tv-vert-bg]')!;
+    const todayRoot = root.querySelector<HTMLElement>('[data-tv-today]')!;
+    const tuneNextTitle = root.querySelector<HTMLElement>('[data-tv-tune-next-title]')!;
+    const tuneNextWhen = root.querySelector<HTMLElement>('[data-tv-tune-next-when]')!;
+    const channelBar = root.querySelector<HTMLElement>('[data-tv-channels]')!;
+    const backLiveBtn = root.querySelector<HTMLButtonElement>('[data-tv-back-live]')!;
+    const liveLabel = root.querySelector<HTMLElement>('[data-tv-live-label]')!;
 
     let skew = data.serverNow - Date.now();
     let bestRtt = Infinity;
     const clock = () => Date.now() + skew;
 
     let version = data.version;
-    let videos: TvVideo[] = data.videos;
-    const makeGrid = (list: TvVideo[]): Grid => createGrid(SCHEDULE, data.grid, resolveLocalPool(list));
-    let grid = makeGrid(videos);
+    let allVideos: TvVideo[] = data.videos;
+    let newsDay = chicagoDateKey(clock());
+    let videos: TvVideo[] = filterTodayNews(allVideos, clock());
+    const makeGrid = (list: TvVideo[], t = clock()): Grid => createGrid(SCHEDULE, data.grid, resolveLocalPool(filterTodayNews(list, t)));
+    let grid = makeGrid(allVideos);
     let pending: { version: string; videos: TvVideo[] } | null = null;
+    let tune: PlayerTune = { channelId: 'live', mode: 'live', videoId: null };
+    let playlistIndex = 0;
+    let playlistStartedAt = 0;
 
     let player: YTPlayer | null = null;
     let playerReady = false;
@@ -711,6 +901,79 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     function renderNow(cur: Playing) {
       nowTitle.replaceChildren(link(labelFor(cur)));
+    }
+
+    function renderTodayNews(t: number) {
+      const items = todayNewsVideos(allVideos, t);
+      let list = todayRoot.querySelector<HTMLElement>('[data-tv-today-list]');
+      let empty = todayRoot.querySelector<HTMLElement>('[data-tv-today-empty]');
+      if (!items.length) {
+        list?.remove();
+        if (!empty) {
+          empty = document.createElement('p');
+          empty.className = 'tv-today-empty';
+          empty.dataset.tvTodayEmpty = '';
+          todayRoot.append(empty);
+        }
+        say(empty, data.noNewsNote);
+        return;
+      }
+      empty?.remove();
+      if (!list) {
+        list = document.createElement('ul');
+        list.className = 'tv-today-list';
+        list.dataset.tvTodayList = '';
+        todayRoot.append(list);
+      }
+      list.replaceChildren(
+        ...items.map((item) => {
+          const li = document.createElement('li');
+          const a = document.createElement('button');
+          a.type = 'button';
+          a.className = `tv-today-card${isVerticalVideo(item) ? ' is-vertical' : ''}`;
+          a.dataset.tvPlay = item.videoId;
+          a.dataset.tvChannelCard = 'news';
+          const thumb = document.createElement('span');
+          thumb.className = 'tv-today-thumb';
+          const image = item.source === 'youtube' ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : item.poster ?? '';
+          if (image) thumb.style.backgroundImage = `url('${image}')`;
+          const copy = document.createElement('span');
+          copy.className = 'tv-today-copy';
+          const title = document.createElement('strong');
+          title.textContent = item.title;
+          const meta = document.createElement('span');
+          meta.textContent = `${item.story ? 'Story video' : 'Bastropia Daily'}${isVerticalVideo(item) ? ' · Vertical' : ''}`;
+          copy.append(title, meta);
+          a.append(thumb, copy);
+          li.append(a);
+          return li;
+        }),
+      );
+    }
+
+    function renderUpNext(t: number) {
+      const next = upNextForPlayer(grid, t);
+      if (!next) {
+        upNextBox.hidden = true;
+        return;
+      }
+      upNextBox.hidden = false;
+      say(upNextTitle, next.title);
+      say(upNextWhenEl, upNextWhen(next));
+      say(tuneNextTitle, next.title);
+      say(tuneNextWhen, upNextWhen(next));
+    }
+
+    function setVertical(video: GridVideo | undefined) {
+      const on = Boolean(video && isVerticalVideo(video));
+      viewport.dataset.vertical = on ? '1' : '';
+      vertBg.hidden = !on;
+      if (!on) {
+        vertBg.style.backgroundImage = '';
+        return;
+      }
+      const image = video!.source === 'youtube' ? `https://i.ytimg.com/vi/${video!.videoId}/hqdefault.jpg` : video!.poster ?? '';
+      vertBg.style.backgroundImage = image ? `url('${image}')` : '';
     }
 
     function tickMeta(cur: Playing, t: number) {
@@ -958,6 +1221,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
         player?.pauseVideo();
         stopMp4();
         setSlate(cur.seg.kind ?? 'sponsor');
+        setVertical(undefined);
         startBar(cur.remainingMs, cur.endsAtMs - cur.startsAtMs);
         const next = live(cur.endsAtMs)?.seg.video;
         if (next?.source === 'mp4' && !r2Blocked(next)) loadMp4(next); // warm the next file while the slate airs
@@ -965,6 +1229,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
       } else {
         viewport.dataset.bumper = '';
         const video = cur.seg.video!;
+        setVertical(video);
         const ready = video.source === 'mp4' ? mp4Src === video.src && mp4.readyState >= 2 : playerReady;
         setSlate(ready ? 'none' : 'boot');
         say(bootTitle, 'Tuning in…');
@@ -982,11 +1247,24 @@ const youtubeHref = `${youtubeChannel}/videos`;
     function adoptPending(t: number) {
       if (!pending) return;
       version = pending.version;
-      videos = pending.videos;
-      grid = makeGrid(videos);
+      allVideos = pending.videos;
+      videos = filterTodayNews(allVideos, t);
+      grid = makeGrid(allVideos, t);
       pending = null;
       shownId = null;
       current = live(t);
+      renderTodayNews(t);
+    }
+
+    function syncNewsDay(t: number) {
+      const day = chicagoDateKey(t);
+      if (day === newsDay) return;
+      newsDay = day;
+      videos = filterTodayNews(allVideos, t);
+      grid = makeGrid(allVideos, t);
+      shownId = null;
+      current = live(t);
+      renderTodayNews(t);
     }
 
     function holdSlate(cur: Playing) {
@@ -1023,15 +1301,143 @@ const youtubeHref = `${youtubeChannel}/videos`;
       }
     }
 
+    function playlistFor(id: ChannelId, t: number) {
+      if (id === 'news') return todayNewsVideos(allVideos, t);
+      if (id === 'movies') return data.movies;
+      if (id === 'classics') return data.classics;
+      return channelPlaylist(id, { news: todayNewsVideos(allVideos, t), catalog: data.grid });
+    }
+
+    function syncPills() {
+      channelBar.querySelectorAll<HTMLElement>('[data-tv-channel]').forEach((btn) => {
+        const selected = btn.dataset.tvChannel === tune.channelId;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+        btn.classList.toggle('is-on', selected);
+      });
+      backLiveBtn.hidden = tune.mode === 'live';
+      liveLabel.textContent = tune.mode === 'live' ? 'LIVE' : tune.mode === 'ondemand' ? 'ON DEMAND' : 'CHANNEL';
+      root.querySelectorAll<HTMLElement>('[data-shelf], [data-tv-shelf]').forEach((shelf) => {
+        const id = shelf.dataset.shelf ?? shelf.dataset.tvShelf;
+        const showNews = (tune.channelId === 'live' || tune.channelId === 'news') && id === 'news';
+        shelf.hidden = !(showNews || id === tune.channelId);
+      });
+    }
+
+    function playHosted(video: TvVideo, fromStart: boolean) {
+      const fake: Playing = {
+        seg: { id: `od:${video.videoId}`, startMs: playlistStartedAt, endMs: playlistStartedAt + video.durationSeconds * 1000, durationSeconds: video.durationSeconds, type: 'video', video, title: video.title, href: video.href },
+        program: null,
+        startsAtMs: playlistStartedAt,
+        endsAtMs: playlistStartedAt + video.durationSeconds * 1000,
+        offsetMs: fromStart ? 0 : Math.max(0, clock() - playlistStartedAt),
+        offsetSeconds: fromStart ? 0 : Math.max(0, (clock() - playlistStartedAt) / 1000),
+        remainingMs: video.durationSeconds * 1000,
+        remainingSeconds: video.durationSeconds,
+      };
+      current = fake;
+      shownId = fake.seg.id;
+      setVertical(video);
+      viewport.dataset.bumper = '';
+      say(nowTitle, video.title);
+      say(nowProg, tune.mode === 'ondemand' ? 'On demand' : channelBar.querySelector(`[data-tv-channel="${tune.channelId}"]`)?.textContent ?? '');
+      say(nowMeta, tune.mode === 'ondemand' ? 'Playing your pick. Back to Live returns to the broadcast.' : 'Channel playlist');
+      const next = upNextInPlaylist(playlistFor(tune.channelId === 'live' ? 'news' : tune.channelId, clock()), video.videoId);
+      if (next) {
+        upNextBox.hidden = false;
+        say(upNextTitle, next.title);
+        say(upNextWhenEl, 'Next on this channel');
+        say(tuneNextTitle, next.title);
+        say(tuneNextWhen, 'Next on this channel');
+      } else {
+        upNextBox.hidden = true;
+        say(tuneNextTitle, 'Back to Live');
+        say(tuneNextWhen, '');
+      }
+      playCurrentVideo(fake);
+      const ready = video.source === 'mp4' ? mp4.readyState >= 2 : playerReady;
+      setSlate(ready ? 'none' : 'boot');
+    }
+
+    function startTune(next: PlayerTune) {
+      tune = next;
+      shownId = null;
+      heldId = null;
+      playlistIndex = 0;
+      playlistStartedAt = clock();
+      syncPills();
+      if (tune.mode === 'live') {
+        tick(true);
+        return;
+      }
+      tickPlaylist(true);
+    }
+
+    function tickPlaylist(force = false) {
+      const t = clock();
+      const list = playlistFor(tune.channelId === 'live' ? 'news' : tune.channelId, t);
+      if (!list.length) {
+        setSlate('empty');
+        say(nowTitle, tune.channelId === 'news' ? data.noNewsNote : 'This channel has no videos right now');
+        say(nowProg, '');
+        nowMeta.textContent = '';
+        upNextBox.hidden = true;
+        say(tuneNextTitle, 'Back to Live');
+        say(tuneNextWhen, '');
+        setVertical(undefined);
+        return;
+      }
+      let video = tune.mode === 'ondemand' ? videoInPlaylist(list, tune.videoId) ?? list[0] : list[playlistIndex % list.length];
+      if (tune.mode === 'ondemand' && !videoInPlaylist(list, tune.videoId)) {
+        video = allVideos.find((v) => v.videoId === tune.videoId) ?? data.movies.find((v) => v.videoId === tune.videoId) ?? data.classics.find((v) => v.videoId === tune.videoId) ?? list[0];
+      }
+      const elapsed = (t - playlistStartedAt) / 1000;
+      if (tune.mode === 'channel' && elapsed >= video.durationSeconds) {
+        playlistIndex = (playlistIndex + 1) % list.length;
+        playlistStartedAt = t;
+        video = list[playlistIndex];
+        force = true;
+      }
+      if (force || shownId !== `od:${video.videoId}`) playHosted(video, true);
+      if (video.source === 'mp4') {
+        mp4.muted = !unmuted;
+        if (!mp4.paused && mp4.readyState >= 2) {
+          setSlate('none');
+          hideTap();
+        } else if (mp4.paused && mp4.readyState >= 1 && tapBtn.hidden && lastSlate !== 'boot') {
+          void mp4.play().catch(() => {
+            setSlate('none');
+            tapBtn.hidden = false;
+          });
+        } else if (mp4.readyState >= 2) {
+          setSlate('none');
+        }
+        if (mp4.ended && tune.mode === 'channel') {
+          playlistIndex = (playlistIndex + 1) % list.length;
+          playlistStartedAt = clock();
+          playHosted(list[playlistIndex], true);
+        }
+      } else if (player && playerReady && player.getPlayerState() === PLAYING) {
+        setSlate('none');
+        hideTap();
+      }
+    }
+
     function tick(force = false) {
       if (destroyed) return;
       const t = clock();
+      syncNewsDay(t);
+      if (tune.mode !== 'live') {
+        tickPlaylist(force);
+        return;
+      }
       let cur = live(t);
       if (!cur) {
         setSlate('empty');
         say(nowTitle, 'Programming is not available right now');
         say(nowProg, '');
         nowMeta.textContent = '';
+        upNextBox.hidden = true;
         current = null;
         return;
       }
@@ -1046,6 +1452,8 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
       tickMeta(cur, t);
       updateGuide(cur, t);
+      renderUpNext(t);
+      if (cur.seg.type !== 'video') setVertical(undefined);
       if (cur.seg.type !== 'video' || !cur.seg.video) return;
       warmNext(cur);
       if (failedLive.has(cur.seg.id)) {
@@ -1079,9 +1487,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     // YouTube player ------------------------------------------------------
     function makePlayer() {
-      if (!w.YT?.Player || player || !videos.some((v) => v.source === 'youtube')) return;
+      if (!w.YT?.Player || player || !allVideos.some((v) => v.source === 'youtube')) return;
       const startNow = current?.seg.video?.source === 'youtube' ? current.seg.video : null;
-      const first = startNow ?? videos.find((v) => v.source === 'youtube');
+      const first = startNow ?? allVideos.find((v) => v.source === 'youtube');
       player = new w.YT.Player('tv-yt', {
         host: 'https://www.youtube-nocookie.com',
         width: '100%',
@@ -1116,7 +1524,35 @@ const youtubeHref = `${youtubeChannel}/videos`;
       });
     }
 
-    if (videos.some((v) => v.source === 'youtube')) {
+    renderTodayNews(clock());
+    syncPills();
+    channelBar.addEventListener('click', (e) => {
+      const back = (e.target as HTMLElement).closest('[data-tv-back-live]');
+      if (back) {
+        startTune(backToLive(tune));
+        return;
+      }
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-tv-channel]');
+      if (!btn?.dataset.tvChannel || !isChannelId(btn.dataset.tvChannel)) return;
+      startTune(switchChannel(tune, btn.dataset.tvChannel));
+    });
+    channelBar.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const next = e.key === 'Home' ? 'live' : e.key === 'End' ? 'classics' : nextChannelId(tune.channelId, e.key === 'ArrowRight' ? 1 : -1);
+      startTune(switchChannel(tune, next));
+      channelBar.querySelector<HTMLElement>(`[data-tv-channel="${next}"]`)?.focus();
+    });
+    root.addEventListener('click', (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>('[data-tv-play]');
+      if (!card?.dataset.tvPlay) return;
+      const channel = (card.dataset.tvChannelCard as ChannelId) || 'news';
+      const list = [...playlistFor(channel, clock()), ...data.movies, ...data.classics, ...allVideos];
+      const video = list.find((v) => v.videoId === card.dataset.tvPlay);
+      if (!video) return;
+      startTune(playOnDemand({ ...tune, channelId: channel }, video));
+    });
+    if (allVideos.some((v) => v.source === 'youtube') || videos.some((v) => v.source === 'youtube')) {
       if (w.YT?.Player) makePlayer();
       else {
         const prior = w.onYouTubeIframeAPIReady;
@@ -1226,7 +1662,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
         if (Array.isArray(body.videos)) {
           const fresh = body.videos.map((v) => ({
             ...v,
-            href: (videos.find((old) => old.videoId === v.videoId)?.href) ?? defaultHref(v),
+            href: v.href ?? (allVideos.find((old) => old.videoId === v.videoId)?.href) ?? defaultHref(v),
           }));
           if (body.version !== version) pending = { version: body.version, videos: fresh };
           else pending = null;
