@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Smithville Tigers">
+  <rect width="64" height="64" rx="16" fill="#CC4E10"/>
+  <path d="M16 22 23 11l5 12h8l5-12 7 11c4 4 7 9 7 15 0 12-10 18-23 18S9 49 9 37c0-6 3-11 7-15Z" fill="#FFF4E8"/>
+  <path d="M18 24h8l-2.5 9H16Zm20 0h8l2.5 9H40.5Z" fill="#1A120C"/>
+  <path d="M28 13h8v10h-8Z" fill="#1A120C"/>
+  <circle cx="25" cy="36" r="2.5" fill="#1A120C"/>
+  <circle cx="39" cy="36" r="2.5" fill="#1A120C"/>
+  <path d="M32 40.2 29.2 44.4h5.6Z" fill="#CC4E10"/>
+  <path d="M18 35h-7M53 35h-7M19 41h-8M53 41h-8" stroke="#1A120C" stroke-width="2" stroke-linecap="round"/>
+</svg>

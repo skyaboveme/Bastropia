@@ -500,7 +500,12 @@ export function scoreboardHasLive(groups: SchoolScore[][]) {
   return groups.some((group) => group.some((score) => score.live));
 }
 
-type ScoreCardSource = Pick<SchoolScore, 'school' | 'live' | 'last' | 'next'>;
+type ScoreCardSource = Pick<SchoolScore, 'school' | 'live' | 'last' | 'next'> & { id?: string };
+
+function schoolIdFor(score: ScoreCardSource) {
+  if (score.id) return score.id;
+  return footballSchools.find((school) => school.school === score.school)?.id || '';
+}
 
 export function scoreCardLine(score: ScoreCardSource) {
   if (score.live) {
@@ -522,11 +527,11 @@ export function nextScheduledGames(groups: ScoreCardSource[][], limit = 3) {
       if (!next?.opponent) return [];
       const matchup = `${next.side === 'Away' ? '@' : 'vs'} ${next.opponent}`;
       const when = [next.when, next.kickoff].filter(Boolean).join(', ');
-      return [{ school: score.school, line: [matchup, when].filter(Boolean).join(' · '), at: next.at || next.when }];
+      return [{ id: schoolIdFor(score), school: score.school, line: [matchup, when].filter(Boolean).join(' · '), at: next.at || next.when }];
     }),
   );
   rows.sort((a, b) => a.at.localeCompare(b.at) || a.school.localeCompare(b.school));
-  return rows.slice(0, limit).map(({ school, line }) => ({ school, line }));
+  return rows.slice(0, limit).map(({ id, school, line }) => ({ id, school, line }));
 }
 
 /**
@@ -540,11 +545,11 @@ export function homepageScoreCards(primary: ScoreCardSource[], schedules: ScoreC
       const line = scoreCardLine({ ...score, next: null });
       if (!line) return [];
       const at = score.live ? '9999-99-99' : score.last?.at || score.last?.when || '';
-      return [{ school: score.school, line, at }];
+      return [{ id: schoolIdFor(score), school: score.school, line, at }];
     }),
   );
   results.sort((a, b) => b.at.localeCompare(a.at) || a.school.localeCompare(b.school));
-  const listed = results.slice(0, 3).map(({ school, line }) => ({ school, line }));
+  const listed = results.slice(0, 3).map(({ id, school, line }) => ({ id, school, line }));
   return listed.length ? listed : nextScheduledGames(schedules.length ? schedules : [primary], 3);
 }
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Elgin Wildcats">
+  <rect width="64" height="64" rx="16" fill="#754ACC"/>
+  <path d="M14 30 21 12l8 14h6L43 12l7 18c3 3 5 8 5 13 0 11-10 17-23 17S9 54 9 43c0-5 2-10 5-13Z" fill="#fff"/>
+  <path d="M21.5 16.5 25 27h-7Z" fill="#754ACC"/>
+  <path d="M42.5 16.5 46 27h-7Z" fill="#754ACC"/>
+  <circle cx="25" cy="36" r="2.6" fill="#754ACC"/>
+  <circle cx="39" cy="36" r="2.6" fill="#754ACC"/>
+  <path d="M32 40.5 29 45h6Z" fill="#F0C14A"/>
+</svg>
