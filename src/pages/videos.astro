@@ -5,37 +5,66 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CompactHead from '../components/CompactHead.astro';
 import PageNote from '../components/PageNote.astro';
 import CountyFeeds from '../components/CountyFeeds.astro';
-import DailyFeature from '../components/DailyFeature.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import VideoSection from '../components/VideoSection.astro';
-import { currentDailyVideo } from '../lib/dailyVideo';
+import WatchBoard from '../components/WatchBoard.astro';
+import SpotifyMark from '../components/SpotifyMark.astro';
 import { dailyVideoNode } from '../lib/schema';
+import { loadWatchPlaylist } from '../lib/watchPlaylistLoad';
 
-const dailyVideo = await currentDailyVideo();
-const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
+const playlist = await loadWatchPlaylist();
+const dailyLead = playlist.find((item) => item.group === 'daily');
+const dailyNode = dailyLead ? dailyVideoNode(dailyLead) : undefined;
 ---
 
 <BaseLayout
   title="Videos"
-  description="The newest video from each local YouTube channel, plus tours of Bastrop."
+  description="The newest Bastropia Daily episode, recent videos from the Bastropia channel, and the newest video from each local YouTube channel."
   extra={dailyNode ? [dailyNode] : []}
 >
-  <CompactHead title="Bastrop on video" />
-  <p class="wrap videos-spotify"><a href="/spotify">Bastropia Daily is also on Spotify</a></p>
+  <CompactHead title="Bastrop on video">
+    <a class="videos-spotify" href="/spotify">
+      <SpotifyMark />
+      <span>Listen on Spotify</span>
+    </a>
+  </CompactHead>
   <div class="wrap">
-    <DailyFeature level="h2" video={dailyVideo} />
-    <CountyFeeds />
+    <WatchBoard items={playlist} />
     <div class="site-banner">
       <HomeBanner />
     </div>
-    <VideoSection heading="Now playing" />
+    <VideoSection heading="Tours of town" />
+    <CountyFeeds heading="Channel pages" player={false} />
     <PageNote>
-      <p>Local channels are first, with the newest video from each one. Tours of town are below.</p>
+      <p>The player opens on the newest Bastropia Daily episode. Recent Daily videos and the newest video from each local channel are in the list beside it. Tours of town are below.</p>
     </PageNote>
   </div>
 </BaseLayout>
 
 <style>
-  .videos-spotify { margin: 0.15rem auto 0.55rem; }
-  .videos-spotify a { font-weight: 650; }
+  .videos-spotify {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.1rem;
+    padding: 0.18rem 0.75rem 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: #fff;
+    color: #191414;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .videos-spotify:hover {
+    background: #f3fff6;
+    text-decoration: none;
+  }
+  .videos-spotify :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: #1db954;
+    display: block;
+  }
 </style>
