@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import snapshot from '../data/just-opened/2026-12-01.json' with { type: 'json' };
 import snapshotDec14 from '../data/just-opened/2026-12-14.json' with { type: 'json' };
+import snapshotDec21 from '../data/just-opened/2026-12-21.json' with { type: 'json' };
 import {
   directoryHrefFor,
   justOpenedPathWithEntries,
@@ -66,7 +67,7 @@ test('the Dec. 14 card is the Elgin 7 Brew opening, and the story link is the ne
 
 test('the homepage card lists every opening from the last 30 days, newest first', () => {
   const now = new Date('2026-12-21T12:00:00-06:00');
-  const card = recentJustOpened([snapshot, snapshotDec14], now);
+  const card = recentJustOpened([snapshot, snapshotDec14, snapshotDec21], now);
   assert.deepEqual(
     card.map((item) => item.name),
     ['Whataburger', '7 Brew Coffee (Elgin)'],
@@ -91,4 +92,27 @@ test('an empty-entries week falls back to the newest file that has entries', () 
     { path: '/src/data/just-opened/2026-02-31.json', entries: [{ name: 'Bad date' }] },
   ]);
   assert.equal(picked, '/src/data/just-opened/2026-12-01.json');
+});
+
+test('the Dec. 21 scan has no new openings, so last week\'s card stays', () => {
+  assert.equal(snapshotDec21.entries.length, 0);
+  assert.equal(snapshotDec21.published, false);
+  const picked = justOpenedPathWithEntries([
+    { path: '/src/data/just-opened/2026-12-21.json', entries: snapshotDec21.entries },
+    { path: '/src/data/just-opened/2026-12-14.json', entries: snapshotDec14.entries },
+    { path: '/src/data/just-opened/2026-12-07.json', entries: [] },
+    { path: '/src/data/just-opened/2026-12-01.json', entries: [{ name: 'Café Duende' }] },
+  ]);
+  assert.equal(picked, '/src/data/just-opened/2026-12-14.json');
+  assert.equal(
+    newestJustOpenedStoryHref([
+      { id: 'just-opened-in-bastrop-county', pubDate: new Date('2026-12-01T20:25:00-06:00'), tags: ['just-opened'] },
+      {
+        id: '7-brew-coffee-elgin-highway-290-opened-dec-7-2026',
+        pubDate: new Date('2026-12-14T08:00:00-06:00'),
+        tags: ['just-opened', 'business', 'elgin'],
+      },
+    ]),
+    '/news/7-brew-coffee-elgin-highway-290-opened-dec-7-2026',
+  );
 });

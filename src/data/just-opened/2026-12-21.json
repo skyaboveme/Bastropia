@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-21T05:55:00-06:00",
+  "timezone": "America/Chicago",
+  "feature": "Just opened in Bastrop",
+  "published": false,
+  "windowNote": "Weekly scan Dec. 21, 2026. No new openings met the bar (news-confirmed or clear Google Maps opening signal, not repeated from Dec. 1, Dec. 7, or Dec. 14). No story drafted; the site keeps the prior Just opened card.",
+  "townsSearched": [
+    "Bastrop",
+    "Elgin",
+    "Smithville",
+    "Cedar Creek",
+    "Paige",
+    "McDade",
+    "Red Rock",
+    "Rosanky"
+  ],
+  "apify": {
+    "orgTarget": "1xiW2IWq4t1iL87mU",
+    "orgConfirmed": false,
+    "note": "Connected MCP token's org not exposed by API. Two radar runs, each capped at $1.",
+    "maxTotalChargeUsdPerRun": 1,
+    "runs": [
+      {
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "runId": "2d1ADPl9VpwGqeaSj",
+        "datasetId": "AEJnXkJovCiCXlsSE",
+        "items": 5,
+        "locations": "Bastrop, Elgin, Smithville, Cedar Creek"
+      },
+      {
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "runId": "b9aBqqEOk390ZpypD",
+        "datasetId": "JgIjdcORtSva0Pwy6",
+        "items": 9,
+        "locations": "Paige, McDade, Red Rock, Rosanky"
+      }
+    ],
+    "estimatedCostUsd": 0.03,
+    "costNote": "Estimate only: about $0.0015 per delivered new-looking place plus a tiny start fee. 14 places delivered. Not an invoice."
+  },
+  "counts": {
+    "entries": 0,
+    "radarCandidates": 14,
+    "droppedUnverified": 14
+  },
+  "entries": [],
+  "comingSoon": [
+    {
+      "name": "Aviator Pizza & Drafthouse (Elgin)",
+      "address": "136 Roy Rivers Rd. Unit 4",
+      "signal": "Still no news confirmation that a new Elgin location opened. Existing Aviator listings point to 18810 Highway 290 E.",
+      "status": "watch next week"
+    },
+    {
+      "name": "Third Coast Wings and Daiquiris (Elgin)",
+      "address": "101 S. Main St.",
+      "signal": "Still no news confirmation of a new opening. Public listings show an established menu and many reviews.",
+      "status": "watch next week"
+    }
+  ],
+  "excludedOrWeak": [
+    {
+      "name": "Sabor Hondureño 504 (1330 TX-21, Cedar Creek)",
+      "reason": "Not new: Restaurantji reviews date to 2022 and 2024. Maps newness was only that the place appeared since the Dec. 7 monitor run."
+    },
+    {
+      "name": "Open Door Christian Coffee House (987 State Hwy 95, Bastrop)",
+      "reason": "Maps only: no reviews, no hours, one photo, no news."
+    },
+    {
+      "name": "Herbert Steinmann (980 Shiloh Rd, Bastrop)",
+      "reason": "Maps only: person-style name, no reviews, no photos, no news."
+    },
+    {
+      "name": "Three Birds Coffee",
+      "reason": "Buda, TX, outside Bastrop County."
+    },
+    {
+      "name": "The Edge Of Town Saloon",
+      "reason": "Address is The Market At Three Points, TX 78660, outside Bastrop County; no hours; weak listing."
+    },
+    {
+      "name": "RED ROCK STEAKHOUSE & BACKYARD (101 Main St, Red Rock)",
+      "reason": "No reviews and no news confirming a new opening. An established Red Rock Steakhouse & Bar already operates in Red Rock, so this is not a clear opening signal."
+    },
+    {
+      "name": "The Local (Niederwald)",
+      "reason": "Niederwald, outside Bastrop County."
+    },
+    {
+      "name": "Leo's Place (Garwood)",
+      "reason": "Garwood, outside Bastrop County."
+    },
+    {
+      "name": "Bar B Q (1606 US-290, McDade)",
+      "reason": "Maps only: no reviews, hours, phone, or news."
+    },
+    {
+      "name": "Mescalito Coffee (Dime Box)",
+      "reason": "Dime Box, outside Bastrop County."
+    },
+    {
+      "name": "Pirates Cove Bar (Sherwood Trail, Paige)",
+      "reason": "Maps only: 2 reviews, no hours, no phone, no news."
+    },
+    {
+      "name": "Maple and Honey Coffee Co (Round Top)",
+      "reason": "Round Top, outside Bastrop County."
+    },
+    {
+      "name": "Las Potrancas Indomables Sport Bar (Dale)",
+      "reason": "Dale, outside Bastrop County; no reviews, hours, or news."
+    },
+    {
+      "name": "The Station (Luling)",
+      "reason": "Luling, outside Bastrop County."
+    },
+    {
+      "name": "Café Duende (Smithville)",
+      "reason": "Opened Oct. 21 and already featured in the Dec. 1 package. Community Impact Dec. 16 still lists it as the only 'now open' item, with Freebirds, HTeaO, Starbucks, Burlington and others set for 2027."
+    }
+  ],
+  "photoCredit": null
+}
