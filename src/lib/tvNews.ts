@@ -1,6 +1,6 @@
 /**
  * Today's news on Bastropia TV. Pure helpers: Chicago calendar date, story
- * video intake (including vertical Shorts), and the Up Next overlay payload.
+ * video intake (including vertical Shorts), and the Up Next payload.
  */
 import { DEFAULT_SHORT_SECONDS } from './tvCatalog.ts';
 import { isVideoId } from './dailyVideoFeed.ts';
