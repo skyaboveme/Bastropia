@@ -9,10 +9,12 @@ interface Props {
   allFeeds?: boolean;
   /** Horizontal cards. The homepage uses this. The videos page keeps the list. */
   row?: boolean;
+  /** The videos page uses one shared player. This keeps the channel and off-site links. */
+  player?: boolean;
 }
 
-const { heading = 'Local channels', allFeeds = false, row = false } = Astro.props;
-const videos = await latestChannelVideos();
+const { heading = 'Local channels', allFeeds = false, row = false, player = true } = Astro.props;
+const videos = player ? await latestChannelVideos() : [];
 const featured = videos[0];
 const elsewhere = countyFeeds.filter((feed) => !['elgin-isd', 'bastrop-isd-youtube', 'smithville-isd-youtube'].includes(feed.id));
 ---
@@ -24,7 +26,7 @@ const elsewhere = countyFeeds.filter((feed) => !['elgin-isd', 'bastrop-isd-youtu
       {allFeeds && <a href="/videos">Videos <span aria-hidden="true">&gt;</span></a>}
     </div>
   )}
-  {featured ? (
+  {player && featured ? (
     <div class="video-layout" data-county-feeds>
       <div class="video-main">
         <div class="video-stage" data-feed-stage>
@@ -90,9 +92,9 @@ const elsewhere = countyFeeds.filter((feed) => !['elgin-isd', 'bastrop-isd-youtu
         </ul>
       )}
     </div>
-  ) : (
+  ) : player ? (
     <p class="lede">The channel list did not load. Open a channel directly:</p>
-  )}
+  ) : null}
   {row ? (
     <ScrollRow label="Channels">
       {(videos.length ? videos.map((video) => video.channel) : youtubeChannels).map((channel) => (
@@ -106,7 +108,7 @@ const elsewhere = countyFeeds.filter((feed) => !['elgin-isd', 'bastrop-isd-youtu
       ))}
     </ul>
   )}
-  <p class="disclaimer">The newest public video on each channel. Playback is that channel’s YouTube player. Bastropia does not rebroadcast them.</p>
+  {player && <p class="disclaimer">The newest public video on each channel. Playback is that channel’s YouTube player. Bastropia does not rebroadcast them.</p>}
   <div class="section-head" style="margin-top:1.4rem;">
     <h2>Open on their site</h2>
   </div>

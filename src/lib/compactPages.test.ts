@@ -47,7 +47,7 @@ test('pages that moved a dek keep that copy below the live content', () => {
     movies: 'Showtimes at Film Alley Bastrop',
     roads: 'A closure or a crash is listed first',
     alerts: 'School delayed. Burn ban on.',
-    videos: 'Local channels are first',
+    videos: 'The player opens on the newest Bastropia Daily episode',
     scores: 'Bastrop County high school scores, game videos',
   };
   for (const [name, phrase] of Object.entries(moved)) {
@@ -67,5 +67,8 @@ test('videos keeps the Spotify link and does not restore the tall intro', () => 
   const videos = readPage('videos');
   assert.match(videos, /CompactHead title="Bastrop on video"/);
   assert.match(videos, /href="\/spotify"/);
+  assert.match(videos, /WatchBoard/);
+  assert.doesNotMatch(videos, /DailyFeature/);
   assert.doesNotMatch(videos, /lede=/);
+  assert.doesNotMatch(videos, /Latest episode/);
 });

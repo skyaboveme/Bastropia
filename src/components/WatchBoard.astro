@@ -1,0 +1,338 @@
+---
+import { thumbnail } from '../data/videos';
+import { videoEmbed } from '../lib/dailyVideoFeed';
+import { loadWatchPlaylist } from '../lib/watchPlaylistLoad';
+import type { WatchItem } from '../lib/watchPlaylist';
+
+interface Props {
+  items?: WatchItem[];
+}
+
+const items = Astro.props.items ?? await loadWatchPlaylist();
+const featured = items[0];
+---
+
+<section class="watch-board" aria-label="Videos">
+  {featured ? (
+    <div class="video-layout watch-layout" data-watch>
+      <div class="video-main">
+        <div class="video-stage watch-stage" data-watch-stage>
+          <iframe
+            data-watch-frame
+            src={videoEmbed(featured.videoId)}
+            title={featured.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </div>
+        <h2 class="watch-title" data-watch-title>
+          <a href={featured.href} rel="noopener">{featured.title}</a>
+        </h2>
+        <p class="meta watch-meta" data-watch-note>
+          <a class="watch-badge" href={featured.channelHref} rel="noopener">{featured.source}</a>
+          {featured.when ? <span> · {featured.when}</span> : null}
+        </p>
+        <p class="watch-daily-note" data-watch-daily hidden={featured.group !== 'daily'}>
+          AI-generated anchor and narration. Photos credited on screen.
+        </p>
+      </div>
+      <div class="watch-side">
+        <div class="watch-filters" role="group" aria-label="Show videos from">
+          <button type="button" class="watch-filter" data-watch-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="watch-filter" data-watch-filter="daily" aria-pressed="false">Bastropia Daily</button>
+          <button type="button" class="watch-filter" data-watch-filter="local" aria-pressed="false">Local channels</button>
+        </div>
+        <ul class="video-list watch-list" data-watch-list>
+          {items.map((item, index) => (
+            <li data-watch-row data-group={item.group}>
+              <a
+                class="video-item watch-item"
+                href={item.href}
+                data-watch-item
+                data-group={item.group}
+                data-title={item.title}
+                data-source={item.source}
+                data-when={item.when}
+                data-channel-href={item.channelHref}
+                data-youtube={item.videoId}
+                aria-current={index === 0 ? 'true' : undefined}
+                rel="noopener"
+              >
+                <img src={thumbnail(item.videoId, 'hqdefault')} alt="" width="168" height="94" loading="lazy" decoding="async" />
+                <span>
+                  <strong>{item.title}</strong>
+                  <em>
+                    <span class="watch-badge">{item.source}</span>
+                    {item.when ? ` · ${item.when}` : ''}
+                  </em>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="meta watch-empty" data-watch-empty hidden>Nothing in this list right now.</p>
+      </div>
+    </div>
+  ) : (
+    <p class="lede">The video list did not load. Channel pages are below.</p>
+  )}
+  <p class="disclaimer">Playback is each channel’s YouTube player. Bastropia does not rebroadcast the local channels.</p>
+</section>
+
+<script is:inline>
+  document.querySelectorAll('[data-watch]').forEach((root) => {
+    const stage = root.querySelector('[data-watch-stage]');
+    const title = root.querySelector('[data-watch-title]');
+    const note = root.querySelector('[data-watch-note]');
+    const dailyNote = root.querySelector('[data-watch-daily]');
+    const list = root.querySelector('[data-watch-list]');
+    const empty = root.querySelector('[data-watch-empty]');
+    if (!stage || !title || !note || !list) return;
+
+    let userPicked = false;
+
+    const ago = (iso) => {
+      const then = Date.parse(iso || '');
+      if (!Number.isFinite(then)) return '';
+      const delta = Math.max(0, Date.now() - then);
+      const minute = 60000;
+      const hour = 60 * minute;
+      const day = 24 * hour;
+      if (delta < hour) {
+        const count = Math.max(1, Math.round(delta / minute));
+        return count === 1 ? '1 minute ago' : count + ' minutes ago';
+      }
+      if (delta < day) {
+        const count = Math.max(1, Math.round(delta / hour));
+        return count === 1 ? '1 hour ago' : count + ' hours ago';
+      }
+      const count = Math.max(1, Math.round(delta / day));
+      return count === 1 ? '1 day ago' : count + ' days ago';
+    };
+
+    const embed = (id, autoplay) =>
+      'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0' + (autoplay ? '&autoplay=1' : '');
+
+    const play = (id, name, autoplay) => {
+      const frame = document.createElement('iframe');
+      frame.src = embed(id, autoplay);
+      frame.title = name;
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      stage.replaceChildren(frame);
+    };
+
+    const paintNote = (item) => {
+      note.replaceChildren();
+      const badge = document.createElement('a');
+      badge.className = 'watch-badge';
+      badge.href = item.dataset.channelHref || item.href;
+      badge.rel = 'noopener';
+      badge.textContent = item.dataset.source || '';
+      note.append(badge);
+      if (item.dataset.when) note.append(' · ' + item.dataset.when);
+      if (dailyNote) dailyNote.hidden = item.dataset.group !== 'daily';
+    };
+
+    const select = (item, autoplay) => {
+      root.querySelectorAll('[data-watch-item]').forEach((other) => other.removeAttribute('aria-current'));
+      item.setAttribute('aria-current', 'true');
+      const name = item.dataset.title || 'Video';
+      const link = document.createElement('a');
+      link.href = item.href;
+      link.rel = 'noopener';
+      link.textContent = name;
+      title.replaceChildren(link);
+      paintNote(item);
+      play(item.dataset.youtube, name, autoplay);
+      item.scrollIntoView({ block: 'nearest' });
+    };
+
+    const visibleItems = () =>
+      [...root.querySelectorAll('[data-watch-item]')].filter((item) => !item.closest('[data-watch-row]')?.hidden);
+
+    const applyFilter = (group) => {
+      let shown = 0;
+      root.querySelectorAll('[data-watch-row]').forEach((row) => {
+        const match = group === 'all' || row.dataset.group === group;
+        row.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (empty) empty.hidden = shown > 0;
+      const current = root.querySelector('[data-watch-item][aria-current="true"]');
+      const currentHidden = current && current.closest('[data-watch-row]')?.hidden;
+      if (!current || currentHidden) {
+        const next = visibleItems()[0];
+        if (next) select(next, false);
+      }
+    };
+
+    root.querySelectorAll('[data-watch-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        root.querySelectorAll('[data-watch-filter]').forEach((other) => {
+          other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+        });
+        applyFilter(button.dataset.watchFilter || 'all');
+      });
+    });
+
+    root.querySelectorAll('[data-watch-item]').forEach((item) => {
+      item.addEventListener('click', (event) => {
+        event.preventDefault();
+        userPicked = true;
+        select(item, true);
+        stage.scrollIntoView({
+          block: 'nearest',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+      });
+    });
+
+    const promoteDaily = (data) => {
+      const id = data && data.videoId;
+      if (!/^[\w-]{11}$/.test(id)) return;
+      let item = root.querySelector('[data-youtube="' + id + '"]');
+      if (!item) {
+        const row = document.createElement('li');
+        row.dataset.watchRow = '';
+        row.dataset.group = 'daily';
+        const link = document.createElement('a');
+        link.className = 'video-item watch-item';
+        link.href = 'https://www.youtube.com/watch?v=' + id;
+        link.rel = 'noopener';
+        link.dataset.watchItem = '';
+        link.dataset.group = 'daily';
+        link.dataset.title = data.title || 'Bastropia Daily';
+        link.dataset.source = 'Bastropia Daily';
+        link.dataset.when = ago(data.published);
+        link.dataset.channelHref = 'https://www.youtube.com/@Bastropia';
+        link.dataset.youtube = id;
+        const image = document.createElement('img');
+        image.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+        image.alt = '';
+        image.width = 168;
+        image.height = 94;
+        const text = document.createElement('span');
+        const strong = document.createElement('strong');
+        strong.textContent = link.dataset.title;
+        const em = document.createElement('em');
+        const badge = document.createElement('span');
+        badge.className = 'watch-badge';
+        badge.textContent = 'Bastropia Daily';
+        em.append(badge);
+        if (link.dataset.when) em.append(' · ' + link.dataset.when);
+        text.append(strong, em);
+        link.append(image, text);
+        row.append(link);
+        list.prepend(row);
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          userPicked = true;
+          select(link, true);
+        });
+        item = link;
+      } else {
+        const row = item.closest('[data-watch-row]');
+        if (row && row.parentElement === list) list.prepend(row);
+        if (data.title) item.dataset.title = data.title;
+        if (data.published) item.dataset.when = ago(data.published) || item.dataset.when;
+        const strong = item.querySelector('strong');
+        if (strong && data.title) strong.textContent = data.title;
+      }
+      const firstDaily = root.querySelector('[data-watch-filter][aria-pressed="true"]');
+      const filter = firstDaily?.dataset.watchFilter || 'all';
+      applyFilter(filter);
+      if (!userPicked && item && !item.closest('[data-watch-row]')?.hidden) select(item, false);
+    };
+
+    fetch('/api/daily-video', { headers: { accept: 'application/json' } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const current = root.querySelector('[data-watch-item][data-group="daily"]');
+        if (!data || !data.videoId || (current && current.dataset.youtube === data.videoId && list.firstElementChild?.contains(current))) return;
+        promoteDaily(data);
+      })
+      .catch(() => {});
+  });
+</script>
+
+<style>
+  .watch-board { margin-top: 0.25rem; }
+  .watch-layout { margin-top: 0; gap: 1.1rem; }
+  .watch-stage {
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .watch-title {
+    font-size: clamp(1.22rem, 2vw, 1.55rem);
+    line-height: 1.15;
+    margin-top: 0.7rem;
+  }
+  .watch-title a { text-decoration: none; }
+  .watch-title a:hover { text-decoration: underline; text-underline-offset: 0.1em; }
+  .watch-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.2rem; }
+  .watch-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.48rem;
+    border-radius: 999px;
+    background: #eef4f0;
+    color: var(--pine-deep);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+  a.watch-badge:hover { text-decoration: underline; text-underline-offset: 0.1em; }
+  .watch-daily-note { color: var(--ink-soft); font-size: 0.82rem; margin-top: 0.35rem; }
+  .watch-side { min-width: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+  .watch-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .watch-filter {
+    border: 0;
+    border-radius: 999px;
+    min-height: 2.15rem;
+    padding: 0.22rem 0.8rem;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 650;
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(16, 24, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .watch-filter[aria-pressed="true"] {
+    background: var(--pine);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .watch-filter:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .watch-list {
+    display: grid;
+    gap: 0.45rem;
+    max-height: 32rem;
+    overflow: auto;
+    padding: 0.1rem 0.15rem 0.2rem;
+    margin: 0;
+  }
+  .watch-item {
+    border-top: 0;
+    border-radius: 14px;
+    padding: 0.45rem;
+    background: #fff;
+    grid-template-columns: 7.2rem 1fr;
+    box-shadow: 0 8px 20px rgba(16, 24, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+  .watch-item img { border-radius: 8px; }
+  .watch-item[aria-current="true"] {
+    padding-left: 0.45rem;
+    background: #fffaf0;
+    box-shadow: inset 0 0 0 2px var(--sun), 0 8px 20px rgba(16, 24, 20, 0.08);
+  }
+  .watch-item em { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+  .watch-empty { margin: 0.2rem 0 0; }
+  .watch-board .disclaimer { margin-top: 0.7rem; }
+  @media (max-width: 1020px) {
+    .watch-list { max-height: 22rem; }
+  }
+</style>
