@@ -54,6 +54,12 @@ faq:
 image: /images/news/bastrop-county-christmas-week-2026-closures-trash-schedule-eve-services.jpg
 imageAlt: "Smithville City Hall, a low tan building with a covered front entrance, lawn and flower beds in front, and a water tower rising behind it. File photo."
 imageCredit: "File photo: Smithville City Hall, May 2017. Photo by Djmaschek via Wikimedia Commons (CC BY-SA 4.0)."
+video:
+  youtube: XCsHftZZp_M
+  vertical: true
+  title: "Christmas Week in Bastrop County: Closures & Trash Shift"
+  heading: "Watch: Christmas Week in 60 seconds"
+  caption: "AI-generated narration. Photos credited on screen."
 tags:
   - bastrop-county
   - smithville

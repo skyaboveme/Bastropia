@@ -42,6 +42,12 @@ faq:
 image: /images/news/bastrop-isd-cream-of-the-crop-award-texas-farm-fresh-challenge-dec-2026.jpg
 imageAlt: "Bastrop High School, a sprawling campus of tan and brick buildings seen across a lawn and parking area under a bright sky with scattered clouds. File photo of a Bastrop ISD campus."
 imageCredit: "File photo: Bastrop High School, 2025. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0)."
+video:
+  youtube: 53_5rTa2QL0
+  vertical: true
+  title: "Bastrop ISD Earns Cream of the Crop State Award"
+  heading: "Watch: the award in 60 seconds"
+  caption: "AI-generated narration. Photos credited on screen."
 tags:
   - bastrop
   - bastrop-isd
