@@ -52,7 +52,7 @@ When the daily news package reports a new place, or a date or status change for 
 5. Set `sourceUrl` to the public source, `story` to the Bastropia story path, and `updated` to the story date (`YYYY-MM-DD`).
 6. Do not add a place that is not in a story. Leave the list short.
 
-The homepage card shows the three newest `updated` rows.
+The homepage card shows the three newest upcoming rows: Announced, Under construction, or Opening soon. Open now and Reopened rows stay on the tracker under Already open.
 
 ## Event scout
 
