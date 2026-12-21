@@ -1,5 +1,7 @@
-/* Date-gated Christmas flair. Visible only while html.christmas-on is set. */
+/* Date-gated seasonal flair. Christmas and New Year each have their own html class. */
 html:not(.christmas-on) .christmas-only { display: none !important; }
+html:not(.newyear-on) .newyear-only { display: none !important; }
+html:not(.christmas-on):not(.newyear-on) .season-only { display: none !important; }
 
 .christmas-mark {
   display: inline-block;
@@ -18,6 +20,64 @@ html:not(.christmas-on) .christmas-only { display: none !important; }
 .christmas-lights svg { display: block; width: 100%; height: 14px; }
 
 .site-head .brand-band { overflow: hidden; }
+.site-head .home-logo-link .brand-mark,
+.site-head .home-logo-link .brand-name { position: relative; overflow: visible; }
+.site-head .home-logo-link .brand-mark-crop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.masthead-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+.masthead-tree-lights {
+  position: absolute;
+  left: 22%;
+  top: -2%;
+  width: 48%;
+  height: 62%;
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgba(240, 210, 122, 0.9));
+}
+.masthead-wreath {
+  position: absolute;
+  right: -34%;
+  bottom: 8%;
+  width: 46%;
+  height: 52%;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+}
+.masthead-wordmark-lights {
+  position: absolute;
+  left: 50%;
+  top: -0.28rem;
+  width: 108%;
+  height: 0.85rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(240, 210, 122, 0.75));
+}
+.masthead-year {
+  position: absolute;
+  right: -42%;
+  bottom: 18%;
+  color: #f3e2b0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 760px) {
+  .masthead-wreath { right: -38%; width: 50%; height: 56%; }
+  .masthead-year { right: -48%; font-size: 0.82rem; }
+  .masthead-wordmark-lights { top: -0.18rem; }
+}
 .christmas-holly {
   position: absolute;
   right: max(0.8rem, calc(50% - 13.2rem));
@@ -99,7 +159,8 @@ html.christmas-snow-off .christmas-snow span { display: none; animation: none; }
   text-transform: uppercase;
   cursor: pointer;
 }
-html.christmas-on .christmas-snow-toggle { display: inline-flex; }
+html.christmas-on .christmas-snow-toggle,
+html.newyear-on .christmas-snow-toggle { display: inline-flex; }
 .christmas-snow-toggle:hover,
 .christmas-snow-toggle:focus-visible { color: #8b2942; }
 .christmas-snow-toggle[aria-pressed="false"] { color: var(--ink-soft); }
@@ -187,7 +248,112 @@ html.christmas-on .quick-join {
 .hero-copy .kicker .christmas-mark { width: 0.85em; height: 0.85em; }
 .today-kicker .christmas-mark { width: 0.8em; height: 0.8em; }
 
+.newyear-sparkle {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.newyear-sparkle span {
+  position: absolute;
+  top: 12%;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: rgba(243, 226, 176, 0.9);
+  box-shadow: 0 0 4px rgba(232, 200, 114, 0.75);
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  animation: newyear-drift 10s linear infinite;
+}
+.newyear-sparkle span:nth-child(1) { left: 8%; animation-duration: 9s; animation-delay: -1s; }
+.newyear-sparkle span:nth-child(2) { left: 16%; width: 0.18rem; height: 0.18rem; animation-duration: 12s; animation-delay: -4s; }
+.newyear-sparkle span:nth-child(3) { left: 27%; animation-duration: 8.5s; animation-delay: -2.2s; }
+.newyear-sparkle span:nth-child(4) { left: 35%; width: 0.2rem; height: 0.2rem; animation-duration: 11s; animation-delay: -6s; }
+.newyear-sparkle span:nth-child(5) { left: 46%; animation-duration: 10s; animation-delay: -3s; }
+.newyear-sparkle span:nth-child(6) { left: 54%; width: 0.16rem; height: 0.16rem; animation-duration: 13s; animation-delay: -7s; }
+.newyear-sparkle span:nth-child(7) { left: 63%; animation-duration: 9.5s; animation-delay: -5s; }
+.newyear-sparkle span:nth-child(8) { left: 71%; width: 0.22rem; height: 0.22rem; animation-duration: 8s; animation-delay: -1.4s; }
+.newyear-sparkle span:nth-child(9) { left: 79%; animation-duration: 11.5s; animation-delay: -6.4s; }
+.newyear-sparkle span:nth-child(10) { left: 86%; width: 0.18rem; height: 0.18rem; animation-duration: 10.4s; animation-delay: -3.6s; }
+.newyear-sparkle span:nth-child(11) { left: 93%; animation-duration: 12.2s; animation-delay: -8s; }
+.newyear-sparkle span:nth-child(12) { left: 40%; width: 0.14rem; height: 0.14rem; animation-duration: 14s; animation-delay: -9s; }
+
+@keyframes newyear-drift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  18% { opacity: 0.72; }
+  100% { transform: translate3d(-0.45rem, 8.5rem, 0); opacity: 0; }
+}
+
+html.christmas-snow-off .newyear-sparkle,
+html.christmas-snow-off .newyear-sparkle span { display: none; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .newyear-sparkle,
+  .newyear-sparkle span { display: none !important; animation: none !important; }
+}
+
+.newyear-year {
+  position: absolute;
+  right: max(0.8rem, calc(50% - 13.2rem));
+  bottom: 0.7rem;
+  z-index: 2;
+  pointer-events: none;
+  color: #f3e2b0;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+html.newyear-on .topbar { background: #f7f4ec; }
+html.newyear-on .topbar-links a:hover,
+html.newyear-on .topbar-links a:focus-visible,
+html.newyear-on .topbar .social-icon:hover { color: #1e3a4c; }
+html.newyear-on .sections-bar {
+  background: #f6f3ea;
+  border-top-color: #1e3a4c;
+}
+html.newyear-on .site-head .nav > a[aria-current="page"],
+html.newyear-on .site-head .nav-local-btn.is-here,
+html.newyear-on .site-head .nav a.nav-vote[aria-current="page"] {
+  color: #1e3a4c;
+  box-shadow: inset 0 -2px 0 #c4a35a;
+}
+html.newyear-on .drawer-card[aria-current="page"] {
+  border-color: #c4a35a;
+  background: rgba(196, 163, 90, 0.1);
+  box-shadow: inset 0 0 0 1px #1e3a4c;
+}
+html.newyear-on .drawer-card[aria-current="page"] .drawer-card-title { color: #1e3a4c; }
+html.newyear-on .quick-join {
+  background: #f3e2b0;
+  color: #1e3a4c;
+}
+html.newyear-on .christmas-snow-toggle { color: #1e3a4c; }
+html.newyear-on .christmas-snow-toggle:hover,
+html.newyear-on .christmas-snow-toggle:focus-visible { color: #8a6a28; }
+
+.newyear-hub {
+  background: linear-gradient(180deg, #fffdf8 0%, #f3f1ea 100%);
+}
+.newyear-hub .kicker { color: #1e3a4c; }
+.newyear-hub .christmas-hub-status { color: #8a6a28; }
+.newyear-hub .christmas-hub-links a {
+  color: #1e3a4c;
+  box-shadow: 0 1px 0 rgba(16, 24, 20, 0.06), inset 0 0 0 1px rgba(30, 58, 76, 0.16);
+}
+.newyear-hub .christmas-hub-links a:hover,
+.newyear-hub .christmas-hub-links a:focus-visible {
+  color: #8a6a28;
+  box-shadow: 0 1px 0 rgba(16, 24, 20, 0.06), inset 0 0 0 1px rgba(196, 163, 90, 0.45);
+}
+.site-footer .newyear-greeting { color: #1e3a4c; }
+
 @media (max-width: 760px) {
   .christmas-holly { right: 0.55rem; bottom: 0.4rem; width: 2.05rem; height: 2.05rem; }
+  .newyear-year { right: 0.55rem; bottom: 0.45rem; font-size: 1rem; }
   .christmas-hub-links a { width: 100%; justify-content: center; }
 }

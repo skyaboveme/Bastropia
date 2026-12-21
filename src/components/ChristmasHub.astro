@@ -1,8 +1,9 @@
 ---
 import ChristmasMark from './ChristmasMark.astro';
-import { CHRISTMAS_CLOSURES_HREF, christmasCountdown } from '../lib/christmas';
+import { CHRISTMAS_CLOSURES_HREF, christmasCountdown, newYearCountdown } from '../lib/christmas';
 
-const status = christmasCountdown();
+const christmasStatus = christmasCountdown();
+const newYearStatus = newYearCountdown();
 ---
 
 <section class="christmas-hub christmas-only" aria-labelledby="christmas-hub-heading">
@@ -12,11 +13,27 @@ const status = christmasCountdown();
       Holiday hub
     </p>
     <h2 id="christmas-hub-heading">Christmas in Bastrop</h2>
-    <p class="christmas-hub-status" data-christmas-countdown>{status}</p>
+    <p class="christmas-hub-status" data-christmas-countdown>{christmasStatus}</p>
   </div>
   <nav class="christmas-hub-links" aria-label="Christmas in Bastrop">
     <a href={CHRISTMAS_CLOSURES_HREF}>Christmas Week closures and services</a>
     <a href="/this-weekend">Holiday events this weekend</a>
     <a href="/churches">Christmas Eve church services</a>
+  </nav>
+</section>
+
+<section class="christmas-hub newyear-hub newyear-only" aria-labelledby="newyear-hub-heading">
+  <div class="christmas-hub-copy">
+    <p class="kicker">
+      <ChristmasMark />
+      New Year hub
+    </p>
+    <h2 id="newyear-hub-heading">Ring in 2027 in Bastrop</h2>
+    <p class="christmas-hub-status" data-newyear-countdown>{newYearStatus}</p>
+  </div>
+  <nav class="christmas-hub-links" aria-label="Ring in 2027 in Bastrop">
+    <a href="/this-weekend">This weekend</a>
+    <a href="/events">County events</a>
+    <a href="/eats">Where to eat</a>
   </nav>
 </section>

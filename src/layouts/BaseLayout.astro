@@ -11,7 +11,7 @@ import NewsletterPop from '../components/NewsletterPop.astro';
 import { metaPixelId } from '../config/tracking';
 import { facebookPage, facebookPageId, siteDescription, siteName } from '../data/site';
 import { headerHero, headerNight } from '../lib/headerHero';
-import { isChristmasSeason } from '../lib/christmas';
+import { seasonPhase } from '../lib/christmas';
 import { breadcrumb, graph, organization, stringify, webPage, website } from '../lib/schema';
 import { getForecast, isTown } from '../lib/weather';
 
@@ -84,7 +84,8 @@ const weatherScene = requestPath === '/weather'
   ? (await getForecast(isTown(requestedTown) ? requestedTown : 'Bastrop'))?.scene
   : undefined;
 const hero = headerHero(requestPath, { night: headerNight(), scene: weatherScene });
-const christmasOn = isChristmasSeason();
+const season = seasonPhase();
+const seasonClass = season === 'christmas' ? 'christmas-on' : season === 'newyear' ? 'newyear-on' : undefined;
 
 const sections: Record<string, string> = {
   events: 'Events',
@@ -150,26 +151,34 @@ const robots = noindex
 ---
 
 <!doctype html>
-<html lang="en" class={christmasOn ? 'christmas-on' : undefined}>
+<html lang="en" class={seasonClass}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>
       (function () {
         var root = document.documentElement;
         var params = new URLSearchParams(location.search);
-        var query = params.get('christmas');
-        var on;
-        if (query === '1') on = true;
-        else if (query === '0') on = false;
+        var season = params.get('season');
+        var christmas = params.get('christmas');
+        var phase = 'off';
+        if (season === 'christmas' || season === 'newyear' || season === 'off') phase = season;
+        else if (christmas === '1') phase = 'christmas';
+        else if (christmas === '0') phase = 'off';
         else {
           var key = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-          on = key >= '2026-12-21' && key <= '2026-12-26';
+          if (key >= '2026-12-21' && key <= '2026-12-26') phase = 'christmas';
+          else if (key >= '2026-12-27' && key <= '2027-01-02') phase = 'newyear';
         }
-        root.classList.toggle('christmas-on', on);
-        var snowOff = false;
-        try { snowOff = localStorage.getItem('bp_christmas_snow') === '0'; } catch (error) { snowOff = false; }
+        root.classList.toggle('christmas-on', phase === 'christmas');
+        root.classList.toggle('newyear-on', phase === 'newyear');
+        var motionOff = false;
+        try {
+          motionOff = phase === 'newyear'
+            ? localStorage.getItem('bp_newyear_sparkle') === '0'
+            : localStorage.getItem('bp_christmas_snow') === '0';
+        } catch (error) { motionOff = false; }
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        root.classList.toggle('christmas-snow-off', !on || snowOff || reduce);
+        root.classList.toggle('christmas-snow-off', phase === 'off' || motionOff || reduce);
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -467,42 +476,91 @@ const robots = noindex
     </script>
     <script is:inline>
       (function () {
+        function chicagoKey() {
+          return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+        }
+        function currentPhase() {
+          var params = new URLSearchParams(location.search);
+          var season = params.get('season');
+          var christmas = params.get('christmas');
+          if (season === 'christmas' || season === 'newyear' || season === 'off') return season;
+          if (christmas === '1') return 'christmas';
+          if (christmas === '0') return 'off';
+          var key = chicagoKey();
+          if (key >= '2026-12-21' && key <= '2026-12-26') return 'christmas';
+          if (key >= '2026-12-27' && key <= '2027-01-02') return 'newyear';
+          return 'off';
+        }
+        function daysUntil(fromKey, toKey) {
+          return Math.round((Date.parse(toKey + 'T00:00:00Z') - Date.parse(fromKey + 'T00:00:00Z')) / 86400000);
+        }
+        function refreshCountdowns() {
+          var key = chicagoKey();
+          document.querySelectorAll('[data-christmas-countdown]').forEach(function (node) {
+            if (key >= '2026-12-25') node.textContent = 'Merry Christmas';
+            else {
+              var days = daysUntil(key, '2026-12-25');
+              node.textContent = days === 1 ? '1 day until Christmas' : days + ' days until Christmas';
+            }
+          });
+          document.querySelectorAll('[data-newyear-countdown]').forEach(function (node) {
+            if (key >= '2027-01-01') node.textContent = 'Happy New Year, 2027!';
+            else if (key === '2026-12-31') node.textContent = "New Year's Eve in Bastrop County";
+            else {
+              var left = daysUntil(key, '2027-01-01');
+              node.textContent = left === 1 ? '1 day until 2027' : left + ' days until 2027';
+            }
+          });
+        }
+        function motionKey(phase) {
+          return phase === 'newyear' ? 'bp_newyear_sparkle' : 'bp_christmas_snow';
+        }
         function applySeason() {
           var root = document.documentElement;
-          var params = new URLSearchParams(location.search);
-          var query = params.get('christmas');
-          var on;
-          if (query === '1') on = true;
-          else if (query === '0') on = false;
-          else {
-            var key = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-            on = key >= '2026-12-21' && key <= '2026-12-26';
-          }
-          root.classList.toggle('christmas-on', on);
-          var snowOff = false;
-          try { snowOff = localStorage.getItem('bp_christmas_snow') === '0'; } catch (error) { snowOff = false; }
+          var phase = currentPhase();
+          root.classList.toggle('christmas-on', phase === 'christmas');
+          root.classList.toggle('newyear-on', phase === 'newyear');
+          var motionOff = false;
+          try { motionOff = localStorage.getItem(motionKey(phase)) === '0'; } catch (error) { motionOff = false; }
           var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          root.classList.toggle('christmas-snow-off', !on || snowOff || reduce);
+          root.classList.toggle('christmas-snow-off', phase === 'off' || motionOff || reduce);
+          refreshCountdowns();
+        }
+        function toggleCopy(phase, motionOn) {
+          if (phase === 'newyear') {
+            return {
+              label: motionOn ? 'Sparkle' : 'Sparkle off',
+              aria: motionOn ? 'Turn header sparkle off' : 'Turn header sparkle on',
+            };
+          }
+          return {
+            label: motionOn ? 'Snow' : 'Snow off',
+            aria: motionOn ? 'Turn header snow off' : 'Turn header snow on',
+          };
         }
         function bindSnow() {
           applySeason();
           var buttons = document.querySelectorAll('[data-christmas-snow]');
           var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var phase = currentPhase();
           var off = document.documentElement.classList.contains('christmas-snow-off');
+          var copy = toggleCopy(phase, !off && !reduce);
           buttons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(!off && !reduce));
-            button.textContent = !off && !reduce ? 'Snow' : 'Snow off';
-            button.setAttribute('aria-label', !off && !reduce ? 'Turn header snow off' : 'Turn header snow on');
+            button.textContent = copy.label;
+            button.setAttribute('aria-label', copy.aria);
             if (button.getAttribute('data-bound') === '1') return;
             button.setAttribute('data-bound', '1');
             button.addEventListener('click', function () {
               var nextOff = !document.documentElement.classList.contains('christmas-snow-off');
+              var nowPhase = currentPhase();
               document.documentElement.classList.toggle('christmas-snow-off', nextOff);
-              try { localStorage.setItem('bp_christmas_snow', nextOff ? '0' : '1'); } catch (error) { /* private browsing */ }
+              try { localStorage.setItem(motionKey(nowPhase), nextOff ? '0' : '1'); } catch (error) { /* private browsing */ }
+              var nextCopy = toggleCopy(nowPhase, !nextOff);
               buttons.forEach(function (node) {
                 node.setAttribute('aria-pressed', String(!nextOff));
-                node.textContent = nextOff ? 'Snow off' : 'Snow';
-                node.setAttribute('aria-label', nextOff ? 'Turn header snow on' : 'Turn header snow off');
+                node.textContent = nextCopy.label;
+                node.setAttribute('aria-label', nextCopy.aria);
               });
             });
           });
