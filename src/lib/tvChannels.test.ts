@@ -19,7 +19,7 @@ const news: GridVideo[] = [
   { source: 'youtube', videoId: 'qrhLhiW4k4c', title: 'How Bastrop County Worships #Shorts', durationSeconds: 57, short: true, story: true, published: '2026-12-21T12:00:00-06:00' },
 ];
 
-test('channel pills are Live 24/7, Today’s News, Stories, Classic Movies and Classic TV', () => {
+test('channel pills are Live 24/7, Today’s News, Stories, Classic Movies, Classic TV and City Council', () => {
   assert.deepEqual(
     TV_CHANNELS.map((c) => [c.id, c.label]),
     [
@@ -28,19 +28,26 @@ test('channel pills are Live 24/7, Today’s News, Stories, Classic Movies and C
       ['stories', 'Stories'],
       ['movies', 'Classic Movies'],
       ['classics', 'Classic TV'],
+      ['council', 'City Council'],
     ],
   );
   assert.equal(channelById('live').live, true);
   assert.equal(channelById('news').live, false);
+  assert.equal(channelById('council').live, false);
 });
 
 test('switching channels is keyboard-friendly and wraps', () => {
   assert.equal(nextChannelId('live', 1), 'news');
   assert.equal(nextChannelId('news', 1), 'stories');
-  assert.equal(nextChannelId('classics', 1), 'live');
-  assert.equal(nextChannelId('live', -1), 'classics');
+  assert.equal(nextChannelId('council', 1), 'live');
+  assert.equal(nextChannelId('live', -1), 'council');
   const switched = switchChannel({ channelId: 'live', mode: 'live', videoId: null }, 'movies');
   assert.deepEqual(switched, { channelId: 'movies', mode: 'channel', videoId: null });
+  assert.deepEqual(switchChannel({ channelId: 'live', mode: 'live', videoId: null }, 'council'), {
+    channelId: 'council',
+    mode: 'ondemand',
+    videoId: null,
+  });
 });
 
 test('Today’s News playlist keeps vertical story videos; empty news stays empty', () => {
@@ -96,6 +103,7 @@ test('Classic Movies and Classic TV list hosted Tier 1 titles', () => {
   assert.match(titles, /The Stranger/);
   assert.match(titles, /Angel and the Badman/);
   assert.ok(movies.every((v) => v.r2 && v.src?.includes('/shows/classic-movies/')));
+  assert.ok(movies.some((v) => v.poster?.includes('/posters/classic-movies/')));
 
   const classics = channelPlaylist('classics', { news, catalog });
   const shows = classics.map((v) => v.title).join(' | ');
@@ -103,6 +111,20 @@ test('Classic Movies and Classic TV list hosted Tier 1 titles', () => {
   assert.match(shows, /Sherlock Holmes/);
   assert.ok(!/Superman/i.test(shows), 'not-promotable titles stay unnamed');
   assert.ok(classics.every((v) => v.r2 && v.source === 'mp4'));
+  assert.ok(classics.some((v) => v.poster?.includes('/posters/')));
+});
+
+test('City Council playlist is official on-demand YouTube and stays off the live channel', () => {
+  const council = channelPlaylist('council', { news, catalog });
+  assert.equal(council.length, 32);
+  assert.ok(council.every((v) => v.source === 'youtube' && v.videoId.length === 11));
+  assert.equal(council[0].videoId, 'aim3DXl2UIQ');
+  assert.deepEqual(channelPlaylist('live', { news, catalog }), []);
+  const watching = playOnDemand({ channelId: 'council', mode: 'ondemand', videoId: council[0].videoId }, council[3]);
+  assert.equal(watching.mode, 'ondemand');
+  assert.equal(watching.channelId, 'council');
+  assert.equal(watching.videoId, council[3].videoId);
+  assert.deepEqual(backToLive(watching), { channelId: 'live', mode: 'live', videoId: null });
 });
 
 test('on-demand playback and Back to Live restore the live channel', () => {

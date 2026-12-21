@@ -2,9 +2,10 @@
  * Channel pills and on-demand playlists for /tv. Live 24/7 stays the default
  * synchronized broadcast; the other channels are hosted playlists.
  */
+import { councilPlaylist } from './tvCityCouncil.ts';
 import type { GridCatalog, GridItem, GridVideo } from './tvGrid.ts';
 
-export type ChannelId = 'live' | 'news' | 'stories' | 'movies' | 'classics';
+export type ChannelId = 'live' | 'news' | 'stories' | 'movies' | 'classics' | 'council';
 export type PlayMode = 'live' | 'channel' | 'ondemand';
 
 export type ChannelDef = { id: ChannelId; label: string; live: boolean };
@@ -15,6 +16,7 @@ export const TV_CHANNELS: ChannelDef[] = [
   { id: 'stories', label: 'Stories', live: false },
   { id: 'movies', label: 'Classic Movies', live: false },
   { id: 'classics', label: 'Classic TV', live: false },
+  { id: 'council', label: 'City Council', live: false },
 ];
 
 export type PlayerTune = { channelId: ChannelId; mode: PlayMode; videoId: string | null };
@@ -36,7 +38,10 @@ export function nextChannelId(id: ChannelId, step: number): ChannelId {
 }
 
 export function switchChannel(_current: PlayerTune, channelId: ChannelId): PlayerTune {
-  return { channelId, mode: channelId === 'live' ? 'live' : 'channel', videoId: null };
+  if (channelId === 'live') return { channelId: 'live', mode: 'live', videoId: null };
+  // Council meetings run 1–4.5 hours, so the pill loads the latest recording on demand.
+  if (channelId === 'council') return { channelId: 'council', mode: 'ondemand', videoId: null };
+  return { channelId, mode: 'channel', videoId: null };
 }
 
 export function playOnDemand(current: PlayerTune, video: GridVideo): PlayerTune {
@@ -47,9 +52,9 @@ export function backToLive(_current?: PlayerTune): PlayerTune {
   return { channelId: 'live', mode: 'live', videoId: null };
 }
 
-function hostedVideo(catalog: GridCatalog, key: string, title: string, durationSeconds: number): GridVideo {
+function hostedVideo(catalog: GridCatalog, key: string, title: string, durationSeconds: number, poster?: string): GridVideo {
   const base = catalog.mediaBaseUrl.replace(/\/$/, '');
-  return { source: 'mp4', videoId: `r2:${key}`, title, durationSeconds, short: false, src: `${base}/${key}`, r2: true, href: `${base}/${key}` };
+  return { source: 'mp4', videoId: `r2:${key}`, title, durationSeconds, short: false, src: `${base}/${key}`, r2: true, href: `${base}/${key}`, ...(poster ? { poster } : {}) };
 }
 
 function playableShow(item: GridItem) {
@@ -65,15 +70,16 @@ export function channelPlaylist(id: ChannelId, sources: ChannelSources): GridVid
   if (id === 'live') return [];
   if (id === 'news') return sources.news;
   if (id === 'stories') return sources.stories ?? [];
+  if (id === 'council') return councilPlaylist();
   if (id === 'movies') {
-    return sources.catalog.items.filter(playableMovie).map((item) => hostedVideo(sources.catalog, item.r2Key!, item.promoAllowed ? item.title : 'Classic movie', item.durationSeconds));
+    return sources.catalog.items.filter(playableMovie).map((item) => hostedVideo(sources.catalog, item.r2Key!, item.promoAllowed ? item.title : 'Classic movie', item.durationSeconds, item.poster));
   }
   const out: GridVideo[] = [];
   for (const item of sources.catalog.items.filter(playableShow)) {
     const showName = item.promoAllowed ? item.show.replace(/\s*\(.*$/, '') : 'Classic cartoon';
     for (const ep of item.episodes ?? []) {
       const title = item.promoAllowed ? `${showName}: ${ep.title}` : showName;
-      out.push(hostedVideo(sources.catalog, ep.r2Key, title, ep.durationSeconds));
+      out.push(hostedVideo(sources.catalog, ep.r2Key, title, ep.durationSeconds, ep.poster ?? item.poster));
     }
   }
   return out;
