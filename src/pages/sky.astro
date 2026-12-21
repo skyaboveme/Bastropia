@@ -4,7 +4,8 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import MoonDisc from '../components/MoonDisc.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import SkyDome from '../components/SkyDome.astro';
 import SkyMark from '../components/SkyMark.astro';
@@ -62,11 +63,7 @@ const cards = [
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/sky" modified={now} extra={[faqPage('/sky', faqs)]}>
-  <PageHead
-    kicker="Night"
-    title={title}
-    lede="Stars, planets, the Moon, and the dark hours for Bastrop County, calculated for 30.11° N, 97.32° W."
-  />
+  <CompactHead title={title} />
   <div class="wrap sky-page" data-sky-app>
     <div class="sky-row">
       <section class="sky-card" aria-labelledby="sky-moon">
@@ -212,6 +209,9 @@ const cards = [
       </section>
     </div>
 
+    <PageNote>
+      <p>Stars, planets, the Moon, and the dark hours for Bastrop County, calculated for 30.11° N, 97.32° W.</p>
+    </PageNote>
     <FaqList faqs={faqs} />
     <p class="sky-note">Positions are calculated for the Bastrop County courthouse area, 30.1105° N, 97.3153° W, in Central Time. Star coordinates are J2000. A bright sky, trees, and city lights hide faint objects even when the altitude is above zero.</p>
     <SummaryBox>
@@ -284,7 +284,7 @@ const cards = [
   }
   .sky-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
   .sky-card p { margin: 0.2rem 0 0; }
-  .sky-note { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.35; }
+  .sky-note { margin-top: 0.75rem; color: var(--ink-soft); font-size: 0.78rem; line-height: 1.35; }
   .sky-note a { color: var(--river-deep); font-weight: 650; }
   .sky-moon-now { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: center; margin-top: 0.55rem; }
   .sky-moon-now strong { display: block; font-size: 1.05rem; }

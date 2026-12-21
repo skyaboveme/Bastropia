@@ -7,13 +7,15 @@ const faqs = (Astro.props.faqs ?? []).filter((faq) => faq.q.trim() && faq.a.trim
 ---
 
 {faqs.length > 0 && (
-  <section class="story-faq prose" aria-labelledby="story-faq">
+  <section class="story-faq" aria-labelledby="story-faq">
     <h2 id="story-faq">Frequently asked questions</h2>
-    {faqs.map((faq) => (
-      <div>
-        <h3>{faq.q}</h3>
-        <p>{faq.a}</p>
-      </div>
-    ))}
+    <div class="faq-accordions">
+      {faqs.map((faq) => (
+        <details class="faq-item">
+          <summary>{faq.q}</summary>
+          <p>{faq.a}</p>
+        </details>
+      ))}
+    </div>
   </section>
 )}

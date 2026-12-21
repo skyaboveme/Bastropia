@@ -3,7 +3,7 @@ interface Props {
   kicker: string;
   title: string;
   detail?: string;
-  tone?: 'freeze' | 'severe' | 'watch' | 'alert';
+  tone?: 'freeze' | 'severe' | 'watch' | 'alert' | 'ok';
 }
 
 const { kicker, title, detail, tone = 'alert' } = Astro.props;
@@ -99,6 +99,12 @@ const { kicker, title, detail, tone = 'alert' } = Astro.props;
   }
   .is-alert .weather-advisory-kicker { color: #b7eaf6; }
   .is-alert .weather-advisory-detail { color: #d7f3fa; }
+  .is-ok {
+    background: #0f4d38;
+    color: #f3fbf7;
+  }
+  .is-ok .weather-advisory-kicker { color: #b7e4d0; }
+  .is-ok .weather-advisory-detail { color: #d7efe4; }
   @media (max-width: 700px) {
     .weather-advisory { padding: 0.85rem 0.9rem 0.9rem; }
     .weather-advisory-icon { width: 2.7rem; height: 2.7rem; }

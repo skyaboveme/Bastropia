@@ -189,10 +189,10 @@ const faqs = [
         <h2 id="faq-heading">Questions</h2>
         <div class="faq-list">
           {faqs.map((faq) => (
-            <article>
-              <h3>{faq.q}</h3>
+            <details class="faq-item">
+              <summary>{faq.q}</summary>
               <p>{faq.a}</p>
-            </article>
+            </details>
           ))}
         </div>
       </section>
@@ -457,19 +457,7 @@ const faqs = [
     gap: 0.85rem;
     margin-top: 1.35rem;
   }
-  .faq-list article {
-    border-radius: 14px;
-    background: #f4f7f5;
-    padding: 1.05rem 1.15rem 1.15rem;
-  }
-  .faq-list h3 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 1.25rem;
-    font-weight: 560;
-    line-height: 1.25;
-  }
-  .faq-list p { margin: 0.55rem 0 0; }
+  .faq-list .faq-item { background: #f4f7f5; }
   #how-it-works { scroll-margin-top: 5.5rem; }
   @media (min-width: 860px) {
     .offer-hero {

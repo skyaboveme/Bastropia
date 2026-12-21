@@ -6,6 +6,7 @@ import FaqList from '../components/FaqList.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
+import CompactHead from '../components/CompactHead.astro';
 import WeatherAdvisory from '../components/WeatherAdvisory.astro';
 import WeatherNowBanner from '../components/WeatherNowBanner.astro';
 import county from '../data/bastropCounty.json';
@@ -51,22 +52,19 @@ function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
   extra={copy ? [faqPage('/weather', copy.faqs)] : []}
 >
   <div class="weather-page">
-    <header class="weather-head wrap">
-      <div class="weather-head-row">
-        <h1>{town} weather</h1>
-        <form class="weather-town" method="get" action="/weather">
-          <label for="weather-town">Town</label>
-          <select id="weather-town" name="town" onchange="this.form.submit()">
-            {towns.map((name) => (
-              <option value={name === 'Bastrop' ? '' : name} selected={name === town}>{name}</option>
-            ))}
-          </select>
-          <noscript>
-            <button type="submit">Show</button>
-          </noscript>
-        </form>
-      </div>
-    </header>
+    <CompactHead title={`${town} weather`}>
+      <form class="town-pick" method="get" action="/weather">
+        <label for="weather-town">Town</label>
+        <select id="weather-town" name="town" onchange="this.form.submit()">
+          {towns.map((name) => (
+            <option value={name === 'Bastrop' ? '' : name} selected={name === town}>{name}</option>
+          ))}
+        </select>
+        <noscript>
+          <button type="submit">Show</button>
+        </noscript>
+      </form>
+    </CompactHead>
     <div class="wrap">
       {freeze && freezeLabel && (
         <WeatherAdvisory
@@ -159,60 +157,6 @@ function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
 </BaseLayout>
 
 <style>
-  :global(body:has(.weather-page) .crumbs) { padding-top: 0.38rem; }
-  .weather-head { margin: 0.15rem auto 0.15rem; }
-  .weather-head-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem 0.85rem;
-  }
-  .weather-head h1 {
-    font-size: clamp(1.35rem, 2.1vw, 1.7rem);
-    line-height: 1.12;
-    margin: 0;
-  }
-  .weather-town {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin: 0;
-  }
-  .weather-town label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-  .weather-town select {
-    min-width: 10.5rem;
-    min-height: 2.35rem;
-    padding: 0.28rem 2rem 0.28rem 0.8rem;
-    border: 0;
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink);
-    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-  }
-  .weather-town select:focus-visible {
-    outline: 3px solid var(--sun);
-    outline-offset: 2px;
-  }
-  .weather-town button {
-    min-height: 2.35rem;
-    padding: 0.28rem 0.8rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #fff;
-  }
   .weather-page :global(.weather-now) { margin-top: 0.55rem !important; }
   .weather-alert-list { display: grid; gap: 0.65rem; margin-top: 0.8rem; }
   .weather-more-alerts { margin: 0.45rem 0 0; }
@@ -248,9 +192,4 @@ function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
     font-size: 0.78rem;
   }
   :global(.town-tip::before) { border-top-color: #10281f; }
-  @media (max-width: 700px) {
-    .weather-head h1 { font-size: 1.42rem; }
-    .weather-town { width: 100%; }
-    .weather-town select { flex: 1; min-width: 0; }
-  }
 </style>

@@ -8,7 +8,8 @@ const advisory = readFileSync(new URL('../components/WeatherAdvisory.astro', imp
 
 test('the weather page uses a town menu and keeps crawlable town links', () => {
   assert.match(weather, /<select id="weather-town" name="town" onchange="this.form.submit\(\)">/);
-  assert.match(weather, /<form class="weather-town" method="get" action="\/weather">/);
+  assert.match(weather, /<form class="town-pick" method="get" action="\/weather">/);
+  assert.match(weather, /CompactHead/);
   assert.match(weather, /<label for="weather-town">Town<\/label>/);
   assert.doesNotMatch(weather, /class="chip"/);
   assert.doesNotMatch(weather, /class="filter-row"/);

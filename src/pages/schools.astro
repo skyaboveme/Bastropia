@@ -3,7 +3,8 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import { getSchoolDays } from '../lib/interruptions';
 import { schoolCopy } from '../lib/pageAnswers';
@@ -15,11 +16,7 @@ const copy = schoolCopy(days, now);
 ---
 
 <BaseLayout title={copy.title} description={copy.description} modified={now} extra={[faqPage('/schools', copy.faqs)]}>
-  <PageHead
-    kicker="Today"
-    title="School status"
-    lede="Each line is what that district’s homepage is posting. A failed check is not a normal day."
-  />
+  <CompactHead title="School status" />
   <div class="wrap">
     <div class="score-grid">
       {days.map((day) => (
@@ -34,6 +31,9 @@ const copy = schoolCopy(days, now);
         </article>
       ))}
     </div>
+    <PageNote>
+      <p>Each line is what that district’s homepage is posting. A failed check is not a normal day.</p>
+    </PageNote>
     <FaqList faqs={copy.faqs} />
     <p class="disclaimer">
       A normal day means the homepage has no closing or delay dated today. A holiday later in the week stays on the district calendar.

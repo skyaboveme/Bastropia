@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
+import WeatherAdvisory from '../components/WeatherAdvisory.astro';
 import SummaryBox from '../components/SummaryBox.astro';
-import BurnMark from '../components/BurnMark.astro';
 import { burnBan, burnStatus } from '../data/burnBan';
 import { burnView } from '../lib/burnBanView';
 import { burnFaqs } from '../lib/pageAnswers';
@@ -17,16 +18,14 @@ const description = `Bastrop County burn ban status: ${burn.status} as of ${burn
 ---
 
 <BaseLayout title={title} description={description} modified={checked} extra={[faqPage('/burn-ban', faqs)]}>
-  <PageHead
-    kicker="Outdoor burning"
-    title={burn.pageTitle}
-    lede={burn.pageIntro}
-  />
+  <CompactHead title={burn.pageTitle} />
   <div class="wrap">
-    <p class={`pill pill-${burn.tone}`}>
-      <BurnMark banned={burnBan.inEffect && !burn.stale} />
-      {burn.status} · {burn.stale ? `since ${burn.checkedLabel}` : `checked ${burn.checkedLabel}`}
-    </p>
+    <WeatherAdvisory
+      tone={burn.stale ? 'watch' : burnBan.inEffect ? 'severe' : 'ok'}
+      kicker="Outdoor burning"
+      title={`${burn.status} · ${burn.stale ? `since ${burn.checkedLabel}` : `checked ${burn.checkedLabel}`}`}
+      detail={burn.pageIntro}
+    />
     {burn.stale && (
       <p class="stale-note">
         Status not confirmed since {burn.checkedLong} — <a href={burnBan.sourceUrl}>check the county page</a>.
@@ -55,6 +54,9 @@ const description = `Bastrop County burn ban status: ${burn.status} as of ${burn
         <a class="button button-ghost" href="/alerts?item=burn-ban">Email or text when this changes</a>
       </aside>
     </div>
+    <PageNote>
+      <p>{burn.pageIntro}</p>
+    </PageNote>
     <FaqList faqs={faqs} />
     <p class="disclaimer">Bastropia repeats the county status so neighbors can see it next to the calendar. The county page is the order. This page is not.</p>
     <SummaryBox>

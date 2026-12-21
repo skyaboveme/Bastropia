@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import { gasSnapshot } from '../lib/gasSnapshot';
 import { gasCardStation } from '../lib/gasPrices';
 import { offsiteAttrs } from '../lib/links';
@@ -17,11 +18,7 @@ const description = gas.checkedAt
 ---
 
 <BaseLayout title="Bastrop County gas prices" description={description}>
-  <PageHead
-    kicker="GasBuddy"
-    title="Bastrop County gas prices"
-    lede={`Regular unleaded at ${priced} stations GasBuddy listed for Bastrop, Elgin, Smithville, and the county in between. A cash price is marked cash. A station with no current price is left without a number. This is a snapshot, not a live feed.`}
-  />
+  <CompactHead title="Bastrop County gas prices" />
 
   <div class="wrap gas-page">
     <p class="gas-checked">
@@ -100,6 +97,9 @@ const description = gas.checkedAt
       Prices are the ones on GasBuddy’s public pages at the checked time. Confirm at the station before you buy.
       <a class="text-link" href="https://www.gasbuddy.com/" {...offsiteAttrs('https://www.gasbuddy.com/')}>GasBuddy</a>.
     </p>
+    <PageNote>
+      <p>{`Regular unleaded at ${priced} stations GasBuddy listed for Bastrop, Elgin, Smithville, and the county in between. A cash price is marked cash. A station with no current price is left without a number. This is a snapshot, not a live feed.`}</p>
+    </PageNote>
   </div>
 </BaseLayout>
 

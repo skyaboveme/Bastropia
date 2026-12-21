@@ -1,6 +1,7 @@
 ---
 import CattleChart from '../components/CattleChart.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import cattle from '../data/cattle.json' with { type: 'json' };
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { axisLabel, formatDollars, formatExactHead, formatHead, formatPrice, formatWeek, monthLabel, sharePercent, shortDate } from '../lib/cattle';
@@ -229,11 +230,7 @@ const dollars = (value: number) => `$${value.toFixed(0)}`;
     },
   ]}
 >
-  <PageHead
-    kicker="Beef and cattle"
-    title="Beef & Cattle: USA, Texas and Bastrop County"
-    lede={`Inventory, cows, prices, and slaughter for the United States, Texas, and Bastrop County. Survey numbers are January 1, ${january.inventoryYear}. County inventory is the 2022 Census of Agriculture. Checked ${updated}.`}
-  />
+  <CompactHead title="Beef & Cattle: USA, Texas and Bastrop County" />
 
   <div class="wrap cattle-page">
     <p class="meta cattle-updated">Last updated {updated}. A weekly job rewrites the price, on-feed, and slaughter figures. Census counts stay on the 2022 and 2017 publications.</p>
@@ -535,10 +532,13 @@ const dollars = (value: number) => `$${value.toFixed(0)}`;
       </ul>
     </section>
 
+    <PageNote>
+      <p>{`Inventory, cows, prices, and slaughter for the United States, Texas, and Bastrop County. Survey numbers are January 1, ${january.inventoryYear}. County inventory is the 2022 Census of Agriculture. Checked ${updated}.`}</p>
+    </PageNote>
     <section class="cattle-faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions</h2>
       {faqs.map((faq) => (
-        <details>
+        <details class="faq-item">
           <summary>{faq.q}</summary>
           <p>{faq.a}</p>
         </details>
@@ -587,9 +587,6 @@ const dollars = (value: number) => `$${value.toFixed(0)}`;
   .cattle-missing li { line-height: 1.45; }
   .cattle-faq { display: grid; gap: 0.45rem; max-width: 46rem; }
   .cattle-faq h2 { margin-bottom: 0.3rem; }
-  .cattle-faq details { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--pine); padding: 0.7rem 0.85rem; }
-  .cattle-faq summary { cursor: pointer; font-weight: 650; }
-  .cattle-faq p { margin-top: 0.45rem; }
   @media (min-width: 900px) {
     .cattle-charts { grid-template-columns: 1fr 1fr; }
   }
