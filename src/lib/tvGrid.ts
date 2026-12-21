@@ -50,7 +50,7 @@ export type TvScheduleFile = {
   weeklyMovieNights: Record<string, { theme: string; rotation: string[] } | string>;
 };
 
-export type GridEpisode = { id: string; title: string; durationSeconds: number; r2Key: string };
+export type GridEpisode = { id: string; title: string; durationSeconds: number; r2Key: string; poster?: string };
 export type GridItem = {
   id: string;
   kind: string;
@@ -59,6 +59,7 @@ export type GridItem = {
   durationSeconds: number;
   promoAllowed: boolean;
   r2Key?: string;
+  poster?: string;
   episodes?: GridEpisode[];
 };
 export type GridCatalog = { mediaBaseUrl: string; items: GridItem[] };
@@ -74,7 +75,8 @@ export function slimCatalog(raw: {
     durationSeconds: number;
     promoAllowed?: boolean;
     r2Key?: string;
-    episodes?: { id: string; episode: string; durationSeconds: number; r2Key: string }[];
+    poster?: string;
+    episodes?: { id: string; episode: string; durationSeconds: number; r2Key: string; poster?: string }[];
   }[];
 }): GridCatalog {
   return {
@@ -87,7 +89,10 @@ export function slimCatalog(raw: {
       durationSeconds: i.durationSeconds,
       promoAllowed: i.promoAllowed !== false,
       ...(i.r2Key ? { r2Key: i.r2Key } : {}),
-      ...(i.episodes?.length ? { episodes: i.episodes.map((e) => ({ id: e.id, title: e.episode, durationSeconds: e.durationSeconds, r2Key: e.r2Key })) } : {}),
+      ...(i.poster ? { poster: i.poster } : {}),
+      ...(i.episodes?.length
+        ? { episodes: i.episodes.map((e) => ({ id: e.id, title: e.episode, durationSeconds: e.durationSeconds, r2Key: e.r2Key, ...(e.poster ? { poster: e.poster } : {}) })) }
+        : {}),
     })),
   };
 }
