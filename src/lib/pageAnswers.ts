@@ -97,7 +97,7 @@ const freezeWatchDay = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
 });
 
-/** Compact pill for the selected town. Null when no night in the 7-day forecast is at or below 32°. */
+/** Freeze-watch label for the selected town. Null when no night in the 7-day forecast is at or below 32°. */
 export function freezeWatchLabel(forecast: Forecast | null) {
   const freeze = nextFreeze(forecast);
   if (!freeze) return null;
@@ -151,7 +151,7 @@ function weatherFaqs(forecast: Forecast | null, alerts: WeatherAlert[] | null, n
     { q: 'When is the next night at or below 32°?', a: freezeAnswer },
     {
       q: 'Is the weather different in Smithville or Cedar Creek?',
-      a: 'Yes. Conditions at the county seat are not the conditions in Smithville or Cedar Creek. Use the town buttons on this page to pick yours.',
+      a: 'Yes. Conditions at the county seat are not the conditions in Smithville or Cedar Creek. Use the town menu on this page, or the town weather links at the bottom, to pick yours.',
     },
     {
       q: 'Where can I see radar for Bastrop County?',

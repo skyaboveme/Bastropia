@@ -2,7 +2,9 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
+import WeatherAdvisory from '../components/WeatherAdvisory.astro';
 import { burnBan } from '../data/burnBan';
 import { burnView } from '../lib/burnBanView';
 import { getCountyNow } from '../lib/countyNow';
@@ -118,20 +120,17 @@ const cards = [
   title="Right now"
   description="Weather, burn ban, river, air, the lowest gas price, schools, power, Texas beef prices, the last seven days of rain, and DriveTexas crashes on SH 71, SH 21, SH 95, and US 290."
 >
-  <PageHead
-    kicker="County"
-    title="Right now"
-    lede={`The numbers from the top of every page, with room to read them. Weather follows ${town}.`}
-  />
+  <CompactHead title="Right now" />
   <div class="wrap">
     {alerts && alerts.length > 0 && (
       <div class="now-alerts">
         {alerts.map((alert) => (
-          <article class="alert">
-            <p class="kicker">{alert.severity}</p>
-            <h2>{alert.event}</h2>
-            <p>{alert.headline}</p>
-          </article>
+          <WeatherAdvisory
+            tone={/extreme|severe/i.test(alert.severity) ? 'severe' : /moderate/i.test(alert.severity) ? 'watch' : 'alert'}
+            kicker={alert.severity || 'Weather advisory'}
+            title={alert.event}
+            detail={alert.headline}
+          />
         ))}
       </div>
     )}
@@ -212,6 +211,9 @@ const cards = [
       <a class="button" href="/alerts">Email or text when one of these changes</a>
       <a class="button button-ghost" href="/metrics">County metrics</a>
     </p>
+    <PageNote>
+      <p>{`The numbers from the top of every page, with room to read them. Weather follows ${town}.`}</p>
+    </PageNote>
     <p class="disclaimer">
       Weather is the forecast for {town}. The river is the USGS gauge at Bastrop and can be provisional.
       Air is a model index, linked to the TCEQ monitor page. Rain is the average of the last seven days at LCRA gauges in the county.

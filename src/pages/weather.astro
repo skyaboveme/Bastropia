@@ -3,28 +3,45 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
-import PageHead from '../components/PageHead.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
+import CompactHead from '../components/CompactHead.astro';
+import WeatherAdvisory from '../components/WeatherAdvisory.astro';
 import WeatherNowBanner from '../components/WeatherNowBanner.astro';
 import county from '../data/bastropCounty.json';
 import { forecastTowns, getAlerts, getCountySpots, getForecast, isTown, rainAmount, weatherLabel, type TownName } from '../lib/weather';
-import { freezeWatchLabel, weatherCopy } from '../lib/pageAnswers';
+import { freezeWatchLabel, nextFreeze, weatherCopy } from '../lib/pageAnswers';
 import { faqPage } from '../lib/schema';
 import { labelFromKey } from '../lib/time';
 
 const requested = Astro.url.searchParams.get('town');
+if (requested !== null && (!requested || requested === 'Bastrop')) {
+  return Astro.redirect('/weather', 301);
+}
 const town: TownName = isTown(requested) ? requested : 'Bastrop';
+const towns = Object.keys(forecastTowns) as TownName[];
 const now = new Date();
 const [forecast, alerts, spots] = await Promise.all([getForecast(town), getAlerts(), getCountySpots()]);
 const copy = town === 'Bastrop' ? weatherCopy(forecast, alerts, now) : null;
+const freeze = nextFreeze(forecast);
 const freezeLabel = freezeWatchLabel(forecast);
+const freezeWhen = freezeLabel?.replace(/^Freeze watch:\s*/, '') ?? '';
 const mapData = JSON.stringify({
   county,
   selected: town,
   towns: spots,
 });
+
+function townHref(name: TownName) {
+  return name === 'Bastrop' ? '/weather' : `/weather?town=${encodeURIComponent(name)}`;
+}
+
+function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
+  if (/extreme|severe/i.test(severity)) return 'severe';
+  if (/moderate/i.test(severity)) return 'watch';
+  return 'alert';
+}
 ---
 
 <BaseLayout
@@ -34,86 +51,128 @@ const mapData = JSON.stringify({
   modified={now}
   extra={copy ? [faqPage('/weather', copy.faqs)] : []}
 >
-  <PageHead
-    kicker="Sky"
-    title={`${town} weather`}
-    lede="Conditions at the county seat are not the conditions in Smithville or Cedar Creek. Pick the town you are actually standing in."
-  />
-  <div class="wrap">
-    <div class="filter-row">
-      {Object.keys(forecastTowns).map((name) => (
-        <a class="chip" href={`/weather?town=${encodeURIComponent(name)}`} aria-current={name === town ? 'true' : undefined}>{name}</a>
+  <div class="weather-page">
+    <CompactHead title={`${town} weather`}>
+      <form class="town-pick" method="get" action="/weather">
+        <label for="weather-town">Town</label>
+        <select id="weather-town" name="town" onchange="this.form.submit()">
+          {towns.map((name) => (
+            <option value={name === 'Bastrop' ? '' : name} selected={name === town}>{name}</option>
+          ))}
+        </select>
+        <noscript>
+          <button type="submit">Show</button>
+        </noscript>
+      </form>
+    </CompactHead>
+    <div class="wrap">
+      {freeze && freezeLabel && (
+        <WeatherAdvisory
+          tone="freeze"
+          kicker="Freeze watch"
+          title={freezeWhen}
+          detail={`A night at or below 32° is in the 7-day forecast for ${town}.`}
+        />
+      )}
+      {alerts?.slice(0, 2).map((alert) => (
+        <WeatherAdvisory
+          tone={alertTone(alert.severity)}
+          kicker={alert.severity || 'Weather advisory'}
+          title={alert.event}
+          detail={alert.headline}
+        />
       ))}
-    </div>
-    {freezeLabel && <p class="pill freeze-watch">{freezeLabel}</p>}
-    {forecast ? (
-      <>
-        <WeatherNowBanner forecast={forecast} humidity />
-        <SponsorBanner placement="weather-banner" size="poster" />
-        <section class="section">
-          <h2>Next seven days</h2>
-          <div class="forecast" style="margin-top:0.8rem;">
-            {forecast.daily.map((day) => (
-              <article>
-                <p class="kicker">{labelFromKey(day.date)}</p>
-                <strong>{day.hasHigh !== false ? `${day.high}°` : 'Tonight'}</strong>
-                {day.hasLow !== false && <p class="meta">Low {day.low}°</p>}
-                <p class="meta">{weatherLabel(day.code)}</p>
-                <p class="meta">{day.rain}% chance</p>
-                <p class="meta">{rainAmount(day.inches)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      </>
-    ) : (
-      <p class="lede">The forecast did not load. Try the <a class="text-link" href="https://www.weather.gov/ewx/">Austin/San Antonio weather office</a>.</p>
-    )}
-    <div class="site-banner">
-      <HomeBanner />
-    </div>
-    <section class="section" aria-label="Bastrop County weather map">
-      <h2>Over the county</h2>
-      <p class="map-note">Live radar on the Bastrop County line, with the temperature in each town.</p>
-      <div id="county-map" class="county-map">The county map is loading.</div>
-      <p class="meta map-credit">Radar from the National Weather Service. The outline is Bastrop County, Texas.</p>
-      <script type="application/json" id="county-map-data" set:html={mapData} />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-    </section>
-    <section class="section">
-      <h2>Bastrop County alerts</h2>
-      <div class="card-list list-cards" style="margin-top:0.8rem;">
-        {alerts === null && <p>Alerts could not be loaded from the National Weather Service.</p>}
-        {alerts && !alerts.length && <p>No active National Weather Service alerts for Bastrop County.</p>}
-        {alerts?.map((alert) => (
-          <article class="alert">
-            <p class="kicker">{alert.severity}</p>
-            <h3>{alert.event}</h3>
-            <p>{alert.headline}</p>
-          </article>
-        ))}
+      {alerts && alerts.length > 2 && (
+        <p class="meta weather-more-alerts"><a class="text-link" href="#weather-alerts">More Bastrop County alerts</a></p>
+      )}
+      {forecast ? (
+        <>
+          <WeatherNowBanner forecast={forecast} humidity />
+          <SponsorBanner placement="weather-banner" size="poster" />
+          <section class="section">
+            <h2>Next seven days</h2>
+            <div class="forecast" style="margin-top:0.8rem;">
+              {forecast.daily.map((day) => (
+                <article>
+                  <p class="kicker">{labelFromKey(day.date)}</p>
+                  <strong>{day.hasHigh !== false ? `${day.high}°` : 'Tonight'}</strong>
+                  {day.hasLow !== false && <p class="meta">Low {day.low}°</p>}
+                  <p class="meta">{weatherLabel(day.code)}</p>
+                  <p class="meta">{day.rain}% chance</p>
+                  <p class="meta">{rainAmount(day.inches)}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
+        <p class="lede">The forecast did not load. Try the <a class="text-link" href="https://www.weather.gov/ewx/">Austin/San Antonio weather office</a>.</p>
+      )}
+      <div class="site-banner">
+        <HomeBanner />
       </div>
-      <p class="meta" style="margin-top:0.8rem;"><a class="text-link" href="https://www.weather.gov/ewx/">National Weather Service, Austin/San Antonio</a></p>
-    </section>
-    {copy && <FaqList faqs={copy.faqs} />}
-    {copy && (
-      <SummaryBox>
-        <p class="story-lede">{copy.answer}</p>
-      </SummaryBox>
-    )}
+      <section class="section" aria-label="Bastrop County weather map">
+        <h2>Over the county</h2>
+        <p class="map-note">Live radar on the Bastrop County line, with the temperature in each town.</p>
+        <div id="county-map" class="county-map">The county map is loading.</div>
+        <p class="meta map-credit">Radar from the National Weather Service. The outline is Bastrop County, Texas.</p>
+        <script type="application/json" id="county-map-data" set:html={mapData} />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+      </section>
+      <section class="section" id="weather-alerts">
+        <h2>Bastrop County alerts</h2>
+        <div class="weather-alert-list">
+          {alerts === null && <p>Alerts could not be loaded from the National Weather Service.</p>}
+          {alerts && !alerts.length && <p>No active National Weather Service alerts for Bastrop County.</p>}
+          {alerts?.map((alert) => (
+            <WeatherAdvisory
+              tone={alertTone(alert.severity)}
+              kicker={alert.severity || 'Weather advisory'}
+              title={alert.event}
+              detail={alert.headline}
+            />
+          ))}
+        </div>
+        <p class="meta" style="margin-top:0.8rem;"><a class="text-link" href="https://www.weather.gov/ewx/">National Weather Service, Austin/San Antonio</a></p>
+      </section>
+      <section class="section weather-towns" aria-labelledby="weather-towns">
+        <h2 id="weather-towns">Weather by town</h2>
+        <p class="lede">Conditions at the county seat are not the conditions in Smithville or Cedar Creek. Pick the town you are actually standing in.</p>
+        <ul>
+          {towns.map((name) => (
+            <li>
+              <a href={townHref(name)} aria-current={name === town ? 'page' : undefined}>{name} weather</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {copy && <FaqList faqs={copy.faqs} />}
+      {copy && (
+        <SummaryBox>
+          <p class="story-lede">{copy.answer}</p>
+        </SummaryBox>
+      )}
+    </div>
   </div>
 </BaseLayout>
 
 <style>
-  .freeze-watch {
+  .weather-page :global(.weather-now) { margin-top: 0.55rem !important; }
+  .weather-alert-list { display: grid; gap: 0.65rem; margin-top: 0.8rem; }
+  .weather-more-alerts { margin: 0.45rem 0 0; }
+  .weather-towns .lede { margin-top: 0.35rem; }
+  .weather-towns ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.35rem;
     margin: 0.7rem 0 0;
-    padding: 0.28rem 0.75rem;
-    border-radius: 999px;
-    background: #e7f3fb;
-    color: #1a4d73;
-    font-size: 0.92rem;
-    font-weight: 700;
   }
+  .weather-towns li { display: flex; align-items: baseline; gap: 0.35rem; }
+  .weather-towns li:not(:last-child)::after {
+    content: "·";
+    color: var(--ink-soft);
+  }
+  .weather-towns a { color: var(--river-deep); font-weight: 650; }
   .map-note { margin: 0.35rem 0 0; color: var(--ink-soft); }
   .county-map {
     height: min(32rem, 70vh);

@@ -1,0 +1,13 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = 'About this page' } = Astro.props;
+---
+
+<section class="page-note section">
+  <h2>{title}</h2>
+  <div class="lede">
+    <slot />
+  </div>
+</section>

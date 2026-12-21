@@ -2,7 +2,8 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import CountyFeeds from '../components/CountyFeeds.astro';
 import DailyFeature from '../components/DailyFeature.astro';
 import HomeBanner from '../components/HomeBanner.astro';
@@ -19,11 +20,7 @@ const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
   description="The newest video from each local YouTube channel, plus tours of Bastrop."
   extra={dailyNode ? [dailyNode] : []}
 >
-  <PageHead
-    kicker="Watch"
-    title="Bastrop on video"
-    lede="Local channels are first, with the newest video from each one. Tours of town are below."
-  />
+  <CompactHead title="Bastrop on video" />
   <p class="wrap videos-spotify"><a href="/spotify">Bastropia Daily is also on Spotify</a></p>
   <div class="wrap">
     <DailyFeature level="h2" video={dailyVideo} />
@@ -32,10 +29,13 @@ const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
       <HomeBanner />
     </div>
     <VideoSection heading="Now playing" />
+    <PageNote>
+      <p>Local channels are first, with the newest video from each one. Tours of town are below.</p>
+    </PageNote>
   </div>
 </BaseLayout>
 
 <style>
-  .videos-spotify { margin: -0.15rem auto 0.85rem; }
+  .videos-spotify { margin: 0.15rem auto 0.55rem; }
   .videos-spotify a { font-weight: 650; }
 </style>

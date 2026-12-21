@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageNote from '../components/PageNote.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import ScrollRow from '../components/ScrollRow.astro';
@@ -61,12 +62,8 @@ const chips = [
 >
   <div class="wrap scores-page" id="scoreboard" data-live={liveNow ? '1' : '0'}>
     <header class="sb-head">
-      <p class="kicker">Scores</p>
       <h1>County scoreboard</h1>
-      <p class="sb-sub">
-        {liveNow && <span class="sb-live-pill"><span class="sb-live-dot" aria-hidden="true"></span>Live · updates every minute</span>}
-        Bastrop County high school scores, game videos, and Texas college football.
-      </p>
+      {liveNow && <p class="sb-sub"><span class="sb-live-pill"><span class="sb-live-dot" aria-hidden="true"></span>Live · updates every minute</span></p>}
     </header>
 
     {chips.length > 1 && (
@@ -158,6 +155,9 @@ const chips = [
       <HomeBanner />
     </div>
 
+    <PageNote>
+      <p>Bastrop County high school scores, game videos, and Texas college football.</p>
+    </PageNote>
     <p class="disclaimer sb-disclaimer">
       High school scores and logos come from each school’s MaxPreps page. Highlight teasers and recaps come from the NFHS Network school pages (often Texan Live).
       NFHS does not allow embedding the player here, so each clip opens on their site. College scores, records, and logos come from ESPN. Bastropia does not keep the official book.
@@ -254,7 +254,7 @@ const chips = [
   .scores-page > * { min-width: 0; margin-block: 0; }
   .scores-page [hidden] { display: none !important; }
   .sb-head { padding: 0.15rem 0.35rem 0; }
-  .sb-head h1 { margin-top: 0.1rem; font-size: clamp(1.7rem, 3.2vw, 2.3rem); line-height: 1.1; }
+  .sb-head h1 { margin-top: 0.1rem; font-size: clamp(1.35rem, 2.1vw, 1.7rem); line-height: 1.12; }
   .sb-sub {
     display: flex;
     flex-wrap: wrap;
