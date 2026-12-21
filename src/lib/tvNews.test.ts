@@ -10,6 +10,7 @@ import {
   isNewsVideo,
   isVerticalVideo,
   mergeStoryVideos,
+  publishedStoryVideos,
   storyVideosFromNews,
   todayNewsVideos,
   upNextForPlayer,
@@ -147,6 +148,84 @@ test('published story videos, including vertical Shorts, join the TV list and th
   assert.ok(pool.stories.some((v) => v.videoId === 'qrhLhiW4k4c' && v.short), 'vertical story Shorts belong in the story pool');
   assert.ok(pool.stories.some((v) => v.videoId === 'abcdefghijk'));
   assert.equal(pool.daily!.videoId, 'daily21xxxx');
+});
+
+test('hosted MP4 story videos keep exact durationSeconds and poster art', () => {
+  const stories = storyVideosFromNews([
+    {
+      id: 'spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026',
+      title: 'SpaceX files $60M plan for 1.1 million-square-foot Bastrop garage',
+      pubDate: '2026-12-20T06:30:00-06:00',
+      video: {
+        mp4: 'https://media.bastropia.com/shows/story-videos/spacex-garage-reel.mp4',
+        poster: 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg',
+        durationSeconds: 44,
+        vertical: true,
+      },
+    },
+    {
+      id: 'small-towns-bastrop-county-rosanky-texas-guide',
+      title: 'Small Towns of Bastrop County, Part 1: Rosanky',
+      pubDate: '2026-12-12T15:30:00-06:00',
+      video: {
+        src: 'https://media.bastropia.com/shows/story-videos/rosanky-reel.mp4',
+        poster: 'https://media.bastropia.com/posters/story-videos/rosanky.jpg',
+        durationSeconds: 51,
+        vertical: true,
+      },
+    },
+  ]);
+  const spacex = stories.find((v) => v.videoId === 'story:spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026')!;
+  const rosanky = stories.find((v) => v.videoId === 'story:small-towns-bastrop-county-rosanky-texas-guide')!;
+  assert.equal(spacex.durationSeconds, 44);
+  assert.equal(spacex.poster, 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg');
+  assert.equal(spacex.src, 'https://media.bastropia.com/shows/story-videos/spacex-garage-reel.mp4');
+  assert.equal(spacex.vertical, true);
+  assert.equal(rosanky.durationSeconds, 51);
+  assert.equal(rosanky.poster, 'https://media.bastropia.com/posters/story-videos/rosanky.jpg');
+  assert.notEqual(spacex.durationSeconds, 35);
+});
+
+test('Today’s News keeps the Dec. 20 SpaceX reel on Dec. 20 and drops evergreen Small Towns guides', () => {
+  const stories = storyVideosFromNews([
+    {
+      id: 'spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026',
+      title: 'SpaceX garage reel',
+      pubDate: '2026-12-20T06:30:00-06:00',
+      video: {
+        mp4: 'https://media.bastropia.com/shows/story-videos/spacex-garage-reel.mp4',
+        poster: 'https://media.bastropia.com/posters/story-videos/spacex-garage.jpg',
+        durationSeconds: 44,
+        vertical: true,
+      },
+    },
+    {
+      id: 'small-towns-bastrop-county-rosanky-texas-guide',
+      title: 'Rosanky reel',
+      pubDate: '2026-12-12T15:30:00-06:00',
+      video: {
+        mp4: 'https://media.bastropia.com/shows/story-videos/rosanky-reel.mp4',
+        poster: 'https://media.bastropia.com/posters/story-videos/rosanky.jpg',
+        durationSeconds: 51,
+        vertical: true,
+      },
+    },
+  ]);
+  const dec20 = todayNewsVideos(stories, central('2026-12-20', 12));
+  assert.deepEqual(
+    dec20.map((v) => v.videoId),
+    ['story:spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026'],
+  );
+  const dec21 = todayNewsVideos(stories, central('2026-12-21', 8));
+  assert.deepEqual(dec21, []);
+  const shelf = publishedStoryVideos(stories);
+  assert.deepEqual(
+    shelf.map((v) => v.videoId),
+    [
+      'story:spacex-bastrop-60m-parking-garage-amenity-hub-fm-1209-dec-20-2026',
+      'story:small-towns-bastrop-county-rosanky-texas-guide',
+    ],
+  );
 });
 
 test('Up Next is the following 24-hour slot, with Central start time and a countdown', () => {

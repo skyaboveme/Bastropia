@@ -113,7 +113,10 @@ const videoTitle = clip?.title || story.data.title;
     )}
     {clip && story.data.image && (
       <ArticleVideo
-        youtube={clip.youtube}
+        youtube={'youtube' in clip ? clip.youtube : undefined}
+        mp4={'mp4' in clip ? clip.mp4 : undefined}
+        src={'src' in clip ? clip.src : undefined}
+        poster={'poster' in clip ? clip.poster : undefined}
         vertical={clip.vertical}
         title={videoTitle}
         heading={clip.heading}
@@ -125,7 +128,10 @@ const videoTitle = clip?.title || story.data.title;
       {lede && <p class="story-lede">{lede}</p>}
       {clip && !story.data.image && (
         <ArticleVideo
-          youtube={clip.youtube}
+          youtube={'youtube' in clip ? clip.youtube : undefined}
+          mp4={'mp4' in clip ? clip.mp4 : undefined}
+          src={'src' in clip ? clip.src : undefined}
+          poster={'poster' in clip ? clip.poster : undefined}
           vertical={clip.vertical}
           title={videoTitle}
           heading={clip.heading}
