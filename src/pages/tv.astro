@@ -20,6 +20,7 @@ import { DAYPART_LABELS, createGrid, daypartAt, guideForDay, guideTime, resolveL
 import { toClientVideo } from '../lib/tvCatalog';
 import { NO_NEWS_TODAY, filterTodayNews, isVerticalVideo, mergeStoryVideos, storyVideosFromNews, todayNewsVideos, type NewsVideo } from '../lib/tvNews';
 import { TV_CHANNELS, channelPlaylist } from '../lib/tvChannels';
+import { CITY_COUNCIL_FILTERS, councilPlaylist, formatCouncilDuration, formatMeetingDate, type CityCouncilVideo } from '../lib/tvCityCouncil';
 import { eventRows, headlineList, lotteryRows, movieRows, weatherSlate } from '../lib/tvBumpers';
 import { DEFAULT_BUMPERS, DEFAULT_VIDEO_SECONDS } from '../lib/tvSchedule';
 import { getAlerts, getForecast, weatherLabel } from '../lib/weather';
@@ -64,6 +65,7 @@ const todaysNews = todayNewsVideos(videos, now.getTime());
 const gridCatalog = slimCatalog(catalogFile as never);
 const moviePlaylist = channelPlaylist('movies', { news: todaysNews, catalog: gridCatalog });
 const classicPlaylist = channelPlaylist('classics', { news: todaysNews, catalog: gridCatalog });
+const councilVideos = councilPlaylist() as CityCouncilVideo[];
 const grid = createGrid(scheduleFile as unknown as TvScheduleFile, gridCatalog, resolveLocalPool(todayVideos as GridVideo[]));
 const gridNow = grid.at(now.getTime());
 const guide = gridNow ? guideForDay(gridNow.day) : [];
@@ -93,6 +95,7 @@ const tvData = {
   noNewsNote: NO_NEWS_TODAY,
   movies: moviePlaylist,
   classics: classicPlaylist,
+  council: councilVideos,
 };
 const dataJson = JSON.stringify(tvData).replace(/</g, '\\u003c');
 
@@ -118,7 +121,7 @@ const faqs = [
   },
   {
     q: 'Where can I see what is coming up?',
-    a: 'The player shows an Up Next badge, and a Now Playing / Up Next strip sits under the frame. Channel pills switch Live 24/7, Today’s News, Classic Movies and Classic TV. Tap a card to play it on demand, then use Back to Live to return to the broadcast.',
+    a: 'The player shows an Up Next badge, and a Now Playing / Up Next strip sits under the frame. Channel pills switch Live 24/7, Today’s News, Classic Movies, Classic TV and City Council. Tap a card to play it on demand, then use Back to Live to return to the broadcast. City Council recordings stay on demand and are not part of the 24-hour loop.',
   },
   {
     q: 'How do I sponsor Bastropia TV?',
@@ -356,7 +359,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
         {moviePlaylist.map((item) => (
           <li>
             <button type="button" class="tv-today-card" data-tv-play={item.videoId} data-tv-channel-card="movies">
-              <span class="tv-today-thumb"></span>
+              <span class="tv-today-thumb" style={item.poster ? `background-image:url('${item.poster}')` : undefined}></span>
               <span class="tv-today-copy">
                 <strong>{item.title}</strong>
                 <span>Classic movie</span>
@@ -376,12 +379,46 @@ const youtubeHref = `${youtubeChannel}/videos`;
         {classicPlaylist.map((item) => (
           <li>
             <button type="button" class="tv-today-card" data-tv-play={item.videoId} data-tv-channel-card="classics">
-              <span class="tv-today-thumb"></span>
+              <span class="tv-today-thumb" style={item.poster ? `background-image:url('${item.poster}')` : undefined}></span>
               <span class="tv-today-copy">
                 <strong>{item.title}</strong>
                 <span>Classic TV</span>
               </span>
             </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tv-today" data-tv-shelf="council" hidden>
+      <div class="tv-today-head">
+        <h2>City Council</h2>
+        <p>Official meeting recordings from Bastrop, Elgin and Smithville. Play any meeting on demand.</p>
+      </div>
+      <div class="tv-council-filters" role="tablist" aria-label="Filter City Council recordings by city" data-tv-council-filters>
+        {CITY_COUNCIL_FILTERS.map((city) => (
+          <button type="button" class="tv-pill-channel" role="tab" data-tv-council-city={city} aria-selected={String(city === 'all')} tabindex={city === 'all' ? 0 : -1}>
+            {city === 'all' ? 'All' : city}
+          </button>
+        ))}
+      </div>
+      <ul class="tv-today-list" data-tv-council-list>
+        {councilVideos.map((item) => (
+          <li data-city={item.city}>
+            <div class="tv-today-card tv-council-card">
+              <button type="button" class="tv-council-play" data-tv-play={item.videoId} data-tv-channel-card="council">
+                <span class="tv-today-thumb" style={`background-image:url('https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg')`}></span>
+                <span class="tv-today-copy">
+                  <strong>{item.title}</strong>
+                  <span class="tv-council-meta">
+                    <span class="tv-council-city">{item.city}</span>
+                    <span>{formatMeetingDate(item.meetingDate)}</span>
+                    {item.durationSeconds ? <span>{formatCouncilDuration(item.durationSeconds)}</span> : null}
+                  </span>
+                </span>
+              </button>
+              <a class="tv-council-source" href={item.channelUrl} {...offsiteAttrs(item.channelUrl)}>Source: {item.sourceLabel}</a>
+            </div>
           </li>
         ))}
       </ul>
@@ -618,6 +655,14 @@ const youtubeHref = `${youtubeChannel}/videos`;
   .tv-today-copy strong { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.2; }
   .tv-today-copy span { color: var(--ink-soft); font-size: 0.8rem; }
   .tv-today-empty { margin: 0; padding: 0.85rem 0.95rem; border-radius: 14px; background: #f4f7f5; color: var(--ink-soft); font-size: 0.95rem; }
+  .tv-council-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 0.8rem; }
+  .tv-council-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; align-items: stretch; padding: 0.45rem 0.45rem 0.55rem; }
+  .tv-council-play { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.7rem; align-items: center; width: 100%; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+  .tv-council-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.55rem; align-items: center; }
+  .tv-council-city { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; background: #eef3ee; color: var(--pine); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.03em; }
+  .tv-council-source { margin: 0 0.15rem 0 6.1rem; color: var(--ink-soft); font-size: 0.75rem; text-decoration: none; }
+  .tv-council-source:hover { text-decoration: underline; }
+  .tv-today-list li[hidden] { display: none; }
   .tv-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; margin: 1.1rem auto 0; width: min(100%, 1180px); }
   .tv-guide { background: #fff; border-radius: 18px; padding: 0.95rem 1.1rem 1.05rem; box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9); min-width: 0; }
   .tv-strip-label { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine); }
@@ -664,6 +709,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     .tv-upnext { right: 0.45rem; max-width: min(16rem, 70%); padding: 0.34rem 0.5rem 0.38rem; }
     .tv-upnext-title { font-size: 0.74rem; }
     .tv-today-list { grid-template-columns: 1fr; }
+    .tv-council-source { margin-left: 0.15rem; }
     .tv-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tv-row { grid-template-columns: 4.4rem minmax(0, 1fr); }
     .tv-row-tags { grid-column: 2; justify-content: flex-start; }
@@ -701,6 +747,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     type TvScheduleFile,
   } from '../lib/tvGrid';
   import { chicagoDateKey, filterTodayNews, isVerticalVideo, todayNewsVideos, upNextForPlayer, upNextWhen, type NewsVideo } from '../lib/tvNews';
+  import { councilPlaylist, isCityCouncilFilter, latestCouncilRecording, type CityCouncilFilter, type CityCouncilVideo } from '../lib/tvCityCouncil';
   import {
     backToLive,
     channelPlaylist,
@@ -728,6 +775,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     noNewsNote: string;
     movies: TvVideo[];
     classics: TvVideo[];
+    council: (TvVideo & CityCouncilVideo)[];
   };
 
   // Minimal shape of the YouTube IFrame API.
@@ -793,6 +841,8 @@ const youtubeHref = `${youtubeChannel}/videos`;
     const channelBar = root.querySelector<HTMLElement>('[data-tv-channels]')!;
     const backLiveBtn = root.querySelector<HTMLButtonElement>('[data-tv-back-live]')!;
     const liveLabel = root.querySelector<HTMLElement>('[data-tv-live-label]')!;
+    const councilFilters = root.querySelector<HTMLElement>('[data-tv-council-filters]');
+    const councilList = root.querySelector<HTMLElement>('[data-tv-council-list]');
 
     let skew = data.serverNow - Date.now();
     let bestRtt = Infinity;
@@ -808,6 +858,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     let tune: PlayerTune = { channelId: 'live', mode: 'live', videoId: null };
     let playlistIndex = 0;
     let playlistStartedAt = 0;
+    let councilCity: CityCouncilFilter = 'all';
 
     let player: YTPlayer | null = null;
     let playerReady = false;
@@ -1305,7 +1356,20 @@ const youtubeHref = `${youtubeChannel}/videos`;
       if (id === 'news') return todayNewsVideos(allVideos, t);
       if (id === 'movies') return data.movies;
       if (id === 'classics') return data.classics;
+      if (id === 'council') return councilPlaylist(councilCity);
       return channelPlaylist(id, { news: todayNewsVideos(allVideos, t), catalog: data.grid });
+    }
+
+    function syncCouncilFilter() {
+      councilFilters?.querySelectorAll<HTMLElement>('[data-tv-council-city]').forEach((btn) => {
+        const selected = btn.dataset.tvCouncilCity === councilCity;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+        btn.classList.toggle('is-on', selected);
+      });
+      councilList?.querySelectorAll<HTMLElement>('li[data-city]').forEach((row) => {
+        row.hidden = councilCity !== 'all' && row.dataset.city !== councilCity;
+      });
     }
 
     function syncPills() {
@@ -1361,6 +1425,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     function startTune(next: PlayerTune) {
       tune = next;
+      if (tune.channelId === 'council' && !tune.videoId) {
+        tune = { ...tune, videoId: latestCouncilRecording(councilCity)?.videoId ?? null };
+      }
       shownId = null;
       heldId = null;
       playlistIndex = 0;
@@ -1389,7 +1456,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
       }
       let video = tune.mode === 'ondemand' ? videoInPlaylist(list, tune.videoId) ?? list[0] : list[playlistIndex % list.length];
       if (tune.mode === 'ondemand' && !videoInPlaylist(list, tune.videoId)) {
-        video = allVideos.find((v) => v.videoId === tune.videoId) ?? data.movies.find((v) => v.videoId === tune.videoId) ?? data.classics.find((v) => v.videoId === tune.videoId) ?? list[0];
+        video = allVideos.find((v) => v.videoId === tune.videoId) ?? data.movies.find((v) => v.videoId === tune.videoId) ?? data.classics.find((v) => v.videoId === tune.videoId) ?? data.council.find((v) => v.videoId === tune.videoId) ?? list[0];
       }
       const elapsed = (t - playlistStartedAt) / 1000;
       if (tune.mode === 'channel' && elapsed >= video.durationSeconds) {
@@ -1487,9 +1554,9 @@ const youtubeHref = `${youtubeChannel}/videos`;
 
     // YouTube player ------------------------------------------------------
     function makePlayer() {
-      if (!w.YT?.Player || player || !allVideos.some((v) => v.source === 'youtube')) return;
+      if (!w.YT?.Player || player || !(allVideos.some((v) => v.source === 'youtube') || data.council.some((v) => v.source === 'youtube'))) return;
       const startNow = current?.seg.video?.source === 'youtube' ? current.seg.video : null;
-      const first = startNow ?? allVideos.find((v) => v.source === 'youtube');
+      const first = startNow ?? allVideos.find((v) => v.source === 'youtube') ?? data.council.find((v) => v.source === 'youtube');
       player = new w.YT.Player('tv-yt', {
         host: 'https://www.youtube-nocookie.com',
         width: '100%',
@@ -1525,6 +1592,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     }
 
     renderTodayNews(clock());
+    syncCouncilFilter();
     syncPills();
     channelBar.addEventListener('click', (e) => {
       const back = (e.target as HTMLElement).closest('[data-tv-back-live]');
@@ -1539,7 +1607,7 @@ const youtubeHref = `${youtubeChannel}/videos`;
     channelBar.addEventListener('keydown', (e) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
       e.preventDefault();
-      const next = e.key === 'Home' ? 'live' : e.key === 'End' ? 'classics' : nextChannelId(tune.channelId, e.key === 'ArrowRight' ? 1 : -1);
+      const next = e.key === 'Home' ? 'live' : e.key === 'End' ? 'council' : nextChannelId(tune.channelId, e.key === 'ArrowRight' ? 1 : -1);
       startTune(switchChannel(tune, next));
       channelBar.querySelector<HTMLElement>(`[data-tv-channel="${next}"]`)?.focus();
     });
@@ -1547,12 +1615,24 @@ const youtubeHref = `${youtubeChannel}/videos`;
       const card = (e.target as HTMLElement).closest<HTMLElement>('[data-tv-play]');
       if (!card?.dataset.tvPlay) return;
       const channel = (card.dataset.tvChannelCard as ChannelId) || 'news';
-      const list = [...playlistFor(channel, clock()), ...data.movies, ...data.classics, ...allVideos];
+      const list = [...playlistFor(channel, clock()), ...data.movies, ...data.classics, ...data.council, ...allVideos];
       const video = list.find((v) => v.videoId === card.dataset.tvPlay);
       if (!video) return;
       startTune(playOnDemand({ ...tune, channelId: channel }, video));
     });
-    if (allVideos.some((v) => v.source === 'youtube') || videos.some((v) => v.source === 'youtube')) {
+    councilFilters?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-tv-council-city]');
+      const city = btn?.dataset.tvCouncilCity;
+      if (!city || !isCityCouncilFilter(city)) return;
+      councilCity = city;
+      syncCouncilFilter();
+      if (tune.channelId !== 'council') return;
+      const list = councilPlaylist(councilCity);
+      if (tune.videoId && list.some((v) => v.videoId === tune.videoId)) return;
+      const latest = latestCouncilRecording(councilCity);
+      startTune({ channelId: 'council', mode: 'ondemand', videoId: latest?.videoId ?? null });
+    });
+    if (allVideos.some((v) => v.source === 'youtube') || videos.some((v) => v.source === 'youtube') || data.council.some((v) => v.source === 'youtube')) {
       if (w.YT?.Player) makePlayer();
       else {
         const prior = w.onYouTubeIframeAPIReady;

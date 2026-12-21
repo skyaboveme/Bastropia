@@ -41,6 +41,22 @@ export const youtubeChannels: YoutubeChannel[] = [
     place: 'Bastrop',
     note: 'Bastrop TX Network. City Council, Planning and Zoning, and Economic Development Corporation recordings.',
   },
+  {
+    id: 'city-elgin',
+    name: 'City of Elgin',
+    handle: 'cityofelgin-texas3271',
+    channelId: 'UC3OGBV_loV0Nr3AqM1jJTzA',
+    place: 'Elgin',
+    note: 'City of Elgin - Texas. City Council recordings are archived on the Live tab.',
+  },
+  {
+    id: 'city-smithville',
+    name: 'City of Smithville',
+    handle: 'cityofsmithvilletexas9460',
+    channelId: 'UCN7rJz0wVkS4zWV9EvKcH5w',
+    place: 'Smithville',
+    note: 'City of Smithville, Texas. City Council recordings are archived on the Live tab.',
+  },
 ];
 
 export const channelUrl = (handle: string) => `https://www.youtube.com/@${handle}`;

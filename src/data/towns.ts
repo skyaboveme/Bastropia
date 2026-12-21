@@ -26,7 +26,7 @@ export const townPages: TownPage[] = [
     name: 'Elgin',
     weather: 'Elgin',
     lede: 'Weather, this week’s listings, Elgin ISD dates, and headlines that name Elgin.',
-    channels: ['elgin-isd'],
+    channels: ['elgin-isd', 'city-elgin'],
     football: ['elgin'],
   },
   {
@@ -34,7 +34,7 @@ export const townPages: TownPage[] = [
     name: 'Smithville',
     weather: 'Smithville',
     lede: 'Weather, this week’s listings, Smithville ISD dates, and headlines that name Smithville.',
-    channels: ['smithville-isd'],
+    channels: ['smithville-isd', 'city-smithville'],
     football: ['smithville'],
   },
   {
