@@ -30,6 +30,7 @@ import { currentDailyVideo } from '../lib/dailyVideo';
 import PlaceName from '../components/PlaceName.astro';
 import { imageSize } from '../lib/imageSize';
 import { eventHref, eventListingNodes, listEvents } from '../lib/eventSource';
+import { cardImageUrl } from '../lib/eventPoster';
 import { dailyVideoNode, newsNode } from '../lib/schema';
 import { categoryMeta, cities } from '../data/taxonomy';
 import { townTile } from '../data/townTiles';
@@ -404,6 +405,8 @@ const weekendDays = weekend
                   src={item.art.image}
                   alt={item.art.credit ?? ''}
                   data-credit={item.art.credit}
+                  loading="lazy"
+                  decoding="async"
                 />
               )}
               <a class="town-slide-fill" href={`/events?city=${encodeURIComponent(item.city)}`}>
@@ -435,8 +438,8 @@ const weekendDays = weekend
               {weekendTop.map((event) => (
                 <li>
                   <a href={eventHref(event, eventSource)}>
-                    {event.data.image ? (
-                      <img src={event.data.image} alt="" />
+                    {cardImageUrl(event.data.image) ? (
+                      <img src={cardImageUrl(event.data.image)!} alt="" loading="lazy" decoding="async" />
                     ) : (
                       <span class="weekend-fallback" aria-hidden="true">{event.data.city.slice(0, 1)}</span>
                     )}

@@ -1825,8 +1825,12 @@ body.bar-page { --sticky-offset: 60px; }
     gap: 0.65rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
+    overflow-anchor: none;
+    scroll-snap-type: none;
     padding-bottom: 0.35rem;
+  }
+  .today-row.is-snap {
+    scroll-snap-type: x mandatory;
   }
   .today-card { flex: 0 0 78%; scroll-snap-align: start; }
 }
@@ -2469,9 +2473,13 @@ body.bar-page { --sticky-offset: 60px; }
   display: flex;
   gap: 0.75rem;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  overflow-anchor: none;
+  scroll-snap-type: none;
   padding: 0.2rem 0 0.7rem;
   margin: 0.35rem 0 0.2rem;
+}
+.heb-scroll.is-snap {
+  scroll-snap-type: x mandatory;
 }
 .heb-scroll .heb-card { flex: 0 0 min(78%, 16.5rem); scroll-snap-align: start; }
 .heb-banner {
@@ -2799,10 +2807,14 @@ a.audience-tile {
   gap: 0.85rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
+  overflow-anchor: none;
+  scroll-snap-type: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 0.15rem 0.05rem 0.35rem;
+  padding: 0.15rem 0 0.35rem;
+}
+.feature-track.is-snap {
+  scroll-snap-type: x mandatory;
 }
 .feature-track::-webkit-scrollbar { display: none; }
 .feature-track > .feature-card {
@@ -3225,11 +3237,15 @@ a.feature-card { color: inherit; text-decoration: none; }
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0.2rem;
+  overflow-anchor: none;
+  scroll-snap-type: none;
+  scroll-padding-inline: 0;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 0.15rem 0.05rem 0.4rem;
+  padding: 0.15rem 0 0.4rem;
+}
+.h-track.is-snap {
+  scroll-snap-type: x mandatory;
 }
 .h-track::-webkit-scrollbar { display: none; }
 .h-track > * { scroll-snap-align: start; flex: 0 0 auto; }
@@ -3964,10 +3980,14 @@ body.no-metrics { --metrics: 0rem; }
   gap: 0.5rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-behavior: smooth;
+  overflow-anchor: none;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
   scrollbar-width: none;
-  padding: 0.1rem 0.05rem 0.25rem;
+  padding: 0.1rem 0 0.25rem;
+}
+.site-head .now-board .now-grid.is-snap {
+  scroll-snap-type: x proximity;
 }
 .site-head .now-board .now-grid::-webkit-scrollbar { display: none; }
 .site-head .now-board .now-grid > li {
