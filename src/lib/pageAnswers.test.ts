@@ -49,6 +49,7 @@ function forecastWithLows(lows: { date: string; low: number; hasLow?: boolean }[
     humidity: 40,
     wind: 8,
     code: 1,
+    isDay: true,
     scene: 'sunny',
     daily: lows.map((day) => ({
       date: day.date,
