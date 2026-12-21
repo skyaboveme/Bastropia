@@ -1,31 +1,32 @@
 {
- "generated_at": "2026-12-20T05:51:05-06:00",
- "total_jobs": 1232,
+ "generated_at": "2026-12-21T05:39:45-06:00",
+ "total_jobs": 1267,
  "pay": {
   "hourly": 57,
   "salary": 47,
-  "unknown": 1128,
+  "unknown": 1163,
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 211,
-  "private": 1021,
+  "government": 212,
+  "private": 1055,
   "unknown": 0
  },
  "seasonal": 2,
  "by_city": {
-  "Bastrop": 861,
-  "Elgin": 184,
-  "Cedar Creek": 129,
+  "Bastrop": 894,
+  "Elgin": 183,
+  "Cedar Creek": 131,
   "Smithville": 44,
   "McDade": 8,
   "Red Rock": 4,
+  "Camp Swift": 1,
   "Paige": 1,
   "Rosanky": 1
  },
  "by_source": {
   "SpaceX careers (Greenhouse board)": 611,
-  "LinkedIn (public guest job search)": 331,
+  "LinkedIn (public guest job search)": 366,
   "Bastrop ISD (SchoolSpring)": 87,
   "Region 13 ESC Job Board (Elgin ISD feed)": 73,
   "The Boring Company careers (Gem board)": 47,
@@ -39,24 +40,24 @@
  },
  "by_employment_type": {
   "full-time": 775,
-  "unknown": 326,
-  "part-time": 116,
+  "unknown": 361,
+  "part-time": 117,
   "internship": 8,
-  "temporary": 7
+  "temporary": 6
  },
  "by_government_level": {
   "school_district": 174,
   "county": 19,
   "city": 16,
-  "other": 2
+  "other": 3
  },
  "employer_groups": {
   "boring_company": 47,
-  "spacex": 614,
+  "spacex": 611,
   "xai": 0,
   "tesla": 0,
   "x_corp": 0,
-  "musk_total": 661
+  "musk_total": 658
  },
  "top_employers": {
   "SpaceX": 611,
@@ -65,27 +66,27 @@
   "The Boring Company": 47,
   "Hyatt Regency Lost Pines Resort and Spa": 34,
   "Worley": 17,
-  "Texas Roadhouse": 15,
+  "Tractor Supply Company": 12,
+  "Texas Roadhouse": 11,
   "The Home Depot": 11,
-  "Tractor Supply Company": 11,
   "City of Elgin": 10,
   "Pacifico Energy": 10,
+  "Ascension": 9,
   "Smithville ISD": 8,
-  "Candor Consulting & Diagnostics": 8,
+  "Chuy's Restaurants": 8,
   "Positive Behavior Supports Corp.": 8,
+  "Satori Mortgage (NMLS: 4190)": 8,
   "Agilent Technologies": 7,
-  "Satori Mortgage (NMLS: 4190)": 7,
+  "Insurance Office of America": 7,
   "McDade ISD": 6,
-  "Ascension": 6,
   "Bradford Health Services": 6,
-  "Insurance Office of America": 6,
+  "Candor Consulting & Diagnostics": 6,
   "KBP Brands": 6,
+  "O'Reilly Auto Parts": 6,
   "Ulta Beauty": 6,
-  "City of Bastrop": 5,
-  "Amazing Care Home Health Services": 5,
-  "Chuy's Restaurants": 5
+  "Walmart": 6
  },
- "duplicates_merged": 78,
+ "duplicates_merged": 67,
  "dropped_outside_county": {
   "count": 3,
   "reasons": {
