@@ -17,6 +17,7 @@ const from = Astro.url.pathname;
     <p class="kicker">Newsletter</p>
     <h2>{newsletterHeading}</h2>
     <p class="dek">{newsletterOffer}</p>
+    <p class="christmas-greeting christmas-only">Merry Christmas, Bastrop County</p>
   </div>
   <form class="form" data-newsletter-form action="/api/newsletter" method="post">
     <input type="hidden" name="from" value={from} />

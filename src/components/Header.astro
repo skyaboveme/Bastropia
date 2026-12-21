@@ -14,6 +14,7 @@ import { weatherMenuLine } from '../lib/menuPreviews';
 import { getForecast, isTown, peekAlerts, weatherLabel } from '../lib/weather';
 import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
 import { directoryTowns } from '../data/taxonomy';
+import ChristmasMark from './ChristmasMark.astro';
 
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
 const savedTown = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
@@ -174,6 +175,7 @@ const statusText = forecast
           <a href="/submit">Add an event</a>
           <a href="/members" data-member-nav-link>Sign in</a>
         </nav>
+        <button class="christmas-snow-toggle christmas-only" type="button" data-christmas-snow aria-pressed="true" aria-label="Turn header snow off">Snow</button>
         <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
           <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
@@ -237,6 +239,26 @@ const statusText = forecast
         </nav>
       </div>
     </div>
+    <div class="christmas-lights christmas-only" aria-hidden="true">
+      <svg viewBox="0 0 1200 14" preserveAspectRatio="none">
+        <path d="M0 3.2 C 80 11, 160 11, 240 3.2 S 400 11, 480 3.2 640 11, 720 3.2 880 11, 960 3.2 1120 11, 1200 3.2" fill="none" stroke="#2f6a4a" stroke-width="1.2"/>
+        <circle cx="40" cy="8.2" r="2.3" fill="#e8b84a"/>
+        <circle cx="120" cy="8.6" r="2.3" fill="#c4454d"/>
+        <circle cx="200" cy="8.2" r="2.3" fill="#f0d27a"/>
+        <circle cx="280" cy="8.6" r="2.3" fill="#3d8a62"/>
+        <circle cx="360" cy="8.2" r="2.3" fill="#e8b84a"/>
+        <circle cx="440" cy="8.6" r="2.3" fill="#c4454d"/>
+        <circle cx="520" cy="8.2" r="2.3" fill="#f0d27a"/>
+        <circle cx="600" cy="8.6" r="2.3" fill="#3d8a62"/>
+        <circle cx="680" cy="8.2" r="2.3" fill="#e8b84a"/>
+        <circle cx="760" cy="8.6" r="2.3" fill="#c4454d"/>
+        <circle cx="840" cy="8.2" r="2.3" fill="#f0d27a"/>
+        <circle cx="920" cy="8.6" r="2.3" fill="#3d8a62"/>
+        <circle cx="1000" cy="8.2" r="2.3" fill="#e8b84a"/>
+        <circle cx="1080" cy="8.6" r="2.3" fill="#c4454d"/>
+        <circle cx="1160" cy="8.2" r="2.3" fill="#f0d27a"/>
+      </svg>
+    </div>
 </div>
 <header class:list={['site-head', path === '/' && 'is-home']}>
   <div class="header-stage">
@@ -278,6 +300,10 @@ const statusText = forecast
       ))}
     </div>
     <div class="brand-band">
+      <div class="christmas-snow christmas-only" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
       <div class="brand-row">
         <a class="brand home-logo-link" href="/" aria-label="Bastropia">
           <span class="brand-mark">
@@ -288,6 +314,9 @@ const statusText = forecast
           </span>
           <span class="brand-name">Bastropia</span>
         </a>
+        <span class="christmas-holly christmas-only" aria-hidden="true">
+          <ChristmasMark kind="holly" />
+        </span>
       </div>
     </div>
 

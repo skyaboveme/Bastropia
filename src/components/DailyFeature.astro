@@ -2,6 +2,7 @@
 import { youtubeChannel } from '../data/site';
 import { currentDailyVideo, playlistEmbed, videoEmbed, type DailyVideoRecord } from '../lib/dailyVideo';
 import { offsiteAttrs } from '../lib/links';
+import ChristmasMark from './ChristmasMark.astro';
 
 interface Props {
   /** Home uses h1. The news page already has a page title. */
@@ -36,7 +37,7 @@ const episodesHref = `${youtubeChannel}/videos`;
     </div>
   ) : (
     <>
-      <p class="kicker">{kicker}</p>
+      <p class="kicker"><ChristmasMark />{kicker}</p>
       <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
       <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
     </>

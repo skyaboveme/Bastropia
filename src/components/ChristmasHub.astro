@@ -1,0 +1,22 @@
+---
+import ChristmasMark from './ChristmasMark.astro';
+import { CHRISTMAS_CLOSURES_HREF, christmasCountdown } from '../lib/christmas';
+
+const status = christmasCountdown();
+---
+
+<section class="christmas-hub christmas-only" aria-labelledby="christmas-hub-heading">
+  <div class="christmas-hub-copy">
+    <p class="kicker">
+      <ChristmasMark kind="holly" />
+      Holiday hub
+    </p>
+    <h2 id="christmas-hub-heading">Christmas in Bastrop</h2>
+    <p class="christmas-hub-status" data-christmas-countdown>{status}</p>
+  </div>
+  <nav class="christmas-hub-links" aria-label="Christmas in Bastrop">
+    <a href={CHRISTMAS_CLOSURES_HREF}>Christmas Week closures and services</a>
+    <a href="/this-weekend">Holiday events this weekend</a>
+    <a href="/churches">Christmas Eve church services</a>
+  </nav>
+</section>

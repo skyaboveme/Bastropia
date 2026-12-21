@@ -1,0 +1,19 @@
+---
+interface Props {
+  kind?: 'star' | 'holly';
+}
+const { kind = 'star' } = Astro.props;
+---
+
+{kind === 'holly' ? (
+  <svg class="christmas-mark christmas-only" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="#1f6b45" d="M12 3.2c1.4 2.2 1.6 4.1.4 5.6 1.9-.4 3.6.4 4.6 2.1-2 .2-3.5 1.1-4.3 2.7 1.8.3 3.1 1.5 3.6 3.3-2-.5-3.7-.2-5 .9.4 1.7-.1 3.3-1.5 4.4-.5-1.8-1.6-3-3.3-3.6 1.5-1.1 2.1-2.6 1.8-4.4-1.8.6-3.4.3-4.7-1 1.7-.8 2.6-2.2 2.7-4.1 1.6.9 3.3.9 4.8-.1C10.4 7.4 10.6 5.5 12 3.2Z"/>
+    <circle cx="9.1" cy="14.6" r="1.15" fill="#9b2d3a"/>
+    <circle cx="11.2" cy="15.7" r="1.05" fill="#b43342"/>
+    <circle cx="10.1" cy="13.4" r="0.95" fill="#8a2432"/>
+  </svg>
+) : (
+  <svg class="christmas-mark christmas-only" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="#c9a227" d="m12 2.4 2.2 6.1 6.5.2-5.1 4 1.8 6.2L12 15.6 6.6 18.9l1.8-6.2-5.1-4 6.5-.2L12 2.4Z"/>
+  </svg>
+)}

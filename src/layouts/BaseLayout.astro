@@ -11,6 +11,7 @@ import NewsletterPop from '../components/NewsletterPop.astro';
 import { metaPixelId } from '../config/tracking';
 import { facebookPage, facebookPageId, siteDescription, siteName } from '../data/site';
 import { headerHero, headerNight } from '../lib/headerHero';
+import { isChristmasSeason } from '../lib/christmas';
 import { breadcrumb, graph, organization, stringify, webPage, website } from '../lib/schema';
 import { getForecast, isTown } from '../lib/weather';
 
@@ -83,6 +84,7 @@ const weatherScene = requestPath === '/weather'
   ? (await getForecast(isTown(requestedTown) ? requestedTown : 'Bastrop'))?.scene
   : undefined;
 const hero = headerHero(requestPath, { night: headerNight(), scene: weatherScene });
+const christmasOn = isChristmasSeason();
 
 const sections: Record<string, string> = {
   events: 'Events',
@@ -148,9 +150,28 @@ const robots = noindex
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={christmasOn ? 'christmas-on' : undefined}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var params = new URLSearchParams(location.search);
+        var query = params.get('christmas');
+        var on;
+        if (query === '1') on = true;
+        else if (query === '0') on = false;
+        else {
+          var key = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+          on = key >= '2026-12-21' && key <= '2026-12-26';
+        }
+        root.classList.toggle('christmas-on', on);
+        var snowOff = false;
+        try { snowOff = localStorage.getItem('bp_christmas_snow') === '0'; } catch (error) { snowOff = false; }
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root.classList.toggle('christmas-snow-off', !on || snowOff || reduce);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <ClientRouter fallback="swap" />
     <title>{fullTitle}</title>
@@ -443,6 +464,52 @@ const robots = noindex
     <script>
       import { bootTurnstile } from '../lib/turnstileMount';
       bootTurnstile(document, window);
+    </script>
+    <script is:inline>
+      (function () {
+        function applySeason() {
+          var root = document.documentElement;
+          var params = new URLSearchParams(location.search);
+          var query = params.get('christmas');
+          var on;
+          if (query === '1') on = true;
+          else if (query === '0') on = false;
+          else {
+            var key = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+            on = key >= '2026-12-21' && key <= '2026-12-26';
+          }
+          root.classList.toggle('christmas-on', on);
+          var snowOff = false;
+          try { snowOff = localStorage.getItem('bp_christmas_snow') === '0'; } catch (error) { snowOff = false; }
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          root.classList.toggle('christmas-snow-off', !on || snowOff || reduce);
+        }
+        function bindSnow() {
+          applySeason();
+          var buttons = document.querySelectorAll('[data-christmas-snow]');
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var off = document.documentElement.classList.contains('christmas-snow-off');
+          buttons.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(!off && !reduce));
+            button.textContent = !off && !reduce ? 'Snow' : 'Snow off';
+            button.setAttribute('aria-label', !off && !reduce ? 'Turn header snow off' : 'Turn header snow on');
+            if (button.getAttribute('data-bound') === '1') return;
+            button.setAttribute('data-bound', '1');
+            button.addEventListener('click', function () {
+              var nextOff = !document.documentElement.classList.contains('christmas-snow-off');
+              document.documentElement.classList.toggle('christmas-snow-off', nextOff);
+              try { localStorage.setItem('bp_christmas_snow', nextOff ? '0' : '1'); } catch (error) { /* private browsing */ }
+              buttons.forEach(function (node) {
+                node.setAttribute('aria-pressed', String(!nextOff));
+                node.textContent = nextOff ? 'Snow off' : 'Snow';
+                node.setAttribute('aria-label', nextOff ? 'Turn header snow on' : 'Turn header snow off');
+              });
+            });
+          });
+        }
+        bindSnow();
+        document.addEventListener('astro:page-load', bindSnow);
+      })();
     </script>
     <script is:inline>
       (function () {

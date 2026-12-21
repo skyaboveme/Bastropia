@@ -10,6 +10,8 @@ import ExternalNews from '../components/ExternalNews.astro';
 import CountyFeeds from '../components/CountyFeeds.astro';
 import DailyFeature from '../components/DailyFeature.astro';
 import TodayStrip from '../components/TodayStrip.astro';
+import ChristmasHub from '../components/ChristmasHub.astro';
+import ChristmasMark from '../components/ChristmasMark.astro';
 import HomeBanner from '../components/HomeBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
@@ -220,6 +222,7 @@ const weekendDays = weekend
           <span class="hero-copy">
             <span class="hero-copy-text">
               <p class="kicker">
+                <ChristmasMark />
                 Today
                 {' · '}
                 {leadItem ? <PlaceName name={leadItem.data.place} plain /> : lead.label}
@@ -238,6 +241,8 @@ const weekendDays = weekend
     ) : (
       <h1 class="sr">Bastropia</h1>
     )}
+
+    <ChristmasHub />
 
     <TodayStrip />
 
