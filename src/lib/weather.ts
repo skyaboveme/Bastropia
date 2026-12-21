@@ -41,6 +41,8 @@ export type Forecast = {
   humidity: number;
   wind: number;
   code: number;
+  /** True during local daytime, used for the current-conditions banner art. */
+  isDay: boolean;
   /** Header photo for the current sky. */
   scene: WeatherScene;
   daily: DailyForecast[];
@@ -170,6 +172,12 @@ function chicagoDate(iso: string) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(iso));
 }
 
+function chicagoHour(at = new Date()) {
+  return Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(at),
+  );
+}
+
 type NwsPeriod = {
   startTime: string;
   isDaytime: boolean;
@@ -295,6 +303,7 @@ async function forecastFromNws(town: TownName): Promise<Forecast> {
       : Math.round(now.temperature - Math.max(0, (humidity - 40) / 4));
   const phrase = now.shortForecast ?? '';
   const code = codeFromPhrase(phrase);
+  const hour = chicagoHour();
 
   return {
     town,
@@ -303,6 +312,7 @@ async function forecastFromNws(town: TownName): Promise<Forecast> {
     humidity,
     wind: windMph(now.windSpeed ?? '0'),
     code,
+    isDay: typeof now.isDaytime === 'boolean' ? now.isDaytime : hour >= 7 && hour < 19,
     scene: weatherScene(code, phrase, fell >= 0.02),
     daily: [...byDay.values()].slice(0, 7),
   };
@@ -315,7 +325,7 @@ async function forecastFromOpenMeteo(town: TownName): Promise<Forecast> {
   url.searchParams.set('longitude', String(place.longitude));
   url.searchParams.set(
     'current',
-    'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
+    'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day',
   );
   url.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum');
   url.searchParams.set('timezone', 'America/Chicago');
@@ -345,6 +355,7 @@ async function forecastFromOpenMeteo(town: TownName): Promise<Forecast> {
     humidity: Math.round(data.current.relative_humidity_2m),
     wind: Math.round(data.current.wind_speed_10m),
     code,
+    isDay: data.current.is_day !== 0,
     scene: weatherScene(code, '', fell >= 0.02),
     daily: data.daily.time.map((date: string, index: number) => ({
       date,

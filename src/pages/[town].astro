@@ -19,11 +19,12 @@ import { eventHref, listEvents } from '../lib/eventSource';
 import { linkList } from '../lib/schema';
 import { sortFeaturedFirst } from '../lib/events';
 import { eventKey, formatMedium, labelFromKey } from '../lib/time';
-import { getForecast, weatherLabel } from '../lib/weather';
+import { getForecast } from '../lib/weather';
 import { directoryEntries, entryServesTown } from '../data/directory';
 import { activeUpgrades, resolveTier } from '../lib/intake';
 import { feedTowns } from '../lib/storyFeeds';
 import EventCredit from '../components/EventCredit.astro';
+import WeatherNowBanner from '../components/WeatherNowBanner.astro';
 import ListingPage from '../components/ListingPage.astro';
 import AddedListing from '../components/AddedListing.astro';
 import { bumpStat, getBusiness, listBizEvents, listingIsPublic, listSpecials } from '../lib/businessDb';
@@ -187,12 +188,7 @@ const townFeed =
       )}
 
       {forecast && (
-        <section class="notice" style="margin-top:1rem;">
-          <p class="kicker" style="color: var(--river);">Right now</p>
-          <h2>{forecast.temp}° and {weatherLabel(forecast.code).toLowerCase()}</h2>
-          <p class="lede" style="color:#d5e4dc;">Feels like {forecast.feels}°. Wind {forecast.wind} mph.</p>
-          <p class="more"><a href={`/weather?town=${encodeURIComponent(town.name)}`}>Week ahead</a></p>
-        </section>
+        <WeatherNowBanner forecast={forecast} weekHref={`/weather?town=${encodeURIComponent(town.name)}`} />
       )}
 
       <section class="section">
