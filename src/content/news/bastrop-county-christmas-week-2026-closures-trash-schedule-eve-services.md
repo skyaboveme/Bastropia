@@ -4,6 +4,7 @@ description: "Smithville city offices close at noon Wednesday, Dec. 23, Bastrop 
 answerQuestion: "When are Bastrop, Smithville and Elgin city offices closed for Christmas 2026, and how does trash pickup change?"
 answer: "City of Smithville offices close at noon Wednesday, Dec. 23, and stay closed all day Thursday, Dec. 24, and Friday, Dec. 25, 2026. City of Bastrop offices close Dec. 24–25, and Texas Disposal Systems (TDS) will not collect trash on Christmas Day (Friday, Dec. 25), shifting Friday Bastrop routes to Saturday, Dec. 26. Residents in Elgin and unincorporated Bastrop County should confirm any early Dec. 23–24 hours directly before heading out."
 pubDate: 2026-12-21T05:15:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119633731525900"
 place: Bastrop County
 author: larry-duke
 thread: community-events

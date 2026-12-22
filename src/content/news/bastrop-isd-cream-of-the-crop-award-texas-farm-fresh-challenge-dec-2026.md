@@ -4,6 +4,7 @@ description: "The Texas Department of Agriculture awarded Bastrop ISD its highes
 answerQuestion: "What state award did Bastrop ISD Child Nutrition win in December 2026?"
 answer: "Bastrop ISD Child Nutrition earned the Cream of the Crop Award—the highest tier of recognition in the Texas Department of Agriculture's Farm Fresh Challenge—after serving locally sourced Texas ingredients including chicken from Elgin-based Greener Pastures Poultry, Oak Farms Dairy milk and seasonal Texas fruits and vegetables during October."
 pubDate: 2026-12-21T05:20:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119608099525900"
 place: Bastrop
 thread: school-board
 threadTitle: School boards
