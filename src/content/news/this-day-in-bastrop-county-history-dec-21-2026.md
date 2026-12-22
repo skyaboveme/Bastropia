@@ -4,6 +4,7 @@ description: "On Dec. 21, 1950, Elgin buried Dr. Joe V. Fleming, the self-taught
 answerQuestion: "What happened on Dec. 21 in Bastrop County history?"
 answer: "On Dec. 21, 1950, Elgin held funeral services for Dr. Joe V. Fleming, founder of Fleming Hospital, who died at age 43 the day before in Austin. The Elgin Courier and Four County News marked the day with a front-page tribute. The hospital he opened in 1938 still stands at 802 N. Ave. C as the Fleming Community Center."
 pubDate: 2026-12-21T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119621155525900"
 place: Elgin
 author: ben-caxton
 keyFacts:

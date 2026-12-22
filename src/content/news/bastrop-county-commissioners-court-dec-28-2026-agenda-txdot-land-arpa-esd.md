@@ -4,6 +4,7 @@ description: "The newly posted Monday, Dec. 28, 2026 Commissioners Court agenda 
 answerQuestion: "When is the next Bastrop County Commissioners Court meeting and what is on the agenda?"
 answer: "Bastrop County Commissioners Court meets in regular session Monday, Dec. 28, 2026, at 9:00 a.m. on the second floor of the Courthouse Annex at 804 Pecan St. in Bastrop. Key agenda items include a potential purchase of state-owned TxDOT property, 9:30 a.m. public hearings on Precinct 1 stop signs and a Precinct 4 replat variance, a 41-lot Vista del Sol subdivision extension, ESD #1–#3 board appointments for 2027, and reallocating remaining ARPA funds from Public Health to Sheriff's Office payroll."
 pubDate: 2026-12-21T05:25:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119585299525900"
 place: Bastrop County
 author: larry-duke
 thread: county-government
