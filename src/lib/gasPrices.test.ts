@@ -500,9 +500,9 @@ test('the Dec. 18 snapshot keeps the unmarked $2.73 on the card', () => {
   }
 });
 
-test('the Dec. 21 snapshot is the newest file and the card is the unmarked $2.72', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-21');
+test('the Dec. 21 snapshot keeps the unmarked $2.72 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-21.md'), 'utf8');
+  const date = '2026-12-21';
   const snapshot = parseGasSnapshot(markdown, date);
   assert.equal(snapshot.checkedAt, 'Monday, Dec. 21, 2026, about 3:50 AM CT');
   assert.equal(snapshot.card?.value, '$2.72');
@@ -533,4 +533,36 @@ test('the Dec. 21 snapshot is the newest file and the card is the unmarked $2.72
   assert.ok(smithville);
   assert.equal(station(snapshot, 'B Fuel, 501 SL-230 W').regularText, '$2.97');
   assert.equal(station(snapshot, 'Chevron & Valero, 1101 W SH-71').regularText, '$2.99');
+});
+
+test('the Dec. 22 snapshot is the newest file and the card is the unmarked $2.72', () => {
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, '2026-12-22');
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.checkedAt, 'Tuesday, Dec. 22, 2026, about 3:46 AM CT');
+  assert.equal(snapshot.card?.value, '$2.72');
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.detail, 'Murphy USA, Bastrop');
+  assert.equal(snapshot.card?.href, '/gas');
+  assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  assert.equal(snapshot.lowestUnmarked?.clause, 'Murphy USA, 490 Agnes St');
+  assert.equal(snapshot.lowestUnmarked?.cash, false);
+  assert.equal(snapshot.lowestUnmarked?.place, 'Bastrop');
+  for (const clause of ['QuikTrip, 305 Jackson St', "Buc-ee's, 1700 SH-71", 'H-E-B, 104 Hasler Blvd']) {
+    const tied = station(snapshot, clause);
+    assert.equal(tied.regularText, '$2.72');
+    assert.equal(tied.cash, false);
+    assert.equal(tied.place, 'Bastrop');
+  }
+  assert.equal(snapshot.lowest?.regularText, '$2.64');
+  assert.equal(snapshot.lowest?.cash, true);
+  assert.equal(snapshot.lowest?.clause, 'Exxon, 2061 SH-71, Cedar Creek');
+  assert.equal(snapshot.lowest?.place, 'Cedar Creek');
+  const chestnut = station(snapshot, 'Shell, 902 Chestnut St');
+  assert.equal(chestnut.regularText, '$2.84');
+  assert.equal(chestnut.cash, true);
+  const smithville = snapshot.groups.find((group) => group.title === 'Smithville');
+  assert.ok(smithville);
+  assert.equal(station(snapshot, 'Shell, 247 SH-71 E').regularText, '$2.99');
+  assert.equal(station(snapshot, 'B Fuel, 501 SL-230 W').regular, null);
 });
