@@ -351,7 +351,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
           <p class="tv-tune-next-title" data-tv-tune-next-title>Loading…</p>
           <p class="tv-tune-next-when" data-tv-tune-next-when></p>
         </div>
-        <button type="button" class="tv-rail-live" data-tv-jump-live>Watch live</button>
+        <button type="button" class="tv-rail-live" data-tv-jump-live hidden>Watch live</button>
       </aside>
     </div>
 
@@ -447,7 +447,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
     </section>
 
     <section class="tv-panel" data-tv-view="library" hidden={initialTab !== 'library'}>
-      <div class="tv-library" data-tv-library>
+      <div class="tv-library" data-tv-library data-library-filter="all">
         <div class="tv-library-head">
           <h2>Library</h2>
           <label class="tv-search">
@@ -474,7 +474,10 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
             <li data-kind={item.kind} data-city={item.city ?? ''} data-title={item.title}>
               <article class:list={['tv-lib-card', { 'is-vertical': item.vertical, 'is-poster': item.kind === 'movies' || item.kind === 'classics' }]}>
                 <button type="button" class="tv-lib-play" data-tv-play={item.videoId} data-tv-channel-card={item.kind}>
-                  <span class="tv-lib-art" style={`background-image:url('${libraryThumb(item)}')`}></span>
+                  <span class="tv-lib-art" style={`--tv-thumb:url('${libraryThumb(item)}')`}>
+                    <span class="tv-lib-art-blur" aria-hidden="true"></span>
+                    <span class="tv-lib-art-img"></span>
+                  </span>
                   <span class="tv-lib-copy">
                     <strong>{item.title}</strong>
                     <span>
@@ -534,6 +537,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
   .tv-now-prog, .tv-now-meta, .tv-tune-next-when { margin: 0.3rem 0 0; color: var(--tv-muted); font-size: 0.84rem; }
   .tv-now-prog:empty, .tv-now-meta:empty { display: none; }
   .tv-rail-live { justify-self: start; min-height: 2.4rem; padding: 0.5rem 0.9rem; border-radius: 999px; background: #2a313c; color: #fff; }
+  .tv-rail { padding-bottom: 1.05rem; }
   .tv-panel[hidden] { display: none; }
   .tv-jump, .tv-guide, .tv-library { margin-top: 1.1rem; }
   .tv-jump-head, .tv-guide-head, .tv-library-head, .tv-shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 0.8rem; }
@@ -545,9 +549,20 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
   .tv-shelf-row { display: flex; gap: 0.7rem; overflow-x: auto; padding: 0.55rem 0.1rem 0.7rem; scroll-snap-type: x proximity; scrollbar-width: thin; }
   .tv-shelf-row > li { flex: 0 0 11.4rem; scroll-snap-align: start; }
   .tv-poster, .tv-lib-play { width: 100%; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-  .tv-poster-art, .tv-lib-art { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #10141a center / cover no-repeat; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+  .tv-poster-art, .tv-lib-art { display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #10141a center / cover no-repeat; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+  .tv-lib-art-blur, .tv-lib-art-img { position: absolute; inset: 0; background-image: var(--tv-thumb); background-position: center; background-repeat: no-repeat; background-size: cover; }
+  .tv-lib-art-blur { display: none; filter: blur(16px) saturate(1.08); transform: scale(1.14); opacity: 0.58; }
   .tv-poster.is-poster .tv-poster-art, .tv-lib-card.is-poster .tv-lib-art { aspect-ratio: 2 / 3; }
   .tv-poster.is-vertical .tv-poster-art, .tv-lib-card.is-vertical .tv-lib-art { aspect-ratio: 9 / 16; }
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-vertical { max-width: none; }
+  .tv-library[data-library-filter="all"] .tv-lib-art,
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-vertical .tv-lib-art,
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-poster .tv-lib-art { aspect-ratio: 16 / 9; }
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-vertical .tv-lib-art-blur,
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-poster .tv-lib-art-blur { display: block; }
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-vertical .tv-lib-art-img,
+  .tv-library[data-library-filter="all"] .tv-lib-card.is-poster .tv-lib-art-img { background-size: auto 100%; }
+  .tv-library[data-library-filter="all"] .tv-story-link { display: none; }
   .tv-shelf-row > li:has(.is-vertical) { flex-basis: 7.4rem; }
   .tv-poster-copy, .tv-lib-copy { display: grid; gap: 0.15rem; margin-top: 0.4rem; }
   .tv-poster-copy strong, .tv-lib-copy strong { font-size: 0.86rem; font-weight: 650; line-height: 1.25; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -584,13 +599,15 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
   .tv-search { display: block; min-width: min(100%, 22rem); }
   .tv-search input { width: 100%; min-height: 2.6rem; border: 0; border-radius: 12px; padding: 0.55rem 0.85rem; background: #12161c; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
   .tv-filters, .tv-council-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0; }
-  .tv-council-filters[hidden], .tv-panel[hidden], .tv-empty[hidden], .tv-back-live[hidden] { display: none !important; }
+  .tv-council-filters[hidden], .tv-panel[hidden], .tv-empty[hidden], .tv-back-live[hidden], .tv-rail-live[hidden] { display: none !important; }
   .tv-chip { min-height: 2.35rem; padding: 0.45rem 0.8rem; border-radius: 999px; background: #1a2028; color: var(--tv-muted); }
   .tv-chip[aria-selected="true"], .tv-chip.is-on { background: #2f3846; color: #fff; }
   .tv-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.9rem; }
   .tv-library-grid li[hidden] { display: none; }
   .tv-lib-card { padding: 0.45rem; border-radius: 14px; background: var(--tv-card); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+  .tv-library[data-library-filter="stories"] .tv-library-grid { grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); }
   .tv-lib-card.is-vertical { max-width: 12rem; }
+  .tv-library[data-library-filter="stories"] .tv-lib-card.is-vertical { max-width: none; }
   .tv-noscript { text-align: center; color: var(--tv-muted); }
   .tv-app .story-faq, .tv-app .summary-box { margin-top: 1.5rem; }
   .tv-app .story-faq h2, .tv-app .summary-box, .tv-app .summary-box p, .tv-app .faq-item, .tv-app .faq-item summary { color: var(--tv-text); }
@@ -922,6 +939,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
     const epgScroll = root.querySelector<HTMLElement>('[data-tv-epg-scroll]');
     const nowLine = root.querySelector<HTMLElement>('[data-tv-now-line]');
     const libraryRoot = root.querySelector<HTMLElement>('[data-tv-library]');
+    const jumpLiveBtn = root.querySelector<HTMLButtonElement>('[data-tv-jump-live]');
     const libraryGrid = root.querySelector<HTMLElement>('[data-tv-library-grid]');
     const libraryEmpty = root.querySelector<HTMLElement>('[data-tv-library-empty]');
     const searchInput = root.querySelector<HTMLInputElement>('[data-tv-search]');
@@ -1337,7 +1355,13 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
           const art = document.createElement('span');
           art.className = 'tv-lib-art';
           const image = libraryThumb(item);
-          if (image) art.style.backgroundImage = `url('${image}')`;
+          if (image) art.style.setProperty('--tv-thumb', `url('${image}')`);
+          const blur = document.createElement('span');
+          blur.className = 'tv-lib-art-blur';
+          blur.setAttribute('aria-hidden', 'true');
+          const img = document.createElement('span');
+          img.className = 'tv-lib-art-img';
+          art.append(blur, img);
           const copy = document.createElement('span');
           copy.className = 'tv-lib-copy';
           const title = document.createElement('strong');
@@ -1384,6 +1408,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
         if (on) shown += 1;
       });
       if (libraryEmpty) libraryEmpty.hidden = shown > 0;
+      if (libraryRoot) libraryRoot.dataset.libraryFilter = libraryFilter;
       councilFilters?.toggleAttribute('hidden', libraryFilter !== 'council');
       libraryFilters?.querySelectorAll<HTMLElement>('[data-tv-library-filter]').forEach((btn) => {
         const on = btn.dataset.tvLibraryFilter === libraryFilter;
@@ -1621,8 +1646,10 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
     }
 
     function syncPills() {
-      backLiveBtn.hidden = tune.mode === 'live';
-      liveLabel.textContent = tune.mode === 'live' ? 'LIVE' : tune.mode === 'ondemand' ? 'ON DEMAND' : 'CHANNEL';
+      const liveNow = tune.mode === 'live';
+      backLiveBtn.hidden = liveNow;
+      if (jumpLiveBtn) jumpLiveBtn.hidden = liveNow;
+      liveLabel.textContent = liveNow ? 'LIVE' : tune.mode === 'ondemand' ? 'ON DEMAND' : 'CHANNEL';
     }
 
     function playHosted(video: TvVideo, fromStart: boolean) {

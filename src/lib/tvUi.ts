@@ -326,6 +326,14 @@ export function buildGuideRows(grid: Grid, nowMs: number, sources: GuideSources)
   ];
 }
 
+/** All uses one 16:9 frame so mixed landscape and portrait cards share a row. Stories keeps 9:16. */
+export function libraryThumbFrame(filter: LibraryFilter, item: Pick<LibraryItem, 'kind' | 'vertical'>): 'uniform' | 'portrait' | 'poster' | 'landscape' {
+  if (filter === 'all') return 'uniform';
+  if (item.vertical || item.kind === 'stories') return 'portrait';
+  if (item.kind === 'movies' || item.kind === 'classics') return 'poster';
+  return 'landscape';
+}
+
 export function libraryThumb(item: { source: string; videoId: string; poster?: string }) {
   if (item.poster) return item.poster;
   if (item.source === 'youtube') return `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;

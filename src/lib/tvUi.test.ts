@@ -17,6 +17,7 @@ import {
   isTvTab,
   jumpToNowScrollLeft,
   libraryCatalog,
+  libraryThumbFrame,
   liveGuideBlocks,
   nowPlayheadPct,
   parseTvTab,
@@ -150,4 +151,17 @@ test('Library filters, city sub-filters and search narrow the catalog', () => {
   const story = filterLibrary(items, { filter: 'stories', query: 'spacex' });
   assert.equal(story.length, 1);
   assert.equal(filterLibrary(items, { query: 'no-such-title-xyz' }).length, 0);
+});
+
+test('Library All uses a uniform thumbnail frame; Stories keeps portrait reels', () => {
+  const items = libraryCatalog({ movies, classics, news, stories: news, council }, now);
+  const story = items.find((i) => i.kind === 'stories')!;
+  const movie = items.find((i) => i.kind === 'movies')!;
+  const daily = items.find((i) => i.kind === 'news')!;
+  assert.equal(libraryThumbFrame('all', story), 'uniform');
+  assert.equal(libraryThumbFrame('all', movie), 'uniform');
+  assert.equal(libraryThumbFrame('all', daily), 'uniform');
+  assert.equal(libraryThumbFrame('stories', story), 'portrait');
+  assert.equal(libraryThumbFrame('movies', movie), 'poster');
+  assert.equal(libraryThumbFrame('news', daily), 'landscape');
 });
