@@ -24,6 +24,8 @@ const windows = reportWindows(today);
 function placementLabel(id: string) {
   if (id === 'sky-sponsor') return 'Night Sky · Page sponsor';
   if (id === 'homes-sponsor') return 'Homes this week · Page sponsor';
+  if (id.startsWith('directory-category-')) return `${id.slice('directory-category-'.length)} · Directory category banner`;
+  if (id.startsWith('directory-town-')) return `${id.slice('directory-town-'.length)} · Directory town banner`;
   const item = placements.find((placement) => placement.id === id);
   return item ? `${item.page} · ${item.name}` : id;
 }

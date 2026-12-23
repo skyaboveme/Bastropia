@@ -39,6 +39,8 @@ test('events keep a stable sponsor, placement, and page, and reject junk', () =>
   });
   assert.equal(parseSponsorEvent({ id: '../x', placement: 'home-banner', path: '/', kind: 'click' }), null);
   assert.equal(parseSponsorEvent({ id: 'barron-homes', placement: 'directory-featured', path: '/', kind: 'click' }), null);
+  assert.equal(parseSponsorEvent({ id: 'barron-homes', name: 'Barron Homes', placement: 'directory-category-builders', path: '/directory', kind: 'click' })?.placement, 'directory-category-builders');
+  assert.equal(parseSponsorEvent({ id: 'mr-brew-coffee', name: 'Mr. Brew Coffee', placement: 'directory-town-bastrop', path: '/directory', kind: 'impressions' })?.placement, 'directory-town-bastrop');
   assert.equal(sponsorPathOk('/events/page/2'), true);
   assert.equal(sponsorPathOk('https://bastropia.com/'), false);
   assert.equal(impressionKey('barron-homes', 'home-banner', '/'), 'barron-homes|home-banner|/');

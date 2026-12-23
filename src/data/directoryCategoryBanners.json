@@ -1,0 +1,30 @@
+{
+  "builders": {
+    "partnerId": "partner:BarronHomes",
+    "trackId": "barron-homes",
+    "name": "Barron Homes",
+    "line": "Custom home builder",
+    "tagline": "Our business is building.",
+    "logo": "/images/businesses/barron/logo.png",
+    "phone": "(737) 530-3298",
+    "phoneHref": "tel:+17375303298",
+    "website": "https://barronhomesinc.com/",
+    "href": "/barron",
+    "start": "",
+    "end": ""
+  },
+  "food-drink": {
+    "partnerId": "partner:MrBrewCoffee",
+    "trackId": "mr-brew-coffee",
+    "name": "Mr. Brew Coffee",
+    "line": "Coffee / Beverage Shops",
+    "tagline": "49 Loop 150 W, Bastrop",
+    "logo": "/images/businesses/mr-brew/logo-96.webp",
+    "phone": "(512) 412-6081",
+    "phoneHref": "tel:+15124126081",
+    "website": "https://mrbrewcoffee.com/",
+    "href": "/mrbrew",
+    "start": "",
+    "end": ""
+  }
+}

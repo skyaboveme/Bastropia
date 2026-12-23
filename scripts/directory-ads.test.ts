@@ -242,6 +242,10 @@ test('advertiser keywords pin the partner and guards pin nobody', () => {
     const pins = directoryAdvertiserPins(rows, found.matches, found.units, found.text, found.town, '2026-11-23');
     assert.equal(pins.length, 0, `${query} pinned ${pins.map((row) => row.n).join(', ')}`);
   }
+  const builders = filterDirectoryRows(rows, { ...blank, category: 'builders' });
+  assert.equal(builders.matches[0]?.n, 'Barron Homes');
+  const buildersAz = filterDirectoryRows(rows, { ...blank, category: 'builders', sort: 'az' });
+  assert.equal(buildersAz.matches[0]?.n, 'Barron Homes');
   const smithville = filterDirectoryRows(rows, { ...blank, q: 'hvac smithville' });
   assert.equal(smithville.matches[0]?.n, 'String Prairie Heating & Air');
   assert.equal(toDirectoryCard(smithville.matches[0], new Date('2026-11-23T18:00:00Z'), smithville.town).placeLabel, 'Serves Smithville');
