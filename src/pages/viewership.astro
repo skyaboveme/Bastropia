@@ -1,12 +1,14 @@
 ---
 export const prerender = false;
 
+import { env } from 'cloudflare:workers';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import { directoryTowns } from '../data/taxonomy';
-import { analyticsGroups, calendarGroup, topPages, trafficSources, viewershipGroups } from '../data/viewership';
+import { calendarGroup, viewershipGroups } from '../data/viewership';
+import { loadViewership } from '../lib/gaViewership';
 import { offsiteAttrs } from '../lib/links';
 import { faqPage } from '../lib/schema';
 import { buildDirectoryCrawl } from '../lib/directoryCrawl';
@@ -16,7 +18,33 @@ import { entryToIndexRow } from '../lib/directoryIndex';
 const directoryRows = (await loadDirectoryEntries()).map((entry) => entryToIndexRow(entry));
 const listingCount = buildDirectoryCrawl(directoryRows, directoryTowns).total;
 const now = Date.now();
-const storyCount = (await getCollection('news')).filter((story) => story.data.pubDate.getTime() <= now).length;
+const stories = await getCollection('news');
+const storyCount = stories.filter((story) => story.data.pubDate.getTime() <= now).length;
+const titles: Record<string, string> = {
+  '/': 'Homepage',
+  '/events': 'Bastrop County Events Calendar',
+  '/directory': 'Find a local business',
+  '/news': 'News',
+  '/weather': 'Weather',
+  '/jobs': 'Bastrop County jobs',
+};
+for (const story of stories) titles[`/news/${story.id}`] = story.data.title;
+
+const gaEnv = env as { GA_SERVICE_ACCOUNT_JSON?: string; GA_PROPERTY_ID?: string; SESSION?: { get(key: string, type: 'json'): Promise<unknown>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<unknown> } };
+const snapshot = await loadViewership({
+  serviceAccountJson: gaEnv.GA_SERVICE_ACCOUNT_JSON,
+  propertyId: gaEnv.GA_PROPERTY_ID,
+  kv: gaEnv.SESSION,
+  titles,
+});
+
+const analyticsGroups = snapshot.analyticsGroups;
+const trafficSources = snapshot.trafficSources;
+const topPages = snapshot.topPages;
+const website = snapshot.website;
+const otherGroups = viewershipGroups.filter((group) => group.name !== 'Website');
+const faqs = snapshot.faqs;
+const summary = snapshot.summary;
 
 function counted(value: number) {
   return value.toLocaleString('en-US');
@@ -27,38 +55,8 @@ function barWidth(value: number, peak: number) {
   return Math.max(2, Math.round((value / peak) * 100));
 }
 
-const sourcePeak = Math.max(...trafficSources.rows.map((row) => row.value));
-const pagePeak = Math.max(...topPages.rows.map((row) => row.value));
-
-const faqs = [
-  {
-    q: 'How many people used the Bastropia website?',
-    a: 'From Nov. 4, 2026 through Dec. 20, 2026, Google Analytics recorded 13,529 page views, 6,750 sessions, 5,927 users, and 34,924 events. In the last 30 days through Dec. 19, 2026, the site had 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions.',
-  },
-  {
-    q: 'How many Bastropia visitors came from Texas and from Bastrop County towns?',
-    a: 'In the last 30 days through Dec. 19, 2026, 794 visitors came from Texas, accounting for 1,369 visits. About 210 visitors came from Bastrop County towns: Bastrop 136, Smithville 24, Elgin 23, Cedar Creek 18, and Camp Swift 9. Those town counts are approximate.',
-  },
-  {
-    q: 'Where do Bastropia visits come from?',
-    a: 'In the last 30 days through Dec. 19, 2026, sessions were Direct 3,963, Organic Social 752, Email 745, Paid Social 235, Organic Search 145, AI Assistant 81, Unassigned 52, Referral 35, Paid Search 5, and Organic Video 1.',
-  },
-  {
-    q: 'Which Bastropia pages were viewed most?',
-    a: 'In the last 30 days through Dec. 19, 2026, the most-viewed pages were /events (2,408 page views), the homepage (1,849), /directory (908), the Whataburger comeback story (193), /news (188), /weather (137), /jobs (126), and the Dec. 12–14 weekend weather story (113).',
-  },
-  {
-    q: 'How many people subscribe to the Bastropia newsletter?',
-    a: 'As of Dec. 20, 2026, Kit reported 448 newsletter subscribers. The Dec. 20 email went to 452 recipients; 140 opened it, a 30.97% open rate, and the click rate was 10.18%. You can join at https://bastropia.com/newsletter.',
-  },
-  {
-    q: 'What are the Bastropia YouTube and Facebook figures?',
-    a: 'On Dec. 20, 2026, the public YouTube channel @Bastropia showed 23 subscribers and 62 videos. Lifetime total views of 556 and watch time of 5.4 hours are as of Dec. 8, 2026, because those two figures could not be confirmed on Dec. 20. Facebook Page figures remain the Nov. 9 to Dec. 8, 2026 snapshot: 9,459 impressions, 847 link clicks, 196 posts, 107 reactions, and 22 shares. You can subscribe at https://www.youtube.com/@Bastropia?sub_confirmation=1.',
-  },
-];
-
-const summary =
-  'Bastropia viewership, checked Dec. 20, 2026: Google Analytics recorded 13,529 page views from Nov. 4 through Dec. 20, and 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions in the last 30 days through Dec. 19. In that same 30-day window, 794 visitors came from Texas and about 210 came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift. Direct traffic led with 3,963 sessions, and /events was the most-viewed page with 2,408 page views. The newsletter had 448 subscribers on Dec. 20. YouTube had 23 subscribers and 62 videos on Dec. 20; 556 total views and 5.4 hours of watch time remain the Dec. 8 figures. Facebook figures remain the Nov. 9 to Dec. 8 snapshot.';
+const sourcePeak = Math.max(0, ...trafficSources.rows.map((row) => row.value));
+const pagePeak = Math.max(0, ...topPages.rows.map((row) => row.value));
 ---
 
 <BaseLayout
@@ -72,6 +70,19 @@ const summary =
       <h1>Bastropia viewership</h1>
       <p>Here's a look at who reads and watches Bastropia, across our website, newsletter, and social channels.</p>
     </section>
+
+    {snapshot.realtimeUsers != null && (
+      <section class="home-block">
+        <h2>Right now</h2>
+        <p class="period">Google Analytics, active in the last 30 minutes. As of {snapshot.asOfLabel.replace(/^As of /, '')}.</p>
+        <div class="audience-board">
+          <article class="audience-tile">
+            <strong>{counted(snapshot.realtimeUsers)}</strong>
+            <span>active in the last 30 minutes</span>
+          </article>
+        </div>
+      </section>
+    )}
 
     {analyticsGroups.map((group) => (
       <section class="home-block">
@@ -155,13 +166,24 @@ const summary =
       </div>
     </section>
 
-    {viewershipGroups.map((group) => (
+    <section class="home-block">
+      <h2>{website.name}</h2>
+      <p class="period">{website.period}</p>
+      <p class="period">{snapshot.townLine}</p>
+      <div class="audience-board">
+        {website.stats.map((stat) => (
+          <article class="audience-tile">
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {otherGroups.map((group) => (
       <section class="home-block">
         <h2>{group.name}</h2>
         <p class="period">{group.period}</p>
-        {group.name === 'Website' && (
-          <p class="period">Bastrop 136, Smithville 24, Elgin 23, Cedar Creek 18, Camp Swift 9. Town counts are approximate.</p>
-        )}
         <div class="audience-board">
           {group.stats.map((stat) => (
             <article class="audience-tile">

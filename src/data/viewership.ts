@@ -1,4 +1,4 @@
-/** Public audience figures. Update this file when the next snapshot is ready. */
+/** Fallback audience figures when live Google Analytics is unavailable. Update this file when the next snapshot is ready. */
 export type ViewershipStat = {
   value: string;
   label: string;
