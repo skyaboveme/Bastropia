@@ -1,0 +1,62 @@
+---
+import { bannerVideoAttrs } from '../data/homeBanners';
+import { bannerAds } from '../lib/ads';
+import BannerCreative from './BannerCreative.astro';
+
+interface Props {
+  /** Extra class for page-specific placement, such as a rail. */
+  place?: string;
+}
+
+const { place } = Astro.props;
+const banners = await bannerAds();
+const rotating = banners.length > 1;
+---
+
+{banners.length > 0 && (
+  <section
+    class:list={['home-banner', 'square-banner', place]}
+    data-sponsor
+    data-square-slot
+    data-placement="home-banner"
+    aria-roledescription={rotating ? 'carousel' : undefined}
+    aria-label="Sponsored"
+  >
+    <p class="kicker square-banner-label">Sponsored</p>
+    <div class="home-banner-frame" data-sponsor-frame>
+      {banners.map((banner, index) => (
+        <a
+          class:list={['home-banner-slide', { 'is-on': index === 0 }]}
+          href={banner.go}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-slide
+          data-ad-id={banner.id}
+          data-cut="square"
+          data-square="1"
+          hidden={index !== 0}
+          aria-hidden={index === 0 ? undefined : 'true'}
+          {...bannerVideoAttrs(banner.video)}
+        >
+          <BannerCreative
+            src={banner.src}
+            mobileSrc={banner.mobileSrc}
+            alt={banner.alt || banner.name}
+            video={banner.video}
+            cut="square"
+            eager={false}
+          />
+        </a>
+      ))}
+    </div>
+    {rotating && (
+      <div class="home-banner-controls">
+        <div class="home-banner-dots">
+          {banners.map((banner, index) => (
+            <button type="button" data-sponsor-dot aria-label={banner.name} aria-current={index === 0 ? 'true' : undefined}></button>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+)}

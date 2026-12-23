@@ -13,6 +13,10 @@
 .guide-main { display: contents; }
 .guide-intro { order: 1; }
 .guide-rail { order: 2; }
+.guide-rail .square-banner { display: none; }
+@media (min-width: 641px) {
+  .guide-rail .square-banner { display: flex; }
+}
 .guide-body { order: 3; display: grid; gap: 1rem; }
 
 .guide-card,

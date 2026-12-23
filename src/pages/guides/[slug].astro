@@ -4,6 +4,7 @@ import '../../styles/guide.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import SquareBanner from '../../components/SquareBanner.astro';
 import SummaryBox from '../../components/SummaryBox.astro';
 import { townPages } from '../../data/towns';
 import { filterEvents } from '../../lib/events';
@@ -113,6 +114,7 @@ const showBusinessCtas = guide.id === 'get-found';
         </div>
       </div>
       <aside class="guide-rail">
+        <SquareBanner />
         <div class="guide-rail-card guide-card">
           <h2 id="guide-on-this">On this guide</h2>
           <p class="guide-progress" data-guide-progress>Check off sections as you go.</p>

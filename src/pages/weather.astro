@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import HomeBanner from '../components/HomeBanner.astro';
+import SquareBanner from '../components/SquareBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import CompactHead from '../components/CompactHead.astro';
 import WeatherAdvisory from '../components/WeatherAdvisory.astro';
@@ -111,6 +112,7 @@ function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
       <div class="site-banner">
         <HomeBanner />
       </div>
+      <SquareBanner />
       <section class="section" aria-label="Bastrop County weather map">
         <h2>Over the county</h2>
         <p class="map-note">Live radar on the Bastrop County line, with the temperature in each town.</p>
