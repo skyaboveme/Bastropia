@@ -511,7 +511,22 @@
 .dir-cat.is-on { color: var(--pine-deep); font-weight: 700; }
 .dir-recent { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .dir-recent button { min-height: 44px; min-width: 44px; border: 0; background: transparent; color: var(--river-deep); font-weight: 650; cursor: pointer; text-decoration: underline; }
+.dir-wide-banner,
+.dir-square-side { display: none; }
 @media (min-width: 1024px) {
+  .dir-wide-banner { display: block; margin: 0.4rem 0 0.8rem; }
+  .dir .square-banner.dir-square-top { display: none; }
+  .dir-square-side {
+    display: flex;
+    width: 100%;
+    margin: 0.9rem 0 0;
+  }
+  .dir-side .dir-square-side a {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+  }
   .dir-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1.4rem; align-items: start; }
   .dir-side { display: grid; align-content: start; gap: 0.15rem; position: sticky; top: 0.6rem; }
   .dir-side h2 { margin: 0.8rem 0 0.2rem; font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
