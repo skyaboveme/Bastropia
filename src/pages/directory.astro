@@ -6,6 +6,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryIcon from '../components/CategoryIcon.astro';
 import DirectoryAll from '../components/DirectoryAll.astro';
 import DirectoryCard from '../components/DirectoryCard.astro';
+import DirectorySlotBanner from '../components/DirectorySlotBanner.astro';
 import DirectoryPromo from '../components/DirectoryPromo.astro';
 import { directoryTowns } from '../data/taxonomy';
 import { composeDirectoryFeed, directoryInquireHref, directoryProductById, directoryToday, resolveDirectorySpotlight } from '../lib/directoryAds';
@@ -14,6 +15,7 @@ import { directoryGridGroups, directoryMoreGroups, groupShort } from '../lib/dir
 import { buildDirectoryCrawl, directoryFacts, directoryItemList } from '../lib/directoryCrawl';
 import { directoryMatcher } from '../lib/directoryMatch';
 import { money } from '../lib/format';
+import { resolveDirectoryBanner } from '../lib/directoryBanners';
 import { buildDirectoryView, directoryAdContext, directoryPageSize, type DirectoryQueryState } from '../lib/directoryView';
 import { entryToIndexRow } from '../lib/directoryIndex';
 
@@ -64,6 +66,7 @@ function href(overrides: Partial<DirectoryQueryState> & { page?: number | null }
 }
 
 const todayKey = directoryToday();
+const slotBanner = filtered ? resolveDirectoryBanner(category, town, todayKey) : null;
 const adContext = directoryAdContext(q, town, category);
 const spotlight = filtered ? resolveDirectorySpotlight(adContext, todayKey) : null;
 const feed = composeDirectoryFeed(view.matches, adContext, todayKey);
@@ -126,11 +129,6 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
     </header>
     <div class="dir-layout">
       <aside class="dir-side" aria-label="Filters">
-        <h2>Town</h2>
-        <a href={href({ town: '' })} aria-current={!town ? 'true' : undefined}>All towns</a>
-        {towns.map((name) => (
-          <a href={href({ town: name })} aria-current={town === name ? 'true' : undefined}>{name}</a>
-        ))}
         <h2>Category</h2>
         <a href={href({ category: '', sub: '' })} aria-current={!category ? 'true' : undefined}>All categories</a>
         {grid.map((group) => (
@@ -138,6 +136,11 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
         ))}
         {moreGroups.map((group) => (
           <a href={href({ category: group.id, sub: '' })} aria-current={category === group.id ? 'true' : undefined}>{group.short}</a>
+        ))}
+        <h2>Town</h2>
+        <a href={href({ town: '' })} aria-current={!town ? 'true' : undefined}>All towns</a>
+        {towns.map((name) => (
+          <a href={href({ town: name })} aria-current={town === name ? 'true' : undefined}>{name}</a>
         ))}
         <h2>Sort</h2>
         <a href={href({ sort: '' })} aria-current={!sort ? 'true' : undefined}>Relevance</a>
@@ -175,17 +178,17 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
           </form>
           <p class="dir-free-claim">Own a business? <a href="/claim">Claim your free listing</a></p>
           <div class="dir-filters" aria-label="Active filters">
-            <span class:list={['dir-chip', town && 'is-on']} data-chip-wrap="town">
-              <button type="button" data-chip="town" data-sheet-open>
-                <span data-chip-label>{town ? `📍 ${town}` : 'Town'}</span>
-              </button>
-              <a class="dir-x" data-clear="town" href={href({ town: '' })} aria-label={town ? `Remove ${town} filter` : 'Remove town filter'} hidden={!town}>×</a>
-            </span>
             <span class:list={['dir-chip', category && 'is-on']} data-chip-wrap="category">
               <button type="button" data-chip="category" data-sheet-open>
                 <span data-chip-label>{category ? categoryLabel : 'Category'}</span>
               </button>
               <a class="dir-x" data-clear="category" href={href({ category: '', sub: '' })} aria-label={category ? `Remove ${categoryLabel} filter` : 'Remove category filter'} hidden={!category}>×</a>
+            </span>
+            <span class:list={['dir-chip', town && 'is-on']} data-chip-wrap="town">
+              <button type="button" data-chip="town" data-sheet-open>
+                <span data-chip-label>{town ? `📍 ${town}` : 'Town'}</span>
+              </button>
+              <a class="dir-x" data-clear="town" href={href({ town: '' })} aria-label={town ? `Remove ${town} filter` : 'Remove town filter'} hidden={!town}>×</a>
             </span>
             <button type="button" class:list={['dir-chip', sort && 'is-on']} data-chip="sort" data-sheet-open>
               <span data-chip-label>{sort === 'near' ? 'Nearest' : sort === 'az' ? 'A–Z' : 'Sort'}</span>
@@ -241,6 +244,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
         </section>
 
         <section class="dir-results" id="directory-results" aria-label="Businesses">
+          <DirectorySlotBanner banner={slotBanner} />
           <h2 id="directory-heading">{filtered ? view.heading : 'All businesses'}</h2>
           <p class="dir-maps-note">Hours, ratings and some photos from Google Maps, updated Dec 1, 2026.</p>
           <p id="directory-count" class="sr" aria-live="polite">{view.live}</p>
@@ -330,12 +334,12 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
         <button type="button" data-sheet-reset>Reset</button>
       </div>
       <div class="dir-sheet-body">
-        <p class="dir-kicker">Town</p>
-        <div class="dir-sheet-towns" data-sheet-towns></div>
         <p class="dir-kicker">Category</p>
         <div data-sheet-cats></div>
         <p class="dir-kicker">More</p>
         <div data-sheet-more></div>
+        <p class="dir-kicker">Town</p>
+        <div class="dir-sheet-towns" data-sheet-towns></div>
         <div hidden>
           <p class="dir-kicker">Within this category</p>
           <div class="dir-sheet-towns" data-sheet-subs></div>

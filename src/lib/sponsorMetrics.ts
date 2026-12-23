@@ -16,7 +16,7 @@ export const sponsorPlacements = [
   'homes-sponsor',
 ] as const;
 
-export type SponsorPlacement = (typeof sponsorPlacements)[number];
+export type SponsorPlacement = (typeof sponsorPlacements)[number] | `directory-category-${string}` | `directory-town-${string}`;
 export type SponsorEventKind = 'impression' | 'click';
 
 export type SponsorEvent = {
@@ -51,7 +51,8 @@ export function sponsorIdOk(id: string) {
 }
 
 export function sponsorPlacementOk(value: string): value is SponsorPlacement {
-  return placementSet.has(value);
+  if (placementSet.has(value)) return true;
+  return /^directory-category-[a-z0-9-]{1,40}$/.test(value) || /^directory-town-[a-z0-9-]{1,40}$/.test(value);
 }
 
 export function sponsorPathOk(path: string) {
