@@ -290,6 +290,75 @@ test('bootSponsors loads only the active desktop video and skips it on save-data
   }
 });
 
+test('bootSponsors plays the square cut on a desktop square slot', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root, view } = sponsorDoc();
+    (view as { document: { createElement: (tag: string) => El } }).document = {
+      createElement(tag: string) {
+        const el = new El();
+        el.attrs.tag = tag;
+        el.remove = () => {
+          el.parent?.kids.splice(el.parent.kids.indexOf(el), 1);
+        };
+        return el;
+      },
+    };
+    root.attrs['data-square-slot'] = '';
+    const slide = root.querySelectorAll('[data-slide]')[0] as El;
+    slide.attrs['data-cut'] = 'square';
+    slide.attrs['data-desktop-mp4'] = '/videos/banners/barron-homes-desktop.mp4';
+    slide.attrs['data-desktop-webm'] = '/videos/banners/barron-homes-desktop.webm';
+    slide.attrs['data-mobile-mp4'] = '/videos/banners/barron-homes-mobile.mp4';
+    slide.attrs['data-mobile-webm'] = '/videos/banners/barron-homes-mobile.webm';
+    const video = new El();
+    video.attrs.tag = 'video';
+    video.play = () => Promise.resolve();
+    video.pause = () => {};
+    video.load = () => {};
+    slide.append(video);
+    bootSponsors(doc as unknown as Document);
+    const sources = video.querySelectorAll('source') as El[];
+    assert.deepEqual(sources.map((source) => source.src), [
+      '/videos/banners/barron-homes-mobile.webm',
+      '/videos/banners/barron-homes-mobile.mp4',
+    ]);
+  } finally {
+    Math.random = random;
+  }
+});
+
+test('a square slot steps to a different advertiser when the wide banner already shows that one', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root } = sponsorDoc();
+    const square = new El();
+    square.attrs['data-sponsor'] = '';
+    square.attrs['data-square-slot'] = '';
+    square.attrs['data-placement'] = 'home-banner';
+    const frame = new El();
+    frame.attrs['data-sponsor-frame'] = '';
+    for (const id of ['barron-homes', 'barefoot-flower-farms']) {
+      const slide = new El();
+      slide.attrs['data-slide'] = '';
+      slide.attrs['data-ad-id'] = id;
+      slide.attrs['data-cut'] = 'square';
+      frame.append(slide);
+    }
+    square.append(frame);
+    doc.append(square);
+    bootSponsors(doc as unknown as Document);
+    const wideOn = root.querySelectorAll('[data-slide]').find((slide) => slide.classList.contains('is-on'));
+    const squareOn = square.querySelectorAll('[data-slide]').find((slide) => slide.classList.contains('is-on'));
+    assert.equal(wideOn?.attrs['data-ad-id'], 'barron-homes');
+    assert.equal(squareOn?.attrs['data-ad-id'], 'barefoot-flower-farms');
+  } finally {
+    Math.random = random;
+  }
+});
+
 test('bootSponsors counts a click and does not count a second view of the same sponsor', () => {
   const random = Math.random;
   Math.random = () => 0;
@@ -473,6 +542,10 @@ test('the layout boots both modules and the pages no longer inline the old scrip
   assert.match(creative, /preload="none"/);
   assert.match(creative, /playsinline/);
   assert.match(creative, /<img/);
+  assert.match(creative, /cut === 'square'/);
+  assert.match(readFileSync(new URL('../components/SquareBanner.astro', import.meta.url), 'utf8'), /data-square-slot/);
+  assert.match(css, /\.square-banner \{ display: none; \}/);
+  assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /data-cut/);
   assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /IntersectionObserver/);
   assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /saveData/);
   assert.doesNotMatch(weather, /leaflet\.js/);

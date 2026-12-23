@@ -7,14 +7,36 @@ interface Props {
   alt: string;
   video?: BannerMotion;
   eager?: boolean;
+  /** Square slots always use the phone cut, including on desktop. */
+  cut?: 'responsive' | 'square';
 }
 
-const { src, mobileSrc, alt, video, eager = false } = Astro.props;
+const { src, mobileSrc, alt, video, eager = false, cut = 'responsive' } = Astro.props;
 const loading = eager ? 'eager' : 'lazy';
 const fetchpriority = eager ? 'high' : 'low';
+const square = cut === 'square';
+const squarePoster = video?.mobile.poster;
+const squareStill = mobileSrc || src;
 ---
 
-{video ? (
+{square && video ? (
+  <>
+    <picture class="home-banner-poster">
+      <img
+        src={squarePoster}
+        alt={alt}
+        width="720"
+        height="720"
+        decoding="async"
+        loading={loading}
+        fetchpriority={fetchpriority}
+      />
+    </picture>
+    <video muted loop playsinline preload="none" aria-hidden="true"></video>
+  </>
+) : square ? (
+  <img src={squareStill} alt={alt} width="720" height="720" decoding="async" loading={loading} fetchpriority={fetchpriority} />
+) : video ? (
   <>
     <picture class="home-banner-poster">
       <source media="(max-width: 640px)" srcset={video.mobile.poster} />

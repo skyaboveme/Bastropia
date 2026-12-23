@@ -14,6 +14,43 @@ interface SponsorState {
   onVisibility: () => void;
   observer?: { disconnect: () => void };
   stopListeners: () => void;
+  show?: (next: number) => void;
+}
+
+let separatingSlots = false;
+
+function activeAdId(root: HTMLElement) {
+  const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+  const on = slides.find((slide) => slide.classList.contains('is-on'));
+  return on?.getAttribute('data-ad-id') || '';
+}
+
+function separateSquareSlots(doc: Document) {
+  if (separatingSlots) return;
+  separatingSlots = true;
+  try {
+    doc.querySelectorAll<HTMLElement>('[data-square-slot][data-ready="1"]').forEach((root) => {
+      const state = states.get(root);
+      if (!state?.show) return;
+      const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+      if (slides.length < 2) return;
+      const taken = new Set<string>();
+      doc.querySelectorAll<HTMLElement>('[data-sponsor]').forEach((other) => {
+        if (other === root) return;
+        const id = activeAdId(other);
+        if (id) taken.add(id);
+      });
+      let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-on')));
+      let guard = 0;
+      while (taken.has(slides[index]?.getAttribute('data-ad-id') || '') && guard < slides.length) {
+        index = (index + 1) % slides.length;
+        guard += 1;
+      }
+      if (!slides[index]?.classList.contains('is-on')) state.show(index);
+    });
+  } finally {
+    separatingSlots = false;
+  }
 }
 
 const states = new WeakMap<HTMLElement, SponsorState>();
@@ -52,7 +89,8 @@ function armVideo(slide: HTMLElement, view: Window) {
   const video = videoOf(slide);
   if (!video || slide.dataset.videoOff === '1') return;
   if (reducedMotion(view) || saveDataOn(view)) return;
-  const mobile = view.matchMedia(phoneQuery).matches && Boolean(slide.getAttribute('data-mobile-mp4') || slide.getAttribute('data-mobile-webm'));
+  const hasMobile = Boolean(slide.getAttribute('data-mobile-mp4') || slide.getAttribute('data-mobile-webm'));
+  const mobile = hasMobile && (slide.getAttribute('data-cut') === 'square' || view.matchMedia(phoneQuery).matches);
   const mp4 = slide.getAttribute(mobile ? 'data-mobile-mp4' : 'data-desktop-mp4');
   const webm = slide.getAttribute(mobile ? 'data-mobile-webm' : 'data-desktop-webm');
   const poster = slide.getAttribute(mobile ? 'data-mobile-poster' : 'data-desktop-poster');
@@ -247,7 +285,9 @@ export function bootSponsors(doc: Document = document) {
         else dot.removeAttribute('aria-current');
       });
       syncVideos();
+      separateSquareSlots(doc);
     };
+    state.show = show;
 
     const stop = () => {
       view.clearInterval(state.timer);
@@ -315,4 +355,5 @@ export function bootSponsors(doc: Document = document) {
     show(index);
     start();
   });
+  separateSquareSlots(doc);
 }

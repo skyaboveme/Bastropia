@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
+import SquareBanner from '../../components/SquareBanner.astro';
 import ServiceGroup from '../../components/ServiceGroup.astro';
 import { emergencyLine, serviceGroups } from '../../data/services';
 import { phoneHref } from '../../lib/format';
@@ -66,6 +67,9 @@ const laterGroups = serviceGroups.filter((group) => !leadIds.includes(group.id))
 
   <div class="wrap site-banner">
     <HomeBanner />
+  </div>
+  <div class="wrap">
+    <SquareBanner />
   </div>
 
   <div class="wrap">
