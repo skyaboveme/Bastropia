@@ -853,6 +853,147 @@ export const businesses: Business[] = [
     address: { locality: 'Bastrop', region: 'TX', postalCode: '78602' },
     geo: { latitude: 30.1099746, longitude: -97.3196492 },
   },
+  {
+    slug: 'MrBrewCoffee',
+    name: 'Mr. Brew Coffee',
+    category: 'Coffee / Beverage Shops',
+    tagline: 'Drive-thru coffee, matcha, and breakfast tacos on Loop 150.',
+    summary:
+      'Drive-thru coffee shop at 49 Loop 150 W in Bastrop. Espresso, signature lattes, matcha, cold brew, refreshers, and breakfast. Open daily, 6:00 am to 7:00 pm. Call (512) 412-6081.',
+    about:
+      'Mr. Brew Coffee is a locally owned Central Texas coffee shop with a Bastrop shop at 49 Loop 150 W and a North Austin shop. The Bastrop page lists drive-thru coffee, matcha, and breakfast tacos, open daily from 6 AM to 7 PM. The menu includes espresso, signature drinks such as Buzzin, Brewfire, and Cup of Gold, cold brew, matcha, refreshers, breakfast items, and pastries. Guests can order ahead for pickup. The shop also lists catering and private gatherings.',
+    phone: '(512) 412-6081',
+    phoneHref: 'tel:+15124126081',
+    place: '49 Loop 150 W, Bastrop, TX 78602',
+    hours: 'Daily, 6:00 am–7:00 pm',
+    website: 'https://mrbrewcoffee.com/',
+    websiteLabel: 'mrbrewcoffee.com',
+    bookUrl: 'https://mrbrewcoffee.com/order/mr-brew-coffee-bastrop-49-loop-150-w',
+    bookLabel: 'Order ahead',
+    mapsUrl:
+      'https://www.google.com/maps/dir/?api=1&destination=Mr.%20Brew%20Coffee%2C%2049%20Loop%20150%20W%2C%20Bastrop%2C%20TX%2078602&destination_place_id=ChIJsw7ltBKbRIYRWbsEiq8Oko0',
+    accent: '#db4236',
+    accent2: '#f4d6d2',
+    radius: '999px',
+    displayFont: '"Nunito", "Avenir Next", sans-serif',
+    textFont: '"PT Sans", "Avenir Next", sans-serif',
+    logo: {
+      src: '/images/businesses/mr-brew/logo.png',
+      alt: 'Mr. Brew Coffee',
+      width: 480,
+      height: 480,
+    },
+    shareImage: '/images/businesses/mr-brew/og.jpg',
+    shareAlt: 'Mr. Brew Coffee wordmark on a black background',
+    hero: {
+      src: '/images/businesses/mr-brew/hero.webp',
+      alt: 'Three iced drinks from Mr. Brew Coffee, including a cinnamon-topped latte and a green matcha',
+      width: 1600,
+      height: 1066,
+    },
+    points: ['Drive-thru', 'Order ahead', 'Breakfast tacos', 'Open daily 6 am–7 pm'],
+    servicesTitle: 'Menu highlights',
+    services: [
+      {
+        title: 'Coffee',
+        items: ['Espresso, lattes, and drip coffee', 'Cold brew and sweet cream cold brew', 'Signature drinks, including Buzzin, Brewfire, and Cup of Gold'],
+      },
+      {
+        title: 'Matcha, tea, and refreshers',
+        items: ['Matcha latte, mango matcha, and strawberry matcha', 'Chai, teas, and tea refreshers', 'Italian sodas, aguas frescas, and refreshers'],
+      },
+      {
+        title: 'Breakfast and sweets',
+        items: ['Breakfast tacos and breakfast sandwiches', 'Tamales, pizza bagel, and egg bites', 'Pastries, including tres leches'],
+      },
+      {
+        title: 'Gatherings',
+        items: ['Order ahead for pickup', 'Catering for parties and events', 'Private gatherings, by contacting the shop'],
+      },
+    ],
+    areas: ['Bastrop'],
+    areasTitle: 'Nearby',
+    areaNote: 'The Bastrop shop is at 49 Loop 150 W.',
+    galleryTitle: 'From the shop',
+    gallery: [
+      {
+        src: '/images/businesses/mr-brew/cups.webp',
+        alt: 'Two Mr. Brew Coffee drinks, one green and one tan, with the shop sticker on each cup',
+        width: 675,
+        height: 675,
+      },
+      {
+        src: '/images/businesses/mr-brew/cup.webp',
+        alt: 'Layered iced drink with green matcha over a pink base, labeled Mr. Brew',
+        width: 900,
+        height: 1350,
+      },
+      {
+        src: '/images/businesses/mr-brew/caramel.webp',
+        alt: 'Iced caramel drink with caramel drizzle on a cafe table',
+        width: 720,
+        height: 960,
+      },
+      {
+        src: '/images/businesses/mr-brew/matcha.webp',
+        alt: 'Iced matcha latte topped with matcha powder',
+        width: 720,
+        height: 1080,
+      },
+      {
+        src: '/images/businesses/mr-brew/bagel.webp',
+        alt: 'Pizza bagel with melted cheese beside pepperoni slices',
+        width: 1080,
+        height: 720,
+      },
+      {
+        src: '/images/businesses/mr-brew/coldbrew.webp',
+        alt: 'Iced cold brew with a thick foam top',
+        width: 720,
+        height: 960,
+      },
+    ],
+    quotes: [
+      {
+        quote: 'This was so delicious. I\'m a huge coffee person and this was one of the best for sure. I got the Cup of Gold with cold foam and it was so smooth and the perfect balance of coffee and sweetness.',
+        name: 'Macy M., on mrbrewcoffee.com',
+      },
+      {
+        quote: 'Great shop with friendly, helpful staff. Enjoyed the iced Brewfire and the comfortable couches. The little notes on the lids were a nice personal touch and the spray paint mural added a fun vibe. Will definitely be back!',
+        name: 'Michelle M., on mrbrewcoffee.com',
+      },
+      {
+        quote: 'Great unique drinks here. The cold brew is so smooth. Every drink I\'ve ever had here has been a winner. I love the positive messages on top of every cup. The crew and I always leave here on a positive note.',
+        name: 'Armando F., on mrbrewcoffee.com',
+      },
+    ],
+    reviewsUrl: 'https://mrbrewcoffee.com/',
+    facts: [
+      { label: 'Phone', value: '(512) 412-6081' },
+      { label: 'Address', value: '49 Loop 150 W, Bastrop, TX 78602' },
+      { label: 'Hours', value: 'Daily, 6:00 am–7:00 pm' },
+      { label: 'Order', value: 'Order ahead for Bastrop pickup' },
+    ],
+    stepsTitle: 'Plan a visit',
+    steps: [
+      { title: 'Order ahead', text: 'The Bastrop menu is on mrbrewcoffee.com. Choose the Loop 150 shop and pick up the order.' },
+      { title: 'Drive-thru or stop in', text: 'The Bastrop page describes the shop as drive-thru coffee, matcha, and breakfast tacos.' },
+      { title: 'Ask about catering', text: 'Catering and private gatherings are listed on the Mr. Brew site. Contact the shop to ask.' },
+    ],
+    schemaType: 'CafeOrCoffeeShop',
+    sameAs: [
+      'https://mrbrewcoffee.com/',
+      'https://mrbrewcoffee.com/bastrop',
+      'https://www.instagram.com/mrbrewtx/',
+      'https://www.google.com/maps/search/?api=1&query=Mr.%20Brew%20Coffee&query_place_id=ChIJsw7ltBKbRIYRWbsEiq8Oko0',
+    ],
+    address: { locality: 'Bastrop', region: 'TX', postalCode: '78602' },
+    openingHours: {
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '06:00',
+      closes: '19:00',
+    },
+  },
 ];
 
 export function businessBySlug(slug: string) {

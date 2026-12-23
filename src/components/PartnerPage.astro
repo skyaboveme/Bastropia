@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DirectoryDetail from './DirectoryDetail.astro';
-import { localBusiness } from '../lib/schema';
+import FaqList from './FaqList.astro';
+import SummaryBox from './SummaryBox.astro';
+import { faqPage, localBusiness } from '../lib/schema';
 import { directoryMapFor, mapsSchemaExtras } from '../lib/directoryMaps';
 import type { PartnerPageData } from '../data/partners';
 import reviewsFile from '../data/partnerReviews.json';
@@ -57,6 +59,31 @@ const schema = partner.business
       url: `https://bastropia.com/${partner.vanity}`,
     };
 const photos = partner.gallery.filter((image) => image.src);
+const faqs = [
+  partner.address && {
+    q: `Where is ${partner.name}?`,
+    a: `${partner.name} is at ${partner.address}.`,
+  },
+  partner.hours && {
+    q: `What are the hours for ${partner.name}?`,
+    a: partner.hours,
+  },
+  partner.phone && {
+    q: `What is the phone number for ${partner.name}?`,
+    a: `Call ${partner.phone}.`,
+  },
+  partner.services.some((group) => group.items.length > 0) && {
+    q: `What does ${partner.name} offer?`,
+    a: partner.services
+      .filter((group) => group.items.length)
+      .map((group) => `${group.title}: ${group.items.join(', ')}`)
+      .join('. '),
+  },
+  partner.website && {
+    q: `Where can I find ${partner.name} online?`,
+    a: `The website is ${partner.website}.`,
+  },
+].filter((item): item is { q: string; a: string } => Boolean(item));
 ---
 
 <BaseLayout
@@ -66,7 +93,7 @@ const photos = partner.gallery.filter((image) => image.src);
   imageAlt={partner.business?.shareAlt || partner.hero?.alt}
   canonicalPath={`/${partner.vanity}`}
   noindex={partner.draft}
-  extra={[schema]}
+  extra={[schema, ...(faqs.length ? [faqPage(`/${partner.vanity}`, faqs)] : [])]}
   stickyBar
   hideMetrics
   trail={[{ name: 'Directory', path: '/directory' }, { name: partner.name, path: `/${partner.vanity}` }]}
@@ -193,6 +220,12 @@ const photos = partner.gallery.filter((image) => image.src);
           {socials.map((item) => <a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>)}
         </p>
       </section>
+    )}
+    {faqs.length > 0 && <FaqList faqs={faqs} />}
+    {partner.summary && (
+      <SummaryBox>
+        <p>{partner.summary}</p>
+      </SummaryBox>
     )}
   </DirectoryDetail>
   {photos.length > 0 && (

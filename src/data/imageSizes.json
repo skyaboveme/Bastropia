@@ -71,6 +71,14 @@
     "height": 438,
     "width": 1024
   },
+  "/images/banners/mr-brew-coffee-square.jpg": {
+    "height": 720,
+    "width": 720
+  },
+  "/images/banners/mr-brew-coffee.jpg": {
+    "height": 500,
+    "width": 1200
+  },
   "/images/banners/rosanky-baptist-church.jpg": {
     "height": 438,
     "width": 1024
@@ -327,6 +335,62 @@
     "width": 1600,
     "height": 512
   },
+  "/images/businesses/mr-brew/bagel.webp": {
+    "width": 1080,
+    "height": 720
+  },
+  "/images/businesses/mr-brew/caramel.webp": {
+    "width": 720,
+    "height": 960
+  },
+  "/images/businesses/mr-brew/coldbrew.webp": {
+    "width": 720,
+    "height": 960
+  },
+  "/images/businesses/mr-brew/cup-720.webp": {
+    "width": 720,
+    "height": 1080
+  },
+  "/images/businesses/mr-brew/cup.webp": {
+    "width": 900,
+    "height": 1350
+  },
+  "/images/businesses/mr-brew/cups.webp": {
+    "width": 675,
+    "height": 675
+  },
+  "/images/businesses/mr-brew/hero-720.webp": {
+    "width": 720,
+    "height": 480
+  },
+  "/images/businesses/mr-brew/hero.jpg": {
+    "height": 1066,
+    "width": 1600
+  },
+  "/images/businesses/mr-brew/hero.webp": {
+    "width": 1600,
+    "height": 1066
+  },
+  "/images/businesses/mr-brew/logo-96.webp": {
+    "width": 96,
+    "height": 96
+  },
+  "/images/businesses/mr-brew/logo.png": {
+    "width": 480,
+    "height": 480
+  },
+  "/images/businesses/mr-brew/logo.webp": {
+    "width": 480,
+    "height": 480
+  },
+  "/images/businesses/mr-brew/matcha.webp": {
+    "width": 720,
+    "height": 1080
+  },
+  "/images/businesses/mr-brew/og.jpg": {
+    "height": 480,
+    "width": 480
+  },
   "/images/businesses/rosa-tex/lawn-720.webp": {
     "width": 640,
     "height": 640
@@ -426,6 +490,10 @@
   "/images/businesses/string-prairie/van.webp": {
     "width": 1200,
     "height": 1600
+  },
+  "/images/eats/maps/mr-brew-coffee.webp": {
+    "width": 675,
+    "height": 675
   },
   "/images/events/20th-annual-heroes-and-hot-rod-s-veterans-day-car-show-2026-11-14.jpg": {
     "height": 722,
