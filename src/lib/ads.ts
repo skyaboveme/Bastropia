@@ -8,6 +8,7 @@ import { activeBanners } from './bannerSchedule';
 import { directoryAdSlots } from '../data/directoryAds';
 import { bannersForPlacement, getBusiness } from './businessDb';
 import { httpUrl } from './intake';
+import { kvPlacementFor } from './sponsorMetrics';
 import { eventKey } from './time';
 
 type Kv = {
@@ -502,9 +503,11 @@ export async function recordDirectoryStat(id: string, placement: string, kind: '
 }
 
 export async function recordStat(id: string, placement: string, kind: 'impressions' | 'clicks') {
-  if (!isPlacement(placement)) return false;
+  const slot = kvPlacementFor(placement);
+  if (!isPlacement(slot)) return false;
   const ad = await knownAd(id);
-  if (!ad?.active || !ad.placements.includes(placement)) return false;
+  if (!ad?.active || !ad.placements.includes(slot)) return false;
+  placement = slot;
   const kv = store();
   if (!kv) return false;
   const key = `ad:stat:${id}:${placement}:${eventKey(new Date())}`;
