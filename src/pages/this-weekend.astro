@@ -9,7 +9,6 @@ import EventCredit from '../components/EventCredit.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import EventPoster from '../components/EventPoster.astro';
 import HomeBanner from '../components/HomeBanner.astro';
-import SquareBanner from '../components/SquareBanner.astro';
 import WeekendBanner from '../components/WeekendBanner.astro';
 import { eventHref, listEvents } from '../lib/eventSource';
 import { cardImageUrl } from '../lib/eventPoster';
@@ -159,7 +158,6 @@ function posterFlags(image?: string | null) {
     <div class="site-banner">
       <HomeBanner />
     </div>
-    <SquareBanner />
     <NewsletterSignup />
   </div>
 </BaseLayout>

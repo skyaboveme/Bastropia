@@ -5,7 +5,7 @@ import ArticleVideo from '../../components/ArticleVideo.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
-import SquareBanner from '../../components/SquareBanner.astro';
+import HomeBanner from '../../components/HomeBanner.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
@@ -89,7 +89,7 @@ const videoTitle = clip?.title || story.data.title;
   section={story.data.place}
   extra={[newsNode(story, photo), ...(faqs.length ? [faqPage(`/news/${story.id}`, faqs)] : [])]}
 >
-  <div class="wrap story-layout">
+  <div class="wrap">
   <article class="story">
     <h1 class="story-name">{story.data.title}</h1>
     <p class="story-place kicker">
@@ -207,9 +207,9 @@ const videoTitle = clip?.title || story.data.title;
     <MoreFromBastrop stories={related} events={upcoming} />
     <NewsletterSignup />
   </article>
-  <aside class="story-rail" aria-label="Sponsored">
-    <SquareBanner />
-  </aside>
+  <div class="site-banner">
+    <HomeBanner />
+  </div>
   </div>
 </BaseLayout>
 
