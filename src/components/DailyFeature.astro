@@ -27,11 +27,13 @@ const Title = level;
  * last fallback, and the script replaces it when the API has an id.
  */
 const video = Astro.props.video !== undefined ? Astro.props.video : await currentDailyVideo();
-const embedSrc = video ? videoEmbed(video.videoId) : playlistEmbed;
+const picker = !compact && stories.length > 1 ? stories : [];
+const embedSrc = video
+  ? `${videoEmbed(video.videoId)}${picker.length ? '&enablejsapi=1' : ''}`
+  : playlistEmbed;
 const frameTitle = video?.title || 'Latest Bastropia Daily episode';
 const subscribeHref = `${youtubeChannel}?sub_confirmation=1`;
 const episodesHref = `${youtubeChannel}/videos`;
-const picker = !compact && stories.length > 1 ? stories : [];
 ---
 
 <section class:list={['daily-feature', compact && 'is-compact']} aria-labelledby="daily-heading" data-daily-feature>
@@ -47,8 +49,9 @@ const picker = !compact && stories.length > 1 ? stories : [];
       <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
     </>
   )}
-  <div class="daily-player">
+  <div class="daily-player" data-daily-stage>
     <iframe
+      id={picker.length ? 'daily-player-frame' : undefined}
       data-daily-player
       data-video={video?.videoId ?? ''}
       src={embedSrc}
@@ -58,6 +61,20 @@ const picker = !compact && stories.length > 1 ? stories : [];
       allowfullscreen
       referrerpolicy="strict-origin-when-cross-origin"
     ></iframe>
+    {picker.length > 0 && (
+      <div class="daily-ad" data-daily-ad hidden>
+        <video
+          data-daily-ad-video
+          playsinline
+          preload="metadata"
+          poster="/media/bastropia-ctv-30s-poster.jpg"
+          src="/media/bastropia-ctv-30s-web.mp4"
+        ></video>
+        <p class="daily-ad-label">Commercial</p>
+        <button type="button" class="daily-ad-skip" data-daily-ad-skip hidden>Skip</button>
+        <button type="button" class="daily-ad-play" data-daily-ad-play hidden>Play commercial</button>
+      </div>
+    )}
   </div>
   {picker.length > 0 && (
     <div class="daily-stories" data-daily-stories>
@@ -95,83 +112,232 @@ const picker = !compact && stories.length > 1 ? stories : [];
       </ScrollRow>
     </div>
   )}
-  <script is:inline>
-    window.addEventListener('load', function () {
-      document.querySelectorAll('[data-daily-feature]').forEach((root) => {
-        const frame = root.querySelector('[data-daily-player]');
-        if (!frame) return;
-        const stories = root.querySelector('[data-daily-stories]');
-        let userPicked = false;
+  <script>
+    import {
+      AD_SKIP_AFTER_MS,
+      createPlayerQueue,
+      onAdFinished,
+      onManualPick,
+      onVideoEnded,
+      onVideoStarted,
+    } from '../lib/dailyPlayerQueue';
 
-        const embed = (id, autoplay) =>
-          'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0' + (autoplay ? '&autoplay=1' : '');
+    const VIDEO_ID = /^[\w-]{11}$/;
 
-        const markCurrent = (id) => {
-          if (!stories) return;
-          stories.querySelectorAll('[data-daily-story]').forEach((button) => {
-            if (button.dataset.youtube === id) button.setAttribute('aria-current', 'true');
-            else button.removeAttribute('aria-current');
-          });
+    function embedSrc(id, autoplay) {
+      const origin = encodeURIComponent(location.origin);
+      return (
+        'https://www.youtube-nocookie.com/embed/' +
+        encodeURIComponent(id) +
+        '?rel=0&enablejsapi=1&origin=' +
+        origin +
+        (autoplay ? '&autoplay=1' : '')
+      );
+    }
+
+    function loadYouTubeApi() {
+      const w = window as Window & {
+        YT?: { Player: new (id: string, options: Record<string, unknown>) => DailyPlayer };
+        onYouTubeIframeAPIReady?: () => void;
+      };
+      if (w.YT?.Player) return Promise.resolve(w.YT);
+      return new Promise((resolve, reject) => {
+        const prior = w.onYouTubeIframeAPIReady;
+        w.onYouTubeIframeAPIReady = () => {
+          prior?.();
+          if (w.YT?.Player) resolve(w.YT);
+          else reject(new Error('YouTube API missing'));
         };
+        if (!document.querySelector('script[data-daily-yt-api]')) {
+          const script = document.createElement('script');
+          script.src = 'https://www.youtube.com/iframe_api';
+          script.dataset.dailyYtApi = '1';
+          script.onerror = () => reject(new Error('YouTube API failed'));
+          document.head.append(script);
+        }
+      });
+    }
 
-        const play = (id, title, autoplay) => {
-          if (!/^[\w-]{11}$/.test(id)) return;
-          frame.dataset.video = id;
-          if (title) frame.title = title;
-          frame.src = embed(id, autoplay);
-          markCurrent(id);
-        };
+    type DailyPlayer = {
+      loadVideoById: (id: string) => void;
+      cueVideoById: (id: string) => void;
+      playVideo: () => void;
+    };
 
-        root.querySelectorAll('[data-daily-story] img[data-fallback]').forEach((image) => {
-          image.addEventListener('error', () => {
-            const fallback = image.getAttribute('data-fallback');
-            if (!fallback || image.src === fallback) return;
-            image.src = fallback;
-          });
+    function bootFeature(root: HTMLElement) {
+      const stage = root.querySelector<HTMLElement>('[data-daily-stage]');
+      const frame = root.querySelector<HTMLIFrameElement>('[data-daily-player]');
+      if (!stage || !frame) return;
+      const stories = root.querySelector<HTMLElement>('[data-daily-stories]');
+      const ad = root.querySelector<HTMLElement>('[data-daily-ad]');
+      const adVideo = root.querySelector<HTMLVideoElement>('[data-daily-ad-video]');
+      const skipBtn = root.querySelector<HTMLButtonElement>('[data-daily-ad-skip]');
+      const playAdBtn = root.querySelector<HTMLButtonElement>('[data-daily-ad-play]');
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-daily-story]')];
+      let userPicked = false;
+      let player: DailyPlayer | null = null;
+      let queue = createPlayerQueue(buttons.map((button) => button.dataset.youtube || '').filter(Boolean));
+      let skipTimer = 0;
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const markCurrent = (id: string) => {
+        buttons.forEach((button) => {
+          if (button.dataset.youtube === id) button.setAttribute('aria-current', 'true');
+          else button.removeAttribute('aria-current');
         });
+        const current = buttons.find((button) => button.dataset.youtube === id);
+        current?.scrollIntoView({
+          inline: 'nearest',
+          block: 'nearest',
+          behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+      };
 
-        root.querySelectorAll('[data-daily-story]').forEach((button) => {
-          button.addEventListener('click', () => {
-            userPicked = true;
-            play(button.dataset.youtube || '', button.dataset.title || 'Bastropia story', true);
-            button.scrollIntoView({
-              inline: 'nearest',
-              block: 'nearest',
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      const titleFor = (id: string) =>
+        buttons.find((button) => button.dataset.youtube === id)?.dataset.title || frame.title || 'Bastropia story';
+
+      const showFrame = () => {
+        frame.hidden = false;
+        if (ad) ad.hidden = true;
+        if (adVideo) {
+          adVideo.pause();
+          adVideo.currentTime = 0;
+        }
+        if (skipBtn) skipBtn.hidden = true;
+        if (playAdBtn) playAdBtn.hidden = true;
+        window.clearTimeout(skipTimer);
+      };
+
+      const playVideo = (id: string, autoplay: boolean) => {
+        if (!VIDEO_ID.test(id)) return;
+        showFrame();
+        frame.dataset.video = id;
+        frame.title = titleFor(id);
+        markCurrent(id);
+        if (player) {
+          if (autoplay) player.loadVideoById(id);
+          else player.cueVideoById(id);
+          frame.title = titleFor(id);
+          return;
+        }
+        frame.src = embedSrc(id, autoplay);
+      };
+
+      const finishAd = () => {
+        const step = onAdFinished(queue);
+        queue = step.queue;
+        if (step.action === 'next' && step.videoId) playVideo(step.videoId, true);
+        else showFrame();
+      };
+
+      const startAd = async () => {
+        if (!ad || !adVideo) {
+          finishAd();
+          return;
+        }
+        frame.hidden = true;
+        ad.hidden = false;
+        if (skipBtn) skipBtn.hidden = true;
+        if (playAdBtn) playAdBtn.hidden = true;
+        adVideo.currentTime = 0;
+        skipTimer = window.setTimeout(() => {
+          if (skipBtn) skipBtn.hidden = false;
+        }, AD_SKIP_AFTER_MS);
+        try {
+          await adVideo.play();
+        } catch {
+          if (playAdBtn) playAdBtn.hidden = false;
+        }
+      };
+
+      const handleEnded = () => {
+        const step = onVideoEnded(queue);
+        queue = step.queue;
+        if (step.action === 'ad') startAd();
+        else if (step.action === 'next' && step.videoId) playVideo(step.videoId, true);
+      };
+
+      root.querySelectorAll<HTMLImageElement>('[data-daily-story] img[data-fallback]').forEach((image) => {
+        image.addEventListener('error', () => {
+          const fallback = image.getAttribute('data-fallback');
+          if (!fallback || image.src === fallback) return;
+          image.src = fallback;
+        });
+      });
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          userPicked = true;
+          const id = button.dataset.youtube || '';
+          const step = onManualPick(queue, id);
+          queue = step.queue;
+          playVideo(id, true);
+        });
+      });
+
+      skipBtn?.addEventListener('click', finishAd);
+      playAdBtn?.addEventListener('click', () => {
+        playAdBtn.hidden = true;
+        adVideo?.play().catch(() => {
+          playAdBtn.hidden = false;
+        });
+      });
+      adVideo?.addEventListener('ended', finishAd);
+
+      if (stories && frame.id) {
+        if (!frame.src.includes('origin=')) frame.src = embedSrc(frame.dataset.video || '', false);
+        loadYouTubeApi()
+          .then((YT) => {
+            player = new YT.Player(frame.id, {
+              events: {
+                onStateChange: (event: { data: number }) => {
+                  if (event.data === 1) queue = onVideoStarted(queue);
+                  if (event.data === 0) handleEnded();
+                },
+              },
             });
-          });
-        });
-
-        fetch('/api/daily-video', { headers: { accept: 'application/json' } })
-          .then((response) => (response.ok ? response.json() : null))
-          .then((data) => {
-            const id = data && data.videoId;
-            if (!/^[\w-]{11}$/.test(id)) return;
-            const dailyButton = stories && stories.querySelector('[data-daily-story][data-daily="1"]');
-            if (dailyButton && dailyButton.dataset.youtube !== id) {
-              dailyButton.dataset.youtube = id;
-              if (data.title) {
-                dailyButton.dataset.title = data.title;
-                dailyButton.setAttribute('aria-label', 'Play Daily: ' + data.title);
-                const strong = dailyButton.querySelector('strong');
-                if (strong) strong.textContent = data.title;
-                const image = dailyButton.querySelector('img');
-                if (image) {
-                  image.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
-                  image.alt = data.title;
-                }
-              }
-            }
-            if (userPicked) return;
-            if (id === frame.dataset.video) {
-              if (data.title) frame.title = data.title;
-              return;
-            }
-            play(id, data.title || frame.title, false);
           })
           .catch(() => {});
-      });
-    });
+      }
+
+      fetch('/api/daily-video', { headers: { accept: 'application/json' } })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          const id = data && data.videoId;
+          if (!VIDEO_ID.test(id)) return;
+          const dailyButton = stories && stories.querySelector<HTMLButtonElement>('[data-daily-story][data-daily="1"]');
+          if (dailyButton && dailyButton.dataset.youtube !== id) {
+            dailyButton.dataset.youtube = id;
+            queue = createPlayerQueue(
+              buttons.map((button) => button.dataset.youtube || '').filter(Boolean),
+              userPicked ? queue.currentId : id,
+            );
+            if (data.title) {
+              dailyButton.dataset.title = data.title;
+              dailyButton.setAttribute('aria-label', 'Play Daily: ' + data.title);
+              const strong = dailyButton.querySelector('strong');
+              if (strong) strong.textContent = data.title;
+              const image = dailyButton.querySelector('img');
+              if (image) {
+                image.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+                image.alt = data.title;
+              }
+            }
+          }
+          if (userPicked) return;
+          if (id === frame.dataset.video) {
+            if (data.title) frame.title = data.title;
+            return;
+          }
+          playVideo(id, false);
+        })
+        .catch(() => {});
+    }
+
+    const start = () => document.querySelectorAll<HTMLElement>('[data-daily-feature]').forEach(bootFeature);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
   </script>
   <div class="daily-actions">
     <a class="button" href={subscribeHref} {...offsiteAttrs(subscribeHref)}>Subscribe on YouTube</a>
@@ -250,6 +416,52 @@ const picker = !compact && stories.length > 1 ? stories : [];
     .daily-story.is-short { width: 10.4rem; }
     .daily-story strong { font-size: 0.98rem; }
   }
+  .daily-player video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    object-fit: contain;
+  }
+  .daily-ad {
+    position: absolute;
+    inset: 0;
+    background: #000;
+  }
+  .daily-ad-label,
+  .daily-ad-skip,
+  .daily-ad-play {
+    position: absolute;
+    z-index: 2;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 750;
+  }
+  .daily-ad-label {
+    top: 0.7rem;
+    left: 0.7rem;
+    margin: 0;
+    padding: 0.18rem 0.55rem;
+    background: rgba(16, 24, 20, 0.78);
+    color: #fff;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .daily-ad-skip,
+  .daily-ad-play {
+    right: 0.7rem;
+    bottom: 0.7rem;
+    min-height: 2.2rem;
+    padding: 0.3rem 0.85rem;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .daily-ad-play { left: 50%; right: auto; bottom: 50%; transform: translate(-50%, 50%); }
+  .daily-ad-skip:focus-visible,
+  .daily-ad-play:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
   .daily-story[aria-current="true"] {
     background: #fffaf0;
     box-shadow: inset 0 0 0 2px var(--sun), 0 6px 16px rgba(16, 24, 20, 0.08);
