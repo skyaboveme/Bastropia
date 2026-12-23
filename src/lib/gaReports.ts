@@ -195,12 +195,16 @@ export const staticViewershipFaqs: ViewershipFaq[] = [
   },
   {
     q: 'What are the Bastropia YouTube and Facebook figures?',
-    a: 'On Dec. 20, 2026, the public YouTube channel @Bastropia showed 23 subscribers and 62 videos. Lifetime total views of 556 and watch time of 5.4 hours are as of Dec. 8, 2026, because those two figures could not be confirmed on Dec. 20. Facebook Page figures remain the Nov. 9 to Dec. 8, 2026 snapshot: 9,459 impressions, 847 link clicks, 196 posts, 107 reactions, and 22 shares. You can subscribe at https://www.youtube.com/@Bastropia?sub_confirmation=1.',
+    a: 'As of Dec. 23, 2026, the public YouTube channel @Bastropia showed 24 subscribers and 78 videos. Lifetime YouTube Studio figures for Nov. 10 to Dec. 22, 2026 are about 1,800 views (Studio shows 1.8K) and 12.7 hours of watch time. In the last 28 days, Nov. 25 to Dec. 22, the channel had 1.7K views and 10.8 hours of watch time. The Facebook Page "Bastropia" had 234 followers as of Dec. 23, 2026. In the last 30 days, Nov. 23 to Dec. 22, 2026, Meta Business Suite reported 44.9K views, 19,618 viewers, 505 content interactions, 469 link clicks, and 161 follows. Meta now reports Views and Viewers instead of impressions and reach. In the last 28 days, Nov. 25 to Dec. 22, the page had 41,950 views, of which 33,925 were organic and 8,025 came from ads. You can subscribe at https://www.youtube.com/@Bastropia?sub_confirmation=1 and follow the Facebook Page at https://www.facebook.com/bastropia.',
   },
 ];
 
+/** Shared social close for the fallback summary and the live GA summary. */
+export const socialViewershipSummary =
+  'The newsletter had 448 subscribers on Dec. 20. YouTube had 24 subscribers and 78 videos on Dec. 23; lifetime figures from Nov. 10 to Dec. 22 are about 1,800 views and 12.7 hours of watch time. Facebook had 234 followers on Dec. 23. In the last 30 days, Nov. 23 to Dec. 22, the Facebook Page had 44.9K views, 19,618 viewers, 469 link clicks, 505 content interactions, and 161 follows. Some Facebook views in the last 28 days came from ads.';
+
 export const staticViewershipSummary =
-  'Bastropia viewership, checked Dec. 20, 2026: Google Analytics recorded 13,529 page views from Nov. 4 through Dec. 20, and 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions in the last 30 days through Dec. 19. In that same 30-day window, 794 visitors came from Texas and about 210 came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift. Direct traffic led with 3,963 sessions, and /events was the most-viewed page with 2,408 page views. The newsletter had 448 subscribers on Dec. 20. YouTube had 23 subscribers and 62 videos on Dec. 20; 556 total views and 5.4 hours of watch time remain the Dec. 8 figures. Facebook figures remain the Nov. 9 to Dec. 8 snapshot.';
+  `Bastropia viewership, checked Dec. 20, 2026: Google Analytics recorded 13,529 page views from Nov. 4 through Dec. 20, and 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions in the last 30 days through Dec. 19. In that same 30-day window, 794 visitors came from Texas and about 210 came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift. Direct traffic led with 3,963 sessions, and /events was the most-viewed page with 2,408 page views. ${socialViewershipSummary}`;
 
 export function staticViewershipSnapshot(): ViewershipSnapshot {
   return {
@@ -262,7 +266,7 @@ export function liveViewershipCopy(snapshot: Omit<ViewershipSnapshot, 'faqs' | '
     `${texas?.value} visitors came from Texas, and ${towns?.value} came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift.`,
     leadSource ? `${leadSource.label} traffic led with ${counted(leadSource.value)} sessions` : '',
     leadPage ? `${leadPage.href || leadPage.label} was the most-viewed page with ${counted(leadPage.value)} page views.` : '',
-    'The newsletter had 448 subscribers on Dec. 20. YouTube had 23 subscribers and 62 videos on Dec. 20; 556 total views and 5.4 hours of watch time remain the Dec. 8 figures. Facebook figures remain the Nov. 9 to Dec. 8 snapshot.',
+    socialViewershipSummary,
   ]
     .filter(Boolean)
     .join(' ');

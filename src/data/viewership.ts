@@ -12,6 +12,7 @@ export type ViewershipJoin = {
 export type ViewershipGroup = {
   name: string;
   period: string;
+  note?: string;
   stats: ViewershipStat[];
   join?: ViewershipJoin;
 };
@@ -137,23 +138,32 @@ export const viewershipGroups: ViewershipGroup[] = [
   },
   {
     name: 'Facebook Page "Bastropia"',
-    period: 'Nov. 9 to Dec. 8, 2026. No newer figures were available on Dec. 20, 2026.',
+    period:
+      'Followers as of Dec. 23, 2026, public page. Last 30 days, Nov. 23 to Dec. 22, 2026, Meta Business Suite. Meta now reports Views and Viewers instead of impressions and reach.',
+    note: 'Last 28 days, Nov. 25 to Dec. 22: 41,950 views, of which 33,925 were organic and 8,025 came from ads. The page published 208 pieces of content in that window: 115 photos, 60 reels, 21 stories, 11 text posts, and 1 link. Posts published Nov. 24 to Dec. 21 (186 posts) had 351 reactions, 74 shares, and 62 comments.',
     stats: [
-      { value: '9,459', label: 'impressions' },
-      { value: '847', label: 'link clicks' },
-      { value: '196', label: 'posts' },
-      { value: '107', label: 'reactions' },
-      { value: '22', label: 'shares' },
+      { value: '234', label: 'followers, as of Dec. 23, 2026' },
+      { value: '44.9K', label: 'views, last 30 days' },
+      { value: '19,618', label: 'viewers, last 30 days' },
+      { value: '469', label: 'link clicks, last 30 days' },
+      { value: '505', label: 'content interactions, last 30 days' },
+      { value: '161', label: 'follows, last 30 days' },
     ],
+    join: {
+      href: 'https://www.facebook.com/bastropia',
+      label: 'Follow on Facebook',
+    },
   },
   {
     name: 'YouTube @Bastropia',
-    period: 'Public channel page. Subscribers and videos as of Dec. 20, 2026. Total views and watch time as of Dec. 8, 2026.',
+    period:
+      'Public channel page as of Dec. 23, 2026. Lifetime views and watch time from YouTube Studio, Nov. 10 to Dec. 22, 2026. Studio shows lifetime views rounded.',
+    note: 'Last 28 days, Nov. 25 to Dec. 22: 1.7K views and 10.8 hours of watch time.',
     stats: [
-      { value: '23', label: 'subscribers, as of Dec. 20, 2026' },
-      { value: '62', label: 'videos, as of Dec. 20, 2026' },
-      { value: '556', label: 'total views, as of Dec. 8, 2026' },
-      { value: '5.4 hours', label: 'watch time, as of Dec. 8, 2026' },
+      { value: '24', label: 'subscribers, as of Dec. 23, 2026' },
+      { value: '78', label: 'videos, as of Dec. 23, 2026' },
+      { value: '1.8K', label: 'lifetime views, about 1,800, Nov. 10 to Dec. 22' },
+      { value: '12.7 hours', label: 'watch time, Nov. 10 to Dec. 22' },
     ],
     join: {
       href: 'https://www.youtube.com/@Bastropia?sub_confirmation=1',
