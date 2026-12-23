@@ -112,7 +112,6 @@ function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
       <div class="site-banner">
         <HomeBanner />
       </div>
-      <SquareBanner />
       <section class="section" aria-label="Bastrop County weather map">
         <h2>Over the county</h2>
         <p class="map-note">Live radar on the Bastrop County line, with the temperature in each town.</p>
@@ -121,6 +120,7 @@ function alertTone(severity: string): 'severe' | 'watch' | 'alert' {
         <script type="application/json" id="county-map-data" set:html={mapData} />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
       </section>
+      <SquareBanner />
       <section class="section" id="weather-alerts">
         <h2>Bastrop County alerts</h2>
         <div class="weather-alert-list">

@@ -128,7 +128,6 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
       <h1>Bastrop County business directory</h1>
       <p>{facts ? `${facts.headline}. ${facts.summary}` : `${rows.length} businesses across Bastrop County`}</p>
     </header>
-    <SquareBanner />
     <div class="dir-layout">
       <aside class="dir-side" aria-label="Filters">
         <h2>Category</h2>
@@ -315,6 +314,8 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
         </section>
       </div>
     </div>
+
+    <SquareBanner />
 
     {crawl && facts && <DirectoryAll crawl={crawl} summary={facts.summary} townHref={(name) => href({ town: name })} />}
 
