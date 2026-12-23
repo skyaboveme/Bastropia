@@ -29,7 +29,7 @@ import { townByName, townPath } from '../data/towns';
 import { footballSchools, getFridayScores, getSportScores, homepageScoreCards } from '../lib/fridayScores';
 import { chosenTown, legacyTownCookie, townCookie, townFirst } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
-import { homeStoryVideos, loadHomeStoryFeed } from '../lib/homeStoryVideos';
+import { loadHomeStoryVideos } from '../lib/homeStoryVideosLoad';
 import PlaceName from '../components/PlaceName.astro';
 import { imageSize } from '../lib/imageSize';
 import { eventHref, eventListingNodes, listEvents } from '../lib/eventSource';
@@ -47,7 +47,7 @@ const today = eventKey(now);
 const homeTown = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
 const homePage = homeTown ? townByName(homeTown) : undefined;
 const weekend = thisWeekendKeys(now);
-const [upgrades, eventListing, noticeList, news, externalNews, scores, basketball, dailyVideo, , storyFeed] = await Promise.all([
+const [upgrades, eventListing, noticeList, news, externalNews, scores, basketball, dailyVideo] = await Promise.all([
   activeUpgrades(today),
   listEvents(),
   getCollection('updates'),
@@ -57,9 +57,16 @@ const [upgrades, eventListing, noticeList, news, externalNews, scores, basketbal
   getSportScores('basketball').catch(() => []),
   currentDailyVideo(),
   latestChannelVideos().catch(() => []),
-  loadHomeStoryFeed().catch(() => []),
 ]);
-const dailyStories = homeStoryVideos(storyFeed, dailyVideo);
+const dailyStories = await loadHomeStoryVideos(
+  dailyVideo,
+  news.map((story) => ({
+    id: story.id,
+    title: story.data.title,
+    pubDate: story.data.pubDate,
+    video: story.data.video,
+  })),
+).catch(() => []);
 const { events, source: eventSource } = eventListing;
 const tierOf = (event: (typeof events)[number]) => resolveTier(event.id, event.data.tier, upgrades);
 const todayEvents = capOrganizer(filterEvents(events, { when: 'today' }, now));
