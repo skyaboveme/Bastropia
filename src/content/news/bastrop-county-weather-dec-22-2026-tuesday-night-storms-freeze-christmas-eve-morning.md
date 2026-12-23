@@ -4,6 +4,7 @@ description: "The National Weather Service expects a mild, foggy start Tuesday, 
 answerQuestion: "What is the weather forecast for Bastrop County this week, and will it freeze before Christmas?"
 answer: "As of early Tuesday, Dec. 22, 2026, the National Weather Service forecasts a partly sunny Tuesday with a high near 74 after morning fog, then a 40% chance of showers and thunderstorms Tuesday night between 9 p.m. and 3 a.m. A cold front brings sunny, windy weather Wednesday (high near 56, northwest gusts up to 35 mph). Lows drop to about 28 early Thursday, Dec. 24, and about 27 early Christmas Day, with the hourly forecast at or below freezing for several hours both mornings. No freeze watch or warning was posted for Bastrop County as of about 3:46 a.m. Tuesday."
 pubDate: 2026-12-22T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119762647525900"
 place: Bastrop County
 author: dorcas
 keyFacts:

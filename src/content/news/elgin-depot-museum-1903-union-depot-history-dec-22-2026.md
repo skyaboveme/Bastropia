@@ -4,6 +4,7 @@ description: "The brick Union Depot that two railroads built in downtown Elgin i
 answerQuestion: "What is the history of the Elgin Depot Museum in Elgin, Texas?"
 answer: "As of Dec. 22, 2026, the Elgin Depot Museum occupies the brick Union Depot built in downtown Elgin in 1903 by the Houston and Texas Central and the Missouri, Kansas and Texas (Katy) railroads and designed by Houston architect Olle Lorehn. Passenger service ended in 1957, the Elgin Police Department used the building from 1960 to 1990, and the Elgin Historical Association restored it and opened it as a museum in June 2002. The City of Elgin lists regular hours of noon to 4 p.m. on Fridays and Saturdays; call 512-285-2000 before visiting."
 pubDate: 2026-12-22T10:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119882329525900"
 place: Elgin
 author: ben-caxton
 thread: small-towns

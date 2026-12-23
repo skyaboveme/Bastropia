@@ -4,6 +4,7 @@ description: "The 5th Annual Dinah 4 Christmas at Dinah 4 Ranch, 1231 FM 153 in 
 answerQuestion: "When is the last night of Dinah 4 Christmas in Smithville in 2026?"
 answer: "Tonight, Tuesday, Dec. 22, 2026, is the final listed night of the 5th Annual Dinah 4 Christmas at Dinah 4 Ranch, 1231 FM 153, Smithville. Gates are open from 6 to 9 p.m., admission is free, and the evening includes thousands of Christmas lights along a walking trail, visits with Santa, children's activities and refreshments, according to the Smithville Area Chamber of Commerce listing. The Fayette County Record reported that Santa visits run 6:30 to 8:30 p.m. and lights go out at 9:30 p.m."
 pubDate: 2026-12-22T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119826991525900"
 place: Smithville
 author: larry-duke
 thread: events

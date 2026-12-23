@@ -4,6 +4,7 @@ description: "On Dec. 22, 1978, the National Park Service added 90 Bastrop listi
 answerQuestion: "What happened on Dec. 22 in Bastrop County history?"
 answer: "On Dec. 22, 1978, the National Park Service added 90 Bastrop listings to the National Register of Historic Places in one day. They were entered under the multiple-property nomination \"Historic and Architectural Resources of Bastrop\" and included the Bastrop Commercial District plus 89 individual properties."
 pubDate: 2026-12-22T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119876101525900"
 place: Bastrop
 author: ben-caxton
 keyFacts:
