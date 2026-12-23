@@ -4,7 +4,6 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TabBar from '../components/TabBar.astro';
-import InstallPrompt from '../components/InstallPrompt.astro';
 import VisitNew from '../components/VisitNew.astro';
 import PushOptIn from '../components/PushOptIn.astro';
 import NewsletterPop from '../components/NewsletterPop.astro';
@@ -366,8 +365,12 @@ const robots = noindex
     <Footer />
     <TabBar />
     <PushOptIn />
-    {!noindex && !compactHeader && !stickyBar && !directoryRoute && <InstallPrompt />}
     {!directoryRoute && <NewsletterPop />}
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      }
+    </script>
     <script>
       import { refreshMemberNav } from '../lib/memberNav';
       const bootMemberNav = () => {
