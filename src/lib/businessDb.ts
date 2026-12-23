@@ -212,6 +212,8 @@ const reservedSlugs = new Set([
   'lostpinestoyota',
   'rosatexlandscaping',
   '602brewing',
+  'mrbrewcoffee',
+  'mrbrew',
 ]);
 
 async function uniqueSlug(name: string, exceptId = '') {

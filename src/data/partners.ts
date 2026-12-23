@@ -66,6 +66,7 @@ const partnerRoutes: { vanity: string; legacySlug: string }[] = [
   { vanity: 'lostpines', legacySlug: 'LostPinesToyota' },
   { vanity: 'rosatex', legacySlug: 'RosaTexLandscaping' },
   { vanity: '602', legacySlug: '602Brewing' },
+  { vanity: 'mrbrew', legacySlug: 'MrBrewCoffee' },
 ];
 
 function hostOf(url: string) {

@@ -114,4 +114,13 @@ export const homeBanners: HomeBanner[] = [
     href: '/featured-special',
     video: motion('featured-3-months'),
   },
+  {
+    id: 'mr-brew-coffee',
+    name: 'Mr. Brew Coffee',
+    src: '/images/banners/mr-brew-coffee.jpg',
+    mobileSrc: '/images/banners/mr-brew-coffee-square.jpg',
+    alt: 'Mr. Brew Coffee. Drive-thru coffee, matcha, and breakfast tacos at 49 Loop 150 W in Bastrop. Open daily 6 AM to 7 PM. Call (512) 412-6081.',
+    href: 'https://mrbrewcoffee.com/bastrop',
+    video: motion('mr-brew-coffee'),
+  },
 ];

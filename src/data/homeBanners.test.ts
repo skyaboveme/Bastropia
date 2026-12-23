@@ -11,16 +11,19 @@ const ids = [
   'rosanky-baptist-church',
   'highline',
   'featured-3-months',
+  'mr-brew-coffee',
 ];
 
-test('only Rosanky Baptist Church has a square phone banner', () => {
+test('square phone banners stay on the advertisers that ship one', () => {
   const squares = homeBanners.filter((banner) => banner.mobileSrc);
   assert.deepEqual(
     squares.map((banner) => banner.id),
-    ['rosanky-baptist-church'],
+    ['rosanky-baptist-church', 'mr-brew-coffee'],
   );
   assert.equal(squares[0]?.mobileSrc, '/images/banners/rosanky-baptist-church-square.jpg');
   assert.equal(squares[0]?.src, '/images/banners/rosanky-baptist-church.jpg');
+  assert.equal(squares[1]?.mobileSrc, '/images/banners/mr-brew-coffee-square.jpg');
+  assert.equal(squares[1]?.src, '/images/banners/mr-brew-coffee.jpg');
   assert.ok(homeBanners.every((banner) => banner.src.startsWith('/images/banners/')));
 });
 
@@ -34,6 +37,7 @@ test('each site banner keeps its link and alt and ships a desktop and phone vide
     'https://www.rosankybc.org/',
     'https://refer.highlinefast.com/stevegibson2',
     '/featured-special',
+    'https://mrbrewcoffee.com/bastrop',
   ]);
   assert.deepEqual(homeBanners.map((banner) => banner.alt), [
     'Barron Homes. Your land. Your design. Your home. Custom homes in Bastrop County. Call or text (512) 750-7625.',
@@ -43,6 +47,7 @@ test('each site banner keeps its link and alt and ships a desktop and phone vide
     'Rosanky Baptist Church. A place for faith, family, and community in Bastrop County. Bible study 9:00 AM, worship 10:00 AM every Sunday. 2160 FM 535, Rosanky. Call (512) 360-3968.',
     'Highline. Now serving Bastrop County. Rural internet. City-speed fiber. Fast, reliable fiber for rural homes. Check availability at highlinefast.com.',
     'Limited-time offer. Get featured free for 3 months. Claim your Bastropia listing and join the newsletter. Normally $19.95/mo — $0 for 90 days. No charge unless you choose to continue.',
+    'Mr. Brew Coffee. Drive-thru coffee, matcha, and breakfast tacos at 49 Loop 150 W in Bastrop. Open daily 6 AM to 7 PM. Call (512) 412-6081.',
   ]);
   for (const banner of homeBanners) {
     assert.ok(banner.video);
