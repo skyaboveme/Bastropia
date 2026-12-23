@@ -35,6 +35,7 @@ const show = banners.length > 0 || house;
             rel="sponsored noopener noreferrer"
             data-slide
             data-ad-id={banner.id}
+            data-ad-name={banner.name}
             data-square={banner.mobileSrc || banner.video ? '1' : undefined}
             hidden={index !== 0}
             aria-hidden={index === 0 ? undefined : 'true'}

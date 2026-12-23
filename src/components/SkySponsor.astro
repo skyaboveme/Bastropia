@@ -21,7 +21,7 @@ const sponsor = skySponsorMode(
 const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
 ---
 
-<section class="sky-sponsor banner-poster" data-sponsor data-sky-sponsor aria-label="Sponsored">
+<section class="sky-sponsor banner-poster" data-sponsor data-sky-sponsor data-placement="sky-sponsor" aria-label="Sponsored">
   <div class="home-banner-frame" data-sponsor-frame>
     {sponsor.mode === 'house' ? (
       <a class="home-banner-open sky-sponsor-house" href="/advertise">
@@ -38,6 +38,7 @@ const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
           rel="sponsored noopener noreferrer"
           data-slide
           data-ad-id={slide.id}
+          data-ad-name={slide.name}
           data-square={slide.mobileSrc || slide.video ? '1' : undefined}
           hidden={index !== 0}
           aria-hidden={index === 0 ? undefined : 'true'}

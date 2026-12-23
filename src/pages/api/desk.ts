@@ -40,7 +40,7 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
       secure: url.protocol === 'https:',
     });
     const next = String(form.get('next') || '');
-    const allowedNext = ['/desk/ads', '/desk/businesses', '/desk/edits', '/desk/reviews', '/desk/reports'];
+    const allowedNext = ['/desk/ads', '/desk/businesses', '/desk/edits', '/desk/reviews', '/desk/reports', '/desk/sponsors'];
     return bounce(allowedNext.includes(next) ? next : '/desk');
   }
 

@@ -1,0 +1,69 @@
+---
+export const prerender = false;
+
+import SponsorReportBoard from '../../components/SponsorReportBoard.astro';
+import { deskAds } from '../../lib/ads';
+import { deskAuthorized, deskKeyConfigured } from '../../lib/auth';
+import { sponsorDays } from '../../lib/sponsorStore';
+
+const allowed = deskAuthorized(Astro.url.hostname, Astro.cookies.get('bastropia_desk')?.value);
+const locked = deskKeyConfigured();
+const ads = allowed ? await deskAds().catch(() => []) : [];
+const rows = allowed ? await sponsorDays() : [];
+const sponsors = ads
+  .map((ad) => ({ id: ad.id, name: ad.name, token: ad.token, active: ad.active }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+for (const row of rows) {
+  if (!sponsors.some((item) => item.id === row.sponsor_id)) {
+    sponsors.push({ id: row.sponsor_id, name: row.sponsor_name || row.sponsor_id, token: '', active: true });
+  }
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Sponsor report · Bastropia</title>
+    <style>
+      html, body { margin: 0; background: #f6f3ec; color: #1c241c; color-scheme: light; font-family: Georgia, "Times New Roman", serif; }
+      .gate { max-width: 28rem; margin: 3rem auto; padding: 1.2rem; background: #fff; border-radius: 18px; box-shadow: inset 0 1px 0 #fff, 0 10px 28px rgba(16,24,20,.08); font-family: system-ui, sans-serif; }
+      .gate label { display: grid; gap: 0.35rem; }
+      .gate input, .gate button { font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 0; }
+      .gate input { background: #f7f4ee; }
+      .gate button { background: #2f6b4f; color: #fff; margin-top: 0.8rem; }
+      .desk-link { max-width: 68rem; margin: 1rem auto 0; padding: 0 1.1rem; font-family: system-ui, sans-serif; }
+      .desk-link a { color: #1f4f3a; }
+    </style>
+  </head>
+  <body>
+    {!allowed && locked && (
+      <form class="gate" action="/api/desk" method="post">
+        <input type="hidden" name="action" value="login" />
+        <input type="hidden" name="next" value="/desk/sponsors" />
+        <label>
+          <span>Desk password</span>
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button type="submit">Unlock</button>
+      </form>
+    )}
+    {!allowed && !locked && (
+      <p class="gate">This desk is open on your own computer. Before you put the site on a public server, set <code>BASTROPIA_DESK_KEY</code>.</p>
+    )}
+    {allowed && (
+      <>
+        <p class="desk-link"><a href="/desk">Back to the desk</a></p>
+        <SponsorReportBoard
+          title="Sponsor report"
+          lede="A view counts when that advertiser’s banner is on screen, the page is visible, and it stays there for a second. Each advertiser is counted once per page view. The share link shows only that advertiser."
+          rows={rows}
+          sponsors={sponsors}
+        />
+      </>
+    )}
+  </body>
+</html>

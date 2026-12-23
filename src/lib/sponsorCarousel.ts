@@ -1,11 +1,15 @@
+import { impressionKey, isSponsorBot, sponsorImpressionMs, sponsorName } from './sponsorMetrics.ts';
+
 declare global {
   interface Window {
     __bastropiaAds?: Set<string>;
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
 interface SponsorState {
   timer: number;
+  dwell: number;
   inView: boolean;
   onVisibility: () => void;
   observer?: { disconnect: () => void };
@@ -108,6 +112,11 @@ export function stopSponsors(doc: Document = document) {
     if (!state) return;
     view.clearInterval(state.timer);
     state.timer = 0;
+    if (state.dwell) {
+      if (typeof view.clearTimeout === 'function') view.clearTimeout(state.dwell);
+      else clearTimeout(state.dwell);
+      state.dwell = 0;
+    }
     state.stopListeners();
     state.observer?.disconnect();
     doc.removeEventListener('visibilitychange', state.onVisibility);
@@ -130,6 +139,7 @@ export function bootSponsors(doc: Document = document) {
     const dots = [...root.querySelectorAll<HTMLElement>('[data-sponsor-dot]')];
     const state: SponsorState = {
       timer: 0,
+      dwell: 0,
       inView: typeof view.IntersectionObserver !== 'function',
       onVisibility: () => {},
       stopListeners: () => {},
@@ -151,13 +161,62 @@ export function bootSponsors(doc: Document = document) {
       listeners.length = 0;
     };
 
-    const ping = (id: string | null) => {
-      const key = `${id}|${placement}`;
-      if (!id || seen.has(key)) return;
-      seen.add(key);
-      const body = new URLSearchParams({ id, placement });
+    const path = view.location?.pathname || '/';
+    const ua = view.navigator.userAgent || '';
+    const skipBot = Boolean((view.navigator as Navigator & { webdriver?: boolean }).webdriver) || (ua ? isSponsorBot(ua) : false);
+    const later = (fn: () => void, ms: number) => {
+      if (typeof view.setTimeout === 'function') return view.setTimeout(fn, ms);
+      return setTimeout(fn, ms) as unknown as number;
+    };
+    const cancelLater = (id: number) => {
+      if (!id) return;
+      if (typeof view.clearTimeout === 'function') view.clearTimeout(id);
+      else clearTimeout(id);
+    };
+
+    const send = (slide: HTMLElement, kind: 'impressions' | 'clicks') => {
+      const id = slide.getAttribute('data-ad-id');
+      if (!id || !placement || skipBot) return;
+      const name = sponsorName(slide.getAttribute('data-ad-name') || slide.querySelector('img')?.getAttribute('alt') || id);
+      const body = new URLSearchParams({ id, name, placement, path, kind });
       if (view.navigator.sendBeacon) view.navigator.sendBeacon('/api/ad-stat', body);
       else void view.fetch('/api/ad-stat', { method: 'POST', body, keepalive: true });
+      if (typeof view.gtag === 'function') {
+        view.gtag('event', kind === 'clicks' ? 'sponsor_click' : 'sponsor_impression', {
+          sponsor: name || id,
+          sponsor_id: id,
+          placement,
+          page_path: path,
+        });
+      }
+    };
+
+    const ping = (slide: HTMLElement) => {
+      const id = slide.getAttribute('data-ad-id');
+      const key = impressionKey(id || '', placement, path);
+      if (!id || seen.has(key)) return;
+      seen.add(key);
+      send(slide, 'impressions');
+    };
+
+    const clearDwell = () => {
+      cancelLater(state.dwell);
+      state.dwell = 0;
+    };
+
+    const armImpression = () => {
+      clearDwell();
+      const slide = slides[index];
+      if (!slide || !placement || skipBot) return;
+      if (!state.inView || doc.hidden) return;
+      const id = slide.getAttribute('data-ad-id');
+      if (!id || seen.has(impressionKey(id, placement, path))) return;
+      state.dwell = later(() => {
+        state.dwell = 0;
+        if (!state.inView || doc.hidden) return;
+        if (slides[index] !== slide) return;
+        ping(slide);
+      }, sponsorImpressionMs);
     };
 
     const syncVideos = () => {
@@ -181,8 +240,8 @@ export function bootSponsors(doc: Document = document) {
           const img = slide.querySelector('img');
           if (img) img.loading = 'eager';
         }
-        if (on && placement) ping(slide.getAttribute('data-ad-id'));
       });
+      armImpression();
       dots.forEach((dot, dotIndex) => {
         if (dotIndex === index) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
@@ -206,6 +265,9 @@ export function bootSponsors(doc: Document = document) {
         start();
       });
     });
+    slides.forEach((slide) => {
+      listen(slide, 'click', () => send(slide, 'clicks'));
+    });
     listen(root, 'pointerenter', stop);
     listen(root, 'pointerleave', start);
     listen(root, 'focusin', stop);
@@ -213,10 +275,12 @@ export function bootSponsors(doc: Document = document) {
     state.onVisibility = () => {
       if (doc.hidden) {
         stop();
+        clearDwell();
         slides.forEach((slide) => releaseVideo(slide));
       } else {
         start();
         syncVideos();
+        armImpression();
       }
     };
     listen(doc, 'visibilitychange', state.onVisibility);
@@ -242,6 +306,8 @@ export function bootSponsors(doc: Document = document) {
       const observer = new view.IntersectionObserver((entries) => {
         state.inView = entries.some((entry) => entry.isIntersecting);
         syncVideos();
+        if (state.inView) armImpression();
+        else clearDwell();
       }, { threshold: 0.25 });
       observer.observe(root);
       state.observer = observer;
