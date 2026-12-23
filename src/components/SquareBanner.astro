@@ -6,9 +6,11 @@ import BannerCreative from './BannerCreative.astro';
 interface Props {
   /** Extra class for page-specific placement, such as a rail. */
   place?: string;
+  /** Tracking name when this square slot is not the shared home-banner count. */
+  placement?: string;
 }
 
-const { place } = Astro.props;
+const { place, placement = 'home-banner' } = Astro.props;
 const banners = await bannerAds();
 const rotating = banners.length > 1;
 ---
@@ -18,7 +20,7 @@ const rotating = banners.length > 1;
     class:list={['home-banner', 'square-banner', place]}
     data-sponsor
     data-square-slot
-    data-placement="home-banner"
+    data-placement={placement}
     aria-roledescription={rotating ? 'carousel' : undefined}
     aria-label="Sponsored"
   >

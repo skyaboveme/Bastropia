@@ -16,7 +16,12 @@ export const sponsorPlacements = [
   'homes-sponsor',
 ] as const;
 
-export type SponsorPlacement = (typeof sponsorPlacements)[number] | `directory-category-${string}` | `directory-town-${string}`;
+export type SponsorPlacement =
+  | (typeof sponsorPlacements)[number]
+  | 'directory-wide'
+  | 'directory-square'
+  | `directory-category-${string}`
+  | `directory-town-${string}`;
 export type SponsorEventKind = 'impression' | 'click';
 
 export type SponsorEvent = {
@@ -52,7 +57,12 @@ export function sponsorIdOk(id: string) {
 
 export function sponsorPlacementOk(value: string): value is SponsorPlacement {
   if (placementSet.has(value)) return true;
-  return /^directory-category-[a-z0-9-]{1,40}$/.test(value) || /^directory-town-[a-z0-9-]{1,40}$/.test(value);
+  return (
+    value === 'directory-wide' ||
+    value === 'directory-square' ||
+    /^directory-category-[a-z0-9-]{1,40}$/.test(value) ||
+    /^directory-town-[a-z0-9-]{1,40}$/.test(value)
+  );
 }
 
 export function sponsorPathOk(path: string) {
@@ -101,7 +111,7 @@ export function impressionKey(id: string, placement: string, path: string) {
 
 /** Sky and Homes rotate the run-of-site banners, so the older KV counter stays on home-banner. */
 export function kvPlacementFor(placement: string) {
-  if (placement === 'sky-sponsor' || placement === 'homes-sponsor') return 'home-banner';
+  if (placement === 'sky-sponsor' || placement === 'homes-sponsor' || placement === 'directory-wide' || placement === 'directory-square') return 'home-banner';
   return placement;
 }
 

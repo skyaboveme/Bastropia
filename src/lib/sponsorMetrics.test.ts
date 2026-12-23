@@ -44,7 +44,10 @@ test('events keep a stable sponsor, placement, and page, and reject junk', () =>
   assert.equal(sponsorPathOk('/events/page/2'), true);
   assert.equal(sponsorPathOk('https://bastropia.com/'), false);
   assert.equal(impressionKey('barron-homes', 'home-banner', '/'), 'barron-homes|home-banner|/');
+  assert.equal(parseSponsorEvent({ id: 'barron-homes', placement: 'directory-wide', path: '/directory', kind: 'click' })?.placement, 'directory-wide');
+  assert.equal(parseSponsorEvent({ id: 'barron-homes', placement: 'directory-square', path: '/directory', kind: 'impressions' })?.placement, 'directory-square');
   assert.equal(kvPlacementFor('sky-sponsor'), 'home-banner');
+  assert.equal(kvPlacementFor('directory-wide'), 'home-banner');
   assert.equal(kvPlacementFor('front-banner'), 'front-banner');
 });
 
