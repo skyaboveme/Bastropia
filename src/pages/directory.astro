@@ -9,6 +9,7 @@ import DirectoryCard from '../components/DirectoryCard.astro';
 import DirectorySlotBanner from '../components/DirectorySlotBanner.astro';
 import DirectoryPromo from '../components/DirectoryPromo.astro';
 import FeaturedCompOffer from '../components/FeaturedCompOffer.astro';
+import SponsorBanner from '../components/SponsorBanner.astro';
 import SquareBanner from '../components/SquareBanner.astro';
 import { directoryTowns } from '../data/taxonomy';
 import { composeDirectoryFeed, directoryInquireHref, directoryProductById, directoryToday, resolveDirectorySpotlight } from '../lib/directoryAds';
@@ -130,7 +131,10 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
       <p>{facts ? `${facts.headline}. ${facts.summary}` : `${rows.length} businesses across Bastrop County`}</p>
     </header>
     <FeaturedCompOffer />
-    <SquareBanner />
+    <div class="dir-wide-banner">
+      <SponsorBanner placement="home-banner" size="strip" house trackPlacement="directory-wide" />
+    </div>
+    <SquareBanner place="dir-square-top" />
     <div class="dir-layout">
       <aside class="dir-side" aria-label="Filters">
         <h2>Category</h2>
@@ -146,6 +150,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
         {towns.map((name) => (
           <a href={href({ town: name })} aria-current={town === name ? 'true' : undefined}>{name}</a>
         ))}
+        <SquareBanner place="dir-square-side" placement="directory-square" />
         <h2>Sort</h2>
         <a href={href({ sort: '' })} aria-current={!sort ? 'true' : undefined}>Relevance</a>
         <a href={href({ sort: 'az' })} aria-current={sort === 'az' ? 'true' : undefined}>A–Z</a>

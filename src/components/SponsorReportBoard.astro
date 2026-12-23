@@ -26,6 +26,8 @@ function placementLabel(id: string) {
   if (id === 'homes-sponsor') return 'Homes this week · Page sponsor';
   if (id.startsWith('directory-category-')) return `${id.slice('directory-category-'.length)} · Directory category banner`;
   if (id.startsWith('directory-town-')) return `${id.slice('directory-town-'.length)} · Directory town banner`;
+  if (id === 'directory-wide') return 'Directory · Wide banner';
+  if (id === 'directory-square') return 'Directory · Square banner';
   const item = placements.find((placement) => placement.id === id);
   return item ? `${item.page} · ${item.name}` : id;
 }
