@@ -157,6 +157,7 @@ const robots = noindex
     <script is:inline>
       (function () {
         var root = document.documentElement;
+        root.classList.add('banner-js');
         var params = new URLSearchParams(location.search);
         var season = params.get('season');
         var christmas = params.get('christmas');
@@ -179,6 +180,51 @@ const robots = noindex
         } catch (error) { motionOff = false; }
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         root.classList.toggle('christmas-snow-off', phase === 'off' || motionOff || reduce);
+      })();
+    </script>
+    <script is:inline>
+      (function () {
+        function pick(root) {
+          if (!root || root.getAttribute('data-picked') === '1') return;
+          var slides = root.querySelectorAll('[data-slide]');
+          if (!slides.length) return;
+          var index = slides.length > 1 ? Math.floor(Math.random() * slides.length) : 0;
+          for (var i = 0; i < slides.length; i++) {
+            var on = i === index;
+            slides[i].classList.toggle('is-on', on);
+            slides[i].hidden = !on;
+            if (on) {
+              slides[i].removeAttribute('aria-hidden');
+              var img = slides[i].querySelector('img');
+              if (img) img.loading = 'eager';
+            } else slides[i].setAttribute('aria-hidden', 'true');
+          }
+          var dots = root.querySelectorAll('[data-sponsor-dot]');
+          for (var d = 0; d < dots.length; d++) {
+            if (d === index) dots[d].setAttribute('aria-current', 'true');
+            else dots[d].removeAttribute('aria-current');
+          }
+          root.setAttribute('data-picked', '1');
+        }
+        function pickAll(scope) {
+          var roots = (scope || document).querySelectorAll('[data-sponsor]');
+          for (var i = 0; i < roots.length; i++) pick(roots[i]);
+        }
+        if (typeof MutationObserver === 'function') {
+          var obs = new MutationObserver(function (records) {
+            for (var r = 0; r < records.length; r++) {
+              var nodes = records[r].addedNodes;
+              for (var n = 0; n < nodes.length; n++) {
+                var node = nodes[n];
+                if (!node || node.nodeType !== 1) continue;
+                if (node.matches && node.matches('[data-sponsor]')) pick(node);
+                if (node.querySelectorAll) pickAll(node);
+              }
+            }
+          });
+          obs.observe(document.documentElement, { childList: true, subtree: true });
+        }
+        document.addEventListener('astro:page-load', function () { pickAll(document); });
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

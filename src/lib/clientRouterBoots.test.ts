@@ -438,6 +438,11 @@ test('the layout boots both modules and the pages no longer inline the old scrip
   assert.match(banner, /'is-on': index === 0/);
   assert.match(banner, /hidden=\{index !== 0\}/);
   assert.doesNotMatch(banner, /hidden=\{rotating/);
+  assert.doesNotMatch(banner, /data-sponsor-prev|data-sponsor-next|Previous banner|Next banner/);
+  assert.match(layout, /banner-js/);
+  assert.match(layout, /data-picked/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.home-banner-slide\.is-on/);
   assert.match(creative, /preload="none"/);
   assert.match(creative, /playsinline/);
   assert.match(creative, /<img/);
@@ -446,7 +451,7 @@ test('the layout boots both modules and the pages no longer inline the old scrip
   assert.doesNotMatch(weather, /leaflet\.js/);
   assert.match(weather, /county-map-data/);
   assert.match(weather, /leaflet\.css/);
-  assert.match(css, /\.home-banner-frame:not\(:has\(\.is-on\)\) \.home-banner-slide:first-child \{ display: block !important; \}/);
+  assert.match(css, /\.home-banner-frame:not\(:has\(\.is-on\)\) \.home-banner-slide:first-child \{[\s\S]*display: block !important;/);
   const added = readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8')
     + readFileSync(new URL('./countyMap.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(`${layout}\n${banner}\n${weather}\n${added}`, /prefers-color-scheme:\s*dark/);
