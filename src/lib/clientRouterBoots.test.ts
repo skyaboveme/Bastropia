@@ -150,9 +150,11 @@ function sponsorDoc() {
   const beacons: string[] = [];
   const intervals: Array<() => void> = [];
   const cleared: number[] = [];
+  const timeouts: Array<() => void> = [];
   const view = {
     hidden: false,
     __bastropiaAds: undefined as Set<string> | undefined,
+    location: { pathname: '/' },
     matchMedia: () => ({ matches: false }),
     setInterval: (fn: () => void) => {
       intervals.push(fn);
@@ -161,7 +163,13 @@ function sponsorDoc() {
     clearInterval: (id: number) => {
       cleared.push(id);
     },
+    setTimeout: (fn: () => void) => {
+      timeouts.push(fn);
+      return timeouts.length;
+    },
+    clearTimeout: () => {},
     navigator: {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
       sendBeacon: (_url: string, body: URLSearchParams) => {
         beacons.push(body.get('id') || '');
         return true;
@@ -190,23 +198,26 @@ function sponsorDoc() {
   root.append(frame, prev, next, dot);
   doc.append(root);
   Object.assign(doc, { defaultView: view, hidden: false });
-  return { doc, root, view, beacons, intervals, cleared };
+  return { doc, root, view, beacons, intervals, cleared, timeouts };
 }
 
 test('bootSponsors marks a banner once, pings the visible slide, and stop clears the timer', () => {
   const random = Math.random;
   Math.random = () => 0;
   try {
-    const { doc, root, beacons, intervals, cleared } = sponsorDoc();
+    const { doc, root, beacons, intervals, cleared, timeouts } = sponsorDoc();
     bootSponsors(doc as unknown as Document);
     assert.equal(root.dataset.ready, '1');
     assert.equal(root.querySelectorAll('[data-slide]')[0]?.classList.contains('is-on'), true);
     assert.equal(root.querySelectorAll('[data-slide]')[0]?.hidden, false);
+    assert.deepEqual(beacons, []);
+    timeouts.splice(0).forEach((fn) => fn());
     assert.deepEqual(beacons, ['barron-homes']);
     assert.equal(intervals.length, 1);
     assert.equal(doc.listeners.get('visibilitychange')?.length, 1);
 
     bootSponsors(doc as unknown as Document);
+    timeouts.splice(0).forEach((fn) => fn());
     assert.equal(beacons.length, 1);
     assert.equal(doc.listeners.get('visibilitychange')?.length, 1);
 
@@ -274,6 +285,22 @@ test('bootSponsors loads only the active desktop video and skips it on save-data
     bootSponsors(saved.doc as unknown as Document);
     assert.equal(created.length, before);
     assert.equal(savedVideo.querySelector('source'), null);
+  } finally {
+    Math.random = random;
+  }
+});
+
+test('bootSponsors counts a click and does not count a second view of the same sponsor', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root, beacons, timeouts } = sponsorDoc();
+    bootSponsors(doc as unknown as Document);
+    timeouts.splice(0).forEach((fn) => fn());
+    const slide = root.querySelectorAll('[data-slide]')[0] as El;
+    slide.listeners.get('click')?.forEach((fn) => fn());
+    timeouts.splice(0).forEach((fn) => fn());
+    assert.deepEqual(beacons, ['barron-homes', 'barron-homes']);
   } finally {
     Math.random = random;
   }
