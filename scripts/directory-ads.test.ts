@@ -226,6 +226,11 @@ const keywordCases: [string, string][] = [
   ['Mr. Brew Coffee', 'matcha'],
   ['Mr. Brew Coffee', 'cold brew'],
   ['Mr. Brew Coffee', 'coffee bastrop'],
+  ['Bastrop Mobile', 'mechanic'],
+  ['Bastrop Mobile', 'mobile mechanic'],
+  ['Bastrop Mobile', 'roadside'],
+  ['Bastrop Mobile', 'brakes'],
+  ['Bastrop Mobile', 'mechanic bastrop'],
 ];
 
 test('advertiser keywords pin the partner and guards pin nobody', () => {
@@ -362,7 +367,7 @@ test('the partner sales page and the advertise slot use the $499 checkout', () =
   assert.doesNotMatch(page, /3cI14o7DG4g6ez6ekm2B20i/);
   assert.doesNotMatch(page, /partnerPagePayUrl/);
   const live = new Set(publishedPartners.map((partner) => partner.vanity));
-  assert.equal(partnerExampleOrder.length, 7);
+  assert.equal(partnerExampleOrder.length, 8);
   for (const vanity of partnerExampleOrder) {
     assert.ok(live.has(vanity), `${vanity} is not a published partner`);
     assert.ok(partnerExampleNotes[vanity].length > 20);

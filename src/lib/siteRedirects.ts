@@ -9,6 +9,8 @@ const aliases: Record<string, string> = {
   '/602brewing': '/602',
   '/mr-brew-coffee': '/mrbrew',
   '/mrbrewcoffee': '/mrbrew',
+  '/bastrop-mobile': '/bastropmobile',
+  '/bastrop-mobile-services': '/bastropmobile',
   '/go-vote': '/results',
   '/about-bastropia': '/about',
   '/calendar': '/events',
