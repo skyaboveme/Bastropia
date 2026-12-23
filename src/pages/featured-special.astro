@@ -1,0 +1,482 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { directoryProducts } from '../data/directoryAds';
+import { directoryTowns } from '../data/taxonomy';
+import { buildDirectoryCrawl } from '../lib/directoryCrawl';
+import { loadDirectoryEntries } from '../lib/directoryFeed';
+import { entryToIndexRow } from '../lib/directoryIndex';
+import { money } from '../lib/format';
+import { faqPage } from '../lib/schema';
+import { formatMedium } from '../lib/time';
+
+const path = '/featured-special';
+const featured = directoryProducts.find((item) => item.id === 'featured');
+const monthly = featured?.price ?? 19.95;
+const monthlyLabel = money(monthly);
+const valueLabel = money(monthly * 3);
+const updated = new Date('2026-12-20T18:00:00Z');
+const updatedLabel = formatMedium(updated);
+
+const rows = (await loadDirectoryEntries()).map((entry) => entryToIndexRow(entry));
+const listed = buildDirectoryCrawl(rows, directoryTowns).total;
+const listedLabel = listed.toLocaleString('en-US');
+
+const search = Astro.url.search;
+const claimHref = search ? `/claim${search}` : '/claim';
+
+const title = 'Featured free for 90 days';
+const description = `Get your Bastrop County business featured free for 90 days (3 months) — a ${valueLabel} value. Claim your listing. No credit card required.`;
+
+const faqs = [
+  {
+    q: 'What does this offer include?',
+    a: `A featured directory listing on Bastropia for 90 days (3 months), a ${valueLabel} value at the regular ${monthlyLabel} a month rate. It covers the featured directory listing only.`,
+  },
+  {
+    q: 'How do I qualify?',
+    a: 'Claim your business listing on Bastropia, then subscribe to the Bastropia newsletter. One offer per business.',
+  },
+  {
+    q: 'Do I need a credit card?',
+    a: 'No. There is no credit card required, and no charge unless you choose to continue after the 90 days.',
+  },
+  {
+    q: 'What happens after 90 days?',
+    a: `You can continue at ${monthlyLabel} a month only if you choose to, or your listing returns to a free listing. No charge unless you choose to continue.`,
+  },
+  {
+    q: 'Where does a featured listing appear?',
+    a: `On the Bastrop County directory at bastropia.com/directory, where neighbors look up local businesses. The directory currently lists ${listedLabel} businesses.`,
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  modified={updated}
+  trail={[
+    { name: 'Directory', path: '/directory' },
+    { name: 'Featured special', path },
+  ]}
+  extra={[faqPage(path, faqs)]}
+  stickyBar
+>
+  <div class="offer-page">
+    <header class="offer-hero wrap">
+      <div class="offer-hero-copy">
+        <p class="kicker">For Bastrop County businesses</p>
+        <h1>Get your business featured free for 90 days</h1>
+        <p class="offer-price">
+          <span class="offer-amount">$0</span>
+          <span class="offer-badge">90 days · {valueLabel} value</span>
+        </p>
+        <p class="offer-actions">
+          <a class="button" href={claimHref}>Claim your listing</a>
+          <a class="offer-jump" href="#how-it-works">How it works</a>
+        </p>
+        <p class="lede">
+          Get your Bastrop County business featured free for 90 days (3 months) — a {valueLabel} value
+          (regularly {monthlyLabel}/mo). Neighbors look up local businesses in the
+          <a href="/directory">Bastrop County directory</a>.
+        </p>
+        <p class="offer-note">
+          No credit card required and no charge unless you choose to continue.
+          The free 90 days cover the featured directory listing only.
+        </p>
+      </div>
+      <figure class="offer-preview">
+        <p class="offer-preview-kicker">Example</p>
+        <div class="offer-preview-card">
+          <p class="offer-preview-badge">Featured</p>
+          <p class="offer-preview-name">Cedar Creek Electric</p>
+          <p class="offer-preview-meta">Electrical · Cedar Creek</p>
+          <p class="offer-preview-pills"><span>Call</span><span>Website</span></p>
+        </div>
+        <figcaption>Illustrative Bastropia directory card. Not a real listing.</figcaption>
+      </figure>
+    </header>
+
+    <div class="offer-stack wrap">
+      <section class="offer-card" aria-labelledby="why-heading">
+        <h2 id="why-heading">Why a featured listing helps a local business</h2>
+        <div class="include-grid">
+          <article>
+            <h3>On the county directory</h3>
+            <p>
+              Your business is featured in the Bastrop County directory
+              ({listedLabel} businesses listed), where neighbors look up local businesses.
+            </p>
+          </article>
+          <article>
+            <h3>$0 for 90 days</h3>
+            <p>
+              The featured listing costs $0 for 90 days ({valueLabel} value).
+              Regularly {monthlyLabel} a month.
+            </p>
+          </article>
+          <article>
+            <h3>No card to start</h3>
+            <p>
+              No credit card required and no charge unless you choose to continue.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="offer-card" id="how-it-works" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol class="offer-steps">
+          <li>
+            <h3>Claim your business listing on Bastropia</h3>
+            <p>
+              Start at <a href={claimHref}>/claim</a>. Find the listing, then send the claim for the desk to verify.
+            </p>
+          </li>
+          <li>
+            <h3>Subscribe to the Bastropia newsletter</h3>
+            <p>
+              Join the free <a href="/newsletter">Bastropia newsletter</a> with the same email you use for the claim.
+            </p>
+          </li>
+        </ol>
+        <p class="offer-actions">
+          <a class="button" href={claimHref}>Claim your listing</a>
+        </p>
+      </section>
+
+      <section class="offer-card" aria-labelledby="terms-heading">
+        <h2 id="terms-heading">Scope and terms</h2>
+        <ul class="term-list">
+          <li>This offer covers the featured directory listing only.</li>
+          <li>One offer per business.</li>
+          <li>
+            After 90 days, continue at {monthlyLabel}/month only if you choose to, or your listing returns to a free listing.
+            No charge unless you choose to continue.
+          </li>
+        </ul>
+      </section>
+
+      <section class="offer-card" aria-labelledby="claim-again-heading">
+        <h2 id="claim-again-heading">Claim your listing</h2>
+        <p>
+          Get your Bastrop County business featured free for 90 days (3 months) — a {valueLabel} value
+          (regularly {monthlyLabel}/mo).
+        </p>
+        <p class="offer-actions">
+          <a class="button" href={claimHref}>Claim your listing</a>
+        </p>
+      </section>
+
+      <section class="offer-card offer-aeo" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Summary</h2>
+        <p class="offer-stamp">Updated <time datetime="2026-12-20">{updatedLabel}</time></p>
+        <p class="direct-answer">
+          Bastropia is offering Bastrop County businesses a featured directory listing free for 90 days (3 months),
+          a {valueLabel} value at the regular {monthlyLabel} a month rate.
+          To qualify, claim the listing at bastropia.com/claim and subscribe to the Bastropia newsletter.
+          The directory lists {listedLabel} businesses, and neighbors use it to look up local businesses.
+          No credit card is required. The free period covers the featured directory listing only, one offer per business.
+          After 90 days the listing continues at {monthlyLabel} a month only if the owner chooses to, or it returns to a free listing.
+          There is no charge unless the owner chooses to continue.
+        </p>
+      </section>
+
+      <section class="offer-card" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions</h2>
+        <div class="faq-list">
+          {faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.q}</summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .offer-page {
+    background: #e7ece9;
+    padding: 0.4rem 0 3.5rem;
+  }
+  .offer-hero {
+    display: grid;
+    gap: 1.15rem;
+    align-items: center;
+    padding: 0.85rem 0 0.2rem;
+  }
+  .offer-hero h1 {
+    max-width: 16ch;
+    margin-top: 0.3rem;
+    font-size: clamp(2rem, 5.4vw, 3.05rem);
+    line-height: 1.05;
+  }
+  .offer-hero .lede {
+    margin-top: 0.95rem;
+    max-width: 40rem;
+    font-size: 1.12rem;
+    line-height: 1.55;
+  }
+  .offer-hero .lede a,
+  .offer-card a:not(.button) {
+    color: var(--river-deep);
+    font-weight: 650;
+  }
+  .offer-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 0.9rem;
+    margin-top: 0.95rem;
+  }
+  .offer-amount {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 7vw, 4.1rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--pine-deep);
+  }
+  .offer-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 2px 5px rgba(20, 26, 23, 0.14);
+  }
+  .offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.15rem;
+    margin-top: 1.05rem;
+  }
+  .offer-actions .button {
+    min-height: 48px;
+    padding: 0.9rem 1.2rem;
+    font-size: 1.02rem;
+  }
+  .offer-jump {
+    color: var(--river-deep);
+    font-weight: 650;
+    text-underline-offset: 0.16em;
+  }
+  .offer-note {
+    max-width: 40rem;
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .offer-preview { margin: 0; min-width: 0; }
+  .offer-preview-kicker {
+    margin: 0 0 0.55rem;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .offer-preview-card {
+    display: grid;
+    gap: 0.28rem;
+    margin: 0;
+    padding: 1.15rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .offer-preview-badge {
+    justify-self: start;
+    margin: 0;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe3a3 0%, var(--sun) 48%, #e3a61a 100%);
+    color: #1a1406;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .offer-preview-name {
+    margin: 0.15rem 0 0;
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: 620;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .offer-preview-meta {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .offer-preview-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.55rem 0 0;
+  }
+  .offer-preview-pills span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.85rem;
+    margin: 0;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: #f3f6f4;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .offer-preview figcaption {
+    margin: 0.6rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .offer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .offer-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    padding: 1.85rem 1.6rem 2rem;
+  }
+  .offer-card h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.12;
+  }
+  .offer-card > p {
+    margin: 0.85rem 0 0;
+    max-width: 42rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .include-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 1.35rem;
+  }
+  .include-grid article {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.15rem 1.3rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .include-grid h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+  .include-grid p,
+  .offer-steps p,
+  .faq-list p,
+  .term-list {
+    margin-top: 0.65rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .offer-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 1rem;
+    margin: 1.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .offer-steps li {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.15rem 1.3rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .offer-steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--pine-deep);
+    color: #f4efe6;
+    font-weight: 700;
+  }
+  .offer-steps h3 {
+    margin: 0.75rem 0 0;
+    font-size: 1.3rem;
+  }
+  .offer-steps p { margin-top: 0.5rem; }
+  .term-list {
+    margin: 1.15rem 0 0;
+    padding: 0 0 0 1.2rem;
+    list-style: disc;
+  }
+  .term-list li + li { margin-top: 0.55rem; }
+  .offer-stamp {
+    margin: 0.7rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .direct-answer {
+    margin: 0.7rem 0 0;
+    max-width: 46rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .faq-list {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1.35rem;
+  }
+  .faq-list .faq-item { background: #f4f7f5; }
+  #how-it-works { scroll-margin-top: 5.5rem; }
+  @media (min-width: 860px) {
+    .offer-hero {
+      grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+      gap: 2rem;
+    }
+    .include-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .offer-steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .offer-hero { padding-top: 0.45rem; }
+    .offer-hero h1 { font-size: clamp(1.9rem, 8.4vw, 2.35rem); }
+    .offer-hero .lede {
+      margin-top: 0.7rem;
+      font-size: 1.02rem;
+      line-height: 1.5;
+    }
+    .offer-card { padding: 1.35rem 1.1rem 1.45rem; }
+    .offer-actions { flex-direction: column; align-items: stretch; }
+    .offer-actions .button { width: 100%; }
+  }
+</style>

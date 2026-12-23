@@ -1,11 +1,16 @@
 ---
 export const prerender = false;
 
+import { env } from 'cloudflare:workers';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { directoryTowns } from '../data/taxonomy';
-import { analyticsGroups, calendarGroup, viewershipGroups } from '../data/viewership';
+import { calendarGroup, viewershipGroups } from '../data/viewership';
+import { loadViewership } from '../lib/gaViewership';
 import { offsiteAttrs } from '../lib/links';
+import { faqPage } from '../lib/schema';
 import { buildDirectoryCrawl } from '../lib/directoryCrawl';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { entryToIndexRow } from '../lib/directoryIndex';
@@ -13,16 +18,51 @@ import { entryToIndexRow } from '../lib/directoryIndex';
 const directoryRows = (await loadDirectoryEntries()).map((entry) => entryToIndexRow(entry));
 const listingCount = buildDirectoryCrawl(directoryRows, directoryTowns).total;
 const now = Date.now();
-const storyCount = (await getCollection('news')).filter((story) => story.data.pubDate.getTime() <= now).length;
+const stories = await getCollection('news');
+const storyCount = stories.filter((story) => story.data.pubDate.getTime() <= now).length;
+const titles: Record<string, string> = {
+  '/': 'Homepage',
+  '/events': 'Bastrop County Events Calendar',
+  '/directory': 'Find a local business',
+  '/news': 'News',
+  '/weather': 'Weather',
+  '/jobs': 'Bastrop County jobs',
+};
+for (const story of stories) titles[`/news/${story.id}`] = story.data.title;
+
+const gaEnv = env as { GA_SERVICE_ACCOUNT_JSON?: string; GA_PROPERTY_ID?: string; SESSION?: { get(key: string, type: 'json'): Promise<unknown>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<unknown> } };
+const snapshot = await loadViewership({
+  serviceAccountJson: gaEnv.GA_SERVICE_ACCOUNT_JSON,
+  propertyId: gaEnv.GA_PROPERTY_ID,
+  kv: gaEnv.SESSION,
+  titles,
+});
+
+const analyticsGroups = snapshot.analyticsGroups;
+const trafficSources = snapshot.trafficSources;
+const topPages = snapshot.topPages;
+const website = snapshot.website;
+const otherGroups = viewershipGroups.filter((group) => group.name !== 'Website');
+const faqs = snapshot.faqs;
+const summary = snapshot.summary;
 
 function counted(value: number) {
   return value.toLocaleString('en-US');
 }
+
+function barWidth(value: number, peak: number) {
+  if (peak <= 0) return 0;
+  return Math.max(2, Math.round((value / peak) * 100));
+}
+
+const sourcePeak = Math.max(0, ...trafficSources.rows.map((row) => row.value));
+const pagePeak = Math.max(0, ...topPages.rows.map((row) => row.value));
 ---
 
 <BaseLayout
   title="Bastropia viewership"
   description="Who reads and watches Bastropia across the website, newsletter, Facebook, and YouTube."
+  extra={[faqPage('/viewership', faqs)]}
 >
   <div class="wrap home-stack neighbor-page">
     <section class="home-block">
@@ -30,6 +70,19 @@ function counted(value: number) {
       <h1>Bastropia viewership</h1>
       <p>Here's a look at who reads and watches Bastropia, across our website, newsletter, and social channels.</p>
     </section>
+
+    {snapshot.realtimeUsers != null && (
+      <section class="home-block">
+        <h2>Right now</h2>
+        <p class="period">Google Analytics, active in the last 30 minutes. As of {snapshot.asOfLabel.replace(/^As of /, '')}.</p>
+        <div class="audience-board">
+          <article class="audience-tile">
+            <strong>{counted(snapshot.realtimeUsers)}</strong>
+            <span>active in the last 30 minutes</span>
+          </article>
+        </div>
+      </section>
+    )}
 
     {analyticsGroups.map((group) => (
       <section class="home-block">
@@ -45,6 +98,43 @@ function counted(value: number) {
         </div>
       </section>
     ))}
+
+    <section class="home-block">
+      <h2>{trafficSources.name}</h2>
+      <p class="period">{trafficSources.period}</p>
+      <ol class="audience-bars">
+        {trafficSources.rows.map((row) => (
+          <li>
+            <div class="audience-bar-copy">
+              <span>{row.label}</span>
+              <strong>{counted(row.value)} {trafficSources.unit}</strong>
+            </div>
+            <div class="audience-bar-track" aria-hidden="true">
+              <span style={`width:${barWidth(row.value, sourcePeak)}%`}></span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="home-block">
+      <h2>{topPages.name}</h2>
+      <p class="period">{topPages.period}</p>
+      <ol class="audience-bars">
+        {topPages.rows.map((row) => (
+          <li>
+            <div class="audience-bar-copy">
+              <a href={row.href}>{row.label}</a>
+              <strong>{counted(row.value)} {topPages.unit}</strong>
+            </div>
+            {row.detail && <p class="audience-bar-path">{row.detail}</p>}
+            <div class="audience-bar-track" aria-hidden="true">
+              <span style={`width:${barWidth(row.value, pagePeak)}%`}></span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <section class="home-block">
       <h2>On Bastropia</h2>
@@ -76,7 +166,21 @@ function counted(value: number) {
       </div>
     </section>
 
-    {viewershipGroups.map((group) => (
+    <section class="home-block">
+      <h2>{website.name}</h2>
+      <p class="period">{website.period}</p>
+      <p class="period">{snapshot.townLine}</p>
+      <div class="audience-board">
+        {website.stats.map((stat) => (
+          <article class="audience-tile">
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {otherGroups.map((group) => (
       <section class="home-block">
         <h2>{group.name}</h2>
         <p class="period">{group.period}</p>
@@ -88,12 +192,83 @@ function counted(value: number) {
             </article>
           ))}
         </div>
+        {group.join && (
+          <p class="audience-join">
+            <a class="button" href={group.join.href} {...offsiteAttrs(group.join.href)}>{group.join.label}</a>
+          </p>
+        )}
       </section>
     ))}
 
     <section class="home-block">
-      <p>Figures as of Dec. 8, 2026. Website numbers count engaged visits, meaning visits where someone read or clicked.</p>
+      <p>Each section above is dated. Website numbers include engaged sessions, meaning visits where someone read or clicked.</p>
       <p><a href="/about">About Bastropia</a></p>
     </section>
+
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{summary}</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
+
+<style>
+  .audience-bars {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .audience-bars li {
+    min-width: 0;
+    padding: 0.75rem 0.9rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .audience-bar-copy {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+  .audience-bar-copy span,
+  .audience-bar-copy a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .audience-bar-copy strong {
+    flex: none;
+    font-family: var(--serif);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    color: var(--pine-deep);
+  }
+  .audience-bar-path {
+    margin: 0.2rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+  }
+  .audience-bar-track {
+    margin-top: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: #dce6e1;
+    overflow: hidden;
+  }
+  .audience-bar-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pine);
+  }
+  .audience-join { margin-top: 0.9rem; }
+  .neighbor-page .story-faq { margin-top: 0.4rem; }
+  @media (max-width: 519px) {
+    .audience-bar-copy {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+  }
+</style>

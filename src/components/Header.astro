@@ -1,5 +1,6 @@
 ---
 import CountyStrip from './CountyStrip.astro';
+import HomeSearch from './HomeSearch.astro';
 import SectionNav from './SectionNav.astro';
 import SlimBar from './SlimBar.astro';
 import SocialIcons from './SocialIcons.astro';
@@ -13,6 +14,8 @@ import { weatherMenuLine } from '../lib/menuPreviews';
 import { getForecast, isTown, peekAlerts, weatherLabel } from '../lib/weather';
 import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
 import { directoryTowns } from '../data/taxonomy';
+import ChristmasMark from './ChristmasMark.astro';
+import MastheadDecor from './MastheadDecor.astro';
 
 const path = Astro.url.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/';
 const savedTown = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
@@ -165,6 +168,7 @@ const statusText = forecast
         <p class="topbar-date">{today}</p>
       </div>
       <div class="topbar-right">
+        <HomeSearch />
         <SocialIcons />
         <nav class="topbar-links" aria-label="More">
           <a href="/new-here">New here</a>
@@ -172,6 +176,7 @@ const statusText = forecast
           <a href="/submit">Add an event</a>
           <a href="/members" data-member-nav-link>Sign in</a>
         </nav>
+        <button class="christmas-snow-toggle season-only" type="button" data-christmas-snow aria-pressed="true" aria-label="Turn header snow off">Snow</button>
         <button class="menu home-menu" type="button" aria-expanded="false" aria-controls="home-drawer" aria-label="Menu">
           <span class="home-burger" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
@@ -259,11 +264,11 @@ const statusText = forecast
       </picture>
       {hero.rest.map((image) => (
         <picture>
-          <source type="image/avif" srcset={image.avif} sizes="100vw" />
-          <source type="image/webp" srcset={image.webp} sizes="100vw" />
+          <source type="image/avif" data-defer-srcset={image.avif} sizes="100vw" />
+          <source type="image/webp" data-defer-srcset={image.webp} sizes="100vw" />
           <img
-            src={image.fallback}
-            srcset={image.jpeg}
+            data-defer-src={image.fallback}
+            data-defer-srcset={image.jpeg}
             alt=""
             width={image.width}
             height={image.height}
@@ -276,16 +281,45 @@ const statusText = forecast
       ))}
     </div>
     <div class="brand-band">
+      <div class="christmas-snow christmas-only" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="newyear-sparkle newyear-only" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
       <div class="brand-row">
         <a class="brand home-logo-link" href="/" aria-label="Bastropia">
           <span class="brand-mark">
-            <picture>
-              <source srcset="/brand/logo-on-light.webp" type="image/webp" />
-              <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
-            </picture>
+            <span class="brand-mark-crop">
+              <picture>
+                <source srcset="/brand/logo-on-light.webp" type="image/webp" />
+                <img src="/brand/logo-on-light.png" alt="" width="440" height="470" decoding="async" />
+              </picture>
+            </span>
+            <MastheadDecor phase="christmas" />
+            <MastheadDecor phase="newyear" />
           </span>
-          <span class="brand-name">Bastropia</span>
+          <span class="brand-name">
+            Bastropia
+            <svg class="masthead-wordmark-lights christmas-only" viewBox="0 0 220 18" aria-hidden="true" focusable="false">
+              <path d="M4 6 C 40 16, 80 16, 110 6 S 180 16, 216 6" fill="none" stroke="#2f6a4a" stroke-width="1.3"/>
+              <circle class="season-bulb" cx="18" cy="10.5" r="2.2" fill="#e8b84a"/>
+              <circle class="season-bulb" cx="42" cy="12.2" r="2.2" fill="#c4454d"/>
+              <circle class="season-bulb" cx="66" cy="11.4" r="2.2" fill="#fff4d2"/>
+              <circle class="season-bulb" cx="90" cy="9.2" r="2.2" fill="#3d8a62"/>
+              <circle class="season-bulb" cx="114" cy="8.4" r="2.2" fill="#e8b84a"/>
+              <circle class="season-bulb" cx="138" cy="10.2" r="2.2" fill="#c4454d"/>
+              <circle class="season-bulb" cx="162" cy="12" r="2.2" fill="#fff4d2"/>
+              <circle class="season-bulb" cx="186" cy="10.6" r="2.2" fill="#e8b84a"/>
+              <circle class="season-bulb" cx="206" cy="8.2" r="2.2" fill="#c4454d"/>
+            </svg>
+          </span>
         </a>
+        <span class="christmas-holly christmas-only" aria-hidden="true">
+          <ChristmasMark kind="holly" />
+        </span>
       </div>
     </div>
 
@@ -295,11 +329,25 @@ const statusText = forecast
     (function () {
       var root = document.querySelector('[data-header-hero]');
       if (!root) return;
-      var slides = root.querySelectorAll('img');
-      if (slides.length < 2) return;
+      function loadRest() {
+        root.querySelectorAll('[data-defer-srcset]').forEach(function (node) {
+          var srcset = node.getAttribute('data-defer-srcset');
+          if (srcset) node.setAttribute('srcset', srcset);
+          node.removeAttribute('data-defer-srcset');
+        });
+        root.querySelectorAll('[data-defer-src]').forEach(function (node) {
+          var src = node.getAttribute('data-defer-src');
+          if (src) node.setAttribute('src', src);
+          node.removeAttribute('data-defer-src');
+        });
+      }
+      if (document.readyState === 'complete') loadRest();
+      else window.addEventListener('load', loadRest);
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var index = 0;
       setInterval(function () {
+        var slides = root.querySelectorAll('img');
+        if (slides.length < 2) return;
         slides[index].classList.remove('is-on');
         index = (index + 1) % slides.length;
         slides[index].classList.add('is-on');

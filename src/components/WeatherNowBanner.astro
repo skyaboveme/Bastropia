@@ -1,0 +1,69 @@
+---
+import { weatherLabel, type Forecast } from '../lib/weather';
+import { weatherGraphic } from '../lib/weatherGraphic';
+import WeatherNowArt from './WeatherNowArt.astro';
+
+interface Props {
+  forecast: Forecast;
+  humidity?: boolean;
+  weekHref?: string;
+}
+
+const { forecast, humidity = false, weekHref } = Astro.props;
+const kind = weatherGraphic({
+  code: forecast.code,
+  isDay: forecast.isDay,
+  wind: forecast.wind,
+  temp: forecast.temp,
+});
+---
+
+<section class="notice weather-now" style="margin-top:1rem;">
+  <WeatherNowArt kind={kind} />
+  <div class="weather-now-copy">
+    <p class="kicker" style="color: var(--river);">Right now</p>
+    <h2>{forecast.temp}° and {weatherLabel(forecast.code).toLowerCase()}</h2>
+    <p class="lede" style="color:#d5e4dc;">
+      Feels like {forecast.feels}°.
+      {humidity && <> Humidity {forecast.humidity}%.</>}
+      {' '}Wind {forecast.wind} mph.
+    </p>
+    {weekHref && <p class="more"><a href={weekHref}>Week ahead</a></p>}
+  </div>
+</section>
+
+<style>
+  .weather-now {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .weather-now-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 38rem;
+  }
+  .weather-now :global(.weather-now-art) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    max-width: min(58%, 26rem);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.96;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18%);
+  }
+  .weather-now .more a { color: var(--river); }
+  @media (max-width: 700px) {
+    .weather-now-copy { max-width: none; padding-right: 6.2rem; }
+    .weather-now :global(.weather-now-art) {
+      max-width: 8.8rem;
+      opacity: 0.82;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%);
+    }
+  }
+</style>

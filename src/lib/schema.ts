@@ -210,25 +210,32 @@ const attendanceUrl: Record<string, string> = {
 
 /** A cost line that says the event is free. Other wording stays off the schema. */
 export function costIsFree(cost: string) {
-  return /^free\b/i.test(cost.trim());
+  const text = cost.trim();
+  return /^free\b/i.test(text) || /^public meeting\b/i.test(text) || /^0+(?:\.0+)?$/.test(text);
 }
 
-/** Price from the cost line. Vague costs such as "See the listing" stay off the schema. */
+function openOffer(url: string, description?: string) {
+  return {
+    '@type': 'Offer' as const,
+    url,
+    availability: 'https://schema.org/InStock',
+    priceCurrency: 'USD',
+    ...(description ? { description } : {}),
+  };
+}
+
+/** Price from the cost line. Vague costs keep an offer URL and do not invent a ticket price. */
 export function eventOffers(cost: string, url: string) {
   const text = cost.trim();
-  if (!text || /^see the listing$/i.test(text) || /^included with\b/i.test(text)) return undefined;
   if (costIsFree(text)) {
     return {
-      '@type': 'Offer',
+      ...openOffer(url, text || 'Free'),
       price: '0',
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-      url,
-      description: text,
     };
   }
   const amounts = [...text.matchAll(/\$(\d+(?:\.\d{1,2})?)/g)].map((match) => match[1]);
-  if (!amounts.length) return undefined;
+  if (!amounts.length && /^\d+(?:\.\d{1,2})?$/.test(text)) amounts.push(text);
+  if (!amounts.length) return openOffer(url, text || undefined);
   if (amounts.length === 1) {
     return {
       '@type': 'Offer',
@@ -249,6 +256,16 @@ export function eventOffers(cost: string, url: string) {
     url,
     description: text,
   };
+}
+
+const DEFAULT_TIMED_HOURS = 2;
+
+/** End time for schema. Known ends stay as listed. Missing ends use the same day, or two hours after a timed start. */
+export function eventEndDate(event: { data: { start: Date; end?: Date; schedule: string } }) {
+  const allDay = event.data.schedule === 'all-day';
+  if (event.data.end) return schemaDate(event.data.end, allDay);
+  if (allDay) return schemaDate(event.data.start, true);
+  return schemaDate(new Date(event.data.start.getTime() + DEFAULT_TIMED_HOURS * 60 * 60 * 1000), false);
 }
 
 function performerNames(value: string | string[] | undefined) {
@@ -286,10 +303,9 @@ export function eventNode(event: CollectionEntry<'events'>, canonical?: string) 
   node.organizer = hostName ? { '@type': 'Organization', name: hostName } : { '@id': orgId };
   if (eventStatusUrl[status]) node.eventStatus = eventStatusUrl[status];
   if (attendanceUrl[attendance]) node.eventAttendanceMode = attendanceUrl[attendance];
-  if (event.data.end) node.endDate = schemaDate(event.data.end, allDay);
+  node.endDate = eventEndDate(event);
   node.image = [absolute(event.data.image || brandedShareImage)];
-  const offers = eventOffers(event.data.cost, event.data.sourceUrl || page);
-  if (offers) node.offers = offers;
+  node.offers = eventOffers(event.data.cost, event.data.ticketUrl || event.data.sourceUrl || page);
   if (costIsFree(event.data.cost)) node.isAccessibleForFree = true;
   const performers = performerNames(event.data.performer);
   if (performers.length === 1) node.performer = { '@type': 'Person', name: performers[0] };
@@ -341,18 +357,41 @@ export function articleImage(path?: string, size?: { width: number; height: numb
   return { path: brandedShareImage, width: 1200, height: 630 };
 }
 
+function hostedStoryMp4(video: NonNullable<CollectionEntry<'news'>['data']['video']>) {
+  if ('youtube' in video && video.youtube) return '';
+  const src = ('mp4' in video ? video.mp4 : undefined) || ('src' in video ? video.src : undefined) || '';
+  return /^https:\/\/media\.bastropia\.com\/.+\.mp4(?:$|\?)/i.test(src) ? src : '';
+}
+
 function storyVideo(story: CollectionEntry<'news'>) {
   const video = story.data.video;
-  if (!video || !isVideoId(video.youtube)) return undefined;
+  if (!video) return undefined;
   const name = video.title?.trim() || story.data.title;
+  const description = video.caption?.trim() || story.data.description;
+  if ('youtube' in video && isVideoId(video.youtube)) {
+    return {
+      '@type': 'VideoObject' as const,
+      name,
+      description,
+      thumbnailUrl: [`https://i.ytimg.com/vi/${video.youtube}/hqdefault.jpg`],
+      uploadDate: schemaDate(story.data.pubDate),
+      embedUrl: videoEmbed(video.youtube),
+      contentUrl: `https://www.youtube.com/watch?v=${video.youtube}`,
+      publisher: { '@id': orgId },
+    };
+  }
+  const hosted = hostedStoryMp4(video);
+  if (!hosted) return undefined;
+  const poster = 'poster' in video ? video.poster?.trim() : '';
+  const duration = 'durationSeconds' in video ? video.durationSeconds : undefined;
   return {
     '@type': 'VideoObject' as const,
     name,
-    description: video.caption?.trim() || story.data.description,
-    thumbnailUrl: [`https://i.ytimg.com/vi/${video.youtube}/hqdefault.jpg`],
+    description,
+    thumbnailUrl: poster ? [poster] : undefined,
     uploadDate: schemaDate(story.data.pubDate),
-    embedUrl: videoEmbed(video.youtube),
-    contentUrl: `https://www.youtube.com/watch?v=${video.youtube}`,
+    contentUrl: hosted,
+    ...(duration ? { duration: `PT${Math.round(duration)}S` } : {}),
     publisher: { '@id': orgId },
   };
 }

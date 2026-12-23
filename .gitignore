@@ -20,6 +20,9 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.dev.vars.*
+*service-account*.json
+ga-service-account.json
 
 # Orders, newsletter signups, and ads placed from the desk
 data/intake/*.json

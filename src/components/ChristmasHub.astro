@@ -1,0 +1,72 @@
+---
+import ChristmasMark from './ChristmasMark.astro';
+import { CHRISTMAS_CLOSURES_HREF, christmasCountdown, newYearCountdown } from '../lib/christmas';
+
+const christmasStatus = christmasCountdown();
+const newYearStatus = newYearCountdown();
+const hubLights = [
+  '#c43b4a',
+  '#d4a017',
+  '#1f6b45',
+  '#f3e2b0',
+  '#c43b4a',
+  '#1f6b45',
+  '#d4a017',
+  '#c43b4a',
+  '#f3e2b0',
+  '#1f6b45',
+  '#d4a017',
+  '#c43b4a',
+];
+---
+
+<section class="christmas-hub christmas-only" aria-labelledby="christmas-hub-heading">
+  <div class="christmas-hub-lights" aria-hidden="true">
+    {hubLights.map((color) => (
+      <span class="christmas-hub-bulb" style={`--bulb: ${color}`}></span>
+    ))}
+  </div>
+  <div class="christmas-hub-flakes" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+  <svg class="christmas-hub-tree" viewBox="0 0 48 56" aria-hidden="true" focusable="false">
+    <path fill="#1f6b45" d="M24 4.5 36.8 22h-5.2L42 36.2H6L16.4 22H11.2L24 4.5Z"/>
+    <path fill="#17604a" d="M24 14.2 33.4 27.4h-4.1L38.6 40H9.4l9.3-12.6h-4.1L24 14.2Z"/>
+    <rect x="21.4" y="40" width="5.2" height="8.2" rx="1" fill="#8a5a32"/>
+    <circle cx="24" cy="8.2" r="2.1" fill="#d4a017"/>
+    <circle cx="18.4" cy="24.6" r="1.35" fill="#c43b4a"/>
+    <circle cx="28.8" cy="27.2" r="1.25" fill="#f3e2b0"/>
+    <circle cx="21.2" cy="33.4" r="1.2" fill="#d4a017"/>
+    <circle cx="30.4" cy="34.8" r="1.15" fill="#c43b4a"/>
+  </svg>
+  <div class="christmas-hub-copy">
+    <p class="kicker">
+      <ChristmasMark kind="holly" />
+      Holiday hub
+    </p>
+    <h2 id="christmas-hub-heading">Christmas in Bastrop</h2>
+    <p class="christmas-hub-status" data-christmas-countdown>{christmasStatus}</p>
+  </div>
+  <nav class="christmas-hub-links" aria-label="Christmas in Bastrop">
+    <a href={CHRISTMAS_CLOSURES_HREF}>Christmas Week closures and services</a>
+    <a href="/this-weekend">Holiday events this weekend</a>
+    <a href="/churches">Christmas Eve church services</a>
+  </nav>
+</section>
+
+<section class="christmas-hub newyear-hub newyear-only" aria-labelledby="newyear-hub-heading">
+  <div class="christmas-hub-copy">
+    <p class="kicker">
+      <ChristmasMark />
+      New Year hub
+    </p>
+    <h2 id="newyear-hub-heading">Ring in 2027 in Bastrop</h2>
+    <p class="christmas-hub-status" data-newyear-countdown>{newYearStatus}</p>
+  </div>
+  <nav class="christmas-hub-links" aria-label="Ring in 2027 in Bastrop">
+    <a href="/this-weekend">This weekend</a>
+    <a href="/events">County events</a>
+    <a href="/eats">Where to eat</a>
+  </nav>
+</section>

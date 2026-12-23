@@ -221,6 +221,16 @@ const keywordCases: [string, string][] = [
   ['602 Brewing Company', 'restaurant'],
   ['602 Brewing Company', 'beer'],
   ['602 Brewing Company', 'restaurants bastrop'],
+  ['Mr. Brew Coffee', 'coffee'],
+  ['Mr. Brew Coffee', 'coffee shop'],
+  ['Mr. Brew Coffee', 'matcha'],
+  ['Mr. Brew Coffee', 'cold brew'],
+  ['Mr. Brew Coffee', 'coffee bastrop'],
+  ['Bastrop Mobile', 'mobile mechanic'],
+  ['Bastrop Mobile', 'mobile repair'],
+  ['Bastrop Mobile', 'roadside service'],
+  ['Bastrop Mobile', 'brakes'],
+  ['Bastrop Mobile', 'mechanic'],
 ];
 
 test('advertiser keywords pin the partner and guards pin nobody', () => {
@@ -232,11 +242,15 @@ test('advertiser keywords pin the partner and guards pin nobody', () => {
     assert.ok(pins.some((row) => row.n === name), `${query} should pin ${name}`);
     assert.ok(found.matches.slice(0, pins.length).some((row) => row.n === name), `${query} should lead with ${name}`);
   }
-  for (const query of ['plumber', 'dentist', 'tacos', 'vet', 'church', 'bank', 'pizza', 'coffee']) {
+  for (const query of ['plumber', 'dentist', 'tacos', 'vet', 'church', 'bank', 'pizza']) {
     const found = filterDirectoryRows(rows, { ...blank, q: query });
     const pins = directoryAdvertiserPins(rows, found.matches, found.units, found.text, found.town, '2026-11-23');
     assert.equal(pins.length, 0, `${query} pinned ${pins.map((row) => row.n).join(', ')}`);
   }
+  const builders = filterDirectoryRows(rows, { ...blank, category: 'builders' });
+  assert.equal(builders.matches[0]?.n, 'Barron Homes');
+  const buildersAz = filterDirectoryRows(rows, { ...blank, category: 'builders', sort: 'az' });
+  assert.equal(buildersAz.matches[0]?.n, 'Barron Homes');
   const smithville = filterDirectoryRows(rows, { ...blank, q: 'hvac smithville' });
   assert.equal(smithville.matches[0]?.n, 'String Prairie Heating & Air');
   assert.equal(toDirectoryCard(smithville.matches[0], new Date('2026-11-23T18:00:00Z'), smithville.town).placeLabel, 'Serves Smithville');
@@ -353,7 +367,7 @@ test('the partner sales page and the advertise slot use the $499 checkout', () =
   assert.doesNotMatch(page, /3cI14o7DG4g6ez6ekm2B20i/);
   assert.doesNotMatch(page, /partnerPagePayUrl/);
   const live = new Set(publishedPartners.map((partner) => partner.vanity));
-  assert.equal(partnerExampleOrder.length, 6);
+  assert.equal(partnerExampleOrder.length, 8);
   for (const vanity of partnerExampleOrder) {
     assert.ok(live.has(vanity), `${vanity} is not a published partner`);
     assert.ok(partnerExampleNotes[vanity].length > 20);

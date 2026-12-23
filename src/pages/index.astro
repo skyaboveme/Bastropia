@@ -10,7 +10,10 @@ import ExternalNews from '../components/ExternalNews.astro';
 import CountyFeeds from '../components/CountyFeeds.astro';
 import DailyFeature from '../components/DailyFeature.astro';
 import TodayStrip from '../components/TodayStrip.astro';
+import ChristmasHub from '../components/ChristmasHub.astro';
+import ChristmasMark from '../components/ChristmasMark.astro';
 import HomeBanner from '../components/HomeBanner.astro';
+import SquareBanner from '../components/SquareBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import HomeFeatureRow from '../components/HomeFeatureRow.astro';
@@ -27,9 +30,11 @@ import { townByName, townPath } from '../data/towns';
 import { footballSchools, getFridayScores, getSportScores, homepageScoreCards } from '../lib/fridayScores';
 import { chosenTown, legacyTownCookie, townCookie, townFirst } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
+import { loadHomeStoryVideos } from '../lib/homeStoryVideosLoad';
 import PlaceName from '../components/PlaceName.astro';
 import { imageSize } from '../lib/imageSize';
 import { eventHref, eventListingNodes, listEvents } from '../lib/eventSource';
+import { cardImageUrl } from '../lib/eventPoster';
 import { dailyVideoNode, newsNode } from '../lib/schema';
 import { categoryMeta, cities } from '../data/taxonomy';
 import { townTile } from '../data/townTiles';
@@ -54,6 +59,15 @@ const [upgrades, eventListing, noticeList, news, externalNews, scores, basketbal
   currentDailyVideo(),
   latestChannelVideos().catch(() => []),
 ]);
+const dailyStories = await loadHomeStoryVideos(
+  dailyVideo,
+  news.map((story) => ({
+    id: story.id,
+    title: story.data.title,
+    pubDate: story.data.pubDate,
+    video: story.data.video,
+  })),
+).catch(() => []);
 const { events, source: eventSource } = eventListing;
 const tierOf = (event: (typeof events)[number]) => resolveTier(event.id, event.data.tier, upgrades);
 const todayEvents = capOrganizer(filterEvents(events, { when: 'today' }, now));
@@ -220,6 +234,7 @@ const weekendDays = weekend
           <span class="hero-copy">
             <span class="hero-copy-text">
               <p class="kicker">
+                <ChristmasMark />
                 Today
                 {' · '}
                 {leadItem ? <PlaceName name={leadItem.data.place} plain /> : lead.label}
@@ -239,9 +254,11 @@ const weekendDays = weekend
       <h1 class="sr">Bastropia</h1>
     )}
 
+    <ChristmasHub />
+
     <TodayStrip />
 
-    <DailyFeature level="h2" video={dailyVideo} kicker="Today" />
+    <DailyFeature level="h2" video={dailyVideo} kicker="Today" stories={dailyStories} />
 
     {(secondary.length > 0 || briefs.length > 0) && (
       <section class="home-block" aria-label="More headlines">
@@ -371,6 +388,8 @@ const weekendDays = weekend
       )}
     </section>
 
+    <SquareBanner />
+
     <NewsletterSignup id="newsletter-weekend" />
 
     <div class="home-split">
@@ -404,6 +423,8 @@ const weekendDays = weekend
                   src={item.art.image}
                   alt={item.art.credit ?? ''}
                   data-credit={item.art.credit}
+                  loading="lazy"
+                  decoding="async"
                 />
               )}
               <a class="town-slide-fill" href={`/events?city=${encodeURIComponent(item.city)}`}>
@@ -435,8 +456,8 @@ const weekendDays = weekend
               {weekendTop.map((event) => (
                 <li>
                   <a href={eventHref(event, eventSource)}>
-                    {event.data.image ? (
-                      <img src={event.data.image} alt="" />
+                    {cardImageUrl(event.data.image) ? (
+                      <img src={cardImageUrl(event.data.image)!} alt="" loading="lazy" decoding="async" />
                     ) : (
                       <span class="weekend-fallback" aria-hidden="true">{event.data.city.slice(0, 1)}</span>
                     )}

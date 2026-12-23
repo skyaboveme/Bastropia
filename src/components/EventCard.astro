@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { categoryMeta, type Tier } from '../data/taxonomy';
 import { siteUrl } from '../data/site';
 import { eventHref, eventsSourceMode } from '../lib/eventSource';
+import { cardImageUrl } from '../lib/eventPoster';
 import { isFeaturedListing } from '../lib/events';
 import { phoneHref } from '../lib/format';
 import { googleCalendarUrl } from '../lib/ics';
@@ -25,6 +26,7 @@ const featured = isFeaturedListing(event, () => tier);
 const stamp = stampParts(event.data.start);
 const category = categoryMeta[event.data.category];
 const href = eventHref(event, eventsSourceMode());
+const photo = cardImageUrl(event.data.image);
 const pageUrl = new URL(href, siteUrl).toString();
 const place = [event.data.address, event.data.venue, `${event.data.city}, TX`].filter(Boolean).join(', ');
 const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
@@ -39,7 +41,7 @@ const calendarHref = googleCalendarUrl(event, pageUrl);
         <strong>{stamp.day}</strong>
       </time>
     )}
-    {event.data.image && <img class="event-thumb" src={event.data.image} alt={event.data.title} width="160" height="120" loading="lazy" />}
+    {photo && <img class="event-thumb" src={photo} alt={event.data.title} width="160" height="120" loading="lazy" decoding="async" />}
     <div>
       <p class="kicker">{category.label} · {event.data.city}</p>
       <h3>{event.data.title}</h3>

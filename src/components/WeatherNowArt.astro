@@ -1,0 +1,185 @@
+---
+import type { WeatherGraphicKind } from '../lib/weatherGraphic';
+
+interface Props {
+  kind: WeatherGraphicKind;
+}
+
+const { kind } = Astro.props;
+---
+
+<svg class="weather-now-art" viewBox="0 0 360 180" aria-hidden="true" focusable="false">
+  {kind === 'clear-day' && (
+    <g>
+      <circle cx="268" cy="78" r="62" fill="#f0b429" opacity="0.12" />
+      <circle cx="268" cy="78" r="42" fill="#f0b429" opacity="0.2" />
+      <g stroke="#f0b429" stroke-width="3.2" stroke-linecap="round" opacity="0.72">
+        <path d="M268 18v16" />
+        <path d="M268 122v16" />
+        <path d="M208 78h16" />
+        <path d="M312 78h16" />
+        <path d="M226 36l11 11" />
+        <path d="M299 109l11 11" />
+        <path d="M310 36l-11 11" />
+        <path d="M237 109l-11 11" />
+      </g>
+      <circle cx="268" cy="78" r="26" fill="#f0b429" />
+      <circle cx="260" cy="70" r="8" fill="#f6d56a" opacity="0.7" />
+    </g>
+  )}
+
+  {kind === 'clear-night' && (
+    <g>
+      <circle cx="262" cy="78" r="54" fill="#17b7d4" opacity="0.1" />
+      <path d="M278 46a34 34 0 1 0 8 62 28 28 0 1 1-8-62Z" fill="#f4efe6" />
+      <path d="M278 46a34 34 0 1 0 8 62 28 28 0 1 1-8-62Z" fill="#f0b429" opacity="0.18" />
+      <g fill="#f4efe6">
+        <circle cx="214" cy="42" r="1.7" opacity="0.9" />
+        <circle cx="232" cy="118" r="1.4" opacity="0.75" />
+        <circle cx="318" cy="48" r="1.5" opacity="0.8" />
+        <circle cx="330" cy="108" r="1.8" opacity="0.85" />
+        <circle cx="196" cy="86" r="1.2" opacity="0.65" />
+      </g>
+      <g fill="#f0b429">
+        <path d="M206 58l1.4 3.4 3.6.2-2.8 2.2.9 3.5-3.1-2-3.1 2 .9-3.5-2.8-2.2 3.6-.2Z" opacity="0.85" />
+        <path d="M322 78l1.2 2.8 3 .2-2.3 1.8.8 2.9-2.7-1.6-2.7 1.6.8-2.9-2.3-1.8 3-.2Z" opacity="0.8" />
+      </g>
+    </g>
+  )}
+
+  {kind === 'partly-day' && (
+    <g>
+      <circle cx="292" cy="58" r="34" fill="#f0b429" opacity="0.16" />
+      <g stroke="#f0b429" stroke-width="2.6" stroke-linecap="round" opacity="0.7">
+        <path d="M292 16v12" />
+        <path d="M292 88v10" />
+        <path d="M250 58h12" />
+        <path d="M322 58h12" />
+        <path d="M262 28l8 8" />
+        <path d="M314 80l8 8" />
+        <path d="M322 28l-8 8" />
+        <path d="M270 80l-8 8" />
+      </g>
+      <circle cx="292" cy="58" r="18" fill="#f0b429" />
+      <path d="M168 128h118a28 28 0 0 0 4-55 40 40 0 0 0-76 12 24 24 0 0 0-46 43Z" fill="#d5e4dc" opacity="0.88" />
+      <path d="M188 138h96a22 22 0 0 0 3-43 32 32 0 0 0-61 9 19 19 0 0 0-38 34Z" fill="#f4efe6" opacity="0.55" />
+    </g>
+  )}
+
+  {kind === 'partly-night' && (
+    <g>
+      <path d="M300 40a26 26 0 1 0 6 48 21 21 0 1 1-6-48Z" fill="#f4efe6" />
+      <g fill="#f0b429">
+        <circle cx="236" cy="38" r="1.5" opacity="0.85" />
+        <circle cx="328" cy="96" r="1.4" opacity="0.75" />
+        <path d="M248 62l1.2 2.8 3 .2-2.3 1.8.8 2.9-2.7-1.6-2.7 1.6.8-2.9-2.3-1.8 3-.2Z" opacity="0.8" />
+      </g>
+      <path d="M168 128h118a28 28 0 0 0 4-55 40 40 0 0 0-76 12 24 24 0 0 0-46 43Z" fill="#c5d5ce" opacity="0.82" />
+      <path d="M188 138h96a22 22 0 0 0 3-43 32 32 0 0 0-61 9 19 19 0 0 0-38 34Z" fill="#f4efe6" opacity="0.4" />
+    </g>
+  )}
+
+  {kind === 'cloudy' && (
+    <g>
+      <path d="M150 86h92a24 24 0 0 0 3-47 34 34 0 0 0-65 10 20 20 0 0 0-30 37Z" fill="#9bb8ae" opacity="0.45" />
+      <path d="M176 132h124a30 30 0 0 0 4-59 42 42 0 0 0-80 13 25 25 0 0 0-48 46Z" fill="#d5e4dc" opacity="0.9" />
+      <path d="M198 146h98a22 22 0 0 0 3-43 32 32 0 0 0-61 10 19 19 0 0 0-40 33Z" fill="#f4efe6" opacity="0.5" />
+    </g>
+  )}
+
+  {kind === 'fog' && (
+    <g fill="none" stroke-linecap="round">
+      <path d="M168 128h118a28 28 0 0 0 4-55 40 40 0 0 0-76 12 24 24 0 0 0-46 43Z" fill="#d5e4dc" opacity="0.35" stroke="none" />
+      <path d="M154 78h168" stroke="#d5e4dc" stroke-width="7" opacity="0.28" />
+      <path d="M142 98h188" stroke="#f4efe6" stroke-width="8" opacity="0.32" />
+      <path d="M160 118h164" stroke="#17b7d4" stroke-width="6" opacity="0.22" />
+      <path d="M148 138h176" stroke="#d5e4dc" stroke-width="7" opacity="0.26" />
+      <path d="M172 156h140" stroke="#f4efe6" stroke-width="5" opacity="0.2" />
+    </g>
+  )}
+
+  {kind === 'rain' && (
+    <g>
+      <path d="M168 92h118a28 28 0 0 0 4-55 40 40 0 0 0-76 12 24 24 0 0 0-46 43Z" fill="#d5e4dc" opacity="0.9" />
+      <path d="M190 104h92a22 22 0 0 0 3-43 32 32 0 0 0-61 9 19 19 0 0 0-38 34Z" fill="#f4efe6" opacity="0.42" />
+      <g stroke="#17b7d4" stroke-width="3" stroke-linecap="round" opacity="0.78">
+        <path d="M196 112 186 136" />
+        <path d="M222 114 212 138" />
+        <path d="M248 112 238 136" />
+        <path d="M274 114 264 138" />
+        <path d="M300 112 290 136" />
+        <path d="M208 142 200 158" />
+        <path d="M236 144 228 160" />
+        <path d="M262 142 254 158" />
+        <path d="M288 144 280 160" />
+      </g>
+      <g fill="#7ed7e6" opacity="0.7">
+        <ellipse cx="214" cy="128" rx="2.1" ry="3.4" transform="rotate(22 214 128)" />
+        <ellipse cx="258" cy="132" rx="2.1" ry="3.4" transform="rotate(22 258 132)" />
+        <ellipse cx="246" cy="156" rx="1.8" ry="3" transform="rotate(22 246 156)" />
+      </g>
+    </g>
+  )}
+
+  {kind === 'storm' && (
+    <g>
+      <path d="M164 90h122a28 28 0 0 0 4-56 41 41 0 0 0-78 13 24 24 0 0 0-48 43Z" fill="#b7c9c2" opacity="0.88" />
+      <path d="M188 102h94a22 22 0 0 0 3-43 32 32 0 0 0-61 9 19 19 0 0 0-36 34Z" fill="#8aa39a" opacity="0.45" />
+      <path d="M248 96h18l-10 24h16l-28 40 8-26h-16Z" fill="#f0b429" />
+      <g stroke="#17b7d4" stroke-width="2.8" stroke-linecap="round" opacity="0.7">
+        <path d="M196 114 188 134" />
+        <path d="M292 116 284 136" />
+        <path d="M214 140 208 154" />
+        <path d="M304 138 298 152" />
+      </g>
+    </g>
+  )}
+
+  {kind === 'snow' && (
+    <g>
+      <path d="M168 92h118a28 28 0 0 0 4-55 40 40 0 0 0-76 12 24 24 0 0 0-46 43Z" fill="#d5e4dc" opacity="0.9" />
+      <g fill="#f4efe6">
+        <circle cx="198" cy="118" r="3.2" />
+        <circle cx="226" cy="128" r="2.6" />
+        <circle cx="254" cy="116" r="3.4" />
+        <circle cx="282" cy="130" r="2.8" />
+        <circle cx="308" cy="118" r="3" />
+        <circle cx="214" cy="148" r="2.5" />
+        <circle cx="246" cy="154" r="3.1" />
+        <circle cx="278" cy="150" r="2.4" />
+      </g>
+      <g stroke="#f4efe6" stroke-width="1.6" stroke-linecap="round" opacity="0.85">
+        <path d="M232 140v10M227 145h10" />
+        <path d="M294 142v10M289 147h10" />
+      </g>
+    </g>
+  )}
+
+  {kind === 'freeze' && (
+    <g fill="none" stroke="#d5e4dc" stroke-linecap="round">
+      <g stroke-width="2.2" opacity="0.85">
+        <path d="M250 42v72M214 78h72" />
+        <path d="M224 52l52 52M276 52l-52 52" />
+        <path d="M250 42l-8 10M250 42l8 10M250 114l-8-10M250 114l8-10" />
+        <path d="M214 78l10-8M214 78l10 8M286 78l-10-8M286 78l-10 8" />
+      </g>
+      <g stroke="#f0b429" stroke-width="1.8" opacity="0.7">
+        <path d="M196 118v28M182 132h28" />
+        <path d="M186 122l20 20M206 122l-20 20" />
+      </g>
+      <g stroke="#17b7d4" stroke-width="1.7" opacity="0.65">
+        <path d="M312 112v26M299 125h26" />
+        <path d="M303 116l18 18M321 116l-18 18" />
+      </g>
+    </g>
+  )}
+
+  {kind === 'wind' && (
+    <g fill="none" stroke-linecap="round">
+      <path d="M156 62h132c14 0 22-8 22-16s-8-14-18-12" stroke="#d5e4dc" stroke-width="5" opacity="0.7" />
+      <path d="M148 92h156c16 0 26 8 26 18s-10 16-20 14" stroke="#f4efe6" stroke-width="5.5" opacity="0.55" />
+      <path d="M168 124h118c12 0 20-7 20-14" stroke="#17b7d4" stroke-width="4.5" opacity="0.55" />
+      <path d="M176 148h96" stroke="#f0b429" stroke-width="3.5" opacity="0.45" />
+    </g>
+  )}
+</svg>

@@ -131,20 +131,43 @@ const news = defineCollection({
     imageAlt: z.string().optional(),
     imageCredit: z.string().optional(),
     /**
-     * Optional YouTube clip near the top of the story, after the lead photo.
-     * `youtube` is the 11-character id. `vertical` sizes a Short at 9:16.
+     * Optional clip near the top of the story, after the lead photo.
+     * `youtube` is the 11-character id. Hosted reels use `mp4` or `src`
+     * on https://media.bastropia.com/. `vertical` sizes a 9:16 player.
      */
     video: z
-      .object({
-        youtube: z.string().regex(/^[\w-]{11}$/),
-        vertical: z.boolean().optional(),
-        /** Accessible title for the player. Defaults to the story headline. */
-        title: z.string().trim().min(1).optional(),
-        /** Heading above the player. */
-        heading: z.string().trim().min(1).optional(),
-        /** Caption under the player. */
-        caption: z.string().trim().min(1).optional(),
-      })
+      .union([
+        z.object({
+          youtube: z.string().regex(/^[\w-]{11}$/),
+          vertical: z.boolean().optional(),
+          /** Accessible title for the player. Defaults to the story headline. */
+          title: z.string().trim().min(1).optional(),
+          /** Heading above the player. */
+          heading: z.string().trim().min(1).optional(),
+          /** Caption under the player. */
+          caption: z.string().trim().min(1).optional(),
+        }),
+        z
+          .object({
+            mp4: z
+              .string()
+              .url()
+              .regex(/^https:\/\/media\.bastropia\.com\/.+\.mp4(?:$|\?)/i)
+              .optional(),
+            src: z
+              .string()
+              .url()
+              .regex(/^https:\/\/media\.bastropia\.com\/.+\.mp4(?:$|\?)/i)
+              .optional(),
+            poster: z.string().url().optional(),
+            durationSeconds: z.number().positive().optional(),
+            vertical: z.boolean().optional(),
+            title: z.string().trim().min(1).optional(),
+            heading: z.string().trim().min(1).optional(),
+            caption: z.string().trim().min(1).optional(),
+          })
+          .refine((clip) => Boolean(clip.mp4 || clip.src), { message: 'Hosted story video needs mp4 or src' }),
+      ])
       .optional(),
     /** Optional desk tags used to suggest related stories. */
     tags: z.array(z.string().min(1)).optional(),

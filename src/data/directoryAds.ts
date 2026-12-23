@@ -129,4 +129,9 @@ export const directoryAdSlots: DirectoryAdSlot[] = [];
  * Feature a listing that is not flagged in D1 yet (partner pages live in
  * src/data/businesses.ts and have no tier column). `match` is a slug, id, or name.
  */
-export const directoryFeatured: { match: string; start: string; end: string }[] = [];
+export const directoryFeatured: { match: string; start: string; end: string }[] = [
+  { match: 'MrBrewCoffee', start: '2026-12-23', end: '2027-12-23' },
+  { match: 'Mr. Brew Coffee', start: '2026-12-23', end: '2027-12-23' },
+  { match: 'BastropMobile', start: '2026-12-23', end: '2027-12-23' },
+  { match: 'Bastrop Mobile', start: '2026-12-23', end: '2027-12-23' },
+];

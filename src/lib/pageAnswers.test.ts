@@ -49,6 +49,7 @@ function forecastWithLows(lows: { date: string; low: number; hasLow?: boolean }[
     humidity: 40,
     wind: 8,
     code: 1,
+    isDay: true,
     scene: 'sunny',
     daily: lows.map((day) => ({
       date: day.date,
@@ -86,6 +87,14 @@ test('a missed forecast does not invent a temperature', () => {
   const copy = weatherCopy(null, [], new Date('2026-12-02T18:00:00Z'));
   assert.match(copy.answer, /did not load/);
   assert.doesNotMatch(copy.answer, /\d+°/);
+});
+
+test('weather town FAQ no longer tells readers to use town buttons', () => {
+  const copy = weatherCopy(null, [], new Date('2026-12-02T18:00:00Z'));
+  const faq = copy.faqs.find((item) => item.q === 'Is the weather different in Smithville or Cedar Creek?');
+  assert.ok(faq);
+  assert.match(faq.a, /town menu/);
+  assert.doesNotMatch(faq.a, /town buttons/);
 });
 
 function listing(title: string, start: string, schedule = 'timed') {

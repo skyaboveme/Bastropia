@@ -4,6 +4,7 @@ description: "Reported in The Bastrop Advertiser on Dec. 20, 2007: Grammy-nomina
 answerQuestion: "What happened on Dec. 20 in Bastrop County history?"
 answer: "In its Dec. 20, 2007 edition, The Bastrop Advertiser reported that Grammy-nominated Bastrop County jazz trumpeter and composer Hannibal Lokumbe visited Mina Elementary School in Bastrop to perform and talk about music with pre-K through fourth-grade students. The cafeteria visit came during a break as Lokumbe prepared for the Dec. 30, 2007 world premiere of his composition 'Land of Mercy, Land of Tears' at the Hyatt Regency Lost Pines Resort."
 pubDate: 2026-12-20T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119414863525900"
 place: Bastrop
 author: ben-caxton
 keyFacts:

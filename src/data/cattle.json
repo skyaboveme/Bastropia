@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T14:46:13.352Z",
+  "generatedAt": "2026-12-21T14:42:52.392Z",
   "census": {
     "inventoryDate": "2022-12-31",
     "priorInventoryDate": "2017-12-31",
@@ -607,6 +607,11 @@
         "date": "2026-11-01",
         "us": 11590000,
         "tx": 2580000
+      },
+      {
+        "date": "2026-12-01",
+        "us": 11528000,
+        "tx": 2590000
       }
     ]
   },
@@ -624,9 +629,9 @@
     "cutout": {
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2453.pdf",
       "latest": {
-        "date": "2026-12-11",
-        "choice": 364.11,
-        "select": 346.63
+        "date": "2026-12-18",
+        "choice": 360.19,
+        "select": 348.92
       },
       "monthly": [
         {
@@ -745,9 +750,9 @@
           "select": 354.39
         },
         {
-          "date": "2026-12-11",
-          "choice": 364.11,
-          "select": 346.63
+          "date": "2026-12-18",
+          "choice": 360.19,
+          "select": 348.92
         }
       ]
     },
@@ -755,9 +760,9 @@
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_2477.pdf",
       "basis": "Live FOB, steers, over 80% Choice",
       "latest": {
-        "date": "2026-12-07",
-        "price": 218.22,
-        "head": 20014,
+        "date": "2026-12-14",
+        "price": 210.67,
+        "head": 11726,
         "weight": 1634
       },
       "monthly": [
@@ -900,9 +905,9 @@
           "weight": 1614
         },
         {
-          "date": "2026-12-07",
-          "price": 218.22,
-          "head": 20014,
+          "date": "2026-12-14",
+          "price": 210.67,
+          "head": 11726,
           "weight": 1634
         }
       ]
@@ -910,10 +915,10 @@
     "texasFeeder": {
       "sourceUrl": "https://www.ams.usda.gov/mnreports/ams_1955.pdf",
       "basis": "Medium and large 1 steers, per cwt",
-      "price": 386.13,
-      "head": 137,
-      "range": "550-595",
-      "week": "2026-12-06/2026-12-12"
+      "price": 414.59,
+      "head": 108,
+      "range": "500-543",
+      "week": "2026-12-13/2026-12-19"
     },
     "groundBeef": {
       "seriesId": "APU0000703112",

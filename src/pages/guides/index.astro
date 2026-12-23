@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
 import PageHead from '../../components/PageHead.astro';
 import SummaryBox from '../../components/SummaryBox.astro';
 import { faqPage, linkList } from '../../lib/schema';
@@ -85,6 +86,7 @@ const faqs = [{ q: 'What do Bastropia’s Bastrop County guides cover?', a: summ
       ))}
     </div>
 
+    <FaqList faqs={faqs} />
     <SummaryBox>
       <p class="lede direct-answer">{summary}</p>
     </SummaryBox>

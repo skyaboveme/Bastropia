@@ -3,7 +3,8 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqList from '../components/FaqList.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import { offsiteAttrs } from '../lib/links';
 import { absolute, faqPage } from '../lib/schema';
@@ -76,7 +77,7 @@ const unit = (count: number) => `${count} ${count === 1 ? 'movie' : 'movies'}`;
   modified={snapshot ? new Date(snapshot.fetchedAt) : undefined}
   extra={[theaterNode, faqPage('/movies', faqs)]}
 >
-  <PageHead kicker="Movies" title="Bastrop movie times" lede="Showtimes at Film Alley Bastrop, the county’s movie theater." />
+  <CompactHead title="Bastrop movie times" />
 
   <div class="wrap mv-page" data-mv-root data-mv-today={today}>
     {selected && snapshot ? (
@@ -206,6 +207,9 @@ const unit = (count: number) => `${count} ${count === 1 ? 'movie' : 'movies'}`;
       </div>
     )}
 
+    <PageNote>
+      <p>Showtimes at Film Alley Bastrop, the county’s movie theater.</p>
+    </PageNote>
     <FaqList faqs={faqs} />
 
     <SummaryBox>

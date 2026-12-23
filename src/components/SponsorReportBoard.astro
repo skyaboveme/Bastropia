@@ -1,0 +1,263 @@
+---
+import { placements } from '../data/commerce';
+import {
+  dailyTrend,
+  reportWindows,
+  sumSponsorDays,
+  type SponsorDay,
+} from '../lib/sponsorMetrics';
+import { chicagoDate } from '../lib/listingMetrics';
+import { labelFromKey } from '../lib/time';
+
+interface Props {
+  title: string;
+  lede: string;
+  rows: SponsorDay[];
+  sponsors: { id: string; name: string; token?: string; active?: boolean }[];
+  share?: boolean;
+}
+
+const { title, lede, rows, sponsors, share = false } = Astro.props;
+const today = chicagoDate(new Date());
+const windows = reportWindows(today);
+
+function placementLabel(id: string) {
+  if (id === 'sky-sponsor') return 'Night Sky · Page sponsor';
+  if (id === 'homes-sponsor') return 'Homes this week · Page sponsor';
+  if (id.startsWith('directory-category-')) return `${id.slice('directory-category-'.length)} · Directory category banner`;
+  if (id.startsWith('directory-town-')) return `${id.slice('directory-town-'.length)} · Directory town banner`;
+  const item = placements.find((placement) => placement.id === id);
+  return item ? `${item.page} · ${item.name}` : id;
+}
+
+function count(value: number) {
+  return value.toLocaleString('en-US');
+}
+
+const cards = sponsors.map((sponsor) => {
+  const mine = rows.filter((row) => row.sponsor_id === sponsor.id);
+  const trend = dailyTrend(mine, today, 30);
+  const peak = Math.max(1, ...trend.map((day) => day.impressions));
+  const pages = [...new Set(mine.map((row) => `${row.placement}|${row.page_path}`))].map((key) => {
+    const [placement, path] = key.split('|');
+    const subset = mine.filter((row) => row.placement === placement && row.page_path === path);
+    return { placement, path, ...sumSponsorDays(subset) };
+  });
+  return {
+    ...sponsor,
+    last7: sumSponsorDays(mine, windows.last7, windows.today),
+    last30: sumSponsorDays(mine, windows.last30, windows.today),
+    month: sumSponsorDays(mine, windows.monthStart, windows.today),
+    all: sumSponsorDays(mine),
+    trend,
+    peak,
+    pages,
+  };
+});
+---
+
+<section class="sponsor-report">
+  <header class="sponsor-report-head">
+    <p class="sponsor-kicker">{share ? 'Advertiser' : 'Publisher'}</p>
+    <h1>{title}</h1>
+    <p>{lede}</p>
+  </header>
+
+  {cards.map((card) => (
+    <article class="sponsor-card">
+      <div class="sponsor-card-top">
+        <div>
+          <p class="sponsor-kicker">{card.active === false ? 'Paused' : 'Showing'}</p>
+          <h2>{card.name}</h2>
+        </div>
+        {!share && card.token && (
+          <p class="sponsor-share">Share link <a href={`/ad/${card.token}`}>/ad/{card.token}</a></p>
+        )}
+      </div>
+
+      <div class="sponsor-windows">
+        <div>
+          <span>Last 7 days</span>
+          <strong>{count(card.last7.impressions)}</strong>
+          <em>{count(card.last7.clicks)} clicks · {card.last7.ctr}</em>
+        </div>
+        <div>
+          <span>Last 30 days</span>
+          <strong>{count(card.last30.impressions)}</strong>
+          <em>{count(card.last30.clicks)} clicks · {card.last30.ctr}</em>
+        </div>
+        <div>
+          <span>This month</span>
+          <strong>{count(card.month.impressions)}</strong>
+          <em>{count(card.month.clicks)} clicks · {card.month.ctr}</em>
+        </div>
+        <div>
+          <span>All time</span>
+          <strong>{count(card.all.impressions)}</strong>
+          <em>{count(card.all.clicks)} clicks · {card.all.ctr}</em>
+        </div>
+      </div>
+
+      <h3>Daily views</h3>
+      <ol class="sponsor-trend">
+        {card.trend.map((day) => (
+          <li>
+            <span class="sponsor-bar" style={`height:${Math.max(6, Math.round((day.impressions / card.peak) * 72))}px`} title={`${labelFromKey(day.day)}: ${day.impressions} views, ${day.clicks} clicks`}></span>
+            <small>{day.day.slice(8)}</small>
+          </li>
+        ))}
+      </ol>
+
+      {card.pages.length > 0 && (
+        <>
+          <h3>Pages and placements</h3>
+          <ul class="sponsor-pages">
+            {card.pages.map((page) => (
+              <li>
+                <strong>{placementLabel(page.placement)}</strong>
+                <span>{page.path}</span>
+                <em>{count(page.impressions)} views · {count(page.clicks)} clicks · {page.ctr}</em>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </article>
+  ))}
+
+  {!cards.length && (
+    <article class="sponsor-card">
+      <p>No sponsor counts yet. A view is stored after a banner stays on screen for a second.</p>
+    </article>
+  )}
+</section>
+
+<style>
+  .sponsor-report {
+    color-scheme: light;
+    background: #f6f3ec;
+    color: #1c241c;
+    margin: 0;
+    padding: 1.4rem 1.1rem 2.4rem;
+  }
+  .sponsor-report-head,
+  .sponsor-card {
+    max-width: 68rem;
+    margin: 0 auto 1rem;
+  }
+  .sponsor-report-head h1,
+  .sponsor-card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    margin: 0.15rem 0 0.4rem;
+  }
+  .sponsor-report-head p,
+  .sponsor-card p,
+  .sponsor-card em,
+  .sponsor-share {
+    color: #4d584d;
+  }
+  .sponsor-kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #5d6a5d;
+  }
+  .sponsor-card {
+    background: #fff;
+    border: 0;
+    border-radius: 18px;
+    padding: 1.15rem 1.2rem 1.25rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(28, 36, 28, 0.04),
+      0 10px 28px rgba(16, 24, 20, 0.08);
+  }
+  .sponsor-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .sponsor-windows {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 1rem 0 1.1rem;
+  }
+  .sponsor-windows div {
+    background: #f7f4ee;
+    border-radius: 14px;
+    padding: 0.75rem 0.8rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .sponsor-windows span,
+  .sponsor-windows em,
+  .sponsor-pages span,
+  .sponsor-pages em {
+    display: block;
+    font-style: normal;
+    font-size: 0.82rem;
+  }
+  .sponsor-windows strong {
+    display: block;
+    margin: 0.2rem 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1;
+  }
+  .sponsor-card h3 {
+    margin: 0.4rem 0 0.55rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5d6a5d;
+  }
+  .sponsor-trend {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    gap: 0.18rem;
+    align-items: end;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0.4rem 0 0;
+    min-height: 6.2rem;
+  }
+  .sponsor-trend li {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+  }
+  .sponsor-bar {
+    display: block;
+    width: 100%;
+    max-width: 0.7rem;
+    border-radius: 99px 99px 4px 4px;
+    background: #2f6b4f;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .sponsor-trend small {
+    font-size: 0.58rem;
+    color: #6a756a;
+  }
+  .sponsor-pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .sponsor-pages li {
+    background: #f7f4ee;
+    border-radius: 12px;
+    padding: 0.65rem 0.75rem;
+  }
+  .sponsor-share a { color: #1f4f3a; }
+  @media (max-width: 800px) {
+    .sponsor-windows { grid-template-columns: 1fr 1fr; }
+    .sponsor-trend { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+    .sponsor-card-top { display: grid; }
+  }
+</style>

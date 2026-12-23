@@ -51,7 +51,7 @@ const problems: Record<string, string> = {
     )}
     {allowed && (
       <>
-        <p><a href="/desk">Orders</a></p>
+        <p><a href="/desk">Orders</a> · <a href="/desk/sponsors">Sponsor report</a></p>
         {saved && <p>Saved.</p>}
         {error && problems[error] && <p>{problems[error]}</p>}
         <form class="form" action="/api/ads" method="post" enctype="multipart/form-data">

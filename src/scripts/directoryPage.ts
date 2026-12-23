@@ -1,5 +1,7 @@
 import { categoryIconSvg } from '../data/categoryIcons.ts';
 import { composeDirectoryFeed, directoryToday, resolveDirectorySpotlight, type DirectoryPromo } from '../lib/directoryAds.ts';
+import { resolveDirectoryBanner, type DirectoryBannerSlot } from '../lib/directoryBanners.ts';
+import { bootSponsors } from '../lib/sponsorCarousel.ts';
 import { directoryGridGroups, directoryGroupById, directoryGroupList, directoryMoreGroups, subgroupsForGroup } from '../lib/directoryGroups.ts';
 import { directoryMatcher } from '../lib/directoryMatch.ts';
 import { directoryClaimHref, showClaimButton } from '../lib/directoryClaim.ts';
@@ -383,6 +385,87 @@ function renderPromo(ad: DirectoryPromo, variant: 'card' | 'tile') {
   return item;
 }
 
+function paintSlotBanner(banner: DirectoryBannerSlot | null) {
+  const host = document.getElementById('directory-slot-banner');
+  if (!host) return;
+  host.replaceChildren();
+  host.hidden = !banner;
+  host.removeAttribute('data-sponsor');
+  host.removeAttribute('data-placement');
+  delete host.dataset.ready;
+  if (!banner) return;
+  const sold = banner.kind === 'sold';
+  if (sold) {
+    host.setAttribute('data-sponsor', '');
+    host.setAttribute('data-placement', banner.placement);
+  }
+  const frame = document.createElement('div');
+  frame.className = 'dir-slot-frame';
+  if (sold) frame.setAttribute('data-sponsor-frame', '');
+  const slide = document.createElement('div');
+  slide.className = 'dir-slot-slide is-on';
+  if (sold) {
+    slide.setAttribute('data-slide', '');
+    slide.setAttribute('data-ad-id', banner.trackId);
+    slide.setAttribute('data-ad-name', banner.name);
+  }
+  const main = document.createElement('a');
+  main.className = sold ? 'dir-slot-main' : 'dir-slot-main dir-slot-open';
+  main.href = banner.href;
+  if (sold && banner.logo) {
+    const img = document.createElement('img');
+    img.src = banner.logo;
+    img.alt = banner.name;
+    img.width = 96;
+    img.height = 96;
+    main.append(img);
+  }
+  const copy = document.createElement('span');
+  copy.className = 'dir-slot-copy';
+  const kicker = document.createElement('span');
+  kicker.className = 'dir-slot-kicker';
+  kicker.textContent = banner.label;
+  const title = document.createElement('strong');
+  title.textContent = banner.title;
+  copy.append(kicker, title);
+  if (banner.line) {
+    const line = document.createElement('span');
+    line.textContent = banner.line;
+    copy.append(line);
+  }
+  if (banner.tagline) {
+    const tagline = document.createElement('em');
+    tagline.textContent = banner.tagline;
+    copy.append(tagline);
+  }
+  main.append(copy);
+  slide.append(main);
+  if (sold) {
+    const actions = document.createElement('div');
+    actions.className = 'dir-slot-actions';
+    if (banner.phoneHref) {
+      const call = document.createElement('a');
+      call.className = 'dir-slot-call';
+      call.href = banner.phoneHref;
+      call.textContent = `Call ${banner.phone}`;
+      actions.append(call);
+    }
+    if (banner.website) {
+      const site = document.createElement('a');
+      site.className = 'dir-slot-site';
+      site.href = banner.website;
+      site.target = '_blank';
+      site.rel = 'sponsored noopener noreferrer';
+      site.textContent = 'Website';
+      actions.append(site);
+    }
+    slide.append(actions);
+  }
+  frame.append(slide);
+  host.append(frame);
+  if (sold) bootSponsors(document);
+}
+
 const seenAds = new Set<string>();
 
 function pingAd(node: HTMLElement, kind: 'impressions' | 'clicks') {
@@ -503,6 +586,7 @@ export function bootDirectory() {
     const previous = listHost!.querySelectorAll('.biz-row').length;
     const view = buildDirectoryView(rows, state, { limit, origin });
     root!.dataset.mode = view.mode;
+    paintSlotBanner(view.mode === 'results' ? resolveDirectoryBanner(state.category, state.town) : null);
     heading!.textContent = view.mode === 'results' ? view.heading : 'All businesses';
     count!.textContent = view.live;
     if (range) {

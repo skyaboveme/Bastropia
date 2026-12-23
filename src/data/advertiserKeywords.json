@@ -189,6 +189,51 @@
       "serves": [
         "Bastrop"
       ]
+    },
+    {
+      "id": "partner:MrBrewCoffee",
+      "name": "Mr. Brew Coffee",
+      "product": "partner",
+      "start": "",
+      "end": "",
+      "concepts": [
+        "coffee"
+      ],
+      "keywords": [
+        "coffee",
+        "coffee shop",
+        "espresso",
+        "latte",
+        "cold brew",
+        "matcha",
+        "drive-thru coffee",
+        "breakfast tacos"
+      ],
+      "serves": [
+        "Bastrop"
+      ]
+    },
+    {
+      "id": "partner:BastropMobile",
+      "name": "Bastrop Mobile",
+      "product": "partner",
+      "start": "",
+      "end": "",
+      "concepts": [
+        "mechanic"
+      ],
+      "keywords": [
+        "mobile mechanic",
+        "mobile repair",
+        "auto repair",
+        "mechanic",
+        "roadside service",
+        "brakes",
+        "transmission"
+      ],
+      "serves": [
+        "Bastrop"
+      ]
     }
   ]
 }

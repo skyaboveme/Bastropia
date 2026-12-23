@@ -59,13 +59,33 @@
     "height": 426,
     "width": 1024
   },
+  "/images/banners/bastrop-mobile-square.jpg": {
+    "height": 720,
+    "width": 720
+  },
+  "/images/banners/bastrop-mobile.jpg": {
+    "height": 500,
+    "width": 1200
+  },
   "/images/banners/community-unity-2026.png": {
     "height": 469,
     "width": 1024
   },
+  "/images/banners/featured-3-months.jpg": {
+    "height": 500,
+    "width": 1200
+  },
   "/images/banners/highline.jpg": {
     "height": 438,
     "width": 1024
+  },
+  "/images/banners/mr-brew-coffee-square.jpg": {
+    "height": 720,
+    "width": 720
+  },
+  "/images/banners/mr-brew-coffee.jpg": {
+    "height": 500,
+    "width": 1200
   },
   "/images/banners/rosanky-baptist-church.jpg": {
     "height": 438,
@@ -299,6 +319,50 @@
     "width": 1600,
     "height": 1069
   },
+  "/images/businesses/bastrop-mobile/brakes.webp": {
+    "width": 1000,
+    "height": 500
+  },
+  "/images/businesses/bastrop-mobile/engine.webp": {
+    "width": 1000,
+    "height": 500
+  },
+  "/images/businesses/bastrop-mobile/hero-720.webp": {
+    "width": 720,
+    "height": 271
+  },
+  "/images/businesses/bastrop-mobile/hero.jpg": {
+    "height": 602,
+    "width": 1600
+  },
+  "/images/businesses/bastrop-mobile/hero.webp": {
+    "width": 1600,
+    "height": 602
+  },
+  "/images/businesses/bastrop-mobile/logo-96.webp": {
+    "width": 192,
+    "height": 192
+  },
+  "/images/businesses/bastrop-mobile/logo.png": {
+    "width": 305,
+    "height": 91
+  },
+  "/images/businesses/bastrop-mobile/logo.webp": {
+    "width": 305,
+    "height": 91
+  },
+  "/images/businesses/bastrop-mobile/og.jpg": {
+    "height": 200,
+    "width": 200
+  },
+  "/images/businesses/bastrop-mobile/roadside.webp": {
+    "width": 500,
+    "height": 331
+  },
+  "/images/businesses/bastrop-mobile/wrench.webp": {
+    "width": 1000,
+    "height": 500
+  },
   "/images/businesses/lost-pines/logo-96.webp": {
     "width": 96,
     "height": 96
@@ -322,6 +386,62 @@
   "/images/businesses/lost-pines/showroom.webp": {
     "width": 1600,
     "height": 512
+  },
+  "/images/businesses/mr-brew/bagel.webp": {
+    "width": 1080,
+    "height": 720
+  },
+  "/images/businesses/mr-brew/caramel.webp": {
+    "width": 720,
+    "height": 960
+  },
+  "/images/businesses/mr-brew/coldbrew.webp": {
+    "width": 720,
+    "height": 960
+  },
+  "/images/businesses/mr-brew/cup-720.webp": {
+    "width": 720,
+    "height": 1080
+  },
+  "/images/businesses/mr-brew/cup.webp": {
+    "width": 900,
+    "height": 1350
+  },
+  "/images/businesses/mr-brew/cups.webp": {
+    "width": 675,
+    "height": 675
+  },
+  "/images/businesses/mr-brew/hero-720.webp": {
+    "width": 720,
+    "height": 480
+  },
+  "/images/businesses/mr-brew/hero.jpg": {
+    "height": 1066,
+    "width": 1600
+  },
+  "/images/businesses/mr-brew/hero.webp": {
+    "width": 1600,
+    "height": 1066
+  },
+  "/images/businesses/mr-brew/logo-96.webp": {
+    "width": 96,
+    "height": 96
+  },
+  "/images/businesses/mr-brew/logo.png": {
+    "width": 480,
+    "height": 480
+  },
+  "/images/businesses/mr-brew/logo.webp": {
+    "width": 480,
+    "height": 480
+  },
+  "/images/businesses/mr-brew/matcha.webp": {
+    "width": 720,
+    "height": 1080
+  },
+  "/images/businesses/mr-brew/og.jpg": {
+    "height": 480,
+    "width": 480
   },
   "/images/businesses/rosa-tex/lawn-720.webp": {
     "width": 640,
@@ -422,6 +542,10 @@
   "/images/businesses/string-prairie/van.webp": {
     "width": 1200,
     "height": 1600
+  },
+  "/images/eats/maps/mr-brew-coffee.webp": {
+    "width": 675,
+    "height": 675
   },
   "/images/events/20th-annual-heroes-and-hot-rod-s-veterans-day-car-show-2026-11-14.jpg": {
     "height": 722,
@@ -1775,9 +1899,17 @@
     "height": 1067,
     "width": 1600
   },
+  "/images/news/bastrop-county-christmas-week-2026-closures-trash-schedule-eve-services.jpg": {
+    "width": 1240,
+    "height": 930
+  },
   "/images/news/bastrop-county-cold-nights-light-freeze-possible-thanksgiving-week.jpg": {
     "height": 900,
     "width": 1600
+  },
+  "/images/news/bastrop-county-commissioners-court-dec-28-2026-agenda-txdot-land-arpa-esd.jpg": {
+    "width": 1600,
+    "height": 1200
   },
   "/images/news/bastrop-county-commissioners-court-nov-23-2026-agenda-preview.jpg": {
     "height": 944,
@@ -1823,9 +1955,21 @@
     "height": 1200,
     "width": 1200
   },
+  "/images/news/bastrop-industrial-park-5m-eda-grant-upgrade-acutronic-2027.jpg": {
+    "width": 1600,
+    "height": 1067
+  },
+  "/images/news/bastrop-industrial-park-5m-eda-grant-upgrade-acutronic-2027/downtown-main-street-2009.jpg": {
+    "width": 1600,
+    "height": 1200
+  },
   "/images/news/bastrop-isd-c-rating-2026.jpg": {
     "height": 1200,
     "width": 1200
+  },
+  "/images/news/bastrop-isd-cream-of-the-crop-award-texas-farm-fresh-challenge-dec-2026.jpg": {
+    "width": 1600,
+    "height": 900
   },
   "/images/news/bastrop-isd-rejects-tax-rate-hike.jpg": {
     "height": 1200,
@@ -1890,6 +2034,10 @@
   "/images/news/bastropia-daily-2026-11-27.jpg": {
     "height": 900,
     "width": 1600
+  },
+  "/images/news/bastropia-daily-2026-12-21.jpg": {
+    "width": 1600,
+    "height": 945
   },
   "/images/news/black-friday-2026-bastrop-rivals-for-a-cause-optoutside-hike.jpg": {
     "height": 1200,
@@ -1998,6 +2146,22 @@
   "/images/news/pete-and-son-shoe-repair-bastrop-85-years-cervantes-family.jpg": {
     "height": 1200,
     "width": 1600
+  },
+  "/images/news/sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026.jpg": {
+    "width": 1600,
+    "height": 900
+  },
+  "/images/news/sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026/cedar-creek-high-school-2011.jpg": {
+    "width": 1600,
+    "height": 1200
+  },
+  "/images/news/sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026/colorado-river-bridges-aerial-dusk-2020.jpg": {
+    "width": 1600,
+    "height": 1067
+  },
+  "/images/news/sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026/mckinney-roughs-trailhead-2022.jpg": {
+    "width": 1600,
+    "height": 900
   },
   "/images/news/small-business-saturday-2026-wassail-fest-bastrop-shop-small-elgin.jpg": {
     "height": 1067,
@@ -2143,9 +2307,17 @@
     "height": 1350,
     "width": 1080
   },
+  "/images/social/bastrop-county-christmas-week-2026-closures-trash-schedule-eve-services-ig.jpg": {
+    "width": 1080,
+    "height": 1350
+  },
   "/images/social/bastrop-county-cold-nights-light-freeze-possible-thanksgiving-week-ig.jpg": {
     "height": 1350,
     "width": 1080
+  },
+  "/images/social/bastrop-county-commissioners-court-dec-28-2026-agenda-txdot-land-arpa-esd-ig.jpg": {
+    "width": 1080,
+    "height": 1350
   },
   "/images/social/bastrop-county-edgeconnex-tax-break-talk-state-data-center-exemption-ig.jpg": {
     "height": 1350,
@@ -2170,6 +2342,14 @@
   "/images/social/bastrop-county-thanksgiving-week-2026-tree-lighting-wassail-fest-ig.jpg": {
     "height": 1350,
     "width": 1080
+  },
+  "/images/social/bastrop-industrial-park-5m-eda-grant-upgrade-acutronic-2027-ig.jpg": {
+    "width": 1080,
+    "height": 1350
+  },
+  "/images/social/bastrop-isd-cream-of-the-crop-award-texas-farm-fresh-challenge-dec-2026-ig.jpg": {
+    "width": 1080,
+    "height": 1350
   },
   "/images/social/bastrop-isd-winter-blast-2026-toy-registration-dec-1-ig.jpg": {
     "height": 1350,

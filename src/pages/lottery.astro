@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CompactHead from '../components/CompactHead.astro';
 import FaqList from '../components/FaqList.astro';
 import SummaryBox from '../components/SummaryBox.astro';
 import { offsiteAttrs } from '../lib/links';
@@ -46,10 +47,7 @@ const officialLinks = [
   modified={now}
   extra={[faqPage('/lottery', faqs)]}
 >
-  <header class="page-head wrap">
-    <p class="kicker">Texas Lottery</p>
-    <h1>Texas Lottery numbers and jackpots</h1>
-  </header>
+  <CompactHead title="Texas Lottery numbers and jackpots" />
 
   <div class="wrap lotto-page" data-lotto-root data-fetched-at={snapshot.fetchedAt}>
     <p class="lotto-checked">

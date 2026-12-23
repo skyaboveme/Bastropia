@@ -1,0 +1,56 @@
+---
+import type { DirectoryBannerSlot } from '../lib/directoryBanners';
+
+interface Props {
+  banner: DirectoryBannerSlot | null;
+}
+
+const { banner } = Astro.props;
+const sold = banner?.kind === 'sold';
+---
+
+<section
+  class="dir-slot-banner"
+  id="directory-slot-banner"
+  aria-label="Sponsor"
+  hidden={!banner}
+  data-sponsor={sold ? '' : undefined}
+  data-placement={sold ? banner?.placement : undefined}
+>
+  {banner && (
+    <div class="dir-slot-frame" data-sponsor-frame={sold ? '' : undefined}>
+      <div
+        class="dir-slot-slide is-on"
+        data-slide={sold ? '' : undefined}
+        data-ad-id={sold ? banner.trackId : undefined}
+        data-ad-name={sold ? banner.name : undefined}
+      >
+        {sold ? (
+          <>
+            <a class="dir-slot-main" href={banner.href}>
+              {banner.logo ? <img src={banner.logo} alt={banner.name} width="96" height="96" /> : null}
+              <span class="dir-slot-copy">
+                <span class="dir-slot-kicker">{banner.label}</span>
+                <strong>{banner.title}</strong>
+                {banner.line && <span>{banner.line}</span>}
+                {banner.tagline && <em>{banner.tagline}</em>}
+              </span>
+            </a>
+            <div class="dir-slot-actions">
+              {banner.phoneHref && <a class="dir-slot-call" href={banner.phoneHref}>Call {banner.phone}</a>}
+              {banner.website && <a class="dir-slot-site" href={banner.website} target="_blank" rel="sponsored noopener noreferrer">Website</a>}
+            </div>
+          </>
+        ) : (
+          <a class="dir-slot-main dir-slot-open" href={banner.href}>
+            <span class="dir-slot-copy">
+              <span class="dir-slot-kicker">{banner.label}</span>
+              <strong>{banner.title}</strong>
+              <span>{banner.line}</span>
+            </span>
+          </a>
+        )}
+      </div>
+    </div>
+  )}
+</section>

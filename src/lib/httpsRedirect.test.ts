@@ -46,6 +46,12 @@ test('a trailing slash and a renamed partner slug fold in the same hop as www', 
   const brewery = redirect('http://www.bastropia.com/602-brewing-company');
   assert.equal(brewery?.headers.get('location'), 'https://bastropia.com/602');
 
+  const coffee = redirect('https://bastropia.com/mr-brew-coffee');
+  assert.equal(coffee?.headers.get('location'), 'https://bastropia.com/mrbrew');
+
+  const mobile = redirect('https://bastropia.com/bastrop-mobile');
+  assert.equal(mobile?.headers.get('location'), 'https://bastropia.com/bastropmobile');
+
   const answered = redirect('https://bastropia.com/about-bastropia');
   assert.equal(answered?.status, 301);
   assert.equal(answered?.headers.get('location'), 'https://bastropia.com/about');

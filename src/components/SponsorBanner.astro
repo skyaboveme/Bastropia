@@ -35,8 +35,10 @@ const show = banners.length > 0 || house;
             rel="sponsored noopener noreferrer"
             data-slide
             data-ad-id={banner.id}
+            data-ad-name={banner.name}
             data-square={banner.mobileSrc || banner.video ? '1' : undefined}
             hidden={index !== 0}
+            aria-hidden={index === 0 ? undefined : 'true'}
             {...bannerVideoAttrs(banner.video)}
           >
             <BannerCreative
@@ -58,13 +60,11 @@ const show = banners.length > 0 || house;
     </div>
     {rotating && (
       <div class="home-banner-controls">
-        <button type="button" data-sponsor-prev aria-label="Previous banner">‹</button>
         <div class="home-banner-dots">
           {banners.map((banner, index) => (
             <button type="button" data-sponsor-dot aria-label={banner.name} aria-current={index === 0 ? 'true' : undefined}></button>
           ))}
         </div>
-        <button type="button" data-sponsor-next aria-label="Next banner">›</button>
       </div>
     )}
   </section>

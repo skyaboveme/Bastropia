@@ -1,0 +1,530 @@
+{
+  "schema": 1,
+  "timezone": "America/Chicago",
+  "mediaBaseUrl": "https://media.bastropia.com",
+  "notes": "Starter grid for bastropia.com/tv, Central Time wall clock. Only local and Tier 1 catalog items are scheduled. Tier 2 items stay out until their conditions are met. Placeholder ids (local:..., movie:..., rotation:...) are resolved from the slot's rotation list or weeklyMovieNights.",
+  "dayparts": [
+    {
+      "id": "morning-news",
+      "label": "Morning News",
+      "start": "06:00",
+      "end": "09:00",
+      "format": "local-rotation",
+      "rotation": [
+        "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+        "bumper:weather",
+        "r2:shows/morning-conditions/conditions-YYYY-MM-DD.mp4",
+        "bumper:events",
+        "r2:shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+        "bumper:movies",
+        "r2:shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4",
+        "bumper:sponsor"
+      ],
+      "rules": "Loop for 3 hours, leading each loop with the latest Bastropia Daily. Pillarbox vertical items into 16:9."
+    },
+    {
+      "id": "daytime-classics",
+      "label": "Daytime Classics",
+      "start": "09:00",
+      "end": "17:00",
+      "format": "half-hour-grid",
+      "slots": [
+        {
+          "start": "09:00",
+          "itemId": "r2:shows/burns-and-allen",
+          "label": "Burns and Allen",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "09:30",
+          "itemId": "r2:shows/you-bet-your-life",
+          "label": "You Bet Your Life",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "10:00",
+          "itemId": "r2:shows/annie-oakley",
+          "label": "Annie Oakley",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "10:30",
+          "itemId": "r2:shows/roy-rogers-show",
+          "label": "The Roy Rogers Show",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "11:00",
+          "itemId": "r2:shows/dragnet",
+          "label": "Dragnet",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "11:30",
+          "itemId": "r2:shows/sherlock-holmes-1954",
+          "label": "Sherlock Holmes",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "12:00",
+          "itemId": "local:midday-report",
+          "label": "Bastropia Midday Report",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "weather",
+            "events",
+            "movies"
+          ],
+          "rotation": [
+            "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+            "bumper:weather",
+            "r2:shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+            "bumper:events",
+            "bumper:movies",
+            "bumper:sponsor"
+          ]
+        },
+        {
+          "start": "12:30",
+          "itemId": "r2:shows/kit-carson",
+          "label": "The Adventures of Kit Carson",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "13:00",
+          "itemId": "r2:shows/burns-and-allen",
+          "label": "Burns and Allen",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "13:30",
+          "itemId": "r2:shows/you-bet-your-life",
+          "label": "You Bet Your Life",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "14:00",
+          "itemId": "r2:shows/roy-rogers-show",
+          "label": "The Roy Rogers Show",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "14:30",
+          "itemId": "r2:shows/annie-oakley",
+          "label": "Annie Oakley",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "15:00",
+          "itemId": "r2:shows/dragnet",
+          "label": "Dragnet",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "15:30",
+          "itemId": "r2:shows/one-step-beyond",
+          "label": "One Step Beyond",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        },
+        {
+          "start": "16:00",
+          "itemId": "r2:shows/fleischer-superman",
+          "label": "Cartoon Time: classic Superman cartoons (2 shorts)",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather",
+            "events"
+          ]
+        },
+        {
+          "start": "16:30",
+          "itemId": "r2:shows/sherlock-holmes-1954",
+          "label": "Sherlock Holmes",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "short",
+            "movies",
+            "sponsor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evening-primetime",
+      "label": "Evening News & Prime Time",
+      "start": "17:00",
+      "end": "22:00",
+      "format": "slots",
+      "slots": [
+        {
+          "start": "17:00",
+          "itemId": "local:evening-news-hour",
+          "label": "Bastropia Evening News Hour: latest Daily, story videos, conditions, bumpers",
+          "durationMinutes": 60,
+          "breakAfter": [
+            "weather",
+            "events"
+          ],
+          "rotation": [
+            "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+            "bumper:weather",
+            "r2:shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+            "bumper:events",
+            "r2:shows/morning-conditions/conditions-YYYY-MM-DD.mp4",
+            "bumper:movies",
+            "r2:shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4",
+            "bumper:sponsor"
+          ]
+        },
+        {
+          "start": "18:00",
+          "itemId": "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+          "label": "Bastropia Daily (latest full edition), repeated through the hour with bumpers",
+          "durationMinutes": 60,
+          "breakAfter": [
+            "weather",
+            "events",
+            "movies",
+            "sponsor"
+          ],
+          "sundayOverride": {
+            "itemId": "r2:shows/week-ahead/week-ahead-YYYY-MM-DD.mp4",
+            "label": "Sundays: Bastropia Daily, then the Sunday Week Ahead, with bumpers"
+          }
+        },
+        {
+          "start": "19:00",
+          "itemId": "movie:nightly",
+          "label": "7:00 PM Nightly Classic Movie (see weeklyMovieNights)",
+          "durationMinutes": 120,
+          "breakAfter": [
+            "station-id",
+            "sponsor"
+          ],
+          "note": "Movies run about 68-123 min. Fill the rest of the 2-hour window with bumpers and a Daily replay. Meet John Doe (~123 min) does not fit a 120-min window; schedule it on a night where the 9 PM block can start at 9:05, or use it as the late movie."
+        },
+        {
+          "start": "21:00",
+          "itemId": "r2:shows/dragnet",
+          "label": "Prime-time classic: Dragnet (weeknights)",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather"
+          ]
+        },
+        {
+          "start": "21:30",
+          "itemId": "r2:shows/sherlock-holmes-1954",
+          "label": "Prime-time classic: Sherlock Holmes (weeknights)",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "events",
+            "sponsor"
+          ]
+        }
+      ],
+      "weekendSlots": [
+        {
+          "start": "17:00",
+          "itemId": "local:evening-news-hour",
+          "label": "Bastropia Evening News Hour: latest Daily, story videos, conditions, bumpers",
+          "durationMinutes": 60,
+          "breakAfter": [
+            "weather",
+            "events"
+          ],
+          "rotation": [
+            "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+            "bumper:weather",
+            "r2:shows/story-videos/story-YYYY-MM-DD-<slug>.mp4",
+            "bumper:events",
+            "r2:shows/morning-conditions/conditions-YYYY-MM-DD.mp4",
+            "bumper:movies",
+            "r2:shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4",
+            "bumper:sponsor"
+          ]
+        },
+        {
+          "start": "18:00",
+          "itemId": "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4",
+          "label": "Bastropia Daily (latest full edition), repeated through the hour with bumpers",
+          "durationMinutes": 60,
+          "breakAfter": [
+            "weather",
+            "events",
+            "movies",
+            "sponsor"
+          ],
+          "sundayOverride": {
+            "itemId": "r2:shows/week-ahead/week-ahead-YYYY-MM-DD.mp4",
+            "label": "Sundays: Bastropia Daily, then the Sunday Week Ahead, with bumpers"
+          }
+        },
+        {
+          "start": "19:00",
+          "itemId": "movie:nightly",
+          "label": "7:00 PM Nightly Classic Movie (see weeklyMovieNights)",
+          "durationMinutes": 120,
+          "breakAfter": [
+            "station-id",
+            "sponsor"
+          ],
+          "note": "Movies run about 68-123 min. Fill the rest of the 2-hour window with bumpers and a Daily replay. Meet John Doe (~123 min) does not fit a 120-min window; schedule it on a night where the 9 PM block can start at 9:05, or use it as the late movie."
+        },
+        {
+          "start": "21:00",
+          "itemId": "r2:shows/one-step-beyond",
+          "label": "Prime-time classic: One Step Beyond (weekends)",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "daily",
+            "weather"
+          ]
+        },
+        {
+          "start": "21:30",
+          "itemId": "r2:shows/roy-rogers-show",
+          "label": "Prime-time classic: The Roy Rogers Show (weekends)",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "events",
+            "sponsor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-night",
+      "label": "Late Night",
+      "start": "22:00",
+      "end": "06:00",
+      "format": "slots",
+      "slots": [
+        {
+          "start": "22:00",
+          "itemId": "movie:late-night",
+          "label": "Late-Night Movie (noir / sci-fi / horror)",
+          "durationMinutes": 120,
+          "breakAfter": [
+            "station-id"
+          ],
+          "rotation": [
+            "r2:shows/classic-movies/night-of-the-living-dead.mp4",
+            "r2:shows/classic-movies/suddenly.mp4",
+            "r2:shows/classic-movies/carnival-of-souls.mp4",
+            "r2:shows/classic-movies/the-bat-1959.mp4",
+            "r2:shows/classic-movies/detour.mp4",
+            "r2:shows/classic-movies/doa.mp4"
+          ]
+        },
+        {
+          "start": "00:00",
+          "itemId": "r2:shows/one-step-beyond",
+          "label": "One Step Beyond",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "weather"
+          ]
+        },
+        {
+          "start": "00:30",
+          "itemId": "r2:shows/dragnet",
+          "label": "Dragnet",
+          "durationMinutes": 30,
+          "breakAfter": [
+            "events"
+          ]
+        },
+        {
+          "start": "01:00",
+          "itemId": "movie:late-night-2",
+          "label": "Late-Late Movie (classic comedy or noir rerun)",
+          "durationMinutes": 120,
+          "breakAfter": [
+            "sponsor"
+          ],
+          "rotation": [
+            "r2:shows/classic-movies/detour.mp4",
+            "r2:shows/classic-movies/africa-screams.mp4",
+            "r2:shows/classic-movies/my-favorite-brunette.mp4",
+            "r2:shows/classic-movies/the-stranger.mp4",
+            "r2:shows/classic-movies/meet-john-doe.mp4"
+          ]
+        },
+        {
+          "start": "03:00",
+          "itemId": "rotation:classics",
+          "label": "Classic reruns on the half hour until 6:00 AM",
+          "durationMinutes": 180,
+          "breakAfter": [
+            "weather",
+            "events",
+            "sponsor"
+          ],
+          "rotation": [
+            "r2:shows/burns-and-allen",
+            "r2:shows/sherlock-holmes-1954",
+            "r2:shows/roy-rogers-show",
+            "r2:shows/annie-oakley",
+            "r2:shows/kit-carson",
+            "r2:shows/you-bet-your-life"
+          ]
+        }
+      ]
+    }
+  ],
+  "weeklyMovieNights": {
+    "start": "19:00",
+    "monday": {
+      "theme": "Classic Comedy Monday",
+      "rotation": [
+        "r2:shows/classic-movies/his-girl-friday.mp4",
+        "r2:shows/classic-movies/my-favorite-brunette.mp4",
+        "r2:shows/classic-movies/africa-screams.mp4"
+      ]
+    },
+    "tuesday": {
+      "theme": "Mystery & Noir Tuesday",
+      "rotation": [
+        "r2:shows/classic-movies/the-stranger.mp4",
+        "r2:shows/classic-movies/doa.mp4",
+        "r2:shows/classic-movies/detour.mp4"
+      ]
+    },
+    "wednesday": {
+      "theme": "Western Wednesday",
+      "rotation": [
+        "r2:shows/classic-movies/angel-and-the-badman.mp4"
+      ]
+    },
+    "thursday": {
+      "theme": "Sci-Fi & Creature Feature Thursday",
+      "rotation": [
+        "r2:shows/classic-movies/teenagers-from-outer-space.mp4",
+        "r2:shows/classic-movies/carnival-of-souls.mp4"
+      ]
+    },
+    "friday": {
+      "theme": "Family Classic Friday",
+      "rotation": [
+        "r2:shows/classic-movies/meet-john-doe.mp4",
+        "r2:shows/classic-movies/santa-claus-conquers-the-martians.mp4"
+      ]
+    },
+    "saturday": {
+      "theme": "Saturday Night Movie",
+      "rotation": [
+        "r2:shows/classic-movies/angel-and-the-badman.mp4",
+        "r2:shows/classic-movies/his-girl-friday.mp4",
+        "r2:shows/classic-movies/africa-screams.mp4"
+      ]
+    },
+    "sunday": {
+      "theme": "Sunday Night Movie",
+      "rotation": [
+        "r2:shows/classic-movies/my-favorite-brunette.mp4",
+        "r2:shows/classic-movies/the-bat-1959.mp4",
+        "r2:shows/classic-movies/santa-claus-conquers-the-martians.mp4"
+      ]
+    }
+  },
+  "breakRules": {
+    "halfHourSlotMinutes": 30,
+    "typicalEpisodeSeconds": [
+      1290,
+      1770
+    ],
+    "breakLengthSeconds": [
+      30,
+      510
+    ],
+    "breakTokens": {
+      "daily": "r2:shows/bastropia-daily/bastropia-daily-YYYY-MM-DD.mp4 (or a headlines segment)",
+      "short": "r2:shows/bastropia-daily-short/bastropia-daily-YYYY-MM-DD-short.mp4 or r2:shows/story-videos/story-YYYY-MM-DD-<slug>.mp4, pillarboxed",
+      "weather": "bumper:weather",
+      "events": "bumper:events",
+      "movies": "bumper:movies",
+      "sponsor": "bumper:sponsor",
+      "station-id": "bumper:station-id"
+    },
+    "underflow": "If the break is shorter than the listed bumpers, drop from the end of breakAfter. If longer, loop weather/events/sponsor slates or hold the station ID.",
+    "episodeOverrun": "Never cut a program. If a program plus its minimum break runs past the slot, start the next slot late and shorten the following break, except at hard starts.",
+    "hardStarts": [
+      "06:00",
+      "18:00",
+      "19:00"
+    ],
+    "promoRule": "Guides, thumbnails and promos may name only items with promoAllowed true (not Fleischer Superman, Lone Ranger or Three Stooges)."
+  },
+  "tvGuide": {
+    "replaces": "Up Next list",
+    "shows": "Today's lineup by hour in Central Time, with movie start times"
+  }
+}

@@ -363,13 +363,16 @@ export function directoryAdvertiserPins(
   text: string,
   town: string,
   today: string,
-  options: { sort?: string; slots?: DirectoryAdSlot[] } = {},
+  options: { sort?: string; slots?: DirectoryAdSlot[]; category?: string } = {},
 ) {
-  if (!units.length || options.sort === 'az' || options.sort === 'near') return [];
+  const category = options.category || '';
+  if (options.sort === 'near') return [];
+  if (!units.length && !category) return [];
   const organic = new Set(matches.map((row) => row.id));
   const pins = pool.filter((row) => {
     if (!advertiserEligible(row, today)) return false;
     if (!servesQueryTown(row, town)) return false;
+    if (!units.length && category) return organic.has(row.id);
     return organic.has(row.id) || conceptRelevant(row, units) || keywordRelevant(row, text);
   });
   const order = new Map(matches.map((row, index) => [row.id, index]));
@@ -412,7 +415,7 @@ export function filterDirectoryRows(rows: DirectoryIndexRow[], state: DirectoryQ
     countywide.splice(0, countywide.length, ...rankedCounty);
   }
   const featured = state.sort === 'near' ? matches : pinDirectoryFeatured(matches, today);
-  const advertiserPins = directoryAdvertiserPins(scoped, featured, found.units, found.text, pinTown, today, { sort: state.sort, slots: slots || directoryAdSlots });
+  const advertiserPins = directoryAdvertiserPins(scoped, featured, found.units, found.text, pinTown, today, { sort: state.sort, slots: slots || directoryAdSlots, category: state.category });
   const pinIds = new Set(advertiserPins.map((row) => row.id));
   const pinned = [...advertiserPins, ...featured.filter((row) => !pinIds.has(row.id))];
   const pinnedCounty = state.sort === 'near' ? countywide : pinDirectoryFeatured(countywide, today);

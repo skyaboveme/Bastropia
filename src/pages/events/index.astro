@@ -9,6 +9,7 @@ import LostPinesBanner from '../../components/LostPinesBanner.astro';
 import EventPoster from '../../components/EventPoster.astro';
 import FeaturedRunStrip from '../../components/FeaturedRunStrip.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
+import SquareBanner from '../../components/SquareBanner.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { categories, categoryMeta, cities } from '../../data/taxonomy';
 import { eventHref, listEvents } from '../../lib/eventSource';
@@ -354,6 +355,7 @@ const resetHref = view === 'month' ? '/events?view=month' : '/events';
     <div class="site-banner">
       <HomeBanner />
     </div>
+    <SquareBanner />
     <NewsletterSignup />
   </div>
   <script is:inline>

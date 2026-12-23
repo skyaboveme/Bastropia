@@ -150,9 +150,11 @@ function sponsorDoc() {
   const beacons: string[] = [];
   const intervals: Array<() => void> = [];
   const cleared: number[] = [];
+  const timeouts: Array<() => void> = [];
   const view = {
     hidden: false,
     __bastropiaAds: undefined as Set<string> | undefined,
+    location: { pathname: '/' },
     matchMedia: () => ({ matches: false }),
     setInterval: (fn: () => void) => {
       intervals.push(fn);
@@ -161,7 +163,13 @@ function sponsorDoc() {
     clearInterval: (id: number) => {
       cleared.push(id);
     },
+    setTimeout: (fn: () => void) => {
+      timeouts.push(fn);
+      return timeouts.length;
+    },
+    clearTimeout: () => {},
     navigator: {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
       sendBeacon: (_url: string, body: URLSearchParams) => {
         beacons.push(body.get('id') || '');
         return true;
@@ -190,23 +198,26 @@ function sponsorDoc() {
   root.append(frame, prev, next, dot);
   doc.append(root);
   Object.assign(doc, { defaultView: view, hidden: false });
-  return { doc, root, view, beacons, intervals, cleared };
+  return { doc, root, view, beacons, intervals, cleared, timeouts };
 }
 
 test('bootSponsors marks a banner once, pings the visible slide, and stop clears the timer', () => {
   const random = Math.random;
   Math.random = () => 0;
   try {
-    const { doc, root, beacons, intervals, cleared } = sponsorDoc();
+    const { doc, root, beacons, intervals, cleared, timeouts } = sponsorDoc();
     bootSponsors(doc as unknown as Document);
     assert.equal(root.dataset.ready, '1');
     assert.equal(root.querySelectorAll('[data-slide]')[0]?.classList.contains('is-on'), true);
     assert.equal(root.querySelectorAll('[data-slide]')[0]?.hidden, false);
+    assert.deepEqual(beacons, []);
+    timeouts.splice(0).forEach((fn) => fn());
     assert.deepEqual(beacons, ['barron-homes']);
     assert.equal(intervals.length, 1);
     assert.equal(doc.listeners.get('visibilitychange')?.length, 1);
 
     bootSponsors(doc as unknown as Document);
+    timeouts.splice(0).forEach((fn) => fn());
     assert.equal(beacons.length, 1);
     assert.equal(doc.listeners.get('visibilitychange')?.length, 1);
 
@@ -274,6 +285,91 @@ test('bootSponsors loads only the active desktop video and skips it on save-data
     bootSponsors(saved.doc as unknown as Document);
     assert.equal(created.length, before);
     assert.equal(savedVideo.querySelector('source'), null);
+  } finally {
+    Math.random = random;
+  }
+});
+
+test('bootSponsors plays the square cut on a desktop square slot', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root, view } = sponsorDoc();
+    (view as { document: { createElement: (tag: string) => El } }).document = {
+      createElement(tag: string) {
+        const el = new El();
+        el.attrs.tag = tag;
+        el.remove = () => {
+          el.parent?.kids.splice(el.parent.kids.indexOf(el), 1);
+        };
+        return el;
+      },
+    };
+    root.attrs['data-square-slot'] = '';
+    const slide = root.querySelectorAll('[data-slide]')[0] as El;
+    slide.attrs['data-cut'] = 'square';
+    slide.attrs['data-desktop-mp4'] = '/videos/banners/barron-homes-desktop.mp4';
+    slide.attrs['data-desktop-webm'] = '/videos/banners/barron-homes-desktop.webm';
+    slide.attrs['data-mobile-mp4'] = '/videos/banners/barron-homes-mobile.mp4';
+    slide.attrs['data-mobile-webm'] = '/videos/banners/barron-homes-mobile.webm';
+    const video = new El();
+    video.attrs.tag = 'video';
+    video.play = () => Promise.resolve();
+    video.pause = () => {};
+    video.load = () => {};
+    slide.append(video);
+    bootSponsors(doc as unknown as Document);
+    const sources = video.querySelectorAll('source') as El[];
+    assert.deepEqual(sources.map((source) => source.src), [
+      '/videos/banners/barron-homes-mobile.webm',
+      '/videos/banners/barron-homes-mobile.mp4',
+    ]);
+  } finally {
+    Math.random = random;
+  }
+});
+
+test('a square slot steps to a different advertiser when the wide banner already shows that one', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root } = sponsorDoc();
+    const square = new El();
+    square.attrs['data-sponsor'] = '';
+    square.attrs['data-square-slot'] = '';
+    square.attrs['data-placement'] = 'home-banner';
+    const frame = new El();
+    frame.attrs['data-sponsor-frame'] = '';
+    for (const id of ['barron-homes', 'barefoot-flower-farms']) {
+      const slide = new El();
+      slide.attrs['data-slide'] = '';
+      slide.attrs['data-ad-id'] = id;
+      slide.attrs['data-cut'] = 'square';
+      frame.append(slide);
+    }
+    square.append(frame);
+    doc.append(square);
+    bootSponsors(doc as unknown as Document);
+    const wideOn = root.querySelectorAll('[data-slide]').find((slide) => slide.classList.contains('is-on'));
+    const squareOn = square.querySelectorAll('[data-slide]').find((slide) => slide.classList.contains('is-on'));
+    assert.equal(wideOn?.attrs['data-ad-id'], 'barron-homes');
+    assert.equal(squareOn?.attrs['data-ad-id'], 'barefoot-flower-farms');
+  } finally {
+    Math.random = random;
+  }
+});
+
+test('bootSponsors counts a click and does not count a second view of the same sponsor', () => {
+  const random = Math.random;
+  Math.random = () => 0;
+  try {
+    const { doc, root, beacons, timeouts } = sponsorDoc();
+    bootSponsors(doc as unknown as Document);
+    timeouts.splice(0).forEach((fn) => fn());
+    const slide = root.querySelectorAll('[data-slide]')[0] as El;
+    slide.listeners.get('click')?.forEach((fn) => fn());
+    timeouts.splice(0).forEach((fn) => fn());
+    assert.deepEqual(beacons, ['barron-homes', 'barron-homes']);
   } finally {
     Math.random = random;
   }
@@ -438,15 +534,24 @@ test('the layout boots both modules and the pages no longer inline the old scrip
   assert.match(banner, /'is-on': index === 0/);
   assert.match(banner, /hidden=\{index !== 0\}/);
   assert.doesNotMatch(banner, /hidden=\{rotating/);
+  assert.doesNotMatch(banner, /data-sponsor-prev|data-sponsor-next|Previous banner|Next banner/);
+  assert.match(layout, /banner-js/);
+  assert.match(layout, /data-picked/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.home-banner-slide\.is-on/);
   assert.match(creative, /preload="none"/);
   assert.match(creative, /playsinline/);
   assert.match(creative, /<img/);
+  assert.match(creative, /cut === 'square'/);
+  assert.match(readFileSync(new URL('../components/SquareBanner.astro', import.meta.url), 'utf8'), /data-square-slot/);
+  assert.match(css, /\.square-banner \{ display: none; \}/);
+  assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /data-cut/);
   assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /IntersectionObserver/);
   assert.match(readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8'), /saveData/);
   assert.doesNotMatch(weather, /leaflet\.js/);
   assert.match(weather, /county-map-data/);
   assert.match(weather, /leaflet\.css/);
-  assert.match(css, /\.home-banner-frame:not\(:has\(\.is-on\)\) \.home-banner-slide:first-child \{ display: block !important; \}/);
+  assert.match(css, /\.home-banner-frame:not\(:has\(\.is-on\)\) \.home-banner-slide:first-child \{[\s\S]*display: block !important;/);
   const added = readFileSync(new URL('./sponsorCarousel.ts', import.meta.url), 'utf8')
     + readFileSync(new URL('./countyMap.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(`${layout}\n${banner}\n${weather}\n${added}`, /prefers-color-scheme:\s*dark/);

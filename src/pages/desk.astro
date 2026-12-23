@@ -71,6 +71,7 @@ const placementName = (id: string) => placements.find((item) => item.id === id)?
         <p class="cluster">
           <a class="button" href="#listings">Edit listings</a>
           <a class="button" href="/desk/ads">Advertisers</a>
+          <a class="button" href="/desk/sponsors">Sponsor report</a>
           <a class="button button-ghost" href="#orders">Orders</a>
           <a class="button button-ghost" href="/desk/edits">Listing edits</a>
           <a class="button button-ghost" href="/desk/reviews">Reviews</a>
@@ -177,7 +178,7 @@ const placementName = (id: string) => placements.find((item) => item.id === id)?
         <section class="section" id="banners">
           <h2>Advertisers and banners</h2>
           <p class="meta">Views and clicks are the totals recorded for each banner.</p>
-          <p><a class="button button-ghost" href="/desk/ads">Manage advertisers</a></p>
+          <p><a class="button button-ghost" href="/desk/ads">Manage advertisers</a> · <a class="button button-ghost" href="/desk/sponsors">Sponsor report</a></p>
           {advertiserRows.length > 0 && (
             <div class="desk-table-wrap">
               <table class="stat-table">

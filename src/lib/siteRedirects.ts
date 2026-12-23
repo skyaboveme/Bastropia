@@ -7,6 +7,9 @@ import { vanityForLegacy } from '../data/partners.ts';
 const aliases: Record<string, string> = {
   '/602-brewing-company': '/602',
   '/602brewing': '/602',
+  '/mr-brew-coffee': '/mrbrew',
+  '/mrbrewcoffee': '/mrbrew',
+  '/bastrop-mobile': '/bastropmobile',
   '/go-vote': '/results',
   '/about-bastropia': '/about',
   '/calendar': '/events',

@@ -1,0 +1,38 @@
+---
+interface Props {
+  phase: 'christmas' | 'newyear';
+}
+const { phase } = Astro.props;
+---
+
+{phase === 'christmas' ? (
+  <span class="masthead-decor christmas-only" aria-hidden="true">
+    <svg class="masthead-tree-lights" viewBox="0 0 120 90" focusable="false">
+      <path d="m46 4 3.4 7.4 8.1.4-6.3 5 2.2 7.8L46 20.6 38.6 24.6l2.2-7.8-6.3-5 8.1-.4Z" fill="#f0d27a"/>
+      <circle class="season-bulb" cx="40" cy="30" r="2.3" fill="#c4454d"/>
+      <circle class="season-bulb" cx="50" cy="33" r="2.3" fill="#f0d27a"/>
+      <circle class="season-bulb" cx="43" cy="39" r="2.2" fill="#fff4d2"/>
+      <circle class="season-bulb" cx="53" cy="41" r="2.3" fill="#c4454d"/>
+      <circle class="season-bulb" cx="46" cy="47" r="2.2" fill="#f0d27a"/>
+      <circle class="season-bulb" cx="68" cy="34" r="2.1" fill="#c4454d"/>
+      <circle class="season-bulb" cx="75" cy="38" r="2.1" fill="#f0d27a"/>
+      <circle class="season-bulb" cx="67" cy="43" r="2" fill="#fff4d2"/>
+      <circle class="season-bulb" cx="76" cy="46" r="2.1" fill="#c4454d"/>
+    </svg>
+  </span>
+) : (
+  <span class="masthead-decor newyear-only" aria-hidden="true">
+    <svg class="masthead-tree-lights" viewBox="0 0 120 90" focusable="false">
+      <circle class="season-bulb" cx="40" cy="30" r="2.2" fill="#f3e2b0"/>
+      <circle class="season-bulb" cx="50" cy="33" r="2.2" fill="#e8c872"/>
+      <circle class="season-bulb" cx="43" cy="39" r="2.1" fill="#fff8e4"/>
+      <circle class="season-bulb" cx="53" cy="41" r="2.2" fill="#d4af61"/>
+      <circle class="season-bulb" cx="46" cy="47" r="2.1" fill="#f3e2b0"/>
+      <circle class="season-bulb" cx="68" cy="34" r="2" fill="#e8c872"/>
+      <circle class="season-bulb" cx="75" cy="38" r="2" fill="#f3e2b0"/>
+      <circle class="season-bulb" cx="67" cy="43" r="1.9" fill="#fff8e4"/>
+      <circle class="season-bulb" cx="76" cy="46" r="2" fill="#d4af61"/>
+    </svg>
+    <span class="masthead-year">2027</span>
+  </span>
+)}

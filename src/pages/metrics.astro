@@ -3,7 +3,9 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MetricIcon from '../components/MetricIcon.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
+import WeatherAdvisory from '../components/WeatherAdvisory.astro';
 import { serviceGroups } from '../data/services';
 import { getCountyNow } from '../lib/countyNow';
 import { getSchoolDays } from '../lib/interruptions';
@@ -34,21 +36,18 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
   title="County metrics"
   description="Bastrop County readings: sunrise and sunset, lake level, the Colorado River, schools, gas, water notices, trash day, state parks, and cedar season."
 >
-  <PageHead
-    kicker="Bastrop County"
-    title="County metrics"
-    lede="Sunrise, the lake, the Colorado River, then schools, fuel, water, trash, parks, and cedar. A dash means that source did not load."
-  />
+  <CompactHead title="County metrics" />
 
   <div class="wrap metrics">
     {alerts && alerts.length > 0 && (
       <div class="metric-alerts">
         {alerts.map((alert) => (
-          <article>
-            <p class="kicker">{alert.severity}</p>
-            <h2>{alert.event}</h2>
-            <p>{alert.headline}</p>
-          </article>
+          <WeatherAdvisory
+            tone={/extreme|severe/i.test(alert.severity) ? 'severe' : /moderate/i.test(alert.severity) ? 'watch' : 'alert'}
+            kicker={alert.severity || 'Weather advisory'}
+            title={alert.event}
+            detail={alert.headline}
+          />
         ))}
       </div>
     )}
@@ -287,6 +286,9 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
       <p class="meta">United States, Texas, and Bastrop County inventory, cows, prices, slaughter, and the county’s share of the state. Census counts are December 31, 2022. Prices and cattle on feed refresh weekly.</p>
     </section>
 
+    <PageNote>
+      <p>Sunrise, the lake, the Colorado River, then schools, fuel, water, trash, parks, and cedar. A dash means that source did not load.</p>
+    </PageNote>
     <p class="disclaimer">
       The Colorado River height and the paddling flow are the USGS gauge at Bastrop and can be provisional.
       Lake Bastrop is the LCRA elevation. Sunrise and sunset are Open-Meteo at the Bastrop coordinates.

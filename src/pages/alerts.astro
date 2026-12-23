@@ -2,7 +2,8 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
+import CompactHead from '../components/CompactHead.astro';
+import PageNote from '../components/PageNote.astro';
 import FormError from '../components/FormError.astro';
 import { alertTopic, alertTopics } from '../data/alerts';
 
@@ -38,11 +39,7 @@ const reasons = [
   title="Text alerts"
   description="A text when the burn ban, school status, power, or a road changes in Bastrop County. You pick the list. It stays quiet until that status changes."
 >
-  <PageHead
-    kicker="On your phone"
-    title="A text when the county changes"
-    lede="School delayed. Burn ban on. Lights out. Highway closed. Put your number on the list that matters, and that change shows up as a text. Nothing else does."
-  />
+  <CompactHead title="A text when the county changes" />
   <div class="wrap">
     <section class="why" aria-label="Why get the text">
       {reasons.map((reason) => (
@@ -92,6 +89,9 @@ const reasons = [
       Free. Each item is its own list. This is not 911 — call if someone needs help now. Confirm a ban, a delay, or a closure on the official page.
       County news, weather, and events are a separate note on the <a class="text-link" href="/newsletter">newsletter page</a>.
     </p>
+    <PageNote>
+      <p>School delayed. Burn ban on. Lights out. Highway closed. Put your number on the list that matters, and that change shows up as a text. Nothing else does.</p>
+    </PageNote>
   </div>
 </BaseLayout>
 
