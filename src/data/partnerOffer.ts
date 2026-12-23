@@ -62,12 +62,13 @@ export const partnerOfferRows = [
 ] as const;
 
 /** Live examples, with the two fullest pages first. */
-export const partnerExampleOrder = ['stringprairie', '602', 'mrbrew', 'lostpines', 'rosatex', 'barron', 'barefoot'] as const;
+export const partnerExampleOrder = ['stringprairie', '602', 'mrbrew', 'bastropmobile', 'lostpines', 'rosatex', 'barron', 'barefoot'] as const;
 
 export const partnerExampleNotes: Record<(typeof partnerExampleOrder)[number], string> = {
   stringprairie: 'Heating and air in Rosanky. Photos, services, hours, a map, and a book-online button.',
   '602': 'A restaurant on Main Street in Bastrop. Hours, photos, and menu highlights.',
   mrbrew: 'A drive-thru coffee shop on Loop 150 in Bastrop. Hours, photos, and menu highlights.',
+  bastropmobile: 'A mobile mechanic based in Bastrop. Hours, photos, and the services they list.',
   lostpines: 'A dealer in Bastrop, with sales hours, service hours, and a shop-inventory button.',
   rosatex: 'Lawn care out of Rosanky, with services and a request-a-quote button.',
   barron: 'A custom home builder, with hours, photos, and services.',

@@ -59,6 +59,14 @@
     "height": 426,
     "width": 1024
   },
+  "/images/banners/bastrop-mobile-square.jpg": {
+    "height": 720,
+    "width": 720
+  },
+  "/images/banners/bastrop-mobile.jpg": {
+    "height": 500,
+    "width": 1200
+  },
   "/images/banners/community-unity-2026.png": {
     "height": 469,
     "width": 1024
@@ -310,6 +318,62 @@
   "/images/businesses/barron/pool.webp": {
     "width": 1600,
     "height": 1069
+  },
+  "/images/businesses/bastrop-mobile/hero-720.webp": {
+    "width": 720,
+    "height": 960
+  },
+  "/images/businesses/bastrop-mobile/hero.jpg": {
+    "height": 1600,
+    "width": 1200
+  },
+  "/images/businesses/bastrop-mobile/hero.webp": {
+    "width": 1200,
+    "height": 1600
+  },
+  "/images/businesses/bastrop-mobile/joint.webp": {
+    "width": 900,
+    "height": 1200
+  },
+  "/images/businesses/bastrop-mobile/lift.webp": {
+    "width": 900,
+    "height": 1200
+  },
+  "/images/businesses/bastrop-mobile/logo-96.webp": {
+    "width": 322,
+    "height": 96
+  },
+  "/images/businesses/bastrop-mobile/logo.png": {
+    "width": 305,
+    "height": 91
+  },
+  "/images/businesses/bastrop-mobile/logo.webp": {
+    "width": 305,
+    "height": 91
+  },
+  "/images/businesses/bastrop-mobile/og.jpg": {
+    "height": 480,
+    "width": 480
+  },
+  "/images/businesses/bastrop-mobile/rotor.webp": {
+    "width": 900,
+    "height": 1200
+  },
+  "/images/businesses/bastrop-mobile/timing.webp": {
+    "width": 1200,
+    "height": 900
+  },
+  "/images/businesses/bastrop-mobile/truck.webp": {
+    "width": 900,
+    "height": 1200
+  },
+  "/images/businesses/bastrop-mobile/van-720.webp": {
+    "width": 720,
+    "height": 960
+  },
+  "/images/businesses/bastrop-mobile/van.webp": {
+    "width": 900,
+    "height": 1200
   },
   "/images/businesses/lost-pines/logo-96.webp": {
     "width": 96,
