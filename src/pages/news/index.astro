@@ -6,7 +6,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NoticeCard from '../../components/NoticeCard.astro';
 import DailyFeature from '../../components/DailyFeature.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
-import SquareBanner from '../../components/SquareBanner.astro';
 import SponsorBanner from '../../components/SponsorBanner.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import PlaceName from '../../components/PlaceName.astro';
@@ -47,8 +46,6 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
   <SponsorBanner placement="news-banner" size="poster" />
   <div class="wrap">
     <p class="meta"><a href="/news/topics">Browse by topic</a></p>
-    <div class="news-layout">
-    <div>
     <div class="news-list news-desk news-read">
       {headlines.map((story) => {
         const photo = photos.get(story.href);
@@ -96,11 +93,6 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
         ))}
       </p>
     )}
-    </div>
-    <aside class="news-rail" aria-label="Sponsored">
-      <SquareBanner />
-    </aside>
-    </div>
     <div class="site-banner">
       <HomeBanner />
     </div>
