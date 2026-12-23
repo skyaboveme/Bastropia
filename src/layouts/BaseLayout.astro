@@ -505,7 +505,8 @@ const robots = noindex
         function refreshCountdowns() {
           var key = chicagoKey();
           document.querySelectorAll('[data-christmas-countdown]').forEach(function (node) {
-            if (key >= '2026-12-25') node.textContent = 'Merry Christmas';
+            if (key >= '2026-12-25') node.textContent = 'Merry Christmas from Bastrop!';
+            else if (key === '2026-12-24') node.textContent = 'Christmas Eve is here!';
             else {
               var days = daysUntil(key, '2026-12-25');
               node.textContent = days === 1 ? '1 day until Christmas' : days + ' days until Christmas';

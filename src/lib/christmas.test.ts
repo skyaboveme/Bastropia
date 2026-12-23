@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   CHRISTMAS_CLOSURES_HREF,
@@ -76,11 +77,12 @@ test('query override can force Christmas, New Year, or off without changing the 
   assert.equal(isChristmasSeason(during, null), true);
 });
 
-test('the homepage countdown names the days left, then Merry Christmas', () => {
+test('the homepage countdown names the days left, then Christmas Eve and Christmas', () => {
   assert.equal(christmasCountdown(atChicago('2026-12-21T08:00:00-06:00')), '4 days until Christmas');
-  assert.equal(christmasCountdown(atChicago('2026-12-24T08:00:00-06:00')), '1 day until Christmas');
-  assert.equal(christmasCountdown(atChicago('2026-12-25T08:00:00-06:00')), 'Merry Christmas');
-  assert.equal(christmasCountdown(atChicago('2026-12-26T08:00:00-06:00')), 'Merry Christmas');
+  assert.equal(christmasCountdown(atChicago('2026-12-23T08:00:00-06:00')), '2 days until Christmas');
+  assert.equal(christmasCountdown(atChicago('2026-12-24T08:00:00-06:00')), 'Christmas Eve is here!');
+  assert.equal(christmasCountdown(atChicago('2026-12-25T08:00:00-06:00')), 'Merry Christmas from Bastrop!');
+  assert.equal(christmasCountdown(atChicago('2026-12-26T08:00:00-06:00')), 'Merry Christmas from Bastrop!');
 });
 
 test('the New Year countdown names the days left, New Year’s Eve, then Happy New Year', () => {
@@ -96,4 +98,18 @@ test('the Christmas Week closures story keeps the Dec. 21 slug', () => {
     CHRISTMAS_CLOSURES_HREF,
     '/news/bastrop-county-christmas-week-2026-closures-trash-schedule-eve-services',
   );
+});
+
+test('the Holiday Hub card stays festive, light-only, and still on reduced motion', () => {
+  const hub = readFileSync(new URL('../components/ChristmasHub.astro', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles/christmas.css', import.meta.url), 'utf8');
+  const layout = readFileSync(new URL('../layouts/BaseLayout.astro', import.meta.url), 'utf8');
+  assert.match(hub, /christmas-hub-lights/);
+  assert.match(hub, /christmas-hub-flakes/);
+  assert.match(hub, /christmas-hub-tree/);
+  assert.match(css, /christmas-hub-twinkle/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(`${hub}\n${css}`, /prefers-color-scheme:\s*dark/);
+  assert.match(layout, /Christmas Eve is here!/);
+  assert.match(layout, /Merry Christmas from Bastrop!/);
 });

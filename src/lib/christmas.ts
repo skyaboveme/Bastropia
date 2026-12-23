@@ -7,6 +7,7 @@ export const CHRISTMAS_FIRST_DAY = '2026-12-21';
 /** Last Chicago calendar day the 2026 Christmas flair stays on, through 23:59:59 CT. */
 export const CHRISTMAS_LAST_DAY = '2026-12-26';
 export const CHRISTMAS_DAY = '2026-12-25';
+export const CHRISTMAS_EVE = '2026-12-24';
 export const NEW_YEAR_FIRST_DAY = '2026-12-27';
 export const NEW_YEAR_LAST_DAY = '2027-01-02';
 export const NEW_YEAR_DAY = '2027-01-01';
@@ -57,11 +58,12 @@ export function isChristmasSeason(now = new Date(), override: boolean | null = n
 
 export function christmasCountdown(now = new Date()): string {
   const key = eventKey(now);
-  if (key >= CHRISTMAS_DAY) return 'Merry Christmas';
+  if (key >= CHRISTMAS_DAY) return 'Merry Christmas from Bastrop!';
+  if (key === CHRISTMAS_EVE) return 'Christmas Eve is here!';
   const days = daysUntil(key, CHRISTMAS_DAY);
   if (days === 1) return '1 day until Christmas';
   if (days > 1) return `${days} days until Christmas`;
-  return 'Merry Christmas';
+  return 'Merry Christmas from Bastrop!';
 }
 
 export function newYearCountdown(now = new Date()): string {
