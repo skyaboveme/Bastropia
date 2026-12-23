@@ -135,8 +135,12 @@ export function bootSponsors(doc: Document = document) {
       stopListeners: () => {},
     };
     states.set(root, state);
-    let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-on') && !slide.hidden));
+    let index = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-on')));
     if (index < 0) index = 0;
+    if (root.dataset.picked !== '1' && slides.length > 1) {
+      index = Math.floor(Math.random() * slides.length);
+    }
+    root.dataset.picked = '1';
     const listeners: Array<[EventTarget, string, EventListener]> = [];
     const listen = (target: EventTarget, type: string, fn: EventListener, options?: AddEventListenerOptions) => {
       target.addEventListener(type, fn, options);
@@ -170,7 +174,13 @@ export function bootSponsors(doc: Document = document) {
       slides.forEach((slide, slideIndex) => {
         const on = slideIndex === index;
         slide.classList.toggle('is-on', on);
-        slide.hidden = !on;
+        slide.hidden = false;
+        if (on) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+        if (on) {
+          const img = slide.querySelector('img');
+          if (img) img.loading = 'eager';
+        }
         if (on && placement) ping(slide.getAttribute('data-ad-id'));
       });
       dots.forEach((dot, dotIndex) => {
@@ -190,16 +200,6 @@ export function bootSponsors(doc: Document = document) {
       state.timer = view.setInterval(() => show(index + 1), 6000);
     };
 
-    const prev = root.querySelector<HTMLElement>('[data-sponsor-prev]');
-    const nextButton = root.querySelector<HTMLElement>('[data-sponsor-next]');
-    if (prev) listen(prev, 'click', () => {
-      show(index - 1);
-      start();
-    });
-    if (nextButton) listen(nextButton, 'click', () => {
-      show(index + 1);
-      start();
-    });
     dots.forEach((dot, dotIndex) => {
       listen(dot, 'click', () => {
         show(dotIndex);
@@ -246,7 +246,7 @@ export function bootSponsors(doc: Document = document) {
       observer.observe(root);
       state.observer = observer;
     }
-    show(Math.floor(Math.random() * slides.length));
+    show(index);
     start();
   });
 }

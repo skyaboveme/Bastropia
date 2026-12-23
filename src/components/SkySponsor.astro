@@ -40,6 +40,7 @@ const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
           data-ad-id={slide.id}
           data-square={slide.mobileSrc || slide.video ? '1' : undefined}
           hidden={index !== 0}
+          aria-hidden={index === 0 ? undefined : 'true'}
           {...bannerVideoAttrs(slide.video)}
         >
           <BannerCreative src={slide.src} mobileSrc={slide.mobileSrc} alt={slide.alt} video={slide.video} eager={index === 0} />
@@ -56,11 +57,9 @@ const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
   </div>
   {rotating && (
     <div class="home-banner-controls">
-      <button type="button" data-sponsor-prev aria-label="Previous banner">‹</button>
       <div class="home-banner-dots">
         {sponsor.slides.map((slide, index) => <button type="button" data-sponsor-dot aria-label={slide.name} aria-current={index === 0 ? 'true' : undefined}></button>)}
       </div>
-      <button type="button" data-sponsor-next aria-label="Next banner">›</button>
     </div>
   )}
   {sponsor.mode !== 'exclusive' && <p class="sky-sponsor-note"><a href="/advertise">Sponsor this page</a></p>}
@@ -74,8 +73,7 @@ const rotating = sponsor.mode === 'rotation' && sponsor.slides.length > 1;
     background: #fff;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 24px rgba(16, 24, 20, 0.08);
   }
-  .sky-sponsor .home-banner-slide:not(.is-on) { visibility: hidden; pointer-events: none; }
-  .sky-sponsor .home-banner-slide.is-on { visibility: visible; pointer-events: auto; }
+  .sky-sponsor .home-banner-slide:not(.is-on) { pointer-events: none; }
   .sky-sponsor-house { text-decoration: none; color: var(--ink); }
   .sky-sponsor-card {
     position: absolute; left: 0.8rem; bottom: 0.8rem; display: grid; gap: 0.15rem;
