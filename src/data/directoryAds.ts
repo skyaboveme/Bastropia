@@ -132,4 +132,6 @@ export const directoryAdSlots: DirectoryAdSlot[] = [];
 export const directoryFeatured: { match: string; start: string; end: string }[] = [
   { match: 'MrBrewCoffee', start: '2026-12-23', end: '2027-12-23' },
   { match: 'Mr. Brew Coffee', start: '2026-12-23', end: '2027-12-23' },
+  { match: 'BastropMobile', start: '2026-12-23', end: '2027-12-23' },
+  { match: 'Bastrop Mobile', start: '2026-12-23', end: '2027-12-23' },
 ];

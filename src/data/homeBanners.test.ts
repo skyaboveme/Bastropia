@@ -12,18 +12,21 @@ const ids = [
   'highline',
   'featured-3-months',
   'mr-brew-coffee',
+  'bastrop-mobile',
 ];
 
 test('square phone banners stay on the advertisers that ship one', () => {
   const squares = homeBanners.filter((banner) => banner.mobileSrc);
   assert.deepEqual(
     squares.map((banner) => banner.id),
-    ['rosanky-baptist-church', 'mr-brew-coffee'],
+    ['rosanky-baptist-church', 'mr-brew-coffee', 'bastrop-mobile'],
   );
   assert.equal(squares[0]?.mobileSrc, '/images/banners/rosanky-baptist-church-square.jpg');
   assert.equal(squares[0]?.src, '/images/banners/rosanky-baptist-church.jpg');
   assert.equal(squares[1]?.mobileSrc, '/images/banners/mr-brew-coffee-square.jpg');
   assert.equal(squares[1]?.src, '/images/banners/mr-brew-coffee.jpg');
+  assert.equal(squares[2]?.mobileSrc, '/images/banners/bastrop-mobile-square.jpg');
+  assert.equal(squares[2]?.src, '/images/banners/bastrop-mobile.jpg');
   assert.ok(homeBanners.every((banner) => banner.src.startsWith('/images/banners/')));
 });
 
@@ -38,6 +41,7 @@ test('each site banner keeps its link and alt and ships a desktop and phone vide
     'https://refer.highlinefast.com/stevegibson2',
     '/featured-special',
     'https://mrbrewcoffee.com/bastrop',
+    'https://bastropmobile.com/',
   ]);
   assert.deepEqual(homeBanners.map((banner) => banner.alt), [
     'Barron Homes. Your land. Your design. Your home. Custom homes in Bastrop County. Call or text (512) 750-7625.',
@@ -48,6 +52,7 @@ test('each site banner keeps its link and alt and ships a desktop and phone vide
     'Highline. Now serving Bastrop County. Rural internet. City-speed fiber. Fast, reliable fiber for rural homes. Check availability at highlinefast.com.',
     'Limited-time offer. Get featured free for 3 months. Claim your Bastropia listing and join the newsletter. Normally $19.95/mo — $0 for 90 days. No charge unless you choose to continue.',
     'Mr. Brew Coffee. Drive-thru coffee, matcha, and breakfast tacos at 49 Loop 150 W in Bastrop. Open daily 6 AM to 7 PM. Call (512) 412-6081.',
+    'Bastrop Mobile. Mobile repair for Bastrop and surrounding areas. Open 24/7. Roadside service. Call (737) 233-9641.',
   ]);
   for (const banner of homeBanners) {
     assert.ok(banner.video);
