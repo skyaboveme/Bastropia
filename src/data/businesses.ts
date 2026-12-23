@@ -994,6 +994,133 @@ export const businesses: Business[] = [
       closes: '19:00',
     },
   },
+  {
+    slug: 'BastropMobile',
+    name: 'Bastrop Mobile',
+    category: 'Auto Repairs / Service',
+    tagline: 'Mobile repair for Bastrop and surrounding areas, 24/7.',
+    summary:
+      'Mobile auto repair based at 167 Ponderosa Rd in Bastrop. Roadside service, brakes, maintenance, and equipment repair. Open 24/7. Call (737) 233-9641.',
+    about:
+      'Bastrop Mobile says it has offered mobile repair since 2009 for Bastrop and surrounding communities. The shop comes to the customer at home, at work, or on the roadside. Listed services include mobile auto repair, farm equipment, heavy equipment, small engines, transmissions, brakes, tune-ups, and maintenance. The site says technicians work on cars, trucks, SUVs, and commercial vehicles. Hours are listed as 24/7, Monday through Sunday.',
+    phone: '(737) 233-9641',
+    phoneHref: 'tel:+17372339641',
+    place: '167 Ponderosa Rd, Bastrop, TX 78602',
+    hours: 'Monday–Sunday, 24/7',
+    website: 'https://bastropmobile.com/',
+    websiteLabel: 'bastropmobile.com',
+    bookUrl: 'https://bastropmobile.com/contact-us/',
+    bookLabel: 'Contact the shop',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Bastrop%20Mobile&query_place_id=ChIJw8QTg3SFRIYRoojOTBI9mZk',
+    accent: '#69050b',
+    accent2: '#f3d6d6',
+    radius: '8px',
+    displayFont: '"Montserrat", "Avenir Next", sans-serif',
+    textFont: '"Poppins", "Avenir Next", sans-serif',
+    fontHref: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@300;800&display=swap',
+    logo: {
+      src: '/images/businesses/bastrop-mobile/logo.png',
+      alt: 'Bastrop Mobile',
+      width: 305,
+      height: 91,
+    },
+    shareImage: '/images/businesses/bastrop-mobile/og.jpg',
+    shareAlt: 'Bastrop Mobile wordmark on a white background',
+    hero: {
+      src: '/images/businesses/bastrop-mobile/hero.webp',
+      alt: 'A mechanic in blue coveralls working under the open hood of a vehicle, from a photo published on bastropmobile.com',
+      width: 1600,
+      height: 602,
+    },
+    points: ['Mobile repair since 2009', 'Roadside service', 'Open 24/7', 'We come to you'],
+    servicesTitle: 'Services',
+    services: [
+      {
+        title: 'Vehicles',
+        items: ['Mobile auto repair and service', 'Brakes', 'Automotive tune-ups', 'Automotive maintenance', 'Transmission repair and service'],
+      },
+      {
+        title: 'Equipment',
+        items: ['Mobile farm equipment repair and service', 'Heavy equipment repair and service', 'Small engine repair and service'],
+      },
+      {
+        title: 'Roadside',
+        items: ['Roadside service', 'On-site diagnosis and repair', 'Service at home, at work, or on the road'],
+      },
+    ],
+    areas: ['Bastrop'],
+    areasTitle: 'Service area',
+    areaNote: 'The site lists Bastrop and surrounding areas. The published address is 167 Ponderosa Rd, Bastrop, TX 78602.',
+    galleryTitle: 'From bastropmobile.com',
+    gallery: [
+      {
+        src: '/images/businesses/bastrop-mobile/engine.webp',
+        alt: 'A gloved hand checking engine oil with a dipstick, from a photo published on bastropmobile.com',
+        width: 1000,
+        height: 500,
+      },
+      {
+        src: '/images/businesses/bastrop-mobile/wrench.webp',
+        alt: 'Hands using a ratchet on an engine part, from a photo published on bastropmobile.com',
+        width: 1000,
+        height: 500,
+      },
+      {
+        src: '/images/businesses/bastrop-mobile/brakes.webp',
+        alt: 'A brake rotor and caliper on a raised vehicle, from a photo published on bastropmobile.com',
+        width: 1000,
+        height: 500,
+      },
+      {
+        src: '/images/businesses/bastrop-mobile/roadside.webp',
+        alt: 'A roadside stop with a service truck, traffic cones, and responders, from a photo published on bastropmobile.com',
+        width: 500,
+        height: 331,
+      },
+    ],
+    quotes: [
+      {
+        quote: 'These guys know what they\'re doing. Quick response, fast turnaround. Thank you Alvin and Corey.',
+        name: 'Laura Witt, on bastropmobile.com',
+      },
+      {
+        quote: 'Highly recommend this service. I had a brake problem as I was traveling through Bastrop and had to stop on a Sunday evening. They came out immediately that night, diagnosed the problem, and got me back on my way. Excellent service, professional, courteous, and good price.',
+        name: 'Luis Fabrega, on bastropmobile.com',
+      },
+      {
+        quote: 'Cory showed up promptly and was very professional. He got it done. I would definitely recommend to all my family and friends.',
+        name: 'Troy Wehr, on bastropmobile.com',
+      },
+    ],
+    reviewsUrl: 'https://bastropmobile.com/reviews/',
+    facts: [
+      { label: 'Phone', value: '(737) 233-9641' },
+      { label: 'Address', value: '167 Ponderosa Rd, Bastrop, TX 78602' },
+      { label: 'Hours', value: 'Monday–Sunday, 24/7' },
+      { label: 'Since', value: '2009' },
+    ],
+    stepsTitle: 'Call for service',
+    steps: [
+      { title: 'Call', text: 'The site asks customers to call (737) 233-9641 to schedule or request roadside help.' },
+      { title: 'They come to you', text: 'Bastrop Mobile describes on-site repair at home, at work, or on the roadside.' },
+      { title: 'Say what needs work', text: 'Listed work includes auto repair, brakes, maintenance, transmissions, and equipment repair.' },
+    ],
+    schemaType: 'AutoRepair',
+    sameAs: [
+      'https://bastropmobile.com/',
+      'https://bastropmobile.com/our-services/',
+      'https://bastropmobile.com/contact-us/',
+      'https://www.google.com/maps/search/?api=1&query=Bastrop%20Mobile&query_place_id=ChIJw8QTg3SFRIYRoojOTBI9mZk',
+    ],
+    address: { locality: 'Bastrop', region: 'TX', postalCode: '78602' },
+    geo: { latitude: 30.0663943, longitude: -97.2323117 },
+    openingHours: {
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '00:00',
+      closes: '23:59',
+    },
+  },
 ];
 
 export function businessBySlug(slug: string) {

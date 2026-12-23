@@ -212,6 +212,28 @@
       "serves": [
         "Bastrop"
       ]
+    },
+    {
+      "id": "partner:BastropMobile",
+      "name": "Bastrop Mobile",
+      "product": "partner",
+      "start": "",
+      "end": "",
+      "concepts": [
+        "mechanic"
+      ],
+      "keywords": [
+        "mobile mechanic",
+        "mobile repair",
+        "auto repair",
+        "mechanic",
+        "roadside service",
+        "brakes",
+        "transmission"
+      ],
+      "serves": [
+        "Bastrop"
+      ]
     }
   ]
 }

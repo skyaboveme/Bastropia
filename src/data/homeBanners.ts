@@ -123,4 +123,13 @@ export const homeBanners: HomeBanner[] = [
     href: 'https://mrbrewcoffee.com/bastrop',
     video: motion('mr-brew-coffee'),
   },
+  {
+    id: 'bastrop-mobile',
+    name: 'Bastrop Mobile',
+    src: '/images/banners/bastrop-mobile.jpg',
+    mobileSrc: '/images/banners/bastrop-mobile-square.jpg',
+    alt: 'Bastrop Mobile. Mobile repair for Bastrop and surrounding areas. Open 24/7. Roadside service. Call (737) 233-9641.',
+    href: 'https://bastropmobile.com/',
+    video: motion('bastrop-mobile'),
+  },
 ];

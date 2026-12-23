@@ -214,6 +214,8 @@ const reservedSlugs = new Set([
   '602brewing',
   'mrbrewcoffee',
   'mrbrew',
+  'bastropmobile',
+  'bastrop-mobile',
 ]);
 
 async function uniqueSlug(name: string, exceptId = '') {
