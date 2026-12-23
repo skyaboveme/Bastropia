@@ -9,9 +9,12 @@ interface Props {
   size: 'strip' | 'poster';
   /** Empty run-of-site spot invites an advertiser. An unsold page sponsor stays blank. */
   house?: boolean;
+  /** Tracking name when this banner is a separate directory slot. */
+  trackPlacement?: string;
 }
 
-const { placement, size, house = false } = Astro.props;
+const { placement, size, house = false, trackPlacement } = Astro.props;
+const tracked = trackPlacement || placement;
 const banners = await placementAds(placement);
 const rotating = banners.length > 1;
 const show = banners.length > 0 || house;
@@ -21,7 +24,7 @@ const show = banners.length > 0 || house;
   <section
     class:list={['home-banner', size === 'strip' ? 'banner-strip' : 'banner-poster']}
     data-sponsor
-    data-placement={placement}
+    data-placement={tracked}
     aria-roledescription={rotating ? 'carousel' : undefined}
     aria-label="Sponsored"
   >
