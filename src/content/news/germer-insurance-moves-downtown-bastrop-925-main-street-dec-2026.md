@@ -4,6 +4,7 @@ description: "Germer Insurance Services, owned by brothers Greg Germer and Gary 
 answerQuestion: "Where is Germer Insurance located now in Bastrop?"
 answer: "Germer Insurance Services is now at 925 Main St. in downtown Bastrop. The agency, owned by brothers Greg Germer and Gary Germer Jr., moved there from 799 SH 71 W. on Dec. 8, 2026, into the former Relics Artisan Jewelry & Gifts storefront, Community Impact reported Dec. 21. The Bastrop office phone is 512-303-5617."
 pubDate: 2026-12-22T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122119804689525900"
 place: Bastrop
 thread: growth-and-development
 threadTitle: "Growth and development"
