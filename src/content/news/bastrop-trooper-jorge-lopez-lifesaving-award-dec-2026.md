@@ -4,6 +4,7 @@ description: "Texas Highway Patrol Trooper Jorge Lopez Jr. received a Lifesaving
 answerQuestion: "Why was a Bastrop trooper given a DPS Lifesaving Award?"
 answer: "Texas Highway Patrol Trooper Jorge Lopez Jr., who works out of Bastrop, received a Lifesaving Award from the Texas Department of Public Safety at the Public Safety Commission's Dec. 3, 2026 meeting in Austin. DPS said Lopez and a Bastrop County sheriff's deputy responded on May 9 to a man who had been shot in both legs and was still holding a gun; after the man dropped the weapon, Lopez applied tourniquets to both legs and stayed with him until paramedics arrived."
 pubDate: 2026-12-23T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120102565525900"
 place: Bastrop
 thread: public-safety
 threadTitle: "Public safety"
