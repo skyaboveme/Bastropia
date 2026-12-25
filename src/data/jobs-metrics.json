@@ -1,23 +1,23 @@
 {
- "generated_at": "2026-12-24T05:24:44-06:00",
- "total_jobs": 1273,
+ "generated_at": "2026-12-25T05:30:50-06:00",
+ "total_jobs": 1232,
  "pay": {
   "hourly": 56,
   "salary": 47,
-  "unknown": 1170,
+  "unknown": 1129,
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 214,
-  "private": 1059,
+  "government": 209,
+  "private": 1023,
   "unknown": 0
  },
- "seasonal": 4,
+ "seasonal": 3,
  "by_city": {
-  "Bastrop": 903,
-  "Elgin": 183,
-  "Cedar Creek": 128,
-  "Smithville": 42,
+  "Bastrop": 872,
+  "Elgin": 181,
+  "Cedar Creek": 121,
+  "Smithville": 41,
   "McDade": 8,
   "Red Rock": 4,
   "Paige": 2,
@@ -27,11 +27,11 @@
  },
  "by_source": {
   "SpaceX careers (Greenhouse board)": 616,
-  "LinkedIn (public guest job search)": 368,
+  "LinkedIn (public guest job search)": 328,
   "Bastrop ISD (SchoolSpring)": 87,
   "Region 13 ESC Job Board (Elgin ISD feed)": 73,
-  "The Boring Company careers (Gem board)": 46,
-  "Hospitality Online (Hyatt Regency Lost Pines)": 35,
+  "The Boring Company careers (Gem board)": 47,
+  "Hospitality Online (Hyatt Regency Lost Pines)": 33,
   "Bastrop County HR (bastropcounty.gov)": 16,
   "City of Elgin (CivicPlus jobs page)": 10,
   "Smithville ISD (SchoolSpring)": 8,
@@ -40,55 +40,54 @@
   "City of Smithville (CivicPlus jobs page)": 2
  },
  "by_employment_type": {
-  "full-time": 781,
-  "unknown": 367,
-  "part-time": 109,
+  "full-time": 780,
+  "unknown": 335,
+  "part-time": 102,
   "internship": 8,
-  "temporary": 7,
-  "seasonal": 1
+  "temporary": 7
  },
  "by_government_level": {
   "school_district": 174,
   "city": 18,
   "county": 16,
-  "other": 6
+  "other": 1
  },
  "employer_groups": {
-  "boring_company": 46,
-  "spacex": 616,
+  "boring_company": 47,
+  "spacex": 619,
   "xai": 0,
   "tesla": 0,
   "x_corp": 0,
-  "musk_total": 662
+  "musk_total": 666
  },
  "top_employers": {
   "SpaceX": 616,
   "Bastrop ISD": 87,
   "Elgin ISD": 73,
-  "The Boring Company": 46,
-  "Hyatt Regency Lost Pines Resort and Spa": 35,
+  "The Boring Company": 47,
+  "Hyatt Regency Lost Pines Resort and Spa": 33,
   "Tractor Supply Company": 12,
-  "Worley": 12,
-  "Satori Mortgage (NMLS: 4190)": 11,
-  "Texas Roadhouse": 11,
   "The Home Depot": 11,
+  "Worley": 11,
   "City of Elgin": 10,
   "Pacifico Energy": 10,
+  "Texas Roadhouse": 10,
   "Smithville ISD": 8,
-  "Ascension": 8,
+  "Darling Ingredients": 8,
   "Positive Behavior Supports Corp.": 8,
-  "Sprouts Farmers Market": 8,
-  "Agilent Technologies": 7,
+  "Ascension": 7,
   "Chuy's Restaurants": 7,
+  "Satori Mortgage (NMLS: 4190)": 7,
   "City of Bastrop": 6,
   "McDade ISD": 6,
+  "Agilent Technologies": 6,
   "Candor Consulting & Diagnostics": 6,
   "Insurance Office of America": 6,
   "KBP Brands": 6,
   "O'Reilly Auto Parts": 6,
   "Ulta Beauty": 6
  },
- "duplicates_merged": 66,
+ "duplicates_merged": 100,
  "dropped_outside_county": {
   "count": 3,
   "reasons": {
