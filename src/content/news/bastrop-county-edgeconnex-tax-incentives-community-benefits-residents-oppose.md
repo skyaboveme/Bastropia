@@ -2,7 +2,6 @@
 title: "Bastrop County weighs what EdgeConneX would have to give for new tax breaks as residents push back"
 description: "At the Nov. 23 Commissioners Court meeting, Commissioner Butch Carmack questioned the community benefits EdgeConneX has proposed in exchange for more tax abatements and floated the county's planned courthouse instead. No decision was made, and residents urged the court to say no."
 pubDate: 2026-12-01T06:00:00-06:00
-lead: true
 place: Bastrop County
 author: larry-duke
 keyFacts:

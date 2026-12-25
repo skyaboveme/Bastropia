@@ -2,7 +2,6 @@
 title: "A freezing start to Thanksgiving, then a warmer, windy weekend in Bastrop County"
 description: "A freeze warning runs until 9 a.m. Thursday. After a sunny, cool Thanksgiving near 58 and another night in the low 30s, highs climb into the 70s Saturday before a dry, gusty front Sunday."
 pubDate: 2026-11-26T06:00:00-06:00
-lead: true
 place: Bastrop County
 keyFacts:
   - "The National Weather Service has a freeze warning for Bastrop County and much of south-central Texas from 3 a.m. to 9 a.m. Thursday, with lows as low as 31."
