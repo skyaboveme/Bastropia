@@ -4,6 +4,7 @@ description: "Bastrop County Cares's annual Boots and Bling New Year's Eve fundr
 answerQuestion: "When and where is the Bastrop County Cares Starlight & Spurs New Year's Eve gala?"
 answer: "Starlight & Spurs: A Texas New Year's Eve Gala runs from 6 p.m. Thursday, Dec. 31, 2026, through 2 a.m. Friday, Jan. 1, 2027, at Hyatt Regency Lost Pines Resort & Spa in Cedar Creek/Bastrop. Hosted by Bastrop County Cares, the black-tie 'Boots and Bling' fundraiser features a VIP reception, dinner, live auction, live music and midnight toast toward a $350,000 fundraising goal."
 pubDate: 2026-12-24T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120321739525900"
 place: Cedar Creek
 author: larry-duke
 thread: community-events

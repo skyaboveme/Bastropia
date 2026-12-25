@@ -4,6 +4,7 @@ description: "Opened in August 2025 at 709 Chestnut St., Cedar's Coppice serves 
 answerQuestion: "What is Cedar's Coppice in downtown Bastrop and where is it located?"
 answer: "Cedar's Coppice is a vintage-style cafe and community gathering space at 709 Chestnut St. in downtown Bastrop, opened Aug. 30, 2025, by Shelby White. According to Community Impact and Visit Bastrop, the shop serves coffee, loose-leaf tea, beer, wine, sandwiches, charcuterie and family-recipe pastries, and also sells local art, plants and handmade wares."
 pubDate: 2026-12-24T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120297679525900"
 place: Bastrop
 thread: local-business
 threadTitle: "Local business"

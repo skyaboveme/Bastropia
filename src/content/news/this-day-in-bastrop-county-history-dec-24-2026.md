@@ -4,6 +4,7 @@ description: "On Christmas Eve 1883, vigilantes lynched three men in the McDade 
 answerQuestion: "What happened in Bastrop County history on Dec. 24?"
 answer: "On Dec. 24, 1883, vigilantes lynched three suspected outlaws in the McDade area. The next day, a gunfight in front of a McDade saloon left three more men dead. The Handbook of Texas says the episode ended the vigilante \"justice,\" though violence continued until 1912."
 pubDate: 2026-12-24T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120342319525900"
 place: McDade
 author: ben-caxton
 keyFacts:

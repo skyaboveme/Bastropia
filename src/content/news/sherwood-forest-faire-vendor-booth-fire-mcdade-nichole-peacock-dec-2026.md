@@ -4,6 +4,7 @@ description: "A fire just over a week before Christmas ravaged longtime Sherwood
 answerQuestion: "What happened in the fire at Sherwood Forest Faire in McDade?"
 answer: "A fire a little more than a week before Christmas destroyed longtime vendor Nichole Peacock's two-story booth, Windows of the Soul Art, inside the Sherwood Forest Faire grounds in McDade, KXAN reported Dec. 23. Peacock told KXAN the blaze wiped out 30 years of her paintings and artwork after she had just finished vending at the faire's Celtic Yuletide Festival."
 pubDate: 2026-12-24T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120310735525900"
 place: McDade
 thread: public-safety
 threadTitle: "Public safety"
