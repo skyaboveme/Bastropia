@@ -2,7 +2,6 @@
 title: "Free women's health clinic and a community blood drive come to the Elgin Recreation Center today"
 description: "The Source Mobile Medical Clinic offers free women's health services from 9:30 a.m. to 3:30 p.m., and a We Are Blood bloodmobile is on site from noon to 6 p.m. Wednesday, Dec. 2, at the Elgin Recreation Center, 361 N. Highway 95. The city's parks board meets there at 5:30 p.m."
 pubDate: 2026-12-02T06:00:00-06:00
-lead: true
 place: Elgin
 author: larry-duke
 keyFacts:

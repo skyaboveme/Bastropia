@@ -2,7 +2,6 @@
 title: "A warm week in Bastrop County, then storms likely Thursday"
 description: "After a chilly start Monday, highs climb into the 70s through Wednesday. A cold front brings a 90% chance of showers and thunderstorms Thursday, Dec. 3, and forecasters say a few could be strong."
 pubDate: 2026-11-30T06:00:00-06:00
-lead: true
 place: Bastrop County
 keyFacts:
   - "Monday starts near freezing, around 34, then turns sunny with a high near 65."

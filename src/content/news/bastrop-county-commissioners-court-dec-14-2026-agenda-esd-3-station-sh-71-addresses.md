@@ -4,7 +4,6 @@ description: "Bastrop County commissioners meet Monday, Dec. 14, at 9 a.m. The a
 pubDate: 2026-12-09T05:30:00-06:00
 place: Bastrop County
 author: larry-duke
-lead: true
 keyFacts:
   - "Bastrop County Commissioners Court meets in regular session Monday, Dec. 14, 2026, at 9 a.m. in the second-floor courtroom at 804 Pecan St., Bastrop. The agenda was filed with the County Clerk on Dec. 8."
   - "Commissioners will consider an interlocal agreement to sell 1.42 acres next to the county's property at 1341 SH 95 to Emergency Services District 3 for an emergency services station."
