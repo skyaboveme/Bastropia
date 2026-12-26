@@ -4,12 +4,13 @@ interface Props {
   title: string;
   lede: string;
   portrait?: string;
+  portraitAlt?: string;
 }
-const { kicker, title, lede, portrait } = Astro.props;
+const { kicker, title, lede, portrait, portraitAlt = '' } = Astro.props;
 ---
 
 <header class="page-head wrap">
-  {portrait && <img class="page-portrait" src={portrait} alt="" width="112" height="112" />}
+  {portrait && <img class="page-portrait" src={portrait} alt={portraitAlt} width="112" height="112" />}
   {kicker && <p class="kicker">{kicker}</p>}
   <h1>{title}</h1>
   <p class="lede">{lede}</p>

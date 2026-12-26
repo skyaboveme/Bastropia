@@ -97,7 +97,7 @@ export async function llmsIndex() {
     `Bastropia covers Bastrop, Elgin, Smithville, Cedar Creek, McDade, Paige, and the rest of Bastrop County, Texas. Bastrop County Calendar (${BCC_ORIGIN}) is the authority for county events. A time, price, or address should be confirmed there.`,
     '',
     '## How to cite',
-    'Name the site Bastropia and link the exact page. News is written by Ben Caxton or Larry Duke and edited by Michael Smith. The daily roundup is Michael Smith. Burn bans, court dates, office numbers, and listing times are summaries of public pages. The source linked on that page is the authority. The editorial policy is ' + link('/editorial-policy') + '. The corrections policy is ' + link('/corrections-policy') + '. Send a correction to news@bastropia.com or through ' + link('/tips') + '.',
+    'Name the site Bastropia and link the exact page. The masthead is Michael Smith, editor, and reporters Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent. The daily roundup is Michael Smith. When a story does not name a writer, every other story is Ben Caxton. Burn bans, court dates, office numbers, and listing times are summaries of public pages. The source linked on that page is the authority. The editorial policy is ' + link('/editorial-policy') + '. The corrections policy is ' + link('/corrections-policy') + '. Send a correction to news@bastropia.com or through ' + link('/tips') + '.',
     '',
     '## Start here',
     ...pages.map((page) => `- [${page.label}](${link(page.path)}): ${page.note}`),

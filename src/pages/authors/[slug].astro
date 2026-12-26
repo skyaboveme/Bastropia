@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { aiTag, authorPortrait, authors, siDefinition, storyAuthorSlug, type Author } from '../../data/authors';
+import { aiTag, authorBio, authorPortrait, authors, siDefinition, storyAuthorSlug, type Author } from '../../data/authors';
 import { absolute, orgId } from '../../lib/schema';
 import { formatLong } from '../../lib/time';
 
@@ -29,7 +29,7 @@ const person = {
   '@type': 'Person',
   name: author.name,
   url: absolute(`/authors/${author.slug}`),
-  description: author.description,
+  description: authorBio(author),
   image: absolute(authorPortrait(author.slug)),
   ...(aiTag(author) ? { disambiguatingDescription: aiTag(author) } : {}),
   ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
@@ -43,13 +43,24 @@ const person = {
   pageType="ProfilePage"
   extra={[person]}
 >
-  <PageHead kicker={author.jobTitle ?? 'Bastropia'} title={author.name} lede={author.description} portrait={authorPortrait(author.slug)} />
+  <PageHead
+    kicker={author.jobTitle ?? 'Bastropia'}
+    title={author.name}
+    lede={author.description}
+    portrait={authorPortrait(author.slug)}
+    portraitAlt={`Illustrated portrait of ${author.name}, ${author.jobTitle ?? 'Bastropia correspondent'}`}
+  />
   <div class="wrap author-page">
     <p class="author-nav meta">
-      <a href="/authors">Authors</a> · <a href="/staff">Masthead</a>
+      <a href="/authors">Authors</a> · <a href="/staff">Full newsroom</a>
       {aiTag(author) && <span class="ai-tag">{aiTag(author)}</span>}
     </p>
-    {aiTag(author) && <p class="si-note">{siDefinition}</p>}
+    {author.beat && <p class="author-beat">{author.beat}</p>}
+    {aiTag(author) && <p class="si-note">{siDefinition} {author.name} is a Super Intelligent persona, not a person. Steve Gibson is the human publisher, and he is responsible for what is published.</p>}
+    <div class="author-bio prose">
+      <p>{authorBio(author)}</p>
+      <p><a href="/staff">See the full newsroom on one page</a>.</p>
+    </div>
     <div class="news-list list-cards">
       {stories.map((story) => (
         <article class="story-card">
