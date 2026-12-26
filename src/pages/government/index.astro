@@ -72,6 +72,7 @@ const laterGroups = serviceGroups.filter((group) => !leadIds.includes(group.id))
     {laterGroups.map((group) => (
       <ServiceGroup group={group} />
     ))}
+    <SquareBanner />
     <p class="disclaimer">These are published office numbers and links, gathered for convenience. Hours change. If an emergency is happening, call 911 instead of an office line.</p>
   </div>
 </BaseLayout>
