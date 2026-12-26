@@ -3,6 +3,7 @@ export const prerender = false;
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import FeaturedCompOffer from '../../components/FeaturedCompOffer.astro';
 import FormError from '../../components/FormError.astro';
 import { categoryFixOptions, claimHeardFromChoice, heardFromOptions, matchClaimListing, sanitizeClaimAttribution } from '../../lib/directoryClaim';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
@@ -51,6 +52,7 @@ const description = listing
           <a class="button button-ghost" href="/directory">Back to the directory</a>
         </p>
         <FormError />
+        <FeaturedCompOffer />
         <form class="form claim-form" action="/api/directory-claim" method="post">
           <input type="hidden" name="listing_id" value={listing.id} />
           <input type="hidden" name="utm_source" value={attribution.utmSource} />
@@ -132,6 +134,10 @@ const description = listing
           <label class="claim-check">
             <input type="checkbox" name="represent" value="yes" required />
             <span>I represent this business</span>
+          </label>
+          <label class="claim-check">
+            <input type="checkbox" name="newsletter" value="yes" />
+            <span>Subscribe to the Bastropia newsletter</span>
           </label>
           <p class="meta">Bastropia will email you about this listing. You can unsubscribe anytime.</p>
           {siteKey ? (

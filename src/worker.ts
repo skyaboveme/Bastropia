@@ -1,5 +1,6 @@
 import { handle } from '@astrojs/cloudflare/handler';
 import { runAlertWatch } from './lib/alertWatch';
+import { expireFeaturedCompListings, type OfferDb } from './lib/featuredCompOffer';
 import { runWeatherPush } from './lib/pushAlertRun';
 import { refreshDailyVideo } from './lib/dailyVideo';
 import { refreshBccEvents, runWithEventsSource, type EventsSourceMode } from './lib/eventSource';
@@ -233,6 +234,15 @@ export default {
     ctx.waitUntil(
       runAlertWatch().catch((error) => {
         console.error('alert watch failed', error);
+      }),
+    );
+    ctx.waitUntil(
+      (async () => {
+        const db = (env as { DB?: OfferDb }).DB;
+        if (!db) return;
+        await expireFeaturedCompListings(db, new Date().toISOString());
+      })().catch((error) => {
+        console.error('featured complimentary expiry failed', error);
       }),
     );
     ctx.waitUntil(

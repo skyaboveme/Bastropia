@@ -1,10 +1,14 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { publicListingUrl, sendClaimAlert } from '../../lib/claimAlert';
+import { readSecret } from '../../lib/claimKit';
 import { saveDirectoryClaim } from '../../lib/businessDb';
 import { claimDeskNotice, claimErrorLocation, claimPayload, matchClaimListing, parseClaimSubmission, sanitizeClaimAttribution, verifyTurnstile } from '../../lib/directoryClaim';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
+import { markClaimNewsletterOptIn, type OfferDb } from '../../lib/featuredCompOffer';
 import { notifyFormspree } from '../../lib/formspree';
+import { newsletterTagIds, subscribeNewsletter } from '../../lib/newsletterSubscribe';
+import { siteUrl } from '../../data/site';
 import type { AlertEmailBinding } from '../../lib/stripeWebhook';
 import { turnstileKeys } from '../../lib/turnstileKeys';
 
@@ -50,6 +54,15 @@ export const POST: APIRoute = async ({ request }) => {
   if (!passed) return back('turnstile');
   try {
     const id = await saveDirectoryClaim(listing, payload);
+    const db = (env as { DB?: OfferDb }).DB;
+    if (db) await markClaimNewsletterOptIn(db, id, parsed.newsletter).catch(() => false);
+    if (parsed.newsletter) {
+      const kitKey = readSecret((env as { KIT_API_KEY?: string }).KIT_API_KEY, process.env.KIT_API_KEY);
+      await subscribeNewsletter(
+        { email: payload.ownerEmail, tagIds: newsletterTagIds([]), referrer: `${siteUrl}/directory/claim` },
+        kitKey,
+      ).catch(() => ({ ok: false as const, error: 'send' as const }));
+    }
     const attr = payload.attribution;
     const alert = sendClaimAlert((env as { PAYMENT_ALERT_EMAIL?: AlertEmailBinding }).PAYMENT_ALERT_EMAIL, {
       kind: 'claim',

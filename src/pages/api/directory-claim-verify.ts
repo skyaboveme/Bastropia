@@ -4,6 +4,7 @@ import { bearerMatches, readSecret, secretMatches, syncVerifiedClaimToKit } from
 import { validEmail } from '../../lib/directoryClaim';
 import { claimOwnerFirstName } from '../../lib/directoryVerify';
 import { verifyDirectoryClaim } from '../../lib/businessDb';
+import { grantFeaturedCompIfQualified, type OfferDb } from '../../lib/featuredCompOffer';
 import { isLocalHost } from '../../lib/auth';
 
 export const prerender = false;
@@ -98,6 +99,20 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
     }
   }
 
+  let featuredComp: { granted: boolean; reason: string; approval: string; until: string } = {
+    granted: false,
+    reason: 'skipped',
+    approval: '',
+    until: '',
+  };
+  const db = (env as { DB?: OfferDb }).DB;
+  if (db && claim.store === 'businesses') {
+    featuredComp = await grantFeaturedCompIfQualified(db, claim.id, {
+      now: new Date().toISOString(),
+      kitKey: kitKey(),
+    }).catch(() => ({ granted: false, reason: 'save', approval: '', until: '' }));
+  }
+
   return json({
     ok: true,
     id: claim.id,
@@ -109,5 +124,9 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
     utm_campaign: claim.utmCampaign,
     listing_slug: claim.listingSlug,
     heard_from: claim.heardFrom,
+    featured_comp: featuredComp.granted,
+    featured_comp_reason: featuredComp.reason,
+    featured_comp_until: featuredComp.until,
+    approval_message: featuredComp.approval,
   });
 };

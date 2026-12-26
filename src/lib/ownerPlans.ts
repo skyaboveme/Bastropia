@@ -130,7 +130,10 @@ export function planLabel(plan: string) {
   return ownerPlans.find((item) => item.id === plan)?.name || plan;
 }
 
-export function isMember(tier: string, purchases: { plan: string; status: string }[]) {
+export function isMember(tier: string, purchases: { plan: string; status: string }[], complimentary = false) {
+  const paid = purchases.some((row) => row.status === 'active' && (row.plan === 'featured-business' || row.plan === 'featured' || row.plan === 'featured-founding' || row.plan === 'partner-page'));
+  if (paid) return true;
+  if (complimentary) return false;
   if (tier === 'featured' || tier === 'charter') return true;
-  return purchases.some((row) => row.status === 'active' && (row.plan === 'featured-business' || row.plan === 'featured' || row.plan === 'featured-founding' || row.plan === 'partner-page'));
+  return false;
 }

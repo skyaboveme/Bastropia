@@ -1,4 +1,6 @@
+import { env } from 'cloudflare:workers';
 import { compareDirectory, directoryEntries, directoryNameKey, type DirectoryEntry } from '../data/directory';
+import { expireFeaturedCompListings, type OfferDb } from './featuredCompOffer';
 import { isPlaceholderListing } from './directoryCrawl';
 import { listLiveBusinesses, listSuppressedDirectoryNames, toDirectoryEntry, verifiedClaimKeys } from './businessDb';
 import { directoryAdditionEntries, isClosedDirectoryEntry, withGooglePhone } from './directoryFollow';
@@ -50,6 +52,8 @@ export function publishedDirectorySnapshot(): DirectoryEntry[] {
 }
 
 export async function loadDirectoryEntries(): Promise<DirectoryEntry[]> {
+  const db = (env as { DB?: OfferDb }).DB;
+  if (db) await expireFeaturedCompListings(db, new Date().toISOString()).catch(() => ({ expired: 0, keptPaid: 0, charged: 0 }));
   const partners = directoryEntries.filter((entry) => entry.source === 'partner');
   const snapshot = directoryEntries.filter((entry) => entry.source !== 'partner');
   try {
