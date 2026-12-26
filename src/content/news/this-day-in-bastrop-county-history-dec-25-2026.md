@@ -4,6 +4,7 @@ description: "In 1980, a few Bastrop County growers were testing whether the are
 answerQuestion: "What were Bastrop County growers trying to do with grapes in 1980?"
 answer: "As reported in the Bastrop Advertiser and County News on Dec. 25, 1980, local growers believed the county's sandy post oak savannah could support wine and table grapes. Mostly amateurs and part-timers, they were testing newer French-American hybrids. A 1979 Texas winery bill made the outlook look brighter, though possible lignite strip mining was a worry."
 pubDate: 2026-12-25T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120524395525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:

@@ -4,6 +4,7 @@ description: "From Christmas dinner at Hyatt Regency Lost Pines to Saturday and 
 answerQuestion: "What events are happening in Bastrop County on Christmas weekend, Dec. 25–27, 2026?"
 answer: "After a quiet Christmas Day featuring holiday dining at Hyatt Regency Lost Pines Resort & Spa, Bastrop County's calendar picks up Saturday, Dec. 26, and Sunday, Dec. 27, with sunny skies in the 60s and 70s. Highlights include Family Nature Quest at McKinney Roughs Nature Park (10:30 a.m. both Saturday and Sunday), Dan Whitaker at Texas Coffee Works (11 a.m. Saturday), Howlin Waters at Gracie's (7:30 p.m. Saturday), Bastrop Comedy Club at Film Alley (8 p.m. Saturday), Sunday worship at The Pentecostals of Bastrop (11 a.m., livestreamed on YouTube), and Sean Orr at Gracie's (noon Sunday)."
 pubDate: 2026-12-25T05:20:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120499003525900"
 place: Bastrop
 author: anne
 thread: community-events
