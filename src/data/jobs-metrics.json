@@ -1,33 +1,33 @@
 {
- "generated_at": "2026-12-25T05:30:50-06:00",
- "total_jobs": 1232,
+ "generated_at": "2026-12-26T05:28:27-06:00",
+ "total_jobs": 1224,
  "pay": {
   "hourly": 56,
   "salary": 47,
-  "unknown": 1129,
+  "unknown": 1121,
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 209,
-  "private": 1023,
+  "government": 210,
+  "private": 1014,
   "unknown": 0
  },
  "seasonal": 3,
  "by_city": {
-  "Bastrop": 872,
-  "Elgin": 181,
-  "Cedar Creek": 121,
-  "Smithville": 41,
+  "Bastrop": 862,
+  "Elgin": 184,
+  "Cedar Creek": 122,
+  "Smithville": 40,
   "McDade": 8,
   "Red Rock": 4,
-  "Paige": 2,
   "Camp Swift": 1,
+  "Paige": 1,
   "Rosanky": 1,
   "Wyldwood": 1
  },
  "by_source": {
   "SpaceX careers (Greenhouse board)": 616,
-  "LinkedIn (public guest job search)": 328,
+  "LinkedIn (public guest job search)": 320,
   "Bastrop ISD (SchoolSpring)": 87,
   "Region 13 ESC Job Board (Elgin ISD feed)": 73,
   "The Boring Company careers (Gem board)": 47,
@@ -41,16 +41,16 @@
  },
  "by_employment_type": {
   "full-time": 780,
-  "unknown": 335,
-  "part-time": 102,
-  "internship": 8,
+  "unknown": 327,
+  "part-time": 101,
+  "internship": 9,
   "temporary": 7
  },
  "by_government_level": {
   "school_district": 174,
   "city": 18,
   "county": 16,
-  "other": 1
+  "other": 2
  },
  "employer_groups": {
   "boring_company": 47,
@@ -72,22 +72,22 @@
   "City of Elgin": 10,
   "Pacifico Energy": 10,
   "Texas Roadhouse": 10,
+  "Darling Ingredients": 9,
   "Smithville ISD": 8,
-  "Darling Ingredients": 8,
+  "Chuy's Restaurants": 8,
   "Positive Behavior Supports Corp.": 8,
-  "Ascension": 7,
-  "Chuy's Restaurants": 7,
-  "Satori Mortgage (NMLS: 4190)": 7,
   "City of Bastrop": 6,
   "McDade ISD": 6,
   "Agilent Technologies": 6,
+  "Ascension": 6,
   "Candor Consulting & Diagnostics": 6,
-  "Insurance Office of America": 6,
   "KBP Brands": 6,
   "O'Reilly Auto Parts": 6,
-  "Ulta Beauty": 6
+  "SAMES, Inc.": 6,
+  "Ulta Beauty": 6,
+  "Amazing Care Home Health Services": 5
  },
- "duplicates_merged": 100,
+ "duplicates_merged": 98,
  "dropped_outside_county": {
   "count": 3,
   "reasons": {
