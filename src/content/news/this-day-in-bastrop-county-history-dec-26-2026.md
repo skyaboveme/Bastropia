@@ -4,6 +4,7 @@ description: "On Dec. 26, 1851, Edward Burleson, a Bastrop-area soldier who beca
 answerQuestion: "What happened on Dec. 26 in Bastrop County history?"
 answer: "Edward Burleson died of pneumonia in Austin on Dec. 26, 1851, according to the Handbook of Texas. The early Bastrop-area leader was then a state senator and president pro tem of the Senate."
 pubDate: 2026-12-26T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120708409525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:
