@@ -1,22 +1,22 @@
 {
- "generated_at": "2026-12-26T05:28:27-06:00",
- "total_jobs": 1224,
+ "generated_at": "2026-12-27T05:26:13-06:00",
+ "total_jobs": 1216,
  "pay": {
   "hourly": 56,
   "salary": 47,
-  "unknown": 1121,
+  "unknown": 1113,
   "daily_rate_not_classified": 1
  },
  "sector": {
-  "government": 210,
-  "private": 1014,
+  "government": 209,
+  "private": 1007,
   "unknown": 0
  },
  "seasonal": 3,
  "by_city": {
-  "Bastrop": 862,
-  "Elgin": 184,
-  "Cedar Creek": 122,
+  "Bastrop": 858,
+  "Elgin": 185,
+  "Cedar Creek": 117,
   "Smithville": 40,
   "McDade": 8,
   "Red Rock": 4,
@@ -27,11 +27,11 @@
  },
  "by_source": {
   "SpaceX careers (Greenhouse board)": 616,
-  "LinkedIn (public guest job search)": 320,
+  "LinkedIn (public guest job search)": 317,
   "Bastrop ISD (SchoolSpring)": 87,
   "Region 13 ESC Job Board (Elgin ISD feed)": 73,
   "The Boring Company careers (Gem board)": 47,
-  "Hospitality Online (Hyatt Regency Lost Pines)": 33,
+  "Hospitality Online (Hyatt Regency Lost Pines)": 28,
   "Bastrop County HR (bastropcounty.gov)": 16,
   "City of Elgin (CivicPlus jobs page)": 10,
   "Smithville ISD (SchoolSpring)": 8,
@@ -40,54 +40,54 @@
   "City of Smithville (CivicPlus jobs page)": 2
  },
  "by_employment_type": {
-  "full-time": 780,
-  "unknown": 327,
+  "full-time": 776,
+  "unknown": 324,
   "part-time": 101,
-  "internship": 9,
+  "internship": 8,
   "temporary": 7
  },
  "by_government_level": {
   "school_district": 174,
   "city": 18,
   "county": 16,
-  "other": 2
+  "other": 1
  },
  "employer_groups": {
   "boring_company": 47,
-  "spacex": 619,
+  "spacex": 618,
   "xai": 0,
   "tesla": 0,
   "x_corp": 0,
-  "musk_total": 666
+  "musk_total": 665
  },
  "top_employers": {
   "SpaceX": 616,
   "Bastrop ISD": 87,
   "Elgin ISD": 73,
   "The Boring Company": 47,
-  "Hyatt Regency Lost Pines Resort and Spa": 33,
+  "Hyatt Regency Lost Pines Resort and Spa": 28,
   "Tractor Supply Company": 12,
   "The Home Depot": 11,
   "Worley": 11,
   "City of Elgin": 10,
   "Pacifico Energy": 10,
   "Texas Roadhouse": 10,
-  "Darling Ingredients": 9,
   "Smithville ISD": 8,
   "Chuy's Restaurants": 8,
+  "Darling Ingredients": 8,
   "Positive Behavior Supports Corp.": 8,
   "City of Bastrop": 6,
   "McDade ISD": 6,
   "Agilent Technologies": 6,
-  "Ascension": 6,
   "Candor Consulting & Diagnostics": 6,
   "KBP Brands": 6,
   "O'Reilly Auto Parts": 6,
-  "SAMES, Inc.": 6,
   "Ulta Beauty": 6,
-  "Amazing Care Home Health Services": 5
+  "Amazing Care Home Health Services": 5,
+  "Ascension": 5,
+  "Bradford Health Services": 5
  },
- "duplicates_merged": 98,
+ "duplicates_merged": 101,
  "dropped_outside_county": {
   "count": 3,
   "reasons": {
