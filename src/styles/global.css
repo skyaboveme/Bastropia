@@ -1652,6 +1652,29 @@ a.today-card:hover strong { text-decoration: underline; text-underline-offset: 0
 }
 
 .more-from { margin-top: 2.4rem; }
+.more-from-related { margin: 1.4rem 0 0.4rem; }
+.landing-head {
+  background: #f7f4ee;
+  padding: 0.55rem 0;
+  width: 100%;
+}
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--serif);
+  font-weight: 620;
+  font-size: 1.2rem;
+}
+.landing-brand img {
+  height: 36px;
+  width: auto;
+  display: block;
+  border-radius: 8px;
+}
 .more-from-block + .more-from-block { margin-top: 1.5rem; }
 .more-from-label {
   margin: 0 0 0.75rem;

@@ -55,6 +55,13 @@ test('a trailing slash and a renamed partner slug fold in the same hop as www', 
   const answered = redirect('https://bastropia.com/about-bastropia');
   assert.equal(answered?.status, 301);
   assert.equal(answered?.headers.get('location'), 'https://bastropia.com/about');
+
+  const featured = redirect('https://bastropia.com/ZmVhdHVyZW?utm_source=kit&utm_campaign=featured-90');
+  assert.equal(featured?.status, 301);
+  assert.equal(featured?.headers.get('location'), 'https://bastropia.com/featured-special?utm_source=kit&utm_campaign=featured-90');
+
+  const featuredSlash = redirect('https://bastropia.com/ZmVhdHVyZW/');
+  assert.equal(featuredSlash?.headers.get('location'), 'https://bastropia.com/featured-special');
 });
 
 test('local dev hosts are not sent to production', () => {
