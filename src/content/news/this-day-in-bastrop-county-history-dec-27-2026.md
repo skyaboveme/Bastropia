@@ -4,6 +4,7 @@ description: "On Dec. 27, 1928, the Bastrop Advertiser reported that Bastrop was
 answerQuestion: "What happened on Dec. 27 in Bastrop County history?"
 answer: "On Dec. 27, 1928, the Bastrop Advertiser reported on its front page that Bastrop was \"The New Oil City of Central Texas,\" with about 1,000 barrels produced daily and seven new wells going down. The paper predicted Bastrop would fill with derricks within months. The Handbook of Texas describes the county's oil finds, including a 1928 pool near Cedar Creek, as productive but unspectacular."
 pubDate: 2026-12-27T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120874909525900"
 place: Bastrop
 author: ben-caxton
 keyFacts:
