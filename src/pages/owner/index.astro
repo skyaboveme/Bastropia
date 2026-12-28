@@ -13,7 +13,6 @@ import { activeUpgrades, listIntake, resolveTier } from '../../lib/intake';
 import { metricsSince, metricsSinceLabel, metricWindows, sumCounts, weekBars, chicagoDate } from '../../lib/listingMetrics';
 import { includedSpotlightsPerMonth, spotlightsUsed } from '../../lib/memberSpotlight';
 import { ownerCookieName, ownerSignInMessage } from '../../lib/ownerAuth';
-import { isStripeCheckout } from '../../data/payments';
 import { currentPlan, isMember, listingSlugOk, ownerPlans, planLabel, stripePayLink } from '../../lib/ownerPlans';
 import { countsFor, listingsForEmail, pendingEditFor, purchasesFor, readSessionEmail, type OwnerListing } from '../../lib/ownerStore';
 import { eventKey, formatMedium } from '../../lib/time';
@@ -221,7 +220,7 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
               )}
               {item.pays.length > 0 && (
                 <p class="cluster">
-                  {item.pays.map((pay) => <a class="button" href={pay.href} rel="noopener">{isStripeCheckout(pay.href) ? pay.name : `${pay.name} · invoice`}</a>)}
+                  {item.pays.map((pay) => <a class="button" href={pay.href} rel="noopener">{pay.name}</a>)}
                 </p>
               )}
             </li>
@@ -327,7 +326,7 @@ const myEvents = email && !demo ? await organizerEvents(email).catch(() => []) :
           <ul class="owner-plans">
             {ownerPlans.map((item) => (
               <li>
-                <a class="button" href={stripePayLink(item.href, email, listing.slug, Boolean(member && item.promo && isStripeCheckout(item.href)))} rel="noopener">{isStripeCheckout(item.href) ? item.name : `${item.name} · invoice`}</a>
+                <a class="button" href={stripePayLink(item.href, email, listing.slug, Boolean(member && item.promo))} rel="noopener">{item.name}</a>
                 {item.id === 'partner-page' && <span class="best-value">Best Value</span>}
                 <span>{member && item.promo && item.memberPrice ? `${item.memberPrice} with ${item.price} before the member code` : item.price}</span>
               </li>

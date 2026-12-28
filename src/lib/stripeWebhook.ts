@@ -19,10 +19,18 @@ export const alertEvents = new Set(['checkout.session.completed', 'invoice.paid'
  * first. Skyabove price ids stay so an older checkout still resolves.
  * Amounts with no price id still resolve in ownerPlans.
  * Keep these ids after the Dec 28, 2026 price change so active subscriptions
- * and older checkouts still map to the same plans. New Price IDs can be
- * added here when the replacement Payment Links are created.
+ * and older checkouts still map to the same plans. The seven new Price IDs
+ * sit first so a current checkout resolves even when the amount collides
+ * with an older plan.
  */
 export const stripePricePlans: Record<string, { plan: string; tier: '' | 'featured' | 'spotlight' }> = {
+  price_1Url9Z2Mz6YTi9oqBvfD9ruy: { plan: 'directory-spotlight', tier: 'spotlight' },
+  price_1Url9l2Mz6YTi9oqoDLE0da4: { plan: 'directory-banner', tier: '' },
+  price_1Url9b2Mz6YTi9oqHiwI4Qjb: { plan: 'site-banner', tier: '' },
+  price_1Url9c2Mz6YTi9oq2TsEI4EO: { plan: 'page-sponsor', tier: '' },
+  price_1Url9e2Mz6YTi9oqF40bykWX: { plan: 'anchor', tier: '' },
+  price_1Url9g2Mz6YTi9oqo1qy6LmF: { plan: 'event-featured', tier: '' },
+  price_1Url9i2Mz6YTi9oqWVHl98bo: { plan: 'event-lost-pines', tier: '' },
   price_1Ult6d2Mz6YTi9oqBIi0RATB: { plan: 'featured-business', tier: 'featured' },
   price_1Ult6i2Mz6YTi9oqEBH5Hg5U: { plan: 'directory-spotlight', tier: 'spotlight' },
   price_1Ult6o2Mz6YTi9oqDBxfnbUY: { plan: 'page-sponsor', tier: '' },

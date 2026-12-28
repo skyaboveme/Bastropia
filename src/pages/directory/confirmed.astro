@@ -43,7 +43,7 @@ function priceLine(product: (typeof offers)[number]) {
           )}
           {product.id === 'spotlight' && (
             <p class="claim-pay">
-              <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Request invoice · {money(product.price ?? 25)}/mo</a>
+              <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(product.price ?? 25)}/mo</a>
             </p>
           )}
           {product.id === 'partner' && (

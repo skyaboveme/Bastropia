@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
 import { listingTierTerm, listingTiers } from '../data/commerce';
-import { eventPayUrl, isStripeCheckout, payRel, type EventPayId } from '../data/payments';
+import { eventPayUrl, payRel, type EventPayId } from '../data/payments';
 import { listedEventFor, listEvents } from '../lib/eventSource';
 import { filterEvents } from '../lib/events';
 import { money } from '../lib/format';
@@ -24,14 +24,7 @@ if (selectedEvent && !events.some((event) => event.id === selectedEvent)) {
   if (selected) events = [selected, ...events];
 }
 function payHref(tier: EventPayId) {
-  const base = eventPayUrl[tier];
-  if (!isStripeCheckout(base)) {
-    const params = new URLSearchParams();
-    params.set('tier', tier);
-    if (selectedEvent) params.set('event', selectedEvent);
-    return `/upgrade?${params.toString()}`;
-  }
-  return selectedEvent ? stripePayLink(base, '', selectedEvent) : base;
+  return selectedEvent ? stripePayLink(eventPayUrl[tier], '', selectedEvent) : eventPayUrl[tier];
 }
 const upgrades = await activeUpgrades(eventKey(now));
 const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.price]));
@@ -106,7 +99,7 @@ const prices = Object.fromEntries(listingTiers.map((tier) => [tier.id, tier.pric
       </label>
       <p class="cluster">
         {listingTiers.filter((tier) => tier.id !== 'community').map((tier) => (
-          <a class="button" data-pay={tier.id} href={payHref(tier.id)} rel={payRel()}>{isStripeCheckout(eventPayUrl[tier.id as EventPayId]) ? `Pay ${money(tier.price)}` : `Request invoice · ${money(tier.price)}`} · {tier.name}</a>
+          <a class="button" data-pay={tier.id} href={payHref(tier.id)} rel={payRel()}>Pay {money(tier.price)} · {tier.name}</a>
         ))}
       </p>
       <button class="button" type="submit">Prefer an invoice? Request one</button>

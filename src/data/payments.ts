@@ -3,22 +3,17 @@
  * (acct_1UlCRE2Mz6YTi9oq). Same-tab links use rel="noopener".
  * Signed-in members can pass prefilled_promo_code=BASTROPIAMEMBER.
  *
- * Dec 28, 2026 price sheet: keep a live Payment Link only where the list
- * price did not change (Partner Page $499/year, Featured Business $19.95/mo,
- * Event Spotlight $19.95). Changed-price products currently send buyers to
- * the invoice form. The old higher-priced links stay in legacyPaymentLinks
- * and must be replaced, then deactivated, before this ships.
+ * Dec 28, 2026 price sheet. Unchanged products keep their earlier links.
+ * Changed-price products use the new Payment Links below. Old higher-priced
+ * links stay in legacyPaymentLinks and must be deactivated after this ships.
  */
 
 export const featuredBusinessPayUrl = 'https://buy.stripe.com/4gMbIU4rw6OP8i92tU7kc00';
+export const pageSponsorPayUrl = 'https://buy.stripe.com/00weV68HMehhdCtgkK7kc0c';
+export const siteBannerPayUrl = 'https://buy.stripe.com/28E5kw2jo6OPfKB0lM7kc0b';
 export const partnerPagePayUrl = 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04';
-
-/** Invoice form until a $60/month Page Sponsor Payment Link is live. */
-export const pageSponsorPayUrl = '/advertise?placement=front-banner#ad-form';
-/** Invoice form until a $60/month Run of Site Payment Link is live. */
-export const siteBannerPayUrl = '/advertise?placement=home-banner#ad-form';
-/** Invoice form until a $55 Anchor mention Payment Link is live. */
-export const anchorPayUrl = '/advertise?placement=anchor#ad-form';
+export const anchorPayUrl = 'https://buy.stripe.com/7sYeV62jo5KL8i96Ka7kc0d';
+export const directoryBannerPayUrl = 'https://buy.stripe.com/fZu7sE4rwfllfKB6Ka7kc0a';
 
 /** One checkout for every page. The form still records which page. */
 export const placementPayUrl = {
@@ -30,24 +25,25 @@ export const placementPayUrl = {
   'weekend-banner': pageSponsorPayUrl,
   'home-banner': siteBannerPayUrl,
   anchor: anchorPayUrl,
+  'directory-category': directoryBannerPayUrl,
+  'directory-town': directoryBannerPayUrl,
 } as const;
 
 export const eventPayUrl = {
   spotlight: 'https://buy.stripe.com/14AcMY1fkb551TLb0q7kc06',
-  featured: '/upgrade?tier=featured',
-  'lost-pines': '/upgrade?tier=lost-pines',
+  featured: 'https://buy.stripe.com/4gM6oAgaeb55gOFd8y7kc0e',
+  'lost-pines': 'https://buy.stripe.com/eVq28k8HM2yz9mdd8y7kc0f',
 } as const;
 
 export const directoryPayUrl = {
   featured: featuredBusinessPayUrl,
-  spotlight: '/advertise?product=spotlight#directory',
+  spotlight: 'https://buy.stripe.com/dRm3coaPU4GH8i95G67kc09',
   partner: partnerPagePayUrl,
 } as const;
 
 /**
  * Old Payment Links and Price IDs that still charge the previous list price.
- * Do not send buyers here. Replace each URL in this file, then deactivate
- * the old link and Price ID in Stripe.
+ * Do not send buyers here. Deactivate these after the new links are live.
  */
 export const legacyPaymentLinks = [
   {
