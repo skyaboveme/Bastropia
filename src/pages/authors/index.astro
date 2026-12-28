@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { aiTag, authorPortrait, authors, siDefinition } from '../../data/authors';
+import { aiTag, authorPortrait, authors } from '../../data/authors';
 ---
 
 <BaseLayout
@@ -14,7 +14,6 @@ import { aiTag, authorPortrait, authors, siDefinition } from '../../data/authors
     lede="A story names a writer on this list. When it does not, the daily roundup is Michael Smith and every other story is Ben Caxton. Each name links to the stories filed under it."
   />
   <div class="wrap prose">
-    {authors.some((author) => aiTag(author)) && <p>{siDefinition}</p>}
     {authors.length > 0 ? (
       <ul class="list-cards">
         {authors.map((author) => (
