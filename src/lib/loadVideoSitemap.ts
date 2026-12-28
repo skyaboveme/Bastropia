@@ -3,7 +3,12 @@ import seedFile from '../data/tvYoutubeSeed.json' with { type: 'json' };
 import { TV_HOSTED_VIDEOS } from '../data/tvHostedVideos.ts';
 import { thumbnail } from '../data/videos.ts';
 import { isVideoId } from './dailyVideoFeed.ts';
-import type { VideoSitemapItem } from './videoSitemap.ts';
+import {
+  mergeChannelVideos,
+  readChannelSitemapFeed,
+  type StoryVideoRef,
+  type VideoSitemapItem,
+} from './videoSitemap.ts';
 
 type SeedVideo = {
   videoId: string;
@@ -120,5 +125,10 @@ export async function loadVideoSitemapItems(): Promise<VideoSitemapItem[]> {
     });
   }
 
-  return items.sort((a, b) => b.publicationDate.getTime() - a.publicationDate.getTime());
+  const stories: StoryVideoRef[] = news.map((story) => ({
+    id: story.id,
+    youtube: story.data.video && 'youtube' in story.data.video ? story.data.video.youtube : undefined,
+  }));
+  const channel = await readChannelSitemapFeed();
+  return mergeChannelVideos(items, channel, stories);
 }
