@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aiTag, isAi, storyAuthor, storyAuthorSlug } from './authors.ts';
+import { aiTag, authorBio, authors, isAi, storyAuthor, storyAuthorSlug } from './authors.ts';
 
 test('an explicit masthead slug wins, and an omitted or unknown slug falls back', () => {
   assert.equal(storyAuthorSlug('some-story', 'larry-duke'), 'larry-duke');
@@ -26,4 +26,18 @@ test('an explicit masthead slug wins, and an omitted or unknown slug falls back'
   assert.equal(isAi({ ai: false }), false);
   assert.equal(aiTag({ ai: false, jobTitle: 'Editor' }), undefined);
   assert.equal(isAi(undefined), false);
+});
+
+test('every masthead writer has a beat, a concise description, and a full bio', () => {
+  assert.equal(authors.length, 7);
+  for (const author of authors) {
+    assert.ok(author.beat, `${author.slug} is missing a beat`);
+    assert.ok(author.description.length > 20, `${author.slug} is missing a description`);
+    assert.ok(author.bio && author.bio.length > author.description.length, `${author.slug} needs a full bio`);
+    assert.equal(authorBio(author), author.bio);
+    assert.match(author.bio ?? '', /Bastrop/);
+    assert.equal(isAi(author), true);
+    assert.equal(aiTag(author), 'Super Intelligent Correspondent (SIC)');
+  }
+  assert.equal(authorBio({ description: 'Short.', bio: '  ' }), 'Short.');
 });
