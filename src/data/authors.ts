@@ -24,10 +24,10 @@ export function isAi(author: { ai?: boolean } | undefined) {
   return author.ai !== false;
 }
 
-/** Small byline tag. A Super Intelligent persona reads “Super Intelligent Correspondent (SIC)”. */
+/** Small byline tag. A Super Intelligent persona reads “SI Correspondent”. */
 export function aiTag(author: { ai?: boolean; jobTitle?: string } | undefined) {
   if (!isAi(author)) return undefined;
-  return 'Super Intelligent Correspondent (SIC)';
+  return 'SI Correspondent';
 }
 
 /** Illustrated portrait. Every masthead slug has a file at this path. */
