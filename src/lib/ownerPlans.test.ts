@@ -5,6 +5,8 @@ import {
   directoryPayUrl,
   eventPayUrl,
   featuredBusinessPayUrl,
+  isStripeCheckout,
+  legacyPaymentLinks,
   pageSponsorPayUrl,
   partnerPagePayUrl,
   siteBannerPayUrl,
@@ -70,6 +72,11 @@ test('checkout matches the listing slug and the payment amount', () => {
   assert.equal(spotlight?.plan, 'event-spotlight');
   assert.equal(planFromAmount(5900), 'event-featured');
   assert.equal(planFromAmount(11900), 'event-lost-pines');
+  assert.equal(planFromAmount(4500), 'event-featured');
+  assert.equal(planFromAmount(7500), 'event-lost-pines');
+  assert.equal(planFromAmount(5500), 'anchor');
+  assert.equal(planFromAmount(4000), 'directory-banner');
+  assert.equal(planFromAmount(2500), 'featured-founding');
   assert.equal(planFromAmount(3500), 'event-spotlight');
   assert.equal(purchase.tier, 'featured');
   assert.equal(purchase.email, 'kish@example.com');
@@ -137,16 +144,44 @@ test('checkout matches the listing slug and the payment amount', () => {
   assert.equal(nextTier('', 'directory-spotlight'), 'spotlight');
 });
 
+test('changed-price pages do not send buyers to the old higher Stripe links', async () => {
+  const { readFileSync } = await import('node:fs');
+  const pages = [
+    '../pages/advertise.astro',
+    '../pages/upgrade.astro',
+    '../pages/directory.astro',
+    '../pages/directory/confirmed.astro',
+    '../pages/owner/index.astro',
+    '../pages/claim.astro',
+  ];
+  const stale = legacyPaymentLinks.map((item) => item.url).filter(Boolean);
+  for (const page of pages) {
+    const source = readFileSync(new URL(page, import.meta.url), 'utf8');
+    for (const url of stale) {
+      assert.equal(source.includes(url), false, `${page} still links ${url}`);
+    }
+  }
+});
+
 test('checkout links and price ids are the Bastropia account', () => {
   assert.equal(featuredBusinessPayUrl, 'https://buy.stripe.com/4gMbIU4rw6OP8i92tU7kc00');
-  assert.equal(directoryPayUrl.spotlight, 'https://buy.stripe.com/8x214g5vA0qraqhd8y7kc01');
-  assert.equal(pageSponsorPayUrl, 'https://buy.stripe.com/6oU8wI5vA2yzfKB5G67kc02');
-  assert.equal(siteBannerPayUrl, 'https://buy.stripe.com/00wbIUbTY7ST2XPecC7kc03');
   assert.equal(partnerPagePayUrl, 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04');
-  assert.equal(anchorPayUrl, 'https://buy.stripe.com/5kQ00ce26c99eGx8Si7kc05');
   assert.equal(eventPayUrl.spotlight, 'https://buy.stripe.com/14AcMY1fkb551TLb0q7kc06');
-  assert.equal(eventPayUrl.featured, 'https://buy.stripe.com/fZueV60bgb5541T2tU7kc07');
-  assert.equal(eventPayUrl['lost-pines'], 'https://buy.stripe.com/eVq8wIaPUb556a12tU7kc08');
+  assert.equal(isStripeCheckout(featuredBusinessPayUrl), true);
+  assert.equal(isStripeCheckout(partnerPagePayUrl), true);
+  assert.equal(isStripeCheckout(eventPayUrl.spotlight), true);
+  assert.equal(isStripeCheckout(directoryPayUrl.spotlight), false);
+  assert.equal(isStripeCheckout(pageSponsorPayUrl), false);
+  assert.equal(isStripeCheckout(siteBannerPayUrl), false);
+  assert.equal(isStripeCheckout(anchorPayUrl), false);
+  assert.equal(isStripeCheckout(eventPayUrl.featured), false);
+  assert.equal(isStripeCheckout(eventPayUrl['lost-pines']), false);
+  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Directory tile Spotlight')?.url, 'https://buy.stripe.com/8x214g5vA0qraqhd8y7kc01');
+  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Page Sponsors')?.url, 'https://buy.stripe.com/6oU8wI5vA2yzfKB5G67kc02');
+  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Run of Site banner')?.url, 'https://buy.stripe.com/00wbIUbTY7ST2XPecC7kc03');
+  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Anchor mention')?.url, 'https://buy.stripe.com/5kQ00ce26c99eGx8Si7kc05');
+  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Event Featured')?.url, 'https://buy.stripe.com/fZueV60bgb5541T2tU7kc07');
+  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Lost Pines')?.url, 'https://buy.stripe.com/eVq8wIaPUb556a12tU7kc08');
   assert.equal(directoryPayUrl.featured, featuredBusinessPayUrl);
   assert.equal(directoryPayUrl.partner, partnerPagePayUrl);
   assert.deepEqual(planFromStripePrice('price_1Ult6d2Mz6YTi9oqBIi0RATB'), { plan: 'featured-business', tier: 'featured' });
@@ -168,6 +203,8 @@ test('payment links carry the owner email and the listing slug', () => {
   assert.equal(url.searchParams.get('client_reference_id'), 'sample-bakery');
   const memberHref = stripePayLink('https://buy.stripe.com/3cI14o0be8wm3Us4JM2B20g', 'owner@example.com', 'sample-bakery', true);
   assert.equal(new URL(memberHref).searchParams.get('prefilled_promo_code'), memberPromoCode);
+  assert.equal(stripePayLink('/advertise?placement=front-banner#ad-form', 'owner@example.com', 'sample-bakery', true), '/advertise?placement=front-banner#ad-form');
+  assert.equal(stripePayLink('/upgrade?tier=featured', 'owner@example.com', 'mingle-jingle'), '/upgrade?tier=featured&event=mingle-jingle');
   assert.equal(nextTier('featured', 'spotlight'), 'spotlight');
   assert.equal(nextTier('spotlight', 'featured'), 'spotlight');
   assert.equal(nextTier('charter', 'featured'), 'charter');

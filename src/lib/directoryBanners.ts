@@ -75,15 +75,13 @@ function open(scope: 'category' | 'town', placement: string, place: string): Dir
     placement,
     label: 'Sponsor',
     title: 'Advertise here',
-    line: scope === 'category'
-      ? `Your business here: top banner on ${place}, $75/mo`
-      : `Your business here: top banner on ${place}`,
+    line: `Your business here: top banner on ${place}, $40/mo`,
     tagline: '',
     logo: '',
     phone: '',
     phoneHref: '',
     website: '',
-    href: '/advertise',
+    href: scope === 'category' ? '/advertise?placement=directory-category#directory' : '/advertise?placement=directory-town#directory',
     trackId: '',
     name: '',
   };

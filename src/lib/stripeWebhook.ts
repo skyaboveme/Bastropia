@@ -18,6 +18,9 @@ export const alertEvents = new Set(['checkout.session.completed', 'invoice.paid'
  * Stripe Price ids. Bastropia account (acct_1UlCRE2Mz6YTi9oq) prices are
  * first. Skyabove price ids stay so an older checkout still resolves.
  * Amounts with no price id still resolve in ownerPlans.
+ * Keep these ids after the Dec 28, 2026 price change so active subscriptions
+ * and older checkouts still map to the same plans. New Price IDs can be
+ * added here when the replacement Payment Links are created.
  */
 export const stripePricePlans: Record<string, { plan: string; tier: '' | 'featured' | 'spotlight' }> = {
   price_1Ult6d2Mz6YTi9oqBIi0RATB: { plan: 'featured-business', tier: 'featured' },
