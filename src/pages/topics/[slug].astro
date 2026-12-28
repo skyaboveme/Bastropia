@@ -1,0 +1,161 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import PlaceName from '../../components/PlaceName.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
+import seedFile from '../../data/tvYoutubeSeed.json' with { type: 'json' };
+import { imageSize } from '../../lib/imageSize';
+import { faqPage } from '../../lib/schema';
+import { formatMedium } from '../../lib/time';
+import {
+  eventsForHub,
+  hubStoryFromEntry,
+  storiesForHub,
+  topicHubBySlug,
+  topicHubSlugs,
+  videosForHub,
+} from '../../lib/topicHubs';
+
+export async function getStaticPaths() {
+  return topicHubSlugs().map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const hub = topicHubBySlug(slug);
+if (!hub) throw new Error(`Unknown topic hub: ${slug}`);
+
+const [news, events] = await Promise.all([getCollection('news'), getCollection('events')]);
+const stories = news.map(hubStoryFromEntry);
+const filed = storiesForHub(stories, hub);
+const extraVideos = (seedFile.videos as { videoId: string; title: string; published: string }[]).map((video) => ({
+  href: '/videos',
+  title: video.title,
+  published: new Date(video.published),
+  youtube: video.videoId,
+}));
+const videos = videosForHub(stories, hub, extraVideos);
+const upcoming = eventsForHub(
+  events.map((event) => ({
+    id: event.id,
+    title: event.data.title,
+    summary: event.data.summary,
+    venue: event.data.venue,
+    city: event.data.city,
+    start: event.data.start,
+  })),
+  hub,
+);
+const faqs = [{ q: hub.answerQuestion, a: hub.answer }, ...hub.faqs];
+
+function photoOf(story: (typeof filed)[number]) {
+  const src = story.image?.trim();
+  if (!src) return null;
+  const size = imageSize(src);
+  return { src, alt: story.imageAlt?.trim() || story.title, width: size?.width, height: size?.height };
+}
+---
+
+<BaseLayout
+  title={hub.title}
+  description={hub.description}
+  extra={[faqPage(`/topics/${hub.slug}`, faqs)]}
+>
+  <article class="wrap topic-hub">
+    <p class="kicker"><a href="/topics">Topic Hubs</a></p>
+    <h1 class="story-name">{hub.title}</h1>
+    <p class="dek">{hub.intro}</p>
+    <p class="topic-hub-count">{filed.length} {filed.length === 1 ? 'story' : 'stories'}</p>
+
+    {filed.length ? (
+      <div class="topic-hub-grid">
+        {filed.map((story) => {
+          const href = `/news/${story.id}`;
+          const photo = photoOf(story);
+          return (
+            <article class="topic-hub-card">
+              {photo && (
+                <a class="topic-hub-photo" href={href}>
+                  <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+                </a>
+              )}
+              <div class="topic-hub-copy">
+                <p class="kicker">
+                  <PlaceName name={story.place} />
+                  {' '}· {formatMedium(story.pubDate)}
+                </p>
+                <h2><a href={href}>{story.title}</a></h2>
+                {story.description && <p class="dek">{story.description}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    ) : (
+      <p class="meta">No matching stories are filed yet.</p>
+    )}
+
+    {videos.length > 0 && (
+      <section class="topic-hub-block" aria-labelledby="topic-hub-videos">
+        <h2 id="topic-hub-videos">Videos</h2>
+        <div class="topic-hub-grid topic-hub-grid-small">
+          {videos.map((video) => (
+            <article class="topic-hub-card">
+              <div class="topic-hub-copy">
+                <p class="kicker">{formatMedium(video.published)}</p>
+                <h3><a href={video.href}>{video.title}</a></h3>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {upcoming.length > 0 && (
+      <section class="topic-hub-block" aria-labelledby="topic-hub-events">
+        <h2 id="topic-hub-events">Upcoming meetings and events</h2>
+        <div class="topic-hub-grid topic-hub-grid-small">
+          {upcoming.map((event) => (
+            <article class="topic-hub-card">
+              <div class="topic-hub-copy">
+                <p class="kicker">{event.city} · {formatMedium(event.start)}</p>
+                <h3><a href={`/events/${event.id}`}>{event.title}</a></h3>
+                <p class="dek">{event.venue}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <FaqList faqs={hub.faqs} />
+    <SummaryBox>
+      <h2>{hub.answerQuestion}</h2>
+      <p class="lede direct-answer">{hub.answer}</p>
+    </SummaryBox>
+  </article>
+</BaseLayout>
+
+<style>
+  .topic-hub { padding-bottom: 1.5rem; }
+  .topic-hub-count { margin: 0.35rem 0 1rem; color: var(--ink-soft); font-weight: 700; }
+  .topic-hub-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 760px) { .topic-hub-grid { grid-template-columns: repeat(2, 1fr); } }
+  .topic-hub-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .topic-hub-photo img { display: block; width: 100%; height: 11rem; object-fit: cover; }
+  .topic-hub-copy { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.95rem 1.05rem 1.05rem; }
+  .topic-hub-copy h2, .topic-hub-copy h3 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+  .topic-hub-copy a { color: var(--ink); text-decoration: none; }
+  .topic-hub-copy a:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+  .topic-hub-block { margin-top: 1.6rem; }
+  .topic-hub-block > h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+  .topic-hub .summary-box { max-width: none; margin-top: 1.8rem; }
+</style>

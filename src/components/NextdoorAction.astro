@@ -1,0 +1,20 @@
+---
+import { offsiteAttrs } from '../lib/links';
+
+interface Props {
+  href: string;
+  label?: string;
+}
+
+const { href, label = 'Share on Nextdoor' } = Astro.props;
+---
+
+<a class="nd-action" href={href} {...offsiteAttrs(href)}>
+  <svg class="nd-action-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      fill="currentColor"
+      d="M12 2.2 3.4 8.1v13.2h6.1v-6.4h5v6.4h6.1V8.1L12 2.2Zm0 2.5 6.5 4.5v10.1h-2.1v-6.4H7.6v6.4H5.5V9.2L12 4.7Z"
+    />
+  </svg>
+  {label}
+</a>

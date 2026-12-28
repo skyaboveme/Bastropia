@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqList from '../../components/FaqList.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
+import { faqPage, linkList } from '../../lib/schema';
+import { TOPIC_HUBS, hubStoryFromEntry, storiesForHub } from '../../lib/topicHubs';
+
+const stories = (await getCollection('news')).map(hubStoryFromEntry);
+const hubs = TOPIC_HUBS.map((hub) => ({
+  ...hub,
+  count: storiesForHub(stories, hub).length,
+}));
+const summary =
+  'Bastropia Topic Hubs gather the county’s continuing stories: SH 71 and other roads, FM 1209 with SpaceX and The Boring Company, property taxes and budgets, and water, groundwater, and power plants. Each hub lists matching Bastropia stories newest first, plus related videos and upcoming meetings when they match.';
+const faqs = [{ q: 'What are Bastropia Topic Hubs?', a: summary }];
+---
+
+<BaseLayout
+  title="Topic Hubs"
+  description="Continuing Bastrop County stories on roads, FM 1209 and SpaceX, property taxes, and water and power plants."
+  extra={[linkList('Bastropia Topic Hubs', hubs.map((hub) => ({ name: hub.title, path: `/topics/${hub.slug}` }))), faqPage('/topics', faqs)]}
+>
+  <div class="wrap topics-page">
+    <header class="topics-head">
+      <p class="kicker">Continuing stories</p>
+      <h1>Topic Hubs</h1>
+      <p class="topics-sub">The county stories that keep going, gathered in one place.</p>
+    </header>
+    <div class="topics-grid">
+      {hubs.map((hub) => (
+        <article class="topics-card">
+          <p class="topics-meta">
+            <span class="topics-pill">{hub.count} {hub.count === 1 ? 'story' : 'stories'}</span>
+          </p>
+          <h2><a href={`/topics/${hub.slug}`}>{hub.title}</a></h2>
+          <p>{hub.intro}</p>
+          <span class="topics-more" aria-hidden="true">Open hub →</span>
+        </article>
+      ))}
+    </div>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="lede direct-answer">{summary}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .topics-page { padding-top: 0.6rem; padding-bottom: 1.5rem; }
+  .topics-head { padding: 0.2rem 0 0.7rem; }
+  .topics-head .kicker { margin: 0; color: var(--river-deep); }
+  .topics-head h1 { font-size: clamp(1.45rem, 2.2vw, 1.85rem); line-height: 1.15; margin: 0.05rem 0 0; }
+  .topics-sub { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.98rem; line-height: 1.35; }
+  .topics-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 700px) { .topics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .topics-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.1rem 1.15rem 1.05rem;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .topics-card:hover { box-shadow: 0 12px 28px rgba(16, 24, 20, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .topics-meta { margin: 0; }
+  .topics-pill { display: inline-flex; padding: 0.15rem 0.6rem; border-radius: 999px; background: #e7f2ee; color: var(--pine); font-weight: 700; font-size: 0.8rem; }
+  .topics-card h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+  .topics-card h2 a { color: var(--ink); text-decoration: none; }
+  .topics-card h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+  .topics-card p { margin: 0; color: var(--ink-soft); font-size: 0.96rem; line-height: 1.45; }
+  .topics-more { margin-top: auto; padding-top: 0.25rem; color: var(--pine); font-weight: 700; font-size: 0.92rem; }
+  .topics-page .summary-box { max-width: none; margin-top: 1.8rem; }
+</style>

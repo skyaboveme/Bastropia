@@ -4,6 +4,18 @@ description: "Bastrop ISD trustees have approved a 2026-27 school tax rate of $1
 answerQuestion: "What is Bastrop ISD's tax rate for 2026-27?"
 answer: "Bastrop ISD trustees approved a 2026-27 rate of $1.0509 per $100 of taxable value, down from last year's $1.0679. The rate is lower than the $1.0809 the district proposed because voters rejected Proposition A on Nov. 3. It is $0.6499 for operations plus $0.4010 for debt."
 pubDate: 2026-12-10T05:30:00-06:00
+status: "Adopted"
+atAGlance:
+  - label: "2026-27 total rate"
+    value: "$1.0509"
+  - label: "Last year's rate"
+    value: "$1.0679"
+  - label: "Operations share"
+    value: "$0.6499"
+  - label: "Debt share"
+    value: "$0.4010"
+  - label: "Voted against Prop A"
+    value: "66.3%"
 place: Bastrop
 author: larry-duke
 keyFacts:

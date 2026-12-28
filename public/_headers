@@ -19,6 +19,10 @@
 /media/*
   Cache-Control: public, max-age=604800
 
+/news/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=600
+
 /apple-touch-icon.png
   Cache-Control: public, max-age=604800
 
