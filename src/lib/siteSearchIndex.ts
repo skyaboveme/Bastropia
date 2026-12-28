@@ -70,6 +70,7 @@ const PAGE_COPY: Record<string, { title: string; snippet: string }> = {
   '/weather': { title: 'Weather', snippet: 'Bastrop County forecast and alerts.' },
   '/sky': { title: 'Sky', snippet: 'Stars, planets, and the Moon over Bastrop County.' },
   '/rain': { title: 'Rain', snippet: 'LCRA rain gauges across the county.' },
+  '/pollen': { title: 'Pollen', snippet: 'Today’s pollen level and top allergen for Bastrop County.' },
   '/now': { title: 'Right now', snippet: 'Burn ban, weather, and what is happening now.' },
   '/metrics': { title: 'Metrics', snippet: 'County numbers, fuel, and local measures.' },
   '/cattle': { title: 'Cattle', snippet: 'Beef counts and prices, here and beyond.' },

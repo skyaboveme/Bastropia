@@ -215,6 +215,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   gap: 0.35rem;
 }
 .now-grid > li { min-width: 0; }
+.now-grid > li[hidden] { display: none; }
 .now-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -4131,6 +4132,19 @@ body.no-metrics { --metrics: 0rem; }
 .site-head .now-air .now-icon { color: #0e7490; }
 .site-head .now-beef { border-top-color: #9a3412; }
 .site-head .now-beef .now-icon { color: #9a3412; }
+.site-head .now-pollen { border-top-color: #4d7c0f; }
+.site-head .now-pollen .now-icon { color: #4d7c0f; }
+.site-head .now-pollen.is-moderate { border-top-color: #b45309; }
+.site-head .now-pollen.is-moderate .now-icon,
+.site-head .now-pollen.is-moderate .now-value { color: #b45309; }
+.site-head .now-pollen.is-high { border-top-color: #c2410c; }
+.site-head .now-pollen.is-high .now-icon,
+.site-head .now-pollen.is-high .now-value { color: #c2410c; }
+.site-head .now-pollen.is-very-high,
+.site-head .now-pollen.is-alert { border-top-color: #9f1239; }
+.site-head .now-pollen.is-very-high .now-icon,
+.site-head .now-pollen.is-very-high .now-value,
+.site-head .now-pollen.is-alert .now-value { color: #9f1239; }
 .site-head .now-card:hover {
   border-color: #d5cebf;
   background: #fff;
