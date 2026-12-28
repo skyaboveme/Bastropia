@@ -27,6 +27,7 @@ tags:
   - week-in-review
   - bastrop-county
   - roundup
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120831145525900"
 ---
 
 *Editorial notes: This roundup covers all 42 stories Bastropia published from Sunday, Dec. 20, through Saturday, Dec. 26, 2026, including last Sunday's [Week in Review for Dec. 13–19](https://bastropia.com/news/bastropia-week-in-review-dec-20-2026). Two stories published during the week, the Christmas Eve supermoon story and the Dec. 24–27 week-ahead guide, did not have package folders on the box but are live on bastropia.com and are included. Summaries are freshly written from the week's reporting.*
