@@ -45,7 +45,7 @@ const deskSources = new Map(stories.map((story) => [`/news/${story.id}`, { label
   </div>
   <SponsorBanner placement="news-banner" size="poster" />
   <div class="wrap">
-    <p class="meta"><a href="/news/topics">Browse by topic</a></p>
+    <p class="meta"><a href="/news/topics">Browse by topic</a> · <a href="/2026">2026 Year in Review</a></p>
     <div class="news-list news-desk news-read">
       {headlines.map((story) => {
         const photo = photos.get(story.href);

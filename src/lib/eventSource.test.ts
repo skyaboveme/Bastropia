@@ -7,10 +7,12 @@ import {
   chicagoWallToDate,
   eventHref,
   listedEventFor,
+  isDeskStoryEvent,
   mapCategory,
   mapTier,
   mapTown,
   parsePublicFeed,
+  unmatchedDeskEvents,
   redirectForLegacyEvent,
   refreshBccEvents,
   resolveBccFeed,
@@ -377,4 +379,35 @@ test('a stored feed is served without calling the public feed', async () => {
   });
   assert.equal(built, stored);
   assert.equal(calls, 1);
+});
+
+test('desk story dates stay on the calendar when the BCC feed has no match', () => {
+  const desk = {
+    id: 'sh-71-pope-bend-overpass-bids-open-2027-01-06',
+    collection: 'events',
+    data: {
+      title: 'TxDOT opens bids for the SH 71 overpass at Pope Bend Road',
+      summary: 'Sealed bids are due and opened at 1:00 p.m. CT.',
+      start: new Date('2027-01-06T13:00:00-06:00'),
+      schedule: 'timed',
+      city: 'Cedar Creek',
+      venue: 'SH 71 at Pope Bend Road',
+      category: 'government',
+      cost: 'See the listing',
+      tier: 'community',
+      sourceUrl: 'https://bastropia.com/news/sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026',
+    },
+  } as ListedEvent;
+  const scouted = {
+    ...desk,
+    id: 'county-festival-2026-12-05',
+    data: { ...desk.data, sourceUrl: 'https://explorebastropcounty.com/calendar-event/county-festival/' },
+  } as ListedEvent;
+  assert.equal(isDeskStoryEvent(desk), true);
+  assert.equal(isDeskStoryEvent(scouted), false);
+  assert.deepEqual(
+    unmatchedDeskEvents([desk, scouted], [bcc()]).map((event) => event.id),
+    ['sh-71-pope-bend-overpass-bids-open-2027-01-06'],
+  );
+  assert.equal(unmatchedDeskEvents([desk], [bcc({ slug: desk.id, title: desk.data.title, start: '2027-01-06T13:00:00' })]).length, 0);
 });

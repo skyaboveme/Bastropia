@@ -50,6 +50,7 @@ const PAGE_COPY: Record<string, { title: string; snippet: string }> = {
   '/': { title: 'Front page', snippet: 'Today’s story, weather, and what is on in Bastrop County.' },
   '/events': { title: 'Events', snippet: 'The calendar of what is happening in Bastrop County.' },
   '/news': { title: 'News', snippet: 'Short briefings from the county desk.' },
+  '/2026': { title: '2026 Year in Review', snippet: 'Most-read Bastropia stories of 2026 and what to watch in 2027.' },
   '/archive': { title: 'Archive', snippet: 'Past Bastropia stories.' },
   '/guides': { title: 'Guides', snippet: 'Practical answers for living in Bastrop County.' },
   '/development': { title: 'Development', snippet: 'Building, roads, and growth around the county.' },
