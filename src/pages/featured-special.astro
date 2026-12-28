@@ -7,9 +7,11 @@ import { directoryTowns } from '../data/taxonomy';
 import { buildDirectoryCrawl } from '../lib/directoryCrawl';
 import { loadDirectoryEntries } from '../lib/directoryFeed';
 import { entryToIndexRow } from '../lib/directoryIndex';
+import { featuredFunnelFromSearch, withFeaturedFunnel } from '../lib/featuredFunnel';
 import { money } from '../lib/format';
 import { faqPage } from '../lib/schema';
 import { formatMedium } from '../lib/time';
+import '../styles/directory.css';
 
 const path = '/featured-special';
 const featured = directoryProducts.find((item) => item.id === 'featured');
@@ -23,11 +25,11 @@ const rows = (await loadDirectoryEntries()).map((entry) => entryToIndexRow(entry
 const listed = buildDirectoryCrawl(rows, directoryTowns).total;
 const listedLabel = listed.toLocaleString('en-US');
 
-const search = Astro.url.search;
-const claimHref = search ? `/claim${search}` : '/claim';
+const funnel = featuredFunnelFromSearch(Astro.url.searchParams);
+const claimHref = withFeaturedFunnel('/claim', funnel);
 
-const title = 'Featured free for 90 days';
-const description = `Get your Bastrop County business featured free for 90 days (3 months) — a ${valueLabel} value. Claim your listing. No credit card required.`;
+const title = 'Free 90-day Featured listing';
+const description = `Free 90-day Featured listing for Bastrop County businesses — a ${valueLabel} value. Claim your listing. No credit card required.`;
 
 const faqs = [
   {
@@ -63,23 +65,63 @@ const faqs = [
     { name: 'Featured special', path },
   ]}
   extra={[faqPage(path, faqs)]}
-  stickyBar
+  landingHeader
 >
-  <div class="offer-page">
+  <div class="offer-page" data-featured-funnel>
     <header class="offer-hero wrap">
       <div class="offer-hero-copy">
         <p class="kicker">For Bastrop County businesses</p>
-        <h1>Get your business featured free for 90 days</h1>
+        <h1>Free 90-day Featured listing for Bastrop County businesses</h1>
         <p class="offer-price">
           <span class="offer-amount">$0</span>
           <span class="offer-badge">90 days · {valueLabel} value</span>
         </p>
+        <form
+          id="claim-search"
+          class="looking offer-lookup"
+          role="search"
+          action="/featured-special"
+          method="get"
+          data-utm-source={funnel.utmSource}
+          data-utm-medium={funnel.utmMedium}
+          data-utm-campaign={funnel.utmCampaign}
+          data-utm-content={funnel.utmContent}
+          data-ref={funnel.ref}
+        >
+          {funnel.utmSource && <input type="hidden" name="utm_source" value={funnel.utmSource} />}
+          {funnel.utmMedium && <input type="hidden" name="utm_medium" value={funnel.utmMedium} />}
+          {funnel.utmCampaign && <input type="hidden" name="utm_campaign" value={funnel.utmCampaign} />}
+          {funnel.utmContent && <input type="hidden" name="utm_content" value={funnel.utmContent} />}
+          {funnel.ref && <input type="hidden" name="ref" value={funnel.ref} />}
+          <label class="sr" for="claim-q">Find your business</label>
+          <div class="looking-bar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              <path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <input
+              id="claim-q"
+              type="search"
+              name="q"
+              placeholder="Your business name"
+              autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="search"
+            />
+          </div>
+        </form>
+        <p id="claim-status" class="sr" aria-live="polite"></p>
+        <ul id="claim-results" class="claim-results"></ul>
+        <p id="claim-more" class="claim-more" hidden>Showing the first matches. Keep typing to narrow the list.</p>
+        <p id="claim-miss" class="claim-miss" hidden>Nothing matches that name. <a href="/directory/submit">Add the business</a>.</p>
         <p class="offer-actions">
-          <a class="button" href={claimHref}>Claim your listing</a>
+          <a class="button" href="#claim-q" data-claim-focus>Claim your listing</a>
           <a class="offer-jump" href="#how-it-works">How it works</a>
         </p>
         <p class="lede">
-          Get your Bastrop County business featured free for 90 days (3 months) — a {valueLabel} value
+          Free 90-day Featured listing for Bastrop County businesses — a {valueLabel} value
           (regularly {monthlyLabel}/mo). Neighbors look up local businesses in the
           <a href="/directory">Bastrop County directory</a>.
         </p>
@@ -133,7 +175,7 @@ const faqs = [
           <li>
             <h3>Claim your business listing on Bastropia</h3>
             <p>
-              Start at <a href={claimHref}>/claim</a>. Find the listing, then send the claim for the desk to verify.
+              Find the listing above, then send the claim for the desk to verify. You can also start at <a href={claimHref}>/claim</a>.
             </p>
           </li>
           <li>
@@ -144,7 +186,7 @@ const faqs = [
           </li>
         </ol>
         <p class="offer-actions">
-          <a class="button" href={claimHref}>Claim your listing</a>
+          <a class="button" href="#claim-q" data-claim-focus>Claim your listing</a>
         </p>
       </section>
 
@@ -167,7 +209,7 @@ const faqs = [
           (regularly {monthlyLabel}/mo).
         </p>
         <p class="offer-actions">
-          <a class="button" href={claimHref}>Claim your listing</a>
+          <a class="button" href="#claim-q" data-claim-focus>Claim your listing</a>
         </p>
       </section>
 
@@ -177,7 +219,7 @@ const faqs = [
         <p class="direct-answer">
           Bastropia is offering Bastrop County businesses a featured directory listing free for 90 days (3 months),
           a {valueLabel} value at the regular {monthlyLabel} a month rate.
-          To qualify, claim the listing at bastropia.com/claim and subscribe to the Bastropia newsletter.
+          To qualify, find the listing on this page or at bastropia.com/claim and subscribe to the Bastropia newsletter.
           The directory lists {listedLabel} businesses, and neighbors use it to look up local businesses.
           No credit card is required. The free period covers the featured directory listing only, one offer per business.
           After 90 days the listing continues at {monthlyLabel} a month only if the owner chooses to, or it returns to a free listing.
@@ -200,7 +242,23 @@ const faqs = [
   </div>
 </BaseLayout>
 
-<style>
+<script>
+  import { bootClaimSearch } from '../scripts/claimSearch.ts';
+  import { bootFeaturedFunnel } from '../scripts/featuredFunnel.ts';
+  bootClaimSearch();
+  bootFeaturedFunnel('/featured-special');
+  document.querySelectorAll('[data-claim-focus]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const input = document.querySelector<HTMLInputElement>('#claim-q');
+      if (!input) return;
+      event.preventDefault();
+      input.focus();
+      input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
+</script>
+
+<style is:global>
   .offer-page {
     background: #e7ece9;
     padding: 0.4rem 0 3.5rem;
@@ -212,11 +270,26 @@ const faqs = [
     padding: 0.85rem 0 0.2rem;
   }
   .offer-hero h1 {
-    max-width: 16ch;
+    max-width: 18ch;
     margin-top: 0.3rem;
-    font-size: clamp(2rem, 5.4vw, 3.05rem);
+    font-size: clamp(1.85rem, 5.4vw, 3.05rem);
     line-height: 1.05;
   }
+  .offer-lookup { margin-top: 0.95rem; }
+  .offer-hero .claim-results { margin-top: 0.45rem; }
+  .offer-hero .claim-results li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.75rem 0.85rem;
+    margin-top: 0.45rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .offer-hero .claim-results strong { display: block; font-size: 1.05rem; line-height: 1.25; }
+  .offer-hero .claim-results .button { width: 100%; margin-top: 0.4rem; min-height: 44px; }
+  .offer-hero .claim-town { display: block; color: var(--ink-soft); font-size: 0.92rem; }
+  .offer-hero .claim-miss, .offer-hero .claim-more { margin: 0.55rem 0 0; }
   .offer-hero .lede {
     margin-top: 0.95rem;
     max-width: 40rem;
@@ -468,8 +541,9 @@ const faqs = [
     .offer-steps { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 720px) {
-    .offer-hero { padding-top: 0.45rem; }
-    .offer-hero h1 { font-size: clamp(1.9rem, 8.4vw, 2.35rem); }
+    .offer-hero { padding-top: 0.2rem; }
+    .offer-hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem); max-width: none; }
+    .offer-preview { display: none; }
     .offer-hero .lede {
       margin-top: 0.7rem;
       font-size: 1.02rem;

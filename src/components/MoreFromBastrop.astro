@@ -9,55 +9,78 @@ import { formatMedium } from '../lib/time';
 
 interface Props {
   stories: StoryRef[];
-  events: CollectionEntry<'events'>[];
+  events?: CollectionEntry<'events'>[];
+  relatedOnly?: boolean;
+  eventsOnly?: boolean;
 }
 
-const { stories, events } = Astro.props;
+const { stories, events = [], relatedOnly = false, eventsOnly = false } = Astro.props;
+const showRelated = !eventsOnly;
+const showEvents = !relatedOnly;
 ---
 
-<section class="more-from" aria-labelledby="more-from-heading">
-  <div class="section-head">
-    <h2 id="more-from-heading">More from Bastrop</h2>
-    <a href="/news">All news</a>
-  </div>
-  <div class="more-from-block">
-    <h3 class="more-from-label">Related stories</h3>
-    {stories.length ? (
-      <ScrollRow label="Related stories">
-        {stories.map((item) => {
-          const photo = item.image ? imageSize(item.image) : undefined;
-          return (
-            <article class="more-story" data-published={item.pubDate.toISOString()}>
-              <a href={`/news/${item.id}`}>
-                {item.image && (
-                  <img
-                    src={item.image}
-                    alt={item.imageAlt ?? ''}
-                    width={photo?.width}
-                    height={photo?.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-                <div class="more-story-copy">
-                  <p class="kicker"><PlaceName name={item.place} plain /> · {formatMedium(item.pubDate)}</p>
-                  <h4>{item.title}</h4>
-                  {item.description && <p class="dek">{item.description}</p>}
-                </div>
-              </a>
-            </article>
-          );
-        })}
-      </ScrollRow>
-    ) : (
-      <p class="meta">No other stories are filed yet.</p>
-    )}
-  </div>
-  <div class="more-from-block">
-    <div class="more-from-label-row">
-      <h3 class="more-from-label">Coming up</h3>
+<section class:list={['more-from', relatedOnly && 'more-from-related']} aria-labelledby="more-from-heading">
+  {!relatedOnly && !eventsOnly && (
+    <div class="section-head">
+      <h2 id="more-from-heading">More from Bastrop</h2>
+      <a href="/news">All news</a>
+    </div>
+  )}
+  {relatedOnly && (
+    <div class="section-head">
+      <h2 id="more-from-heading">Related stories</h2>
+      <a href="/news">All news</a>
+    </div>
+  )}
+  {eventsOnly && (
+    <div class="section-head">
+      <h2 id="more-from-heading">Coming up</h2>
       <a href="/events">All events</a>
     </div>
+  )}
+  {showRelated && (
+    <div class="more-from-block">
+      {!relatedOnly && <h3 class="more-from-label">Related stories</h3>}
+      {stories.length ? (
+        <ScrollRow label="Related stories">
+          {stories.map((item) => {
+            const photo = item.image ? imageSize(item.image) : undefined;
+            return (
+              <article class="more-story" data-published={item.pubDate.toISOString()}>
+                <a href={`/news/${item.id}`}>
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt ?? ''}
+                      width={photo?.width}
+                      height={photo?.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <div class="more-story-copy">
+                    <p class="kicker"><PlaceName name={item.place} plain /> · {formatMedium(item.pubDate)}</p>
+                    <h4>{item.title}</h4>
+                    {item.description && <p class="dek">{item.description}</p>}
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+        </ScrollRow>
+      ) : (
+        <p class="meta">No other stories are filed yet.</p>
+      )}
+    </div>
+  )}
+  {showEvents && (
+  <div class="more-from-block">
+    {!eventsOnly && (
+      <div class="more-from-label-row">
+        <h3 class="more-from-label">Coming up</h3>
+        <a href="/events">All events</a>
+      </div>
+    )}
     {events.length ? (
       <div class="more-event-grid">
         {events.map((event) => <EventCard event={event} compact />)}
@@ -66,4 +89,5 @@ const { stories, events } = Astro.props;
       <p class="meta">Nothing upcoming is listed.</p>
     )}
   </div>
+  )}
 </section>

@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import FormError from '../../components/FormError.astro';
 import { categoryFixOptions, claimHeardFromChoice, heardFromOptions, matchClaimListing, sanitizeClaimAttribution } from '../../lib/directoryClaim';
+import { featuredFunnelFromSearch, withFeaturedFunnel } from '../../lib/featuredFunnel';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
 import { turnstileKeys } from '../../lib/turnstileKeys';
 
@@ -16,10 +17,12 @@ const attribution = sanitizeClaimAttribution({
   heard_from: Astro.url.searchParams.get('heard_from') || '',
 });
 const heardSelected = claimHeardFromChoice(attribution, Astro.url.searchParams.has('heard_from'));
+const funnel = featuredFunnelFromSearch(Astro.url.searchParams);
 const listing = key ? matchClaimListing(await loadDirectoryEntries(), key) : null;
 if (!listing && !key) {
   const error = Astro.url.searchParams.get('error') || '';
-  return Astro.redirect(error ? `/claim?error=${encodeURIComponent(error)}` : '/claim');
+  const land = error ? `/claim?error=${encodeURIComponent(error)}` : '/claim';
+  return Astro.redirect(withFeaturedFunnel(land, funnel));
 }
 if (!listing) Astro.response.status = 404;
 const siteKey = listing ? turnstileKeys().site : '';
@@ -36,8 +39,12 @@ const description = listing
   crumb={listing?.name || ''}
   canonicalPath="/directory/claim"
   noindex
-  stickyBar
+  landingHeader
 >
+  <script>
+    import { bootFeaturedFunnel } from '../../scripts/featuredFunnel.ts';
+    bootFeaturedFunnel('/directory/claim');
+  </script>
   {listing ? (
     <>
       <PageHead
@@ -53,8 +60,11 @@ const description = listing
         <FormError />
         <form class="form claim-form" action="/api/directory-claim" method="post">
           <input type="hidden" name="listing_id" value={listing.id} />
-          <input type="hidden" name="utm_source" value={attribution.utmSource} />
-          <input type="hidden" name="utm_campaign" value={attribution.utmCampaign} />
+          <input type="hidden" name="utm_source" value={funnel.utmSource || attribution.utmSource} />
+          <input type="hidden" name="utm_medium" value={funnel.utmMedium} />
+          <input type="hidden" name="utm_campaign" value={funnel.utmCampaign || attribution.utmCampaign} />
+          <input type="hidden" name="utm_content" value={funnel.utmContent} />
+          <input type="hidden" name="ref" value={funnel.ref} />
           <input type="hidden" name="b" value={attribution.listingSlug} />
           <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <h2 class="claim-label">This listing</h2>
