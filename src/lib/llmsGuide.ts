@@ -26,7 +26,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/archive', label: 'Story archive', note: 'Every Bastropia news story, with counts by type, stories per week, ongoing threads, and a month-by-month index.' },
   { path: '/news/rss.xml', label: 'Bastropia stories RSS', note: 'Full text of this desk’s own stories, with the lead image. Outside headlines stay on /rss.xml.' },
   { path: '/bastrop-county-facts', label: 'Bastrop County facts', note: 'Population, towns, county seat, school districts, county offices, burn ban, property tax, and emergency numbers, each with a source.' },
-  { path: '/guides', label: 'County guides', note: 'Evergreen guides to moving, parks and the river, burn bans, county government, and Elgin, Smithville, and Paige.' },
+  { path: '/guides', label: 'County guides', note: 'Evergreen guides to moving, parks and the river, burn bans, county government, civic how-tos, and Elgin, Smithville, and Paige.' },
   { path: '/development', label: 'Development tracker', note: 'Data centers, annexations, restaurants, industry, expansions, and new retail under watch in Bastrop County' },
   { path: '/coming-to-bastrop', label: 'Coming to Bastrop', note: 'Restaurants, stores, and construction reported in Bastropia stories. Sorted by the newest story date. Whataburger on SH 71 reopened Tuesday, December 8, 2026.' },
   { path: '/eats', label: 'Eats', note: 'Happy hours and specials for today and tomorrow, posted on each restaurant or bar’s own site. Confirm before you go.' },
