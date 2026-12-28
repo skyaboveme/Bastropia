@@ -14,6 +14,11 @@ const order = [
   'things-to-do-in-bastrop-county',
   'burn-bans-and-fire-safety',
   'bastrop-county-government',
+  'homestead-exemption-bastrop-county',
+  'protest-property-tax-appraisal-bastrop-county',
+  'bastrop-county-jury-duty',
+  'public-records-request-bastrop-county',
+  'bastrop-county-school-districts',
   'elgin',
   'smithville',
   'paige',
@@ -39,22 +44,28 @@ const groups: Record<string, string> = {
   'get-found': 'living',
   'burn-bans-and-fire-safety': 'safety',
   'bastrop-county-government': 'safety',
+  'homestead-exemption-bastrop-county': 'civic',
+  'protest-property-tax-appraisal-bastrop-county': 'civic',
+  'bastrop-county-jury-duty': 'civic',
+  'public-records-request-bastrop-county': 'civic',
+  'bastrop-county-school-districts': 'civic',
 };
 const chips = [
   { value: 'all', label: 'All' },
   { value: 'towns', label: 'Towns' },
   { value: 'living', label: 'Living & Local' },
   { value: 'safety', label: 'Safety & Gov' },
+  { value: 'civic', label: 'Civic & County Services' },
 ];
 
 const summary =
-  'Bastropia’s evergreen Bastrop County guides cover moving here, things to do, getting a business found, burn bans and fire safety, county government, and the towns of Elgin, Smithville, and Paige. Each guide is written from city, county, and state pages and shows the date it was last checked. Use the official source linked in each guide for current hours, rules, and meeting times.';
+  'Bastropia’s evergreen Bastrop County guides cover moving here, things to do, getting a business found, burn bans and fire safety, county government, civic how-tos for homestead exemptions, appraisal protests, jury duty, public records, and school districts, and the towns of Elgin, Smithville, and Paige. Each guide is written from city, county, and state pages and shows the date it was last checked. Use the official source linked in each guide for current hours, rules, and meeting times.';
 const faqs = [{ q: 'What do Bastropia’s Bastrop County guides cover?', a: summary }];
 ---
 
 <BaseLayout
   title="Bastrop County guides"
-  description="Evergreen guides to moving, parks, burn bans, county government, and the towns of Bastrop County, Texas."
+  description="Evergreen guides to moving, parks, burn bans, county government, civic services, and the towns of Bastrop County, Texas."
   extra={[linkList('Bastrop County guides', sorted.map((guide) => ({ name: guide.data.title, path: `/guides/${guide.id}` }))), faqPage('/guides', faqs)]}
 >
   <div class="wrap gd-page">

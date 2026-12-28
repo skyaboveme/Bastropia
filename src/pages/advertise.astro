@@ -119,6 +119,9 @@ function eventCheckout(id: string) {
           <span>Bastrop to Elgin, Smithville &amp; Cedar Creek</span>
         </p>
       </div>
+      <p class="ad-viewership">
+        <a href="/viewership">See live Bastropia traffic and viewership numbers <span aria-hidden="true">→</span></a>
+      </p>
     </section>
 
     <section class="home-block ad-chapter" aria-labelledby="desk-heading">
@@ -823,6 +826,22 @@ function eventCheckout(id: string) {
 
   .ad-stats { margin: 0; }
   .ad-stats .audience-board { margin-top: 0; }
+  .ad-viewership {
+    margin: 0.85rem 0 0;
+    padding: 0.95rem 1.05rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--ad-card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .ad-viewership a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--pine);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .ad-viewership a:hover { text-decoration: underline; text-underline-offset: 0.14em; }
 
   .ad-chapter { margin: 0; }
   .ad-offer > legend {
