@@ -171,6 +171,22 @@ const news = defineCollection({
       .optional(),
     /** Optional desk tags used to suggest related stories. */
     tags: z.array(z.string().min(1)).optional(),
+    /** Short civic status shown near the story header, such as Proposed or Bids Open. */
+    status: z.string().trim().min(1).max(40).optional(),
+    /**
+     * Two to five key figures or dates already stated in the story.
+     * Shown as an At a glance card near the top of the body.
+     */
+    atAGlance: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1),
+          value: z.string().trim().min(1),
+        }),
+      )
+      .min(2)
+      .max(5)
+      .optional(),
   }),
 });
 

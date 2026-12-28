@@ -21,7 +21,8 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/events', label: 'Events', note: 'List and month view. Full event details are on Bastropia. Bastrop County Calendar supplies the feed. /calendar opens the month view.' },
   { path: '/this-weekend', label: 'This weekend', note: 'Friday, Saturday, and Sunday plans in the same list as the events calendar.' },
   { path: '/this-day', label: 'This day', note: "A short story from Bastrop County's past, every day. Newest first." },
-  { path: '/news', label: 'News', note: 'Short desk stories with a link to the public source.' },
+  { path: '/news', label: 'News', note: 'Short desk stories with a link to the public source. A Markdown copy of each story is at /news/<slug>.md.' },
+  { path: '/topics', label: 'Topic Hubs', note: 'Continuing stories on SH 71 and county roads, FM 1209 with SpaceX and The Boring Company, property taxes and budgets, and water, groundwater, and power plants.' },
   { path: '/2026', label: '2026 Year in Review', note: 'The 10 most-read Bastropia stories of 2026, and the 2027 dates already reported for FM 1209, SH 71, TCEQ, and the county judge swearing-in.' },
   { path: '/archive', label: 'Story archive', note: 'Every Bastropia news story, with counts by type, stories per week, ongoing threads, and a month-by-month index.' },
   { path: '/news/rss.xml', label: 'Bastropia stories RSS', note: 'Full text of this desk’s own stories, with the lead image. Outside headlines stay on /rss.xml.' },
@@ -102,6 +103,12 @@ export async function llmsIndex() {
     '',
     '## Start here',
     ...pages.map((page) => `- [${page.label}](${link(page.path)}): ${page.note}`),
+    '',
+    '## Topic Hubs',
+    '- [SH 71 & Bastrop County Roads](' + link('/topics/sh-71-and-roads') + '): Overpasses, SH 95, FM 969, FM 1209, US 290, and TxDOT projects.',
+    '- [FM 1209, SpaceX & The Boring Company](' + link('/topics/fm-1209-spacex-boring') + '): Starlink, Boring, and FM 1209 growth and permits.',
+    '- [Bastrop County Property Taxes & Budgets](' + link('/topics/property-taxes') + '): Tax rates, appraisals, budgets, and bonds.',
+    '- [Water, Groundwater & Power Plants](' + link('/topics/water-and-power-plants') + '): TCEQ permits, Cedar Creek and Pacifico gas plants, Lost Pines GCD, and utilities.',
     '',
     '## Guides',
     ...guides.map((guide) => `- [${guide.data.title}](${link(`/guides/${guide.id}`)}): ${guide.data.description}`),
@@ -277,6 +284,7 @@ export async function llmsFull() {
     lines.push(`${formatLong(story.data.pubDate)}. ${story.data.place}.`);
     lines.push(story.data.description);
     lines.push(link(`/news/${story.id}`));
+    lines.push(link(`/news/${story.id}.md`));
     if (story.data.sourceUrl) lines.push(`Source: ${story.data.sourceUrl}`);
     lines.push('');
   }

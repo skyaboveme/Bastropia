@@ -81,6 +81,10 @@ A fact with no number can still be a card. Use the short phrase as `value` and t
 
 When `stats` is absent, the page reads `keyFacts` and pulls the leading money amount, percent, count, or date out of each sentence. A fact with no number becomes a short chip. That fallback is a backup. Hand-written `stats` are the version to ship.
 
+## `status` and `atAGlance`
+
+Optional on government and civic stories. `status` is a short label already supported by the story, such as `Proposed`, `Approved`, `Adopted`, `Under Review`, or `Bids Open`. `atAGlance` is two to five `{ label, value }` pairs copied from figures already in the story. Do not invent a number or a status.
+
 ## `video`
 
 Optional. A YouTube clip shown after the lead photo, or after the first paragraph when the story has no photo. `youtube` is the 11-character id. Set `vertical: true` for a Short so the player stays 9:16 and about 360 pixels wide instead of a wide empty box. `title` is the player name. `heading` and `caption` are the lines around it. The embed uses youtube-nocookie.com and loads when the reader reaches it.

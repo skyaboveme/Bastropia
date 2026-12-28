@@ -10,6 +10,8 @@ import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import FacebookAction from '../../components/FacebookAction.astro';
+import NextdoorAction from '../../components/NextdoorAction.astro';
+import StoryAtAGlance from '../../components/StoryAtAGlance.astro';
 import { aiTag, authorBySlug, authorPortrait, editorSlug, siDefinition, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
@@ -22,6 +24,7 @@ import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
 import { facebookPage, siteUrl, youtubeChannel } from '../../data/site';
 import { facebookShareHref, facebookStoryLink } from '../../lib/facebookConversation';
+import { nextdoorShareHref } from '../../lib/nextdoorShare';
 import { offsiteAttrs } from '../../lib/links';
 
 export async function getStaticPaths() {
@@ -76,7 +79,11 @@ const threadName = story.data.threadTitle?.trim() || (thread ? thread.replace(/-
 const sourceList = (story.data.sources ?? []).filter((item) => item.name.trim() && item.url.trim());
 const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
 const facebookStory = facebookStoryLink(story.data.facebookPostUrl);
-const shareHref = facebookShareHref(new URL(`/news/${story.id}`, siteUrl).href);
+const pageUrl = new URL(`/news/${story.id}`, siteUrl).href;
+const shareHref = facebookShareHref(pageUrl);
+const nextdoorHref = nextdoorShareHref(pageUrl, story.data.title);
+const glanceItems = story.data.atAGlance ?? [];
+const showAtAGlance = glanceItems.length >= 2;
 const hasThread = facebookStory.href !== 'https://www.facebook.com/bastropia';
 const clip = story.data.video;
 const videoTitle = clip?.title || story.data.title;
@@ -100,10 +107,12 @@ const videoTitle = clip?.title || story.data.title;
     <p class="story-place kicker">
       <PlaceName name={story.data.place} />
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
+      {story.data.status && <span class="story-status">{story.data.status}</span>}
     </p>
     <div class="story-facebook">
       <FacebookAction href={shareHref} label="Share on Facebook" />
       <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
+      <NextdoorAction href={nextdoorHref} />
     </div>
     {story.data.image && (
       <figure class="story-photo story-hero">
@@ -130,7 +139,9 @@ const videoTitle = clip?.title || story.data.title;
         caption={clip.caption}
       />
     )}
-    <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
+    {showAtAGlance ? <StoryAtAGlance items={glanceItems} /> : (
+      <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
+    )}
     <div class="prose story-body">
       {lede && <p class="story-lede">{lede}</p>}
       {clip && !story.data.image && (
@@ -208,6 +219,7 @@ const videoTitle = clip?.title || story.data.title;
       <span class="story-facebook-actions">
         <FacebookAction href={shareHref} label="Share on Facebook" />
         <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
+        <NextdoorAction href={nextdoorHref} />
       </span>
     </aside>
     <MoreFromBastrop stories={[]} events={upcoming} eventsOnly />
