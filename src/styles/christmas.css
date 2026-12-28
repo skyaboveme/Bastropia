@@ -186,6 +186,10 @@ html.christmas-on .topbar {
 html.christmas-on .topbar-links a:hover,
 html.christmas-on .topbar-links a:focus-visible,
 html.christmas-on .topbar .social-icon:hover { color: #8b2942; }
+html.christmas-on .topbar-links a.topbar-new:hover,
+html.christmas-on .topbar-links a.topbar-new:focus-visible { color: #fff; }
+html.christmas-on .topbar .social-icon:hover,
+html.christmas-on .topbar .social-icon:focus-visible { background: rgba(139, 41, 66, 0.12); }
 html.christmas-on .sections-bar {
   background: #f8f4ec;
   border-top-color: #1d5a40;
@@ -467,6 +471,10 @@ html.newyear-on .topbar { background: #f7f4ec; }
 html.newyear-on .topbar-links a:hover,
 html.newyear-on .topbar-links a:focus-visible,
 html.newyear-on .topbar .social-icon:hover { color: #1e3a4c; }
+html.newyear-on .topbar-links a.topbar-new:hover,
+html.newyear-on .topbar-links a.topbar-new:focus-visible { color: #fff; }
+html.newyear-on .topbar .social-icon:hover,
+html.newyear-on .topbar .social-icon:focus-visible { background: rgba(30, 58, 76, 0.12); }
 html.newyear-on .sections-bar {
   background: #f6f3ea;
   border-top-color: #1e3a4c;

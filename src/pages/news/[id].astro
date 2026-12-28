@@ -5,7 +5,7 @@ import ArticleVideo from '../../components/ArticleVideo.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
-import SquareBanner from '../../components/SquareBanner.astro';
+import HomeBanner from '../../components/HomeBanner.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
@@ -42,9 +42,13 @@ const related = relatedStories(
     place: item.data.place,
     pubDate: item.data.pubDate,
     tags: item.data.tags,
+    thread: item.data.thread,
+    relatedThreads: item.data.relatedThreads,
+    body: item.body,
     image: item.data.image,
     imageAlt: item.data.imageAlt,
   })),
+  3,
 );
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
 const photo = story.data.image ? imageSize(story.data.image) : undefined;
@@ -53,9 +57,10 @@ const answerText = story.data.answer?.trim() ?? '';
 const answerQuestion = story.data.answerQuestion?.trim() ?? '';
 const showAnswerBox = Boolean(answerText && answerQuestion);
 const lede = (showAnswerBox ? '' : (story.data.answer || story.data.description || '')).trim();
+const visibleFaqs = story.data.faqs ?? [];
 const faqs = [
   ...(showAnswerBox ? [{ q: answerQuestion, a: answerText }] : []),
-  ...(story.data.faqs ?? []),
+  ...visibleFaqs,
 ];
 const blurb = storyBlurb({
   summary: story.data.summary,
@@ -89,7 +94,7 @@ const videoTitle = clip?.title || story.data.title;
   section={story.data.place}
   extra={[newsNode(story, photo), ...(faqs.length ? [faqPage(`/news/${story.id}`, faqs)] : [])]}
 >
-  <div class="wrap story-layout">
+  <div class="wrap">
   <article class="story">
     <h1 class="story-name">{story.data.title}</h1>
     <p class="story-place kicker">
@@ -146,6 +151,7 @@ const videoTitle = clip?.title || story.data.title;
         <p class="story-credit">Source: <a href={story.data.sourceUrl}>{story.data.sourceLabel ?? 'Public source'}</a></p>
       )}
     </div>
+    <MoreFromBastrop stories={related} relatedOnly />
     <aside class="story-follow">
       <p>Get Bastrop County news in your feed every day.</p>
       <FacebookAction href={facebookPage} label="Follow on Facebook" />
@@ -179,7 +185,7 @@ const videoTitle = clip?.title || story.data.title;
     <p class="story-youtube">
       Watch Bastrop County news on YouTube: <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>{youtubeChannel}</a>
     </p>
-    <FaqList faqs={faqs} />
+    <FaqList faqs={visibleFaqs} />
     {showSources && (
       <section class="story-source-list" aria-labelledby="story-sources-heading">
         <h2 id="story-sources-heading">Sources</h2>
@@ -204,12 +210,12 @@ const videoTitle = clip?.title || story.data.title;
         <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
       </span>
     </aside>
-    <MoreFromBastrop stories={related} events={upcoming} />
+    <MoreFromBastrop stories={[]} events={upcoming} eventsOnly />
     <NewsletterSignup />
   </article>
-  <aside class="story-rail" aria-label="Sponsored">
-    <SquareBanner />
-  </aside>
+  <div class="site-banner">
+    <HomeBanner />
+  </div>
   </div>
 </BaseLayout>
 

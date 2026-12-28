@@ -16,7 +16,6 @@ faqs:
     a: "The tax office: taxoffice@co.bastrop.tx.us or 512-581-7161. Call before the deadline rather than after."
 updated: 2026-12-02T12:00:00-06:00
 pubDate: 2026-11-24T06:00:00-06:00
-lead: true
 place: Bastrop County
 keyFacts:
   - "Bastrop County's tax office began mailing about 75,660 property tax records the week of Nov. 23."

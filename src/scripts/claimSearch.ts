@@ -1,5 +1,6 @@
 import { directoryClaimHref, indexRowClaimable } from '../lib/directoryClaim.ts';
 import { directoryMatcher, rankDirectoryRows, type MatchRow } from '../lib/directoryMatch.ts';
+import { featuredFunnelEventParams, sanitizeFeaturedFunnel, withFeaturedFunnel } from '../lib/featuredFunnel.ts';
 
 export type ClaimIndexRow = MatchRow & {
   id: string;
@@ -50,6 +51,17 @@ export function bootClaimSearch() {
       return;
     }
     const found = claimResultRows(rows, query);
+    const funnel = sanitizeFeaturedFunnel({
+      utmSource: form?.dataset.utmSource || '',
+      utmMedium: form?.dataset.utmMedium || '',
+      utmCampaign: form?.dataset.utmCampaign || '',
+      utmContent: form?.dataset.utmContent || '',
+      ref: form?.dataset.ref || '',
+    });
+    const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+    if (typeof gtag === 'function') {
+      gtag('event', 'featured_lookup', { search_term: query.trim().slice(0, 80), ...featuredFunnelEventParams(funnel) });
+    }
     if (!found.total) {
       miss!.hidden = false;
       status!.textContent = 'Nothing matches that name.';
@@ -68,14 +80,22 @@ export function bootClaimSearch() {
       if (indexRowClaimable(row)) {
         const link = document.createElement('a');
         link.className = 'button';
-        link.href = directoryClaimHref(row.id, {
-          utmSource: form?.dataset.utmSource || '',
-          utmCampaign: form?.dataset.utmCampaign || '',
-          listingSlug: form?.dataset.listingSlug || '',
-          heardFrom: form?.dataset.heardFrom || '',
-        });
+        link.href = withFeaturedFunnel(
+          directoryClaimHref(row.id, {
+            utmSource: form?.dataset.utmSource || '',
+            utmCampaign: form?.dataset.utmCampaign || '',
+            listingSlug: form?.dataset.listingSlug || '',
+            heardFrom: form?.dataset.heardFrom || '',
+          }),
+          funnel,
+        );
         link.textContent = 'Claim this listing';
         link.setAttribute('aria-label', `Claim the listing for ${row.n}`);
+        link.addEventListener('click', () => {
+          if (typeof gtag === 'function') {
+            gtag('event', 'featured_claim_start', featuredFunnelEventParams(funnel));
+          }
+        });
         item.append(link);
       } else {
         const note = document.createElement('p');

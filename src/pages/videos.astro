@@ -6,7 +6,6 @@ import CompactHead from '../components/CompactHead.astro';
 import PageNote from '../components/PageNote.astro';
 import CountyFeeds from '../components/CountyFeeds.astro';
 import HomeBanner from '../components/HomeBanner.astro';
-import SquareBanner from '../components/SquareBanner.astro';
 import VideoSection from '../components/VideoSection.astro';
 import WatchBoard from '../components/WatchBoard.astro';
 import SpotifyMark from '../components/SpotifyMark.astro';
@@ -34,7 +33,6 @@ const dailyNode = dailyLead ? dailyVideoNode(dailyLead) : undefined;
     <div class="site-banner">
       <HomeBanner />
     </div>
-    <SquareBanner />
     <VideoSection heading="Tours of town" />
     <CountyFeeds heading="Channel pages" player={false} />
     <PageNote>

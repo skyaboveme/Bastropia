@@ -63,9 +63,6 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
         var form = document.getElementById('newsletter-pop-form');
         var outcome = '';
         var opened = false;
-        var tries = 0;
-        var holdUntil = 0;
-        var sawInstall = false;
 
         function remember(status) {
           outcome = status;
@@ -122,11 +119,6 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
           remember('dismissed');
         });
 
-        function installOpen() {
-          var install = document.getElementById('install-pop');
-          return !!(install && !install.hidden);
-        }
-
         function inputFocused() {
           var el = document.activeElement;
           if (!el || dialog.contains(el)) return false;
@@ -163,25 +155,8 @@ const showDialog = !directory && !desk && !business && !thanks && path !== '/new
             schedule(minDelay - elapsed());
             return;
           }
-          if (Date.now() < holdUntil) {
-            schedule(holdUntil - Date.now());
-            return;
-          }
           if (!scrolledEnough() && elapsed() < fallbackDelay) {
             schedule(Math.min(400, fallbackDelay - elapsed()));
-            return;
-          }
-          if (installOpen()) {
-            sawInstall = true;
-            tries += 1;
-            if (tries > 30) return;
-            schedule(1500);
-            return;
-          }
-          if (sawInstall) {
-            sawInstall = false;
-            holdUntil = Date.now() + 8000;
-            schedule(8000);
             return;
           }
           if (document.querySelector('dialog[open]') || inputFocused() || formInView()) {

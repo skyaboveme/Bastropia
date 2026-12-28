@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-28T05:55:00-06:00",
+  "timezone": "America/Chicago",
+  "feature": "Just opened in Bastrop",
+  "published": false,
+  "windowNote": "Weekly scan Dec. 28, 2026. No new openings met the bar (news-confirmed or clear Google Maps opening signal, not repeated from earlier weeks). No story drafted; the site keeps the prior Just opened card.",
+  "townsSearched": [
+    "Bastrop",
+    "Elgin",
+    "Smithville",
+    "Cedar Creek",
+    "Paige",
+    "McDade",
+    "Red Rock",
+    "Rosanky"
+  ],
+  "newsChecked": [
+    "Community Impact Bastrop-Cedar Creek business list Dec. 16, 2026: the only 'Now open' item is Café Duende, already featured Dec. 1; Freebirds, HTeaO, Starbucks, Ly's Donuts, Brakes Plus, Buffalo Wild Wings and Burlington are future openings.",
+    "Community Impact Dec. 8, 2026: Whataburger Bastrop reopened Dec. 8 at 401 SH 71 W. Already covered by bastropia.com news stories, and outside this week's roughly two-week window.",
+    "Community Impact Dec. 18 and Dec. 24 roundups: closures (Chapala Fiestas & Grill Dec. 20, Fat Cat Lounge and Cafe) and planned projects, no new openings.",
+    "Cedar's Coppice, covered Dec. 23: opened in downtown Bastrop in 2025, not new.",
+    "Bastrop Regional Chamber calendar for December 2026: the only ribbon cutting is Whataburger on Dec. 7.",
+    "Elgin Courier homepage through Dec. 23: no opening stories."
+  ],
+  "apify": {
+    "orgTarget": "1xiW2IWq4t1iL87mU",
+    "orgConfirmed": false,
+    "note": "Connected MCP token's org not exposed by API. Two radar runs, each capped at $1. Both runs reported stopping early because Google was rate limiting, and both were still marked RUNNING after delivering results.",
+    "maxTotalChargeUsdPerRun": 1,
+    "runs": [
+      {
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "runId": "PzrDvYwuqC4Osp8mU",
+        "datasetId": "akS3TbLgmVK4Kar0k",
+        "items": 3,
+        "locations": "Bastrop, Elgin, Smithville, Cedar Creek"
+      },
+      {
+        "actor": "transparent_meteorite/google-maps-new-business-radar",
+        "runId": "PIvbMpccsf2hHDwi2",
+        "datasetId": "qOpZy5OY4p7ASm6yq",
+        "items": 8,
+        "locations": "Paige, McDade, Red Rock, Rosanky"
+      }
+    ],
+    "estimatedCostUsd": 0.02,
+    "costNote": "Estimate only: about $0.0015 per delivered new-looking place plus a tiny start fee. 11 places delivered. Not an invoice."
+  },
+  "counts": {
+    "entries": 0,
+    "radarCandidates": 11,
+    "droppedUnverified": 11
+  },
+  "entries": [],
+  "comingSoon": [
+    {
+      "name": "Aviator Pizza & Drafthouse (Elgin)",
+      "address": "136 Roy Rivers Rd. Unit 4",
+      "signal": "Still no news confirmation that a new Elgin location opened. Existing Aviator listings point to 18810 Highway 290 E.",
+      "status": "watch next week"
+    },
+    {
+      "name": "Third Coast Wings and Daiquiris (Elgin)",
+      "address": "101 S. Main St.",
+      "signal": "Still no news confirmation of a new opening.",
+      "status": "watch next week"
+    }
+  ],
+  "excludedOrWeak": [
+    {
+      "name": "Bastrop (coffee shop, 865 FM1209 Bldg 2, Bastrop)",
+      "reason": "Maps only: generic name, 1 review, no photos, no hours, no phone, no news. Same street address as Si Baby-Q."
+    },
+    {
+      "name": "AM Boutique (706 W 11th St Ste b, Elgin)",
+      "reason": "Maps only: claimed listing with hours and 8 photos, but no reviews, no phone, no website, and no news confirming a new opening. Not a clear opening signal."
+    },
+    {
+      "name": "Tread Light (1883 Old Hwy 20, McDade)",
+      "reason": "Maps only: no reviews, hours, phone, photos, or news."
+    },
+    {
+      "name": "Iris Adornments & Corsetry (1883 Old Hwy 20, McDade)",
+      "reason": "Maps only: no reviews, hours, phone, or news; one photo."
+    },
+    {
+      "name": "D-licious Eats (Manor)",
+      "reason": "Manor, outside Bastrop County."
+    },
+    {
+      "name": "Lucky Lab Coffee Co (Pflugerville)",
+      "reason": "Pflugerville, outside Bastrop County."
+    },
+    {
+      "name": "Osage Coffee Co. (Weimar)",
+      "reason": "Weimar, outside Bastrop County."
+    },
+    {
+      "name": "Cowbell Market (Little River-Academy)",
+      "reason": "Little River-Academy, outside Bastrop County."
+    },
+    {
+      "name": "Double Take (Coupland)",
+      "reason": "Coupland, outside Bastrop County."
+    },
+    {
+      "name": "The Haberdashery (Cat Spring)",
+      "reason": "Cat Spring, outside Bastrop County."
+    },
+    {
+      "name": "The Wild Card Boutique (Schulenburg)",
+      "reason": "Schulenburg, outside Bastrop County."
+    },
+    {
+      "name": "Whataburger (401 SH 71 W., Bastrop)",
+      "reason": "Reopened Dec. 8, 2026, confirmed by Community Impact. Already covered on bastropia.com, and earlier than this week's window."
+    },
+    {
+      "name": "Café Duende (Smithville)",
+      "reason": "Already featured in the Dec. 1 package. Community Impact Dec. 16 still lists it as the only 'now open' item."
+    }
+  ],
+  "photoCredit": null
+}

@@ -2,7 +2,6 @@
 title: "Deputies ask for help finding the driver who first hit a woman killed on SH 71 east of Bastrop"
 description: "A woman died after she was struck by several vehicles on westbound SH 71 between Smithville and Bastrop on the evening of Nov. 25. The Bastrop County Sheriff's Office has not identified the first driver and asks anyone with information to call 512-303-7000."
 pubDate: 2026-12-03T06:00:00-06:00
-lead: true
 place: Bastrop County
 keyFacts:
   - "A woman died after being hit by several vehicles on westbound SH 71 in the 700 block of E SH 71, between Smithville and Bastrop, about 7:15 p.m. on Nov. 25, according to the Bastrop County Sheriff's Office as reported by KVUE."

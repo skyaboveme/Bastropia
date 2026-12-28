@@ -4,6 +4,7 @@ description: "Churches in Bastrop, Smithville, Elgin and Paige list Christmas Ev
 answerQuestion: "What Christmas Eve services are listed in Bastrop County for Thursday, Dec. 24, 2026?"
 answer: "For Christmas Eve, Thursday, Dec. 24, 2026, Bastrop County Calendar lists candlelight services at Foundation Christian Ministries and Calvary Episcopal Church in Bastrop, First Baptist Church and First United Methodist Church in Smithville, a candlelight Mass in Elgin, and a candlelight service at Ridgeway Baptist Church in Paige. The National Weather Service forecasts a low around 27 early Thursday and a sunny high near 56."
 pubDate: 2026-12-23T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120120337525900"
 place: Bastrop County
 author: larry-duke
 thread: events

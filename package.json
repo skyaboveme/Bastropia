@@ -10,6 +10,7 @@
     "build": "node --experimental-strip-types scripts/check-partner-slugs.ts && node --experimental-strip-types scripts/write-image-sizes.ts && astro build",
     "deploy": "npm run build && wrangler deploy",
     "preview": "astro preview",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts src/data/*.test.ts scripts/*.test.ts scripts/*.test.mjs",
     "astro": "astro",
     "scout": "node scripts/event-scout.mjs"
   },

@@ -4,6 +4,7 @@ import { publicListingUrl, sendClaimAlert } from '../../lib/claimAlert';
 import { readSecret } from '../../lib/claimKit';
 import { saveDirectoryClaim } from '../../lib/businessDb';
 import { claimDeskNotice, claimErrorLocation, claimPayload, matchClaimListing, parseClaimSubmission, sanitizeClaimAttribution, verifyTurnstile } from '../../lib/directoryClaim';
+import { featuredFunnelFromSearch, withFeaturedFunnel } from '../../lib/featuredFunnel';
 import { loadDirectoryEntries } from '../../lib/directoryFeed';
 import { markClaimNewsletterOptIn, type OfferDb } from '../../lib/featuredCompOffer';
 import { notifyFormspree } from '../../lib/formspree';
@@ -33,14 +34,15 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const back = (error: string) => {
     const attr = sanitizeClaimAttribution(input);
-    return bounce(claimErrorLocation({
+    const location = claimErrorLocation({
       listingId: input.listing_id,
       error,
       utmSource: attr.utmSource,
       utmCampaign: attr.utmCampaign,
       listingSlug: attr.listingSlug,
       heardFrom: attr.heardFrom,
-    }));
+    });
+    return bounce(withFeaturedFunnel(location, featuredFunnelFromSearch(new URLSearchParams(input))));
   };
   const parsed = parseClaimSubmission(input);
   if (parsed.honeypot) return bounce('/directory/claim/thanks');
@@ -80,6 +82,11 @@ export const POST: APIRoute = async ({ request }) => {
     await Promise.all([notifyFormspree(claimDeskNotice(listing, payload)).catch(() => false), alert]);
     const thanks = new URLSearchParams({ id });
     if (attr?.utmSource) thanks.set('utm_source', attr.utmSource);
+    const funnel = featuredFunnelFromSearch(new URLSearchParams(input));
+    if (funnel.utmMedium) thanks.set('utm_medium', funnel.utmMedium);
+    if (funnel.utmCampaign) thanks.set('utm_campaign', funnel.utmCampaign);
+    if (funnel.utmContent) thanks.set('utm_content', funnel.utmContent);
+    if (funnel.ref) thanks.set('ref', funnel.ref);
     return bounce(`/directory/claim/thanks?${thanks}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : '';

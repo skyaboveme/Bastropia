@@ -4,7 +4,6 @@ description: "In a wrap-up posted Dec. 7, the City of Elgin says its council vot
 pubDate: 2026-12-08T05:30:00-06:00
 place: Elgin
 author: larry-duke
-lead: true
 keyFacts:
   - "The City of Elgin posted a wrap-up on Dec. 7, 2026, of its City Council meeting on Tuesday, Dec. 1."
   - "The council unanimously approved a purchase and sale agreement to buy two of three downtown tracts owned by the Elgin Economic Development Corporation, about eight acres, for $3.1 million."

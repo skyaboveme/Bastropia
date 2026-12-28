@@ -2,7 +2,6 @@
 title: "A sunny Friday for Bastrop's tree lighting, then a blustery Sunday"
 description: "Today's high is near 68 under sunny skies, with a mostly clear night around 43 for the tree lighting. Saturday warms to about 74 with gusts up to 30 mph, and a dry front Sunday may bring gusts up to 35 mph."
 pubDate: 2026-11-27T10:00:00-06:00
-lead: true
 place: Bastrop County
 keyFacts:
   - "Friday is sunny with a high near 68 and afternoon gusts up to 20 mph."
