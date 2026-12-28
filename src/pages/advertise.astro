@@ -3,10 +3,10 @@ export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FormError from '../components/FormError.astro';
-import { listingTiers, placements } from '../data/commerce';
+import { listingTierTerm, listingTiers, placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
 import { partnerExampleOrder, partnerOfferPath, partnerOfferPrice, standaloneTotal } from '../data/partnerOffer';
-import { directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl, siteBannerPayUrl } from '../data/payments';
+import { directoryBannerPayUrl, directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl, siteBannerPayUrl } from '../data/payments';
 import { facebookPage } from '../data/site';
 import { loadSchedule } from '../lib/adScheduleStore';
 import { money } from '../lib/format';
@@ -32,19 +32,24 @@ const offers = Object.fromEntries([
       fixed: item.term === 'year',
     }]),
 ]);
-const pageSponsors = placements.filter((item) => item.id !== 'home-banner' && item.id !== 'anchor');
+const pageSponsors = placements.filter((item) => item.id !== 'home-banner' && item.id !== 'anchor' && item.id !== 'directory-category' && item.id !== 'directory-town');
 const anchor = placements.find((item) => item.id === 'anchor');
+const siteBanner = placements.find((item) => item.id === 'home-banner');
+const categoryBanner = placements.find((item) => item.id === 'directory-category');
+const townBanner = placements.find((item) => item.id === 'directory-town');
 const adSchedule = await loadSchedule();
 const initial = directoryPick
   ? { id: directoryPick.placement, rate: directoryPick.price ?? 0, unit: directoryPick.term === 'year' ? 'year' as const : 'month' as const, name: directoryPick.name, page: 'Directory' }
-  : placements.find((item) => item.id === selected && item.id !== 'home-banner') ?? pageSponsors[0];
+  : placements.find((item) => item.id === selected) ?? pageSponsors[0];
 const defaultRate = initial.rate;
 const fixedYear = directoryPick?.term === 'year';
 const featured = directoryProducts.find((item) => item.id === 'featured');
 const spotlight = directoryProducts.find((item) => item.id === 'spotlight');
 const freeListing = directoryProducts.find((item) => item.id === 'free');
-const pageRate = pageSponsors[0]?.rate ?? 100;
-const siteRate = placements.find((item) => item.id === 'home-banner')?.rate ?? 100;
+const pageRate = pageSponsors[0]?.rate ?? 60;
+const siteRate = siteBanner?.rate ?? 60;
+const categoryRate = categoryBanner?.rate ?? 40;
+const townRate = townBanner?.rate ?? 40;
 const eventUpgrades = listingTiers.filter((tier) => tier.price > 0);
 const today = eventKey(new Date());
 const startLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(
@@ -374,7 +379,7 @@ function eventCheckout(id: string) {
           {eventUpgrades.map((tier) => (
             <li>
               <div>
-                <p class="ad-event-name">{tier.name} <span>{money(tier.price)} · {tier.days} days</span></p>
+                <p class="ad-event-name">{tier.name} <span>{money(tier.price)} · {listingTierTerm(tier)}</span></p>
                 <p>{tier.summary}</p>
                 {tier.id === 'lost-pines' && (
                   <p>Includes a post on the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a>.</p>
@@ -497,7 +502,7 @@ function eventCheckout(id: string) {
                     <h3>{spotlight.name}</h3>
                   </span>
                 </label>
-                <p class="plan-price">{money(spotlight.price ?? 99)}<span> / month</span></p>
+                <p class="plan-price">{money(spotlight.price ?? 25)}<span> / month</span></p>
                 <p>{spotlight.summary}</p>
                 <div class="ad-example is-fill" aria-hidden="true">
                   <p class="ad-example-kicker">Example · Sponsored above Bastrop Plumbers</p>
@@ -514,7 +519,7 @@ function eventCheckout(id: string) {
                   </ul>
                 </div>
                 <p class="ad-pay">
-                  <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(spotlight.price ?? 99)}/mo</a>
+                  <a class="button" href={directoryPayUrl.spotlight} rel={payRel()}>Pay {money(spotlight.price ?? 25)}/mo</a>
                 </p>
               </article>
             )}
@@ -526,14 +531,44 @@ function eventCheckout(id: string) {
             </p>
           )}
           <p class="ad-free">
-            <a href="/advertise?placement=directory-category#directory">Directory category banner</a>
-            <span>Top banner on a directory category view. $75/mo</span>
+            <label class="plan-select">
+              <input type="radio" name="placement" value="directory-category" required checked={!directoryPick && selected === 'directory-category'} />
+              <span>
+                <a href="/advertise?placement=directory-category#directory">Directory category banner</a>
+                <span>Top banner on a directory category view. {money(categoryRate)}/mo</span>
+              </span>
+            </label>
           </p>
           <p class="ad-free">
-            <a href="/advertise?placement=directory-town#directory">Directory town banner</a>
-            <span>Top banner on a directory town view.</span>
+            <label class="plan-select">
+              <input type="radio" name="placement" value="directory-town" required checked={!directoryPick && selected === 'directory-town'} />
+              <span>
+                <a href="/advertise?placement=directory-town#directory">Directory town banner</a>
+                <span>Top banner on a directory town view. {money(townRate)}/mo</span>
+              </span>
+            </label>
+          </p>
+          <p class="ad-pay">
+            <a class="button" href={directoryBannerPayUrl} rel={payRel()}>Pay {money(categoryRate)}/mo · Category or town banner</a>
           </p>
         </fieldset>
+
+        {siteBanner && (
+          <fieldset class="ad-offer plan">
+            <legend>{siteBanner.name}</legend>
+            <label class="plan-select">
+              <input type="radio" name="placement" value={siteBanner.id} required checked={!directoryPick && selected === siteBanner.id} />
+              <span>
+                <p class="kicker">{siteBanner.page}</p>
+              </span>
+            </label>
+            <p class="plan-price">{money(siteRate)}<span> / month</span></p>
+            <p>{siteBanner.detail} The banner is a custom looping video, included at this price.</p>
+            <p class="ad-pay">
+              <a class="button" href={siteBannerPayUrl} rel={payRel()}>Pay {money(siteRate)}/mo</a>
+            </p>
+          </fieldset>
+        )}
 
         <fieldset class="ad-offer">
           <legend>Page sponsors</legend>
@@ -1715,10 +1750,14 @@ function eventCheckout(id: string) {
     const link = document.getElementById(id);
     if (!(link instanceof HTMLAnchorElement)) return;
     const base = link.dataset.payBase || link.href;
-    const url = new URL(base);
-    if (slots) url.searchParams.set('client_reference_id', slots.slice(0, 200));
-    else url.searchParams.delete('client_reference_id');
-    link.href = url.toString();
+    const url = new URL(base, window.location.origin);
+    if (url.hostname === 'buy.stripe.com') {
+      if (slots) url.searchParams.set('client_reference_id', slots.slice(0, 200));
+      else url.searchParams.delete('client_reference_id');
+      link.href = url.toString();
+    } else {
+      link.href = `${url.pathname}${url.search}${url.hash}`;
+    }
   };
   const writeMonths = () => {
     const sorted = [...selectedMonths].sort();

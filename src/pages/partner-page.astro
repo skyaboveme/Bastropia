@@ -15,6 +15,7 @@ import {
   partnerOfferPrice,
   partnerOfferRows,
   partnerOfferSavings,
+  partnerOfferSavingsPercent,
   partnerOfferTitle,
   spotlightPrice,
   standaloneTotal,
@@ -254,13 +255,13 @@ const offer = {
               </tr>
               <tr class="offer-save">
                 <th scope="row">You save</th>
-                <td colspan="2" data-label="You save">{money(partnerOfferSavings)} a year, about 70%</td>
+                <td colspan="2" data-label="You save">{money(partnerOfferSavings)} a year, about {partnerOfferSavingsPercent}%</td>
               </tr>
             </tfoot>
           </table>
         </div>
         <p>
-          {money(partnerOfferPrice)} is less than five months of the Run of Site banner on its own. Four months of that banner is {money(bannerMonthly * 4)}. Five months is {money(bannerMonthly * 5)}.
+          {money(partnerOfferPrice)} is less than nine months of the Run of Site banner on its own. Eight months of that banner is {money(bannerMonthly * 8)}. Nine months is {money(bannerMonthly * 9)}.
         </p>
         <p>
           The two Spotlight upgrades are already inside Featured Business, so they are not added again into the {money(standaloneTotal)}. The 20% off depends on which other ads you buy.

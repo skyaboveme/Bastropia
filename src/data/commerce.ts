@@ -5,7 +5,7 @@ export const placements = [
     page: 'Front page',
     where: 'After the daily video',
     detail: 'Shown large, before the lead story. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -14,7 +14,7 @@ export const placements = [
     page: 'News',
     where: 'After the daily video, before the headlines',
     detail: 'Shown large. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -23,7 +23,7 @@ export const placements = [
     page: 'Scores',
     where: 'After the local scoreboard, before the college scores',
     detail: 'Shown large on the Friday night scoreboard. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -32,7 +32,7 @@ export const placements = [
     page: 'Events',
     where: 'After the first five listings',
     detail: 'Shown large. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -41,7 +41,7 @@ export const placements = [
     page: 'Weather',
     where: 'After the current conditions, before the seven-day forecast',
     detail: 'Shown large. One sponsor for the month, or a short rotation if two reserve it.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -50,7 +50,7 @@ export const placements = [
     page: 'This weekend',
     where: 'After the first five weekend listings',
     detail: 'Shown large. One page-sponsor checkout covers every page, including this one. Name the page on the form.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -59,7 +59,7 @@ export const placements = [
     page: 'Section pages',
     where: 'In the body of the section pages',
     detail: 'A short strip after the opening on the front page, weather, scores, news, events, this weekend, videos, government, social, the directory, and development. It is not under the title. It rotates, and it stays off search, the advertise page, the burn ban, thanks, and the forms.',
-    rate: 100,
+    rate: 60,
     unit: 'month',
   },
   {
@@ -68,8 +68,26 @@ export const placements = [
     page: "That day's news",
     where: 'In the day’s news',
     detail: 'A mention in that day’s news.',
-    rate: 99,
+    rate: 55,
     unit: 'day',
+  },
+  {
+    id: 'directory-category',
+    name: 'Directory category banner',
+    page: 'Directory',
+    where: 'Top banner on a directory category view',
+    detail: 'Top banner on a directory category view.',
+    rate: 40,
+    unit: 'month',
+  },
+  {
+    id: 'directory-town',
+    name: 'Directory town banner',
+    page: 'Directory',
+    where: 'Top banner on a directory town view',
+    detail: 'Top banner on a directory town view.',
+    rate: 40,
+    unit: 'month',
   },
 ] as const;
 
@@ -103,7 +121,7 @@ export const listingTiers = [
   {
     id: 'featured',
     name: 'Featured',
-    price: 59,
+    price: 45,
     days: 30,
     summary: 'Homepage space for fundraisers, festivals, and ticketed nights.',
     perks: [
@@ -115,7 +133,7 @@ export const listingTiers = [
   {
     id: 'lost-pines',
     name: 'Lost Pines',
-    price: 119,
+    price: 75,
     days: 30,
     summary: 'The county-wide push for events that fill a street or a park.',
     perks: [
@@ -136,4 +154,9 @@ export function placementById(id: string) {
 
 export function tierById(id: string) {
   return listingTiers.find((item) => item.id === id);
+}
+
+export function listingTierTerm(tier: { id: string; days: number }) {
+  if (tier.id === 'lost-pines') return 'month';
+  return `${tier.days} days`;
 }

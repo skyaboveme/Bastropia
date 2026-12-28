@@ -10,7 +10,8 @@ Nothing is charged on the site. Every paid call to action opens the advertise fo
 | --- | --- |
 | Free listing | $0. Goes to `/directory/submit` |
 | Bastropia Featured Business | $19.95/mo |
-| Spotlight | $99/mo |
+| Spotlight | $25/mo |
+| Category / Town banner | $40/mo |
 | Partner page | $499/year, marked Best Value. Includes the custom page, Featured Business for the year, a Run of Site banner in the shared rotation, 2 Event Spotlights a month, and 20% off other ads. |
 
 Charter Membership and the Featured founding rate are no longer for sale. A listing that already has the charter tier still shows that badge.

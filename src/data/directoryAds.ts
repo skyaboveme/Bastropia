@@ -50,7 +50,7 @@ export const directoryProducts: DirectoryProduct[] = [
     id: 'spotlight',
     placement: 'directory-spotlight',
     name: 'Spotlight',
-    price: 99,
+    price: 25,
     foundingPrice: null,
     term: 'month',
     summary: 'One sponsor tile above results for a category, a town, or both.',

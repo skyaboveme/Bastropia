@@ -6,13 +6,13 @@ export const memberPromoCode = 'BASTROPIAMEMBER';
 
 export const ownerPlans = [
   { id: 'featured-business', name: 'Bastropia Featured Business', price: '$19.95/mo', memberPrice: '$15.96/mo', href: directoryPayUrl.featured, promo: true },
-  { id: 'page-sponsor', name: 'Page sponsor', price: '$100/mo', memberPrice: '$80/mo', href: placementPayUrl['front-banner'], promo: true },
-  { id: 'site-banner', name: 'Run of Site banner', price: '$100/mo', memberPrice: '$80/mo', href: siteBannerPayUrl, promo: true },
+  { id: 'page-sponsor', name: 'Page sponsor', price: '$60/mo', memberPrice: '$48/mo', href: placementPayUrl['front-banner'], promo: true },
+  { id: 'site-banner', name: 'Run of Site banner', price: '$60/mo', memberPrice: '$48/mo', href: siteBannerPayUrl, promo: true },
   { id: 'partner-page', name: 'Partner page', price: '$499/year', memberPrice: '$399.20/year', href: partnerPagePayUrl, promo: true },
-  { id: 'anchor', name: 'Anchor mention', price: '$99', memberPrice: '$79.20', href: placementPayUrl.anchor, promo: true },
+  { id: 'anchor', name: 'Anchor mention', price: '$55', memberPrice: '$44', href: placementPayUrl.anchor, promo: true },
   { id: 'event-spotlight', name: 'Event Spotlight', price: '30 days · $19.95', memberPrice: '30 days · $15.96', href: eventPayUrl.spotlight, promo: true },
-  { id: 'event-featured', name: 'Event Featured', price: '30 days · $59', memberPrice: '30 days · $47.20', href: eventPayUrl.featured, promo: true },
-  { id: 'event-lost-pines', name: 'Event Lost Pines', price: '30 days · $119', memberPrice: '30 days · $95.20', href: eventPayUrl['lost-pines'], promo: true },
+  { id: 'event-featured', name: 'Event Featured', price: '30 days · $45', memberPrice: '30 days · $36', href: eventPayUrl.featured, promo: true },
+  { id: 'event-lost-pines', name: 'Event Lost Pines', price: '$75/mo', memberPrice: '$60/mo', href: eventPayUrl['lost-pines'], promo: true },
 ] as const;
 
 export type OwnerPlanId = (typeof ownerPlans)[number]['id'];
@@ -40,6 +40,16 @@ const amountPlan: Record<number, string> = {
   4720: 'event-featured',
   11900: 'event-lost-pines',
   9520: 'event-lost-pines',
+  /** Dec 28, 2026 list prices. 2500 stays featured-founding, so a $25 Spotlight needs its Price ID. */
+  2000: 'directory-spotlight',
+  4000: 'directory-banner',
+  3200: 'directory-banner',
+  4800: 'page-sponsor',
+  5500: 'anchor',
+  4400: 'anchor',
+  4500: 'event-featured',
+  3600: 'event-featured',
+  7500: 'event-lost-pines',
 };
 
 const tierRank: Record<string, number> = { '': 0, featured: 1, spotlight: 2, charter: 3 };
@@ -104,12 +114,19 @@ export function checkoutPurchase(event: unknown): CheckoutPurchase | null {
 }
 
 export function stripePayLink(base: string, email: string, slug: string, promo = false) {
-  const url = new URL(base);
+  const absolute = /^https?:\/\//.test(base);
+  const url = new URL(base, 'https://bastropia.com');
   const clean = email.trim().toLowerCase();
-  if (clean) url.searchParams.set('prefilled_email', clean);
-  if (slug) url.searchParams.set('client_reference_id', slug);
-  if (promo) url.searchParams.set('prefilled_promo_code', memberPromoCode);
-  return url.toString();
+  if (absolute) {
+    if (clean) url.searchParams.set('prefilled_email', clean);
+    if (slug) url.searchParams.set('client_reference_id', slug);
+    if (promo) url.searchParams.set('prefilled_promo_code', memberPromoCode);
+    return url.toString();
+  }
+  if (slug && !url.searchParams.has('event') && url.pathname === '/upgrade') {
+    url.searchParams.set('event', slug);
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export function currentPlan(tier: string, purchases: { plan: string; status: string }[]) {

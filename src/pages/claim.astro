@@ -15,7 +15,7 @@ const featured = directoryProducts.find((item) => item.id === 'featured');
 const spotlight = directoryProducts.find((item) => item.id === 'spotlight');
 const partner = directoryProducts.find((item) => item.id === 'partner');
 const featuredPrice = money(featured?.price ?? 19.95);
-const spotlightPrice = money(spotlight?.price ?? 99);
+const spotlightPrice = money(spotlight?.price ?? 25);
 const partnerPrice = money(partner?.price ?? 499);
 const attribution = sanitizeClaimAttribution({
   utm_source: Astro.url.searchParams.get('utm_source') || '',

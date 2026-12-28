@@ -7,14 +7,14 @@ export const metaPixelId = '244422406417050';
  */
 export const purchasePlans = [
   { slug: 'featured-business', name: 'Bastropia Featured Business', value: 19.95 },
-  { slug: 'directory-spotlight', name: 'Directory Spotlight', value: 99 },
-  { slug: 'page-sponsor', name: 'Page sponsor', value: 100 },
-  { slug: 'site-banner', name: 'Run of Site banner', value: 100 },
+  { slug: 'directory-spotlight', name: 'Directory Spotlight', value: 25 },
+  { slug: 'page-sponsor', name: 'Page sponsor', value: 60 },
+  { slug: 'site-banner', name: 'Run of Site banner', value: 60 },
   { slug: 'partner-page', name: 'Partner page', value: 499 },
-  { slug: 'anchor', name: 'Anchor mention', value: 99 },
+  { slug: 'anchor', name: 'Anchor mention', value: 55 },
   { slug: 'event-spotlight', name: 'Event Spotlight', value: 19.95 },
-  { slug: 'event-featured', name: 'Event Featured', value: 59 },
-  { slug: 'event-lost-pines', name: 'Event Lost Pines', value: 119 },
+  { slug: 'event-featured', name: 'Event Featured', value: 45 },
+  { slug: 'event-lost-pines', name: 'Event Lost Pines', value: 75 },
 ] as const;
 
 export type PurchasePlanSlug = (typeof purchasePlans)[number]['slug'];
