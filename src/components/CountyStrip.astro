@@ -92,6 +92,14 @@ if (path === '/') {
       </a>
     </li>
     )}
+    <li data-pollen-item hidden>
+      <a class="now-card now-pollen" href="/pollen" data-pollen-card>
+        <strong class="now-value is-waiting is-phrase" data-pollen="level">—</strong>
+        <span class="now-label">Pollen</span>
+        <span class="now-detail" data-pollen="detail">Bastrop County</span>
+        <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 20.4V4.2M12 8.2 7.6 6.4M12 8.2 16.4 6.4M12 12.4 7 11.2M12 12.4 17 11.2M12 16.4 7.8 15.6M12 16.4 16.2 15.6"/></svg>
+      </a>
+    </li>
     <li>
       <a class="now-card now-rain" href="/rain">
         <strong class="now-value is-waiting" data-now="rain">—</strong>
@@ -268,6 +276,35 @@ if (path === '/') {
     })
     .catch(() => {});
     }
+    function fillPollen() {
+      var item = document.querySelector('[data-pollen-item]');
+      var card = document.querySelector('[data-pollen-card]');
+      if (!item || !card) return;
+      fetch('/api/pollen')
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          if (!data || !data.card) {
+            item.hidden = true;
+            return;
+          }
+          var level = card.querySelector('[data-pollen="level"]');
+          var detail = card.querySelector('[data-pollen="detail"]');
+          if (level && data.card.value) {
+            level.textContent = data.card.value;
+            level.classList.remove('is-waiting');
+            level.classList.add('is-phrase');
+          }
+          if (detail && data.card.detail) detail.textContent = data.card.detail;
+          if (data.card.title) card.title = data.card.title;
+          card.classList.remove('is-low', 'is-moderate', 'is-high', 'is-very-high', 'is-alert');
+          if (data.card.tone) card.classList.add('is-' + data.card.tone);
+          if (data.card.alert) card.classList.add('is-alert');
+          item.hidden = false;
+        })
+        .catch(function () {
+          item.hidden = true;
+        });
+    }
     function fillLottery() {
       var card = document.querySelector('[data-lotto-card]');
       if (!card) return;
@@ -287,6 +324,7 @@ if (path === '/') {
       window.__bpNowStrip = true;
       window.addEventListener('load', fillNow);
       window.addEventListener('load', fillLottery);
+      window.addEventListener('load', fillPollen);
       window.addEventListener('resize', function () {
         var root = document.querySelector('[data-now-scroll]');
         if (root && root.__sync) root.__sync();
@@ -298,12 +336,14 @@ if (path === '/') {
         bindStrip();
         fillNow();
         fillLottery();
+        fillPollen();
       });
     }
     bindStrip();
     if (document.readyState === 'complete') {
       fillNow();
       fillLottery();
+      fillPollen();
     }
   })();
 </script>

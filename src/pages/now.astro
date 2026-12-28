@@ -13,17 +13,21 @@ import { gasSnapshot } from '../lib/gasSnapshot';
 import { offsiteAttrs } from '../lib/links';
 import { chosenTown, legacyTownCookie, townCookie } from '../lib/townChoice';
 import { getAlerts, getForecast, isTown, weatherLabel } from '../lib/weather';
+import { pollenCard } from '../lib/pollen';
+import { getPollen } from '../lib/pollenStore';
 
 const saved = chosenTown(Astro.cookies.get(townCookie)?.value, Astro.cookies.get(legacyTownCookie)?.value);
 const town = isTown(saved) ? saved : 'Bastrop';
 const burn = burnView();
 
-const [county, forecast, alerts, schools] = await Promise.all([
+const [county, forecast, alerts, schools, pollen] = await Promise.all([
   getCountyNow(),
   getForecast(town),
   getAlerts(),
   getSchoolDays(),
+  getPollen().catch(() => null),
 ]);
+const pollenLead = pollenCard(pollen);
 
 const schoolLine = schoolSummary(schools);
 const highway = (route: string) => county.roads.find((road) => road.route === route);
@@ -104,6 +108,17 @@ const cards = [
     detail: county.rain?.detail ?? 'The seven-day total did not load.',
     alert: false,
   },
+  ...(pollenLead
+    ? [
+        {
+          href: pollenLead.href,
+          kicker: pollenLead.label,
+          value: pollenLead.value,
+          detail: pollenLead.detail,
+          alert: pollenLead.alert,
+        },
+      ]
+    : []),
   {
     href: '/traffic',
     kicker: 'Traffic',
@@ -118,7 +133,7 @@ const cards = [
 
 <BaseLayout
   title="Right now"
-  description="Weather, burn ban, river, air, the lowest gas price, schools, power, Texas beef prices, the last seven days of rain, and DriveTexas crashes on SH 71, SH 21, SH 95, and US 290."
+  description="Weather, burn ban, river, air, the lowest gas price, schools, power, Texas beef prices, the last seven days of rain, pollen, and DriveTexas crashes on SH 71, SH 21, SH 95, and US 290."
 >
   <CompactHead title="Right now" />
   <div class="wrap">

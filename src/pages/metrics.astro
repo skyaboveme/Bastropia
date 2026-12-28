@@ -14,13 +14,18 @@ import { gasSnapshot } from '../lib/gasSnapshot';
 import { gasCardStation } from '../lib/gasPrices';
 import { flowLabel, getMetricsExtra } from '../lib/metricsExtra';
 import { getAlerts } from '../lib/weather';
+import { formatPollenIndex, pollenCard, topAllergen } from '../lib/pollen';
+import { getPollen } from '../lib/pollenStore';
 
-const [county, alerts, schools, extra] = await Promise.all([
+const [county, alerts, schools, extra, pollen] = await Promise.all([
   getCountyNow(),
   getAlerts(),
   getSchoolDays(),
   getMetricsExtra(),
+  getPollen().catch(() => null),
 ]);
+const pollenLead = pollenCard(pollen);
+const pollenAllergen = topAllergen(pollen?.today);
 
 const flow = county.river ? flowLabel(county.river.detail) : null;
 const fuel = gasCardStation(gasSnapshot);
@@ -34,7 +39,7 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
 
 <BaseLayout
   title="County metrics"
-  description="Bastrop County readings: sunrise and sunset, lake level, the Colorado River, schools, gas, water notices, trash day, state parks, and cedar season."
+  description="Bastrop County readings: sunrise and sunset, lake level, the Colorado River, schools, gas, water notices, trash day, state parks, and pollen."
 >
   <CompactHead title="County metrics" />
 
@@ -265,14 +270,27 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
       <div class="section-head">
         <div>
           <p class="kicker">Seasonal</p>
-          <h2>Cedar</h2>
+          <h2>Pollen</h2>
         </div>
+        <a href="/pollen">Pollen count</a>
       </div>
-      <a class="metric-tile metric-hero" href="https://www.aaaai.org/tools-for-the-public/allergy-and-asthma-resources" {...offsiteAttrs('https://www.aaaai.org/tools-for-the-public/allergy-and-asthma-resources')}>
-        <p class="metric-name"><MetricIcon name="cedar" /><span class="kicker">Cedar count</span></p>
-        <strong>Not posted</strong>
-        <span>Cedar fever season starts in December. This page does not invent a grain count. The link is the National Allergy Bureau directory, where a station posts its own number.</span>
-      </a>
+      {pollen && pollenLead ? (
+        <a class:list={['metric-tile', 'metric-hero', { 'is-alert': pollenLead.alert }]} href="/pollen">
+          <p class="metric-name"><MetricIcon name="cedar" /><span class="kicker">Pollen</span></p>
+          <strong class="is-phrase">{pollen.today.level}</strong>
+          <span>
+            {pollenAllergen ? `Top allergen: ${pollenAllergen}. ` : ''}
+            {formatPollenIndex(pollen.today.index)} on the {pollen.indexScale} index for {pollen.place}.
+            Forecast from {pollen.sourceLabel}, not a grain count from a pollen trap.
+          </span>
+        </a>
+      ) : (
+        <article class="metric-tile metric-hero">
+          <p class="metric-name"><MetricIcon name="cedar" /><span class="kicker">Pollen</span></p>
+          <strong class="is-phrase">Pollen data unavailable</strong>
+          <span>The forecast source did not load. This page does not invent a count. Cedar fever season usually runs from December through February.</span>
+        </article>
+      )}
     </section>
 
     <section class="metric-section">
@@ -287,7 +305,7 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
     </section>
 
     <PageNote>
-      <p>Sunrise, the lake, the Colorado River, then schools, fuel, water, trash, parks, and cedar. A dash means that source did not load.</p>
+      <p>Sunrise, the lake, the Colorado River, then schools, fuel, water, trash, parks, and pollen. A dash means that source did not load.</p>
     </PageNote>
     <p class="disclaimer">
       The Colorado River height and the paddling flow are the USGS gauge at Bastrop and can be provisional.
@@ -296,6 +314,7 @@ const boilOnAqua = /boil/i.test(extra.aquaOutage?.detail ?? '');
       Regular gasoline under that is the EIA weekly Texas average. Diesel is the EIA weekly on-highway price for the Gulf Coast, the region that includes Texas. Neither EIA figure is a station price.
       Aqua lines are copied from Aqua’s own pages. Trash days are the city route, linked from the phone book checked in early November 2026.
       School lines are each district homepage today. Park lines are the dated notices on the TPWD alert page.
+      Pollen is the forecast index for Bastrop, ZIP 78602. A missing source is labeled unavailable, not given a made-up count.
     </p>
   </div>
 </BaseLayout>
