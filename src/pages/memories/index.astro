@@ -1,0 +1,200 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FormError from '../../components/FormError.astro';
+import FaqList from '../../components/FaqList.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
+import { env } from 'cloudflare:workers';
+import {
+  memoriesClosed,
+  memoriesComingSoon,
+  memoriesCreditNote,
+  memoriesEntryAnswer,
+  memoriesEntryFaqs,
+  memoriesFields,
+  memoriesFooter,
+  memoriesHeadline,
+  memoriesIntro,
+  memoriesButton,
+  memoriesPrizes,
+} from '../../data/memoriesCopy';
+import { faqPage } from '../../lib/schema';
+import { memoriesDeskAllowed, memoriesVisiblePhase } from '../../lib/memoriesContest';
+import { turnstileKeys } from '../../lib/turnstileKeys';
+
+function deskBinding() {
+  try {
+    return (env as { BASTROPIA_DESK_KEY?: string }).BASTROPIA_DESK_KEY;
+  } catch {
+    return '';
+  }
+}
+
+function rich(text: string) {
+  return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
+const preview = Astro.url.searchParams.get('preview') || '';
+const deskOk = memoriesDeskAllowed(Astro.url.hostname, Astro.cookies.get('bastropia_desk')?.value, deskBinding());
+const phase = memoriesVisiblePhase(new Date(), preview, deskOk);
+const previewing = Boolean(preview && deskOk && (preview === 'soon' || preview === 'open' || preview === 'closed'));
+const siteKey = turnstileKeys().site;
+const formAction = previewing && phase === 'open' ? '/api/memories?preview=open' : '/api/memories';
+const description =
+  'Send an old photo of Bastrop County for the Bastrop County Memories contest. Open to county residents 18 and older.';
+---
+
+<BaseLayout
+  title="Bastrop County Memories"
+  description={description}
+  canonicalPath="/memories"
+  extra={[faqPage('/memories', memoriesEntryFaqs)]}
+>
+  <PageHead kicker="Contest" title={memoriesHeadline} lede={memoriesIntro[0]} />
+  <div class="wrap memories-page">
+    {previewing && (
+      <p class="memories-card memories-note">Desk preview: showing the {phase === 'soon' ? 'coming soon' : phase} state.</p>
+    )}
+
+    <section class="memories-card">
+      {memoriesIntro.slice(1).map((paragraph) => (
+        <p set:html={rich(paragraph)} />
+      ))}
+    </section>
+
+    <section class="memories-card">
+      <h2>Prizes</h2>
+      <p><strong>First place:</strong> {memoriesPrizes.first}</p>
+      <p><strong>Second place:</strong> {memoriesPrizes.second}</p>
+      <p>{memoriesPrizes.note}</p>
+      <p><a href="/memories/rules">Official rules</a></p>
+    </section>
+
+    {phase === 'soon' && (
+      <section class="memories-card">
+        <h2>Coming soon</h2>
+        <p>{memoriesComingSoon}</p>
+        <p><a class="button" href="/memories/rules">Read the official rules</a></p>
+      </section>
+    )}
+
+    {phase === 'closed' && (
+      <section class="memories-card">
+        <h2>Entries are closed</h2>
+        <p>{memoriesClosed}</p>
+        <p><a href="/memories/rules">Official rules</a></p>
+      </section>
+    )}
+
+    {phase === 'open' && (
+      <section class="memories-card">
+        <h2>Send a memory</h2>
+        <FormError />
+        <form class="form memories-form" action={formAction} method="post" enctype="multipart/form-data">
+          <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="fields">
+            <label class="field">
+              <span>{memoriesFields.name.label}</span>
+              <input name="name" required autocomplete="name" maxlength="80" />
+              <span class="meta">{memoriesFields.name.help}</span>
+            </label>
+            <label class="field">
+              <span>{memoriesFields.email.label}</span>
+              <input name="email" type="email" required autocomplete="email" maxlength="160" inputmode="email" />
+              <span class="meta">{memoriesFields.email.help}</span>
+            </label>
+            <label class="field wide">
+              <span>{memoriesFields.city.label}</span>
+              <input name="city" required maxlength="80" />
+              <span class="meta">{memoriesFields.city.help}</span>
+            </label>
+            <label class="field wide">
+              <span>{memoriesFields.photo.label}</span>
+              <input
+                name="photo"
+                type="file"
+                required
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
+              />
+              <span class="meta">{memoriesFields.photo.help}</span>
+            </label>
+            <label class="field">
+              <span>{memoriesFields.year.label}</span>
+              <input name="year" required maxlength="40" placeholder='around 1965' />
+              <span class="meta">{memoriesFields.year.help}</span>
+            </label>
+            <label class="field">
+              <span>{memoriesFields.place.label}</span>
+              <input name="place" required maxlength="160" />
+              <span class="meta">{memoriesFields.place.help}</span>
+            </label>
+            <label class="field wide">
+              <span>{memoriesFields.story.label}</span>
+              <textarea name="story" required minlength="8" rows="5" maxlength="1200"></textarea>
+              <span class="meta">{memoriesFields.story.help}</span>
+            </label>
+          </div>
+          <label class="memories-check">
+            <input type="checkbox" name="permission" value="yes" required />
+            <span>{memoriesFields.permission}</span>
+          </label>
+          <label class="memories-check">
+            <input type="checkbox" name="rules" value="yes" required />
+            <span set:html={memoriesFields.rules.replace(
+              'https://bastropia.com/memories/rules',
+              '<a href="/memories/rules">https://bastropia.com/memories/rules</a>',
+            )} />
+          </label>
+          <label class="memories-check">
+            <input type="checkbox" name="newsletter" value="yes" />
+            <span>{memoriesFields.newsletter}</span>
+          </label>
+          {siteKey ? (
+            <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
+          ) : (
+            <p class="meta">A hidden spam check and a limit on repeat sends protect this form until the human check is live on this host.</p>
+          )}
+          <p class="meta">{memoriesCreditNote}</p>
+          <button class="button" type="submit">{memoriesButton}</button>
+        </form>
+      </section>
+    )}
+
+    <p class="disclaimer">{memoriesFooter}</p>
+
+    <FaqList faqs={memoriesEntryFaqs} />
+    <SummaryBox>
+      <p class="direct-answer">{memoriesEntryAnswer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .memories-page { display: grid; gap: 1.4rem; padding-bottom: 2.4rem; }
+  .memories-card {
+    padding: 1.25rem 1.3rem 1.35rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .memories-card h2 { margin: 0 0 0.7rem; }
+  .memories-card p { margin: 0.7rem 0 0; }
+  .memories-card p:first-child { margin-top: 0; }
+  .memories-note { color: var(--ink-soft); }
+  .memories-form { margin-top: 0.4rem; }
+  .memories-form .field input,
+  .memories-form .field textarea,
+  .memories-form button.button { min-height: 44px; font-size: 16px; }
+  .memories-form button.button { width: 100%; }
+  .memories-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-weight: 550;
+    line-height: 1.45;
+  }
+  .memories-check input { flex: none; width: 1.3rem; height: 1.3rem; margin-top: 0.2rem; }
+  .cf-turnstile { max-width: 100%; }
+</style>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { memoriesThanksBody, memoriesThanksTitle } from '../../data/memoriesCopy';
+---
+
+<BaseLayout
+  title="Memory received"
+  description="A Bastrop County Memories contest entry was received."
+  noindex
+  canonicalPath="/memories/thanks"
+>
+  <PageHead kicker="Contest" title={memoriesThanksTitle} lede={memoriesThanksBody} />
+  <div class="wrap">
+    <p class="cluster">
+      <a class="button" href="/memories">Back to the contest</a>
+      <a class="button button-ghost" href="/memories/rules">Official rules</a>
+    </p>
+  </div>
+</BaseLayout>
