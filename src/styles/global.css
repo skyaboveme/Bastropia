@@ -2091,13 +2091,12 @@ body.bar-page { --sticky-offset: 60px; }
   .story-talk,
   .story-follow { align-items: stretch; }
   .story-facebook,
-  .story-facebook-actions,
+  .story-facebook-actions { width: 100%; }
   .story-follow .fb-action { width: 100%; }
   .story-facebook .fb-action,
   .story-facebook-actions .fb-action,
-  .story-follow .fb-action,
   .story-facebook .nd-action,
-  .story-facebook-actions .nd-action { flex: 1 1 14rem; }
+  .story-facebook-actions .nd-action { flex: 0 1 auto; }
 }
 .story-status {
   display: inline-flex;
