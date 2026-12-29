@@ -26,7 +26,8 @@ test('FAQ pages still emit FAQPage schema and use the shared list', () => {
   assert.match(news, /FaqList faqs=\{visibleFaqs\}/);
   assert.match(news, /faqPage\(`\/news\/\$\{story\.id\}`, faqs\)/);
   assert.match(news, /relatedStories\(/);
-  assert.match(news, /relatedOnly/);
+  assert.match(news, /RelatedStories stories=\{related\}/);
+  assert.match(news, /Related stories|RelatedStories/);
   assert.match(guide, /<details class="guide-faq">/);
   assert.match(featured, /<details class="faq-item">/);
   assert.match(claim, /<details class="faq-item">/);

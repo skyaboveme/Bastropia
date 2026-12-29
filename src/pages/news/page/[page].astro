@@ -4,7 +4,7 @@ export const prerender = false;
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHead from '../../../components/PageHead.astro';
-import { newsArchivePaths, newsPageCount, newsPageItems } from '../../../lib/newsArchive';
+import { newsArchivePaths, newsPageCount, newsPageDescription, newsPageItems, newsPageTitle } from '../../../lib/newsArchive';
 import { formatMedium } from '../../../lib/time';
 
 const requested = Number(Astro.params.page);
@@ -20,8 +20,8 @@ const next = page && page < pages ? `/news/page/${page + 1}` : '';
 ---
 
 <BaseLayout
-  title={page ? `News, page ${page}` : 'News page not found'}
-  description="Older Bastrop County desk stories, in pages, so every story stays a few clicks from the front page."
+  title={newsPageTitle(page)}
+  description={newsPageDescription(page)}
   noindex={!page}
   nofollow={false}
   canonicalPath={page ? `/news/page/${page}` : '/news'}

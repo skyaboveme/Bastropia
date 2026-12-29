@@ -225,18 +225,20 @@ function openOffer(url: string, description?: string) {
   };
 }
 
-/** Price from the cost line. Vague costs keep an offer URL and do not invent a ticket price. */
-export function eventOffers(cost: string, url: string) {
+/** Price from the cost line. Vague costs omit the offer instead of inventing a ticket price. */
+export function eventOffers(cost: string, url: string, validFrom?: string) {
   const text = cost.trim();
+  const stamp = validFrom ? { validFrom } : {};
   if (costIsFree(text)) {
     return {
       ...openOffer(url, text || 'Free'),
       price: '0',
+      ...stamp,
     };
   }
   const amounts = [...text.matchAll(/\$(\d+(?:\.\d{1,2})?)/g)].map((match) => match[1]);
   if (!amounts.length && /^\d+(?:\.\d{1,2})?$/.test(text)) amounts.push(text);
-  if (!amounts.length) return openOffer(url, text || undefined);
+  if (!amounts.length) return undefined;
   if (amounts.length === 1) {
     return {
       '@type': 'Offer',
@@ -245,6 +247,7 @@ export function eventOffers(cost: string, url: string) {
       availability: 'https://schema.org/InStock',
       url,
       description: text,
+      ...stamp,
     };
   }
   const numbers = amounts.map(Number);
@@ -256,7 +259,15 @@ export function eventOffers(cost: string, url: string) {
     offerCount: amounts.length,
     url,
     description: text,
+    ...stamp,
   };
+}
+
+function offerValidFrom(event: CollectionEntry<'events'>) {
+  const data = event.data as { published?: Date; updated?: Date };
+  const when = data.published ?? data.updated;
+  if (!when || Number.isNaN(when.getTime())) return undefined;
+  return schemaDate(when, false);
 }
 
 const DEFAULT_TIMED_HOURS = 2;
@@ -306,7 +317,8 @@ export function eventNode(event: CollectionEntry<'events'>, canonical?: string) 
   if (attendanceUrl[attendance]) node.eventAttendanceMode = attendanceUrl[attendance];
   node.endDate = eventEndDate(event);
   node.image = [absolute(event.data.image || brandedShareImage)];
-  node.offers = eventOffers(event.data.cost, event.data.ticketUrl || event.data.sourceUrl || page);
+  const offers = eventOffers(event.data.cost, event.data.ticketUrl || page, offerValidFrom(event));
+  if (offers) node.offers = offers;
   if (costIsFree(event.data.cost)) node.isAccessibleForFree = true;
   const performers = performerNames(event.data.performer);
   if (performers.length === 1) node.performer = { '@type': 'Person', name: performers[0] };

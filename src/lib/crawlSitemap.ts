@@ -105,6 +105,7 @@ export type CrawlCollections = {
   social: Dated[];
   updates: Dated[];
   eats?: { slug: string; photo?: string | null }[];
+  listings?: string[];
   now?: Date;
 };
 
@@ -178,9 +179,13 @@ export function crawlSitemaps(input: CrawlCollections): CrawlSitemaps {
     ...input.topics.map((slug) => ({ path: `/news/topic/${slug}`, priority: '0.5' })),
     ...guides.map(({ path, lastmod, priority }) => ({ path, lastmod, priority })),
     ...(input.eats ?? []).filter((place) => place.slug).map((place) => ({
-      path: `/eats/${place.slug}`,
+      path: `/eats/${place.slug.toLowerCase()}`,
       priority: '0.6',
       image: place.photo ? `/images/eats/maps/${place.photo}` : undefined,
+    })),
+    ...(input.listings ?? []).filter((path) => path.startsWith('/')).map((path) => ({
+      path,
+      priority: '0.6',
     })),
     ...input.social.map((item) => ({ path: `/social/${item.id}`, lastmod: item.data.pubDate, priority: '0.5' })),
     ...input.updates.map((item) => ({ path: `/government/${item.id}`, lastmod: item.data.pubDate, priority: '0.7' })),
