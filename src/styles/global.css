@@ -789,6 +789,25 @@ html.banner-js [data-sponsor]:not([data-picked]) .home-banner-slide {
 .daily-feature { min-width: 0; margin-bottom: 0.3rem; }
 .col-lead .daily-feature { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--ink); }
 .daily-feature .daily-title { font-size: clamp(1.7rem, 2.6vw, 2.35rem); line-height: 1.05; margin-top: 0.35rem; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.daily-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; }
+.daily-title-row .daily-title { margin-top: 0.35rem; }
+.push-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(16, 24, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.push-pill[hidden] { display: none !important; }
+.push-pill svg { width: 0.95rem; height: 0.95rem; }
 .daily-feature .dek { margin-top: 0.4rem; max-width: 40rem; }
 .daily-player {
   position: relative;
@@ -5128,41 +5147,14 @@ body:has(.author-page) .crumbs { padding-bottom: 0.85rem; }
 .push-topic strong { display: block; }
 .push-topic em { display: block; font-style: normal; color: var(--ink-soft); font-size: 0.9rem; }
 .push-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.85rem 0 0; }
-.push-home-card,
-.town-picker,
 .story-tip {
   padding: 1.15rem 1.2rem 1.25rem;
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.push-home-card[hidden] { display: none !important; }
-.push-home-card h2,
 .story-tip h2 { margin: 0.2rem 0 0.45rem; }
-.push-home-card p,
 .story-tip p { margin: 0.4rem 0 0; }
-.town-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.55rem; }
-.town-chip {
-  border: 0;
-  border-radius: 999px;
-  padding: 0.42rem 0.8rem;
-  background: var(--paper-2);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-.town-chip[aria-pressed="true"] { background: var(--pine-deep); color: #fff; }
-.town-showing { margin: 0.7rem 0 0; }
-.town-change {
-  border: 0;
-  background: none;
-  color: var(--river-deep);
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 0;
-}
 .story-tip { margin: 1.4rem 0; }
 .story-tip-kinds { border: 0; padding: 0; margin: 0.6rem 0; display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; }
 .story-tip-form .field em { font-style: normal; color: var(--ink-soft); font-weight: 450; }
