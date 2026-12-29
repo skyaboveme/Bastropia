@@ -23,13 +23,11 @@ function event(data: Partial<CollectionEntry<'events'>['data']> = {}): Collectio
   } as CollectionEntry<'events'>;
 }
 
-test('a vague cost does not invent a ticket price', () => {
+test('a vague cost omits the offer instead of inventing a ticket price', () => {
   const unknown = eventOffers('See the listing', 'https://bastropia.com/events/sample-night');
-  assert.equal(unknown?.['@type'], 'Offer');
-  assert.equal(unknown && 'price' in unknown, false);
-  assert.equal(unknown && 'url' in unknown ? unknown.url : '', 'https://bastropia.com/events/sample-night');
+  assert.equal(unknown, undefined);
   const included = eventOffers('Included with museum admission', 'https://bastropia.com/events/sample-night');
-  assert.equal(included && 'price' in included, false);
+  assert.equal(included, undefined);
 });
 
 test('free, public meetings, and priced costs become offers', () => {
@@ -54,9 +52,7 @@ test('event schema keeps known fields and fills url, offers, and endDate', () =>
   assert.equal(plain.eventAttendanceMode, 'https://schema.org/OfflineEventAttendanceMode');
   assert.equal(typeof plain.endDate, 'string');
   assert.match(String(plain.endDate), /^2026-11-21T20:00:00-06:00$/);
-  assert.equal((plain.offers as { url: string; availability: string }).url, 'https://bastropia.com/events/sample-night');
-  assert.equal((plain.offers as { availability: string }).availability, 'https://schema.org/InStock');
-  assert.equal('price' in (plain.offers as object), false);
+  assert.equal('offers' in plain, false);
   assert.equal('isAccessibleForFree' in plain, false);
   assert.deepEqual(plain.performer, { '@type': 'Organization', name: 'Main Street' });
   assert.deepEqual(plain.organizer, { '@type': 'Organization', name: 'Main Street' });
@@ -66,14 +62,16 @@ test('event schema keeps known fields and fills url, offers, and endDate', () =>
   assert.equal(allDay.startDate, '2026-11-21');
   assert.equal(allDay.endDate, '2026-11-21');
 
-  const ticketed = eventNode(event({ ticketUrl: 'https://tickets.example.test/sample-night', cost: '$12' }));
+  const ticketed = eventNode(event({ ticketUrl: 'https://tickets.example.test/sample-night', cost: '$12', published: start }));
   assert.equal((ticketed.offers as { price: string; url: string }).price, '12');
   assert.equal((ticketed.offers as { url: string }).url, 'https://tickets.example.test/sample-night');
+  assert.equal((ticketed.offers as { validFrom: string }).validFrom, '2026-11-21T18:00:00-06:00');
 
   const rich = eventNode(
     event({
       end: new Date('2026-11-21T20:00:00-06:00'),
       cost: 'Free',
+      published: new Date('2026-11-01T12:00:00-06:00'),
       performer: 'The House Band',
       streamUrl: 'https://example.test/live',
       eventStatus: 'postponed',
@@ -81,6 +79,7 @@ test('event schema keeps known fields and fills url, offers, and endDate', () =>
   );
   assert.equal(typeof rich.endDate, 'string');
   assert.equal((rich.offers as { price: string }).price, '0');
+  assert.equal((rich.offers as { validFrom: string }).validFrom, '2026-11-01T12:00:00-06:00');
   assert.equal(rich.isAccessibleForFree, true);
   assert.deepEqual(rich.performer, { '@type': 'Person', name: 'The House Band' });
   assert.equal(rich.eventAttendanceMode, 'https://schema.org/MixedEventAttendanceMode');

@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleVideo from '../../components/ArticleVideo.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
+import RelatedStories from '../../components/RelatedStories.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import StoryTipForm from '../../components/StoryTipForm.astro';
 import FormError from '../../components/FormError.astro';
@@ -53,7 +54,7 @@ const related = relatedStories(
     image: item.data.image,
     imageAlt: item.data.imageAlt,
   })),
-  3,
+  5,
 );
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
 const photo = story.data.image ? imageSize(story.data.image) : undefined;
@@ -164,7 +165,6 @@ const videoTitle = clip?.title || story.data.title;
         <p class="story-credit">Source: <a href={story.data.sourceUrl}>{story.data.sourceLabel ?? 'Public source'}</a></p>
       )}
     </div>
-    <MoreFromBastrop stories={related} relatedOnly />
     <aside class="story-follow">
       <p>Get Bastrop County news in your feed every day.</p>
       <FacebookAction href={facebookPage} label="Follow on Facebook" />
@@ -209,6 +209,7 @@ const videoTitle = clip?.title || story.data.title;
         </ul>
       </section>
     )}
+    <RelatedStories stories={related} />
     {showAnswerBox && (
       <aside class="summary-box story-answer" aria-labelledby="story-answer-q">
         <p class="summary-box-label">Summary</p>

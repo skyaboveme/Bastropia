@@ -1,0 +1,26 @@
+---
+import type { StoryRef } from '../lib/relatedStories';
+import PlaceName from './PlaceName.astro';
+import { formatMedium } from '../lib/time';
+
+interface Props {
+  stories: StoryRef[];
+}
+
+const { stories } = Astro.props;
+---
+
+{stories.length > 0 && (
+  <section class="related-stories" aria-labelledby="related-stories-heading">
+    <h2 id="related-stories-heading">Related stories</h2>
+    <ul>
+      {stories.map((item) => (
+        <li>
+          <a href={`/news/${item.id}`}>{item.title}</a>
+          <span><PlaceName name={item.place} plain /> · {formatMedium(item.pubDate)}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="related-stories-more"><a href="/news">All news</a></p>
+  </section>
+)}

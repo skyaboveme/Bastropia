@@ -122,6 +122,15 @@ function isBriefing(story: StoryRef) {
   );
 }
 
+/** Recurring desk series. Same-series neighbors beat a topical one-off. */
+export function storySeries(story: Pick<StoryRef, 'id' | 'thread'>) {
+  const thread = (story.thread || '').trim().toLowerCase();
+  if (story.id.startsWith('bastropia-daily-') || thread === 'daily-briefing') return 'daily';
+  if (story.id.startsWith('this-day-in-bastrop-county-history-') || thread === 'this-day') return 'this-day';
+  if (story.id.startsWith('bastropia-week-in-review-') || thread === 'week-in-review') return 'week-in-review';
+  return '';
+}
+
 function roadKeyword(story: StoryRef) {
   return /\b(overpass|widening|txdot|highway|traffic light|crash|road|roads)\b/i.test(`${story.id} ${story.title} ${story.description ?? ''}`);
 }
@@ -161,6 +170,8 @@ function rankStory(current: StoryRef, story: StoryRef): Ranked {
   const samePlace = current.place.trim().length > 0 && story.place.trim().toLowerCase() === current.place.trim().toLowerCase();
   const roadStory = storyRoads.size > 0;
   const currentHasRoads = currentRoads.size > 0;
+  const currentSeries = storySeries(current);
+  const sameSeries = Boolean(currentSeries) && currentSeries === storySeries(story);
 
   let score = 0;
   score += sharedHeadlineRoads * 22;
@@ -172,9 +183,10 @@ function rankStory(current: StoryRef, story: StoryRef): Ranked {
   score += sharedTags * 5;
   score += sharedEntities * 4;
   if (samePlace) score += 2;
+  if (sameSeries) score += 48;
 
-  const topical = sharedRoads > 0 || sharedHeadlineRoads > 0 || sharedThreads > 0 || sharedTags > 0 || sharedEntities > 0 || (currentHasRoads && roadStory);
-  if (isBriefing(story) && topical) score -= 10;
+  const topical = sameSeries || sharedRoads > 0 || sharedHeadlineRoads > 0 || sharedThreads > 0 || sharedTags > 0 || sharedEntities > 0 || (currentHasRoads && roadStory);
+  if (isBriefing(story) && topical && !sameSeries) score -= 10;
   if (isBriefing(story) && !topical) score -= 3;
 
   return { story, score, topical };
@@ -189,6 +201,12 @@ export function relatedStories<T extends StoryRef>(currentId: string, stories: T
     .map((story) => rankStory(current, story))
     .filter((item) => item.score > 0)
     .sort((a, b) => {
+      const currentSeries = storySeries(current);
+      if (currentSeries) {
+        const seriesA = Number(storySeries(a.story) === currentSeries);
+        const seriesB = Number(storySeries(b.story) === currentSeries);
+        if (seriesA !== seriesB) return seriesB - seriesA;
+      }
       const currentHasHeadlineRoads = extractRoads(headlineText(current)).size > 0;
       if (currentHasHeadlineRoads) {
         const roadA = Number(roadKeyword(a.story));
@@ -198,6 +216,8 @@ export function relatedStories<T extends StoryRef>(currentId: string, stories: T
       return b.score - a.score || byRecency(a.story, b.story);
     });
 
+  const currentSeries = storySeries(current);
+  const seriesNeighbors = ranked.filter((item) => currentSeries && storySeries(item.story) === currentSeries);
   const topical = ranked.filter((item) => item.topical && !isBriefing(item.story));
   const topicalBriefings = ranked.filter((item) => item.topical && isBriefing(item.story));
   const restRanked = ranked.filter((item) => !item.topical);
@@ -213,7 +233,8 @@ export function relatedStories<T extends StoryRef>(currentId: string, stories: T
     }
   };
 
-  take(topical);
+  take(seriesNeighbors);
+  if (picked.length < limit) take(topical);
   if (picked.length < limit) take(topicalBriefings);
   if (picked.length < limit) take(restRanked);
   if (picked.length >= limit) return picked;

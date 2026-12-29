@@ -62,3 +62,24 @@ test('the crawl sitemaps keep stories and drop past events and directory slugs',
   assert.match(index, /<sitemapindex/);
   assert.match(index, /sitemap-stories.xml/);
 });
+
+test('pages sitemap lists indexable listings and lowercases Eats slugs to the canonical', () => {
+  const sets = crawlSitemaps({
+    now,
+    news: [{ id: 'bridge', data: { pubDate: new Date('2026-12-01T12:00:00Z') } }],
+    guides: [],
+    events: [],
+    topics: [],
+    authors: [],
+    partners: [{ vanity: 'barron' }],
+    social: [],
+    updates: [],
+    eats: [{ slug: '602Brewing', photo: null }],
+    listings: ['/skips-plumbing', '/tuck-law-pllc', '/the-owl', '/here-we-go-again'],
+  });
+  assert.ok(sets.pages.some((entry) => entry.path === '/eats/602brewing'));
+  assert.equal(sets.pages.some((entry) => entry.path === '/eats/602Brewing'), false);
+  assert.ok(sets.pages.some((entry) => entry.path === '/skips-plumbing'));
+  assert.ok(sets.pages.some((entry) => entry.path === '/tuck-law-pllc'));
+  assert.ok(sets.pages.some((entry) => entry.path === '/the-owl'));
+});

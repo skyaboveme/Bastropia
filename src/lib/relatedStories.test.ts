@@ -110,6 +110,26 @@ function loadNewsStories() {
     .map((name) => parseNewsFile(name, readFileSync(join(dir.pathname, name), 'utf8')));
 }
 
+test('a Bastropia Daily story prefers other Daily briefings', () => {
+  const stories = loadNewsStories();
+  const currentId = 'bastropia-daily-2026-12-29';
+  const picked = relatedStories(currentId, stories, 5);
+  assert.equal(picked.length, 5);
+  assert.equal(picked.some((item) => item.id === currentId), false);
+  const daily = picked.filter((item) => item.id.startsWith('bastropia-daily-'));
+  assert.ok(daily.length >= 3, `expected Daily series neighbors, got ${picked.map((item) => item.id).join(', ')}`);
+});
+
+test('a This Day history story prefers other This Day stories', () => {
+  const stories = loadNewsStories();
+  const currentId = 'this-day-in-bastrop-county-history-dec-29-2026';
+  const picked = relatedStories(currentId, stories, 5);
+  assert.equal(picked.length, 5);
+  assert.equal(picked.some((item) => item.id === currentId), false);
+  const series = picked.filter((item) => item.id.startsWith('this-day-in-bastrop-county-history-'));
+  assert.ok(series.length >= 3, `expected This Day series neighbors, got ${picked.map((item) => item.id).join(', ')}`);
+});
+
 test('the SH 71 overpass story picks road stories instead of a gala or TCEQ permits', () => {
   const stories = loadNewsStories();
   const currentId = 'sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026';
