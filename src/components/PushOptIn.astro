@@ -81,7 +81,6 @@
     }
     function hideChrome() {
       document.querySelectorAll('[data-push-open]').forEach(function (button) { button.hidden = true; });
-      document.querySelectorAll('[data-push-home-card]').forEach(function (home) { home.hidden = true; });
     }
 
     fetch('/api/push/vapid', { headers: { accept: 'application/json' } }).then(function (response) {
@@ -107,9 +106,6 @@
 
       document.querySelectorAll('[data-push-open]').forEach(function (button) {
         button.hidden = false;
-      });
-      document.querySelectorAll('[data-push-home-card]').forEach(function (home) {
-        home.hidden = false;
       });
 
       function paint() {
