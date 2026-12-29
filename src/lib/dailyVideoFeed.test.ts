@@ -5,6 +5,7 @@ import {
   classifyShortsUrl,
   decodeXml,
   isFresh,
+  isShortDailyTitle,
   isShortEntry,
   parseChannelFeed,
   parseDailyVideo,
@@ -170,7 +171,35 @@ test('an Evening Edition is a full episode even when a newer Short is listed', a
   assert.equal(chosen?.videoId, 'eveningvid1');
 });
 
-test('an Evening Edition listed as a Short is still chosen as the full Daily', async () => {
+test('an Evening Edition Short is skipped even when the title says Evening Edition', async () => {
+  const entries = parseChannelFeed(`<feed>
+    <entry>
+      <yt:videoId>44RnLaEeah4</yt:videoId>
+      <title>TCEQ Deadline Tonight: Evening Edition #Shorts</title>
+      <link rel="alternate" href="https://www.youtube.com/shorts/44RnLaEeah4"/>
+      <published>2026-12-29T02:20:08+00:00</published>
+    </entry>
+    <entry>
+      <yt:videoId>UkGP9rzobKQ</yt:videoId>
+      <title>Evening Edition: TCEQ Deadline Tonight | Bastropia Daily</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=UkGP9rzobKQ"/>
+      <published>2026-12-29T01:46:57+00:00</published>
+    </entry>
+    <entry>
+      <yt:videoId>0hKxRG-OZVM</yt:videoId>
+      <title>TCEQ Power Plant Deadline &amp; Smithville SH 95 | Bastropia Daily</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=0hKxRG-OZVM"/>
+      <published>2026-12-28T15:20:07+00:00</published>
+    </entry>
+  </feed>`);
+  assert.equal(isShortEntry(entries[0]!), true);
+  assert.equal(isShortEntry(entries[1]!), false);
+  assert.equal(selectFullEdition(entries)?.videoId, 'UkGP9rzobKQ');
+  const chosen = await chooseNewestFullEdition(entries, async (videoId) => (videoId === 'UkGP9rzobKQ' ? 'full' : 'short'));
+  assert.equal(chosen?.videoId, 'UkGP9rzobKQ');
+});
+
+test('a /shorts/ URL is skipped even when the title has no #Shorts hashtag', async () => {
   const entries = parseChannelFeed(`<feed>
     <entry>
       <yt:videoId>eveningvid1</yt:videoId>
@@ -185,10 +214,40 @@ test('an Evening Edition listed as a Short is still chosen as the full Daily', a
       <published>2026-12-29T12:00:00+00:00</published>
     </entry>
   </feed>`);
-  assert.equal(isShortEntry(entries[0]!), false);
-  assert.equal(selectFullEdition(entries)?.videoId, 'eveningvid1');
-  const chosen = await chooseNewestFullEdition(entries, async () => 'short');
-  assert.equal(chosen?.videoId, 'eveningvid1');
+  assert.equal(isShortEntry(entries[0]!), true);
+  assert.equal(selectFullEdition(entries)?.videoId, 'morningvid1');
+  const chosen = await chooseNewestFullEdition(entries, async (videoId) => (videoId === 'morningvid1' ? 'full' : 'short'));
+  assert.equal(chosen?.videoId, 'morningvid1');
+});
+
+test('duration under 60 seconds or a vertical frame is treated as a Short', () => {
+  const shortDuration = parseChannelFeed(`<feed><entry>
+    <yt:videoId>shortclock1</yt:videoId>
+    <title>Evening Edition recap</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=shortclock1"/>
+    <published>2026-12-29T02:20:08+00:00</published>
+    <yt:duration seconds="32"/>
+  </entry></feed>`)[0]!;
+  const vertical = parseChannelFeed(`<feed><entry>
+    <yt:videoId>verticalvid</yt:videoId>
+    <title>Evening Edition recap</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=verticalvid"/>
+    <published>2026-12-29T02:20:08+00:00</published>
+    <media:content url="https://www.youtube.com/v/verticalvid" width="390" height="640"/>
+  </entry></feed>`)[0]!;
+  const full = parseChannelFeed(`<feed><entry>
+    <yt:videoId>UkGP9rzobKQ</yt:videoId>
+    <title>Evening Edition: TCEQ Deadline Tonight | Bastropia Daily</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=UkGP9rzobKQ"/>
+    <published>2026-12-29T01:46:57+00:00</published>
+    <yt:duration seconds="128"/>
+    <media:content url="https://www.youtube.com/v/UkGP9rzobKQ" width="640" height="390"/>
+  </entry></feed>`)[0]!;
+  assert.equal(isShortEntry(shortDuration), true);
+  assert.equal(isShortEntry(vertical), true);
+  assert.equal(isShortEntry(full), false);
+  assert.equal(isShortDailyTitle('TCEQ Deadline Tonight: Evening Edition #Shorts'), true);
+  assert.equal(isShortDailyTitle('Evening Edition: TCEQ Deadline Tonight | Bastropia Daily'), false);
 });
 
 test('isFresh is a 15 minute window', () => {

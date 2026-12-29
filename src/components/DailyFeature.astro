@@ -122,6 +122,7 @@ const episodesHref = `${youtubeChannel}/videos`;
       dailyFeatureDek,
       dailyFeatureHeading,
     } from '../lib/dailyEdition';
+    import { isShortDailyTitle } from '../lib/dailyVideoFeed';
     import {
       AD_SKIP_AFTER_MS,
       createPlayerQueue,
@@ -323,7 +324,7 @@ const episodesHref = `${youtubeChannel}/videos`;
         .then((response) => (response.ok ? response.json() : null))
         .then((data) => {
           const id = data && data.videoId;
-          if (!VIDEO_ID.test(id)) return;
+          if (!VIDEO_ID.test(id) || isShortDailyTitle(data.title)) return;
           const dailyButton = stories && stories.querySelector<HTMLButtonElement>('[data-daily-story][data-daily="1"]');
           if (dailyButton && dailyButton.dataset.youtube !== id) {
             dailyButton.dataset.youtube = id;
