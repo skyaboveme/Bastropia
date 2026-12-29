@@ -4,6 +4,7 @@ description: "On Dec. 26, 1851, Edward Burleson, a Bastrop-area soldier who beca
 answerQuestion: "What happened on Dec. 26 in Bastrop County history?"
 answer: "Edward Burleson died of pneumonia in Austin on Dec. 26, 1851, according to the Handbook of Texas. The early Bastrop-area leader was then a state senator and president pro tem of the Senate."
 pubDate: 2026-12-26T04:00:00-06:00
+updated: 2026-12-29T12:00:00-06:00
 facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120708409525900"
 place: Bastrop County
 author: ben-caxton
@@ -45,10 +46,20 @@ He was given a Masonic burial at the site that became the Texas State Cemetery. 
 
 *The grounds of the Texas State Cemetery in Austin, in a modern photo. Credit: Photo by LoneStarMike via Wikimedia Commons (CC BY 3.0). Image resized from the original.*
 
+**From Bastrop to the Senate**
+
+The [Handbook of Texas](https://www.tshaonline.org/handbook/entries/burleson-edward), written by Helen Burleson Kelso, says Burleson was born in Buncombe County, North Carolina, on Dec. 15, 1798, and arrived in Texas on May 1, 1830. He was elected lieutenant colonel of the militia of Austin Municipality in December 1832. Because he had been chosen for the Bastrop committee of safety in May 1835, he could not attend the Consultation, even though he had been elected a delegate.
+
+Later that year he became a leader of the volunteer army, fought in the Grass Fight, and on Dec. 1, 1835, was commissioned commander in chief of the volunteer army. At San Jacinto on April 21, 1836, he commanded the First Regiment and accepted the sword and surrender of Gen. Juan N. Almonte. In 1837 he laid out roads to Bastrop and La Grange. In the spring of 1838 he laid out Waterloo, the original settlement of Austin. He was elected vice president of the republic in 1841 and made an unsuccessful bid for the presidency in 1844 against Anson Jones.
+
+In December 1845 he was elected senator from the Fifteenth District to the First Legislature and was unanimously chosen president pro tem. The Handbook says that when he died he was senator from the Twenty-first District and still president pro tem. He was a Methodist.
+
 **Before you go**
 
 - Read about his birth in [Bastropia's Dec. 15 entry](https://bastropia.com/news/this-day-in-bastrop-county-history-dec-15-2026).
+- The weekly history edition for Dec. 11-17 covers the day he became vice president: [This week in Bastrop County history](https://bastropia.com/news/this-week-in-bastrop-county-history-dec-11-17-2026).
 - Bastrop County Museum and Visitor Center, 904 Main St., Bastrop. Phone: 512-303-0904. Check hours before you visit.
+- The Texas State Cemetery is in Austin. Check current visiting hours with the cemetery before you go.
 
 **Sources**
 
