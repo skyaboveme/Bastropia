@@ -33,7 +33,6 @@ const adPlan: Record<string, string> = {
   'weather-banner': 'page-sponsor',
   'weekend-banner': 'page-sponsor',
   'home-banner': 'site-banner',
-  anchor: 'anchor',
 };
 
 function cleanSource(value: string) {

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  anchorPayUrl,
   directoryBannerPayUrl,
   directoryPayUrl,
   eventPayUrl,
@@ -165,6 +164,9 @@ test('changed-price pages do not send buyers to the old higher Stripe links', as
   const advertiseSource = readFileSync(new URL('../pages/advertise.astro', import.meta.url), 'utf8');
   assert.match(advertiseSource, /directoryBannerPayUrl/);
   assert.match(advertiseSource, /directoryPayUrl\.spotlight/);
+  assert.equal(advertiseSource.includes('Anchor mention'), false);
+  assert.equal(advertiseSource.includes('https://buy.stripe.com/7sYeV62jo5KL8i96Ka7kc0d'), false);
+  assert.equal(advertiseSource.includes('Open days'), false);
   const pages = [
     '../pages/advertise.astro',
     '../pages/upgrade.astro',
@@ -190,7 +192,6 @@ test('checkout links and price ids are the Bastropia account', () => {
   assert.equal(directoryBannerPayUrl, 'https://buy.stripe.com/fZu7sE4rwfllfKB6Ka7kc0a');
   assert.equal(siteBannerPayUrl, 'https://buy.stripe.com/28E5kw2jo6OPfKB0lM7kc0b');
   assert.equal(pageSponsorPayUrl, 'https://buy.stripe.com/00weV68HMehhdCtgkK7kc0c');
-  assert.equal(anchorPayUrl, 'https://buy.stripe.com/7sYeV62jo5KL8i96Ka7kc0d');
   assert.equal(eventPayUrl.featured, 'https://buy.stripe.com/4gM6oAgaeb55gOFd8y7kc0e');
   assert.equal(eventPayUrl['lost-pines'], 'https://buy.stripe.com/eVq28k8HM2yz9mdd8y7kc0f');
   assert.equal(isStripeCheckout(featuredBusinessPayUrl), true);
@@ -200,13 +201,11 @@ test('checkout links and price ids are the Bastropia account', () => {
   assert.equal(isStripeCheckout(directoryBannerPayUrl), true);
   assert.equal(isStripeCheckout(pageSponsorPayUrl), true);
   assert.equal(isStripeCheckout(siteBannerPayUrl), true);
-  assert.equal(isStripeCheckout(anchorPayUrl), true);
   assert.equal(isStripeCheckout(eventPayUrl.featured), true);
   assert.equal(isStripeCheckout(eventPayUrl['lost-pines']), true);
   assert.equal(legacyPaymentLinks.find((item) => item.product === 'Directory tile Spotlight')?.url, 'https://buy.stripe.com/8x214g5vA0qraqhd8y7kc01');
   assert.equal(legacyPaymentLinks.find((item) => item.product === 'Page Sponsors')?.url, 'https://buy.stripe.com/6oU8wI5vA2yzfKB5G67kc02');
   assert.equal(legacyPaymentLinks.find((item) => item.product === 'Run of Site banner')?.url, 'https://buy.stripe.com/00wbIUbTY7ST2XPecC7kc03');
-  assert.equal(legacyPaymentLinks.find((item) => item.product === 'Anchor mention')?.url, 'https://buy.stripe.com/5kQ00ce26c99eGx8Si7kc05');
   assert.equal(legacyPaymentLinks.find((item) => item.product === 'Event Featured')?.url, 'https://buy.stripe.com/fZueV60bgb5541T2tU7kc07');
   assert.equal(legacyPaymentLinks.find((item) => item.product === 'Lost Pines')?.url, 'https://buy.stripe.com/eVq8wIaPUb556a12tU7kc08');
   assert.equal(directoryPayUrl.featured, featuredBusinessPayUrl);

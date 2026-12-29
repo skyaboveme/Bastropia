@@ -6,7 +6,7 @@ import FormError from '../components/FormError.astro';
 import { listingTierTerm, listingTiers, placements } from '../data/commerce';
 import { directoryProducts } from '../data/directoryAds';
 import { partnerExampleOrder, partnerOfferPath, partnerOfferPrice, standaloneTotal } from '../data/partnerOffer';
-import { directoryBannerPayUrl, directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, placementPayUrl, siteBannerPayUrl } from '../data/payments';
+import { directoryBannerPayUrl, directoryPayUrl, eventPayUrl, pageSponsorPayUrl, partnerPagePayUrl, payRel, siteBannerPayUrl } from '../data/payments';
 import { facebookPage } from '../data/site';
 import { loadSchedule } from '../lib/adScheduleStore';
 import { money } from '../lib/format';
@@ -32,8 +32,7 @@ const offers = Object.fromEntries([
       fixed: item.term === 'year',
     }]),
 ]);
-const pageSponsors = placements.filter((item) => item.id !== 'home-banner' && item.id !== 'anchor' && item.id !== 'directory-category' && item.id !== 'directory-town');
-const anchor = placements.find((item) => item.id === 'anchor');
+const pageSponsors = placements.filter((item) => item.id !== 'home-banner' && item.id !== 'directory-category' && item.id !== 'directory-town');
 const siteBanner = placements.find((item) => item.id === 'home-banner');
 const categoryBanner = placements.find((item) => item.id === 'directory-category');
 const townBanner = placements.find((item) => item.id === 'directory-town');
@@ -602,27 +601,6 @@ function eventCheckout(id: string) {
           </article>
         </fieldset>
 
-        {anchor && (
-            <fieldset class="ad-offer plan">
-              <legend>{anchor.name}</legend>
-              <label class="plan-select">
-                <input type="radio" name="placement" value={anchor.id} required checked={!directoryPick && selected === anchor.id} />
-                <span>
-                  <p class="kicker">{anchor.page}</p>
-                </span>
-              </label>
-              <p class="plan-price">{money(anchor.rate)}</p>
-              <p>{anchor.detail}</p>
-              <div class="ad-schedule" data-ad-days>
-                <p class="ad-schedule-label">Open days</p>
-                <div class="ad-day-grid" data-day-grid></div>
-              </div>
-              <p class="ad-pay">
-                <a class="button" id="anchor-pay" data-pay-base={placementPayUrl.anchor} href={placementPayUrl.anchor} rel={payRel()}>Pay {money(anchor.rate)}</a>
-              </p>
-            </fieldset>
-          )}
-
         <div class="ad-checkout">
           <div class="ad-details">
             <p class="ad-form-note">Required unless a field says optional. Select a plan above. This estimate updates as you do.</p>
@@ -1121,13 +1099,11 @@ function eventCheckout(id: string) {
     font-size: 0.92rem;
     font-weight: 650;
   }
-  .ad-month-grid,
-  .ad-day-grid {
+  .ad-month-grid {
     display: grid;
     gap: 0.5rem;
   }
   .ad-month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ad-day-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ad-slot {
     display: grid;
     gap: 0.15rem;
@@ -1154,7 +1130,6 @@ function eventCheckout(id: string) {
   .ad-slot:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
   @media (min-width: 700px) {
     .ad-month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .ad-day-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   }
 
   #ad-form {
@@ -1658,7 +1633,7 @@ function eventCheckout(id: string) {
       total.textContent = money(offer.rate);
     } else {
       const placementId = String(data.get('placement'));
-      const usesSchedule = ['front-banner', 'news-banner', 'scores-banner', 'event-banner', 'weather-banner', 'weekend-banner', 'anchor'].includes(placementId);
+      const usesSchedule = ['front-banner', 'news-banner', 'scores-banner', 'event-banner', 'weather-banner', 'weekend-banner'].includes(placementId);
       const slotList = usesSchedule && form.querySelector('#ad-slots') instanceof HTMLInputElement ? form.querySelector('#ad-slots').value : '';
     const named = String(slotList).split(',').map((item) => item.trim()).filter(Boolean);
     if (mathEl) mathEl.textContent = named.length ? `${money(offer.rate)} × ${named.join(', ')}` : `${money(offer.rate)} × ${count} ${unitLabel}`;
@@ -1698,7 +1673,6 @@ function eventCheckout(id: string) {
 
   const booked = new Set((bookings || []).map((item) => `${item.placement}:${item.slot}`));
   const monthGrid = document.querySelector('[data-month-grid]');
-  const dayGrid = document.querySelector('[data-day-grid]');
   const monthPage = document.querySelector('[data-month-page]');
   const slotsInput = document.querySelector('#ad-slots');
   const startInput = form?.querySelector('input[name="start"]');
@@ -1713,7 +1687,6 @@ function eventCheckout(id: string) {
   };
   const pageIds = Object.keys(pageNames);
   const selectedMonths = new Set();
-  let selectedDay = '';
 
   const chicagoNow = () => {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map((part) => [part.type, part.value]));
@@ -1731,17 +1704,7 @@ function eventCheckout(id: string) {
       return monthKey(next.year, next.month);
     });
   })();
-  const days = (() => {
-    const now = chicagoNow();
-    const start = new Date(Date.UTC(now.year, now.month - 1, now.day));
-    return Array.from({ length: 42 }, (_, index) => {
-      const next = new Date(start);
-      next.setUTCDate(start.getUTCDate() + index);
-      return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}-${String(next.getUTCDate()).padStart(2, '0')}`;
-    });
-  })();
   const monthName = (slot) => new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${slot}-01T00:00:00Z`));
-  const dayName = (slot) => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${slot}T00:00:00Z`));
   const checkedPage = () => {
     const picked = form?.querySelector('input[name="placement"]:checked');
     return picked && pageIds.includes(picked.value) ? picked.value : 'front-banner';
@@ -1796,34 +1759,6 @@ function eventCheckout(id: string) {
       monthGrid.append(button);
     });
   };
-  const renderDays = () => {
-    if (!(dayGrid instanceof HTMLElement)) return;
-    dayGrid.replaceChildren();
-    days.forEach((slot) => {
-      const taken = booked.has(`anchor:${slot}`);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ad-slot';
-      if (taken) {
-        button.classList.add('is-booked');
-        button.disabled = true;
-      } else if (selectedDay === slot) button.classList.add('is-selected');
-      button.innerHTML = `<strong>${dayName(slot)}</strong><span>${taken ? 'Booked' : 'Open'}</span>`;
-      button.addEventListener('click', () => {
-        if (taken) return;
-        const radio = form?.querySelector('input[name="placement"][value="anchor"]');
-        if (radio instanceof HTMLInputElement) radio.checked = true;
-        selectedDay = slot;
-        if (slotsInput instanceof HTMLInputElement) slotsInput.value = slot;
-        if (startInput instanceof HTMLInputElement) startInput.value = slot;
-        if (countInputEl instanceof HTMLInputElement) countInputEl.value = '1';
-        paintPay('anchor-pay', slot);
-        renderDays();
-        update();
-      });
-      dayGrid.append(button);
-    });
-  };
   form?.addEventListener('change', (event) => {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.name === 'placement' && pageIds.includes(target.value)) {
@@ -1832,7 +1767,6 @@ function eventCheckout(id: string) {
     }
   });
   renderMonths();
-  renderDays();
 </script>
 <script>
   document.querySelectorAll('[data-ad-slider]').forEach((root) => {
