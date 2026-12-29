@@ -4,6 +4,7 @@ description: "On Dec. 28, 1944, the Bastrop Advertiser asked families across the
 answerQuestion: "What happened on Dec. 28 in Bastrop County history?"
 answer: "On Dec. 28, 1944, the Bastrop Advertiser announced it was compiling a complete \"Roll of Honor\" of local men and women in the armed services. It asked families, including those with gold stars on their service flags, to fill out cards at its office or request one by mail. The list was meant to be the basis for a future special edition."
 pubDate: 2026-12-28T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121073329525900"
 place: Bastrop
 author: ben-caxton
 keyFacts:

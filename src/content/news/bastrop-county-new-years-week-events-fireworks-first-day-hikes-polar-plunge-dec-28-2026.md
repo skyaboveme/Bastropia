@@ -4,6 +4,7 @@ description: "A day-by-day guide to Bastrop County events from Monday, Dec. 28 t
 answerQuestion: "What is happening in Bastrop County for New Year's week?"
 answer: "From Monday, Dec. 28 through Saturday, Jan. 2, Bastrop County has family nature activities, New Year's Eve parties and fireworks on Thursday, Dec. 31, First Day Hikes on Friday, Jan. 1, and a free Polar Bear Plunge in Elgin on Saturday, Jan. 2. Some listings did not include times, so confirm with organizers."
 pubDate: 2026-12-28T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120997201525900"
 place: Countywide
 author: larry-duke
 lead: true
