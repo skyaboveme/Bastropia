@@ -1,0 +1,137 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompactHead from '../components/CompactHead.astro';
+import FaqList from '../components/FaqList.astro';
+import PageNote from '../components/PageNote.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { cadOffice, comptroller, propertyTaxChecked, taxOffice } from '../data/propertyTax';
+import { datedDeadlines, nextDeadline, propertyTaxAnswer, propertyTaxFaqs } from '../lib/propertyTax';
+import { faqPage } from '../lib/schema';
+import { formatLong } from '../lib/time';
+import { offsiteAttrs } from '../lib/links';
+
+const now = new Date();
+const rows = datedDeadlines(now);
+const next = nextDeadline(now);
+const faqs = propertyTaxFaqs();
+const answer = propertyTaxAnswer(now);
+const title = 'Bastrop County property tax and appraisal calendar';
+const description =
+  'Bastrop CAD appraisal notices, the protest deadline, homestead and over-65 exemptions, the January 31 payment date, and the county tax office.';
+---
+
+<BaseLayout title={title} description={description} modified={now} extra={[faqPage('/property-tax', faqs)]}>
+  <CompactHead title="Property tax calendar" />
+  <div class="wrap tax-page">
+    <article class="tax-next">
+      <p class="kicker">Next date on this calendar</p>
+      <strong>{next.title}</strong>
+      <p>{formatLong(new Date(`${next.date}T12:00:00`))} · {next.detail}</p>
+    </article>
+
+    <section aria-labelledby="tax-timeline">
+      <h2 id="tax-timeline">{next.year} calendar</h2>
+      <ol class="tax-timeline">
+        {rows.map((item) => (
+          <li class:list={[{ 'is-next': item.next, 'is-past': !item.upcoming }]}>
+            <p class="kicker">{formatLong(new Date(`${item.date}T12:00:00`))}</p>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+            <p><a href={item.href} {...offsiteAttrs(item.href)}>Official source</a></p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="tax-copy prose">
+      <h2>Who does what</h2>
+      <p>
+        Texas has no state property tax. The Comptroller does not collect local property tax or set local rates.
+        In this county, <a href={cadOffice.href} {...offsiteAttrs(cadOffice.href)}>{cadOffice.name}</a> appraises property
+        and takes exemption applications. The
+        <a href={taxOffice.href} {...offsiteAttrs(taxOffice.href)}>{taxOffice.name}</a> bills and collects.
+      </p>
+      <p>
+        A Notice of Appraised Value is not a tax bill. Bastrop CAD says notices usually go out in April or May.
+        The Comptroller says the chief appraiser sends homestead notices by April 1, or as soon thereafter as practicable,
+        and other notices by May 1, or as soon thereafter as practicable.
+      </p>
+      <h2>Protest</h2>
+      <p>
+        The Comptroller and Texas Tax Code set the protest deadline as May 15 or 30 days after the notice was delivered, whichever is later.
+        Use the date printed on your notice. How to file is on the
+        <a href="/guides/protest-property-tax-appraisal-bastrop-county">Bastrop CAD protest guide</a>
+        and the <a href={cadOffice.protestHref} {...offsiteAttrs(cadOffice.protestHref)}>CAD protest FAQs</a>.
+      </p>
+      <h2>Homestead, over-65, and disability exemptions</h2>
+      <p>
+        Apply with the appraisal district. The Comptroller says the general exemption deadline is before May 1.
+        Bastrop CAD says homestead applications may be filed January 1 through April 30, with no fee.
+        School districts must give a residence homestead exemption; people 65 or older or disabled may qualify for an additional school exemption.
+        Start with the <a href="/guides/homestead-exemption-bastrop-county">homestead guide</a>,
+        the <a href={cadOffice.exemptionsHref} {...offsiteAttrs(cadOffice.exemptionsHref)}>CAD exemptions page</a>,
+        <a href={cadOffice.over65Href} {...offsiteAttrs(cadOffice.over65Href)}>over-65</a>,
+        and <a href={cadOffice.disabledHref} {...offsiteAttrs(cadOffice.disabledHref)}>disabled person</a> pages.
+      </p>
+      <h2>Paying the bill</h2>
+      <p>
+        Taxing units start mailing bills in October. In most cases you must pay by January 31. Taxes unpaid on February 1 are delinquent.
+        Pay through the <a href={taxOffice.payHref} {...offsiteAttrs(taxOffice.payHref)}>county tax payment site</a>
+        or at a <a href={taxOffice.locationsHref} {...offsiteAttrs(taxOffice.locationsHref)}>tax office location</a>.
+        The main office is {taxOffice.address}, {taxOffice.phone}.
+      </p>
+    </section>
+
+    <p class="tax-source">
+      Sources checked {propertyTaxChecked}:
+      <a href={comptroller.pay} {...offsiteAttrs(comptroller.pay)}>Comptroller, paying your taxes</a>,
+      <a href={comptroller.protests} {...offsiteAttrs(comptroller.protests)}>protests</a>,
+      <a href={comptroller.exemptions} {...offsiteAttrs(comptroller.exemptions)}>exemptions</a>,
+      <a href={comptroller.deadlines} {...offsiteAttrs(comptroller.deadlines)}>deadlines</a>,
+      <a href={cadOffice.noticeHref} {...offsiteAttrs(cadOffice.noticeHref)}>Bastrop CAD notices</a>,
+      and the county tax office.
+      Story coverage stays on the <a href="/topics/property-taxes">property taxes topic hub</a>.
+    </p>
+
+    <PageNote>
+      <p>The Bastrop County appraisal and payment calendar, with the next deadline marked. Confirm the date on your notice or bill.</p>
+    </PageNote>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{answer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .tax-page { display: grid; gap: 1.2rem; padding-bottom: 2rem; }
+  .tax-next, .tax-timeline li {
+    padding: 1.05rem 1.15rem 1.15rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .tax-next { border-top: 4px solid var(--pine); }
+  .tax-next strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    font-weight: 560;
+  }
+  .tax-timeline {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tax-timeline li.is-next { border-top: 4px solid var(--sun-deep); }
+  .tax-timeline li.is-past { opacity: 0.72; }
+  .tax-timeline h3 { margin: 0.2rem 0 0; }
+  .tax-copy h2 { margin: 1rem 0 0.5rem; }
+  .tax-source { color: var(--ink-soft); }
+</style>
