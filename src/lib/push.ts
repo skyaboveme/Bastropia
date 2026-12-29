@@ -1,6 +1,13 @@
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 import { bearerMatches } from './claimKit.ts';
-import { vapidPublicKey, vapidSubject } from '../data/push.ts';
+import { vapidPublicKey, vapidSubject as fallbackSubject } from '../data/push.ts';
+
+export type PushTopic = 'morning' | 'breaking';
+
+export type PushTopics = {
+  morningDaily: boolean;
+  breaking: boolean;
+};
 
 const SUB_PREFIX = 'push:sub:';
 const SENT_PREFIX = 'push:sent:';
@@ -12,6 +19,7 @@ export type PushSubscriptionRecord = {
   endpoint: string;
   expirationTime: number | null;
   keys: { p256dh: string; auth: string };
+  topics: PushTopics;
 };
 
 export type PushNote = {
@@ -19,6 +27,7 @@ export type PushNote = {
   title: string;
   body: string;
   url: string;
+  topic: PushTopic;
 };
 
 export type PushStore = {
@@ -81,7 +90,29 @@ export function parseSubscription(value: unknown): PushSubscriptionRecord | null
     endpoint: url.toString(),
     expirationTime: typeof expiration === 'number' && Number.isFinite(expiration) ? expiration : null,
     keys: { p256dh, auth },
+    topics: parsePushTopics(value),
   };
+}
+
+export function parsePushTopics(value: unknown): PushTopics {
+  const record = value && typeof value === 'object' ? (value as { topics?: unknown; morningDaily?: unknown; breaking?: unknown }) : {};
+  const nested = record.topics && typeof record.topics === 'object' ? (record.topics as { morningDaily?: unknown; breaking?: unknown; morning?: unknown }) : record;
+  const morning = nested.morningDaily ?? nested.morning;
+  const breaking = nested.breaking;
+  const morningDaily = morning === false || morning === 0 || morning === '0' ? false : true;
+  const wantsBreaking = breaking === false || breaking === 0 || breaking === '0' ? false : true;
+  if (!morningDaily && !wantsBreaking) return { morningDaily: true, breaking: true };
+  return { morningDaily, breaking: wantsBreaking };
+}
+
+export function parsePushTopic(value: unknown): PushTopic {
+  const topic = String(value ?? '').trim().toLowerCase();
+  if (topic === 'morning' || topic === 'morning-daily' || topic === 'daily') return 'morning';
+  return 'breaking';
+}
+
+export function subscriptionWantsTopic(subscription: PushSubscriptionRecord, topic: PushTopic) {
+  return topic === 'morning' ? subscription.topics.morningDaily : subscription.topics.breaking;
 }
 
 /** A same-site path, or a bastropia.com URL reduced to that path. */
@@ -107,8 +138,9 @@ export function notificationPath(value: string) {
 
 export function parsePushNote(value: unknown): PushNote | null {
   if (!value || typeof value !== 'object') return null;
-  const note = value as { id?: unknown; title?: unknown; body?: unknown; url?: unknown };
-  if (typeof note.id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:_-]{0,100}$/.test(note.id)) return null;
+  const note = value as { id?: unknown; title?: unknown; body?: unknown; url?: unknown; topic?: unknown };
+  const id = typeof note.id === 'string' && note.id.trim() ? note.id.trim() : `desk:${Date.now()}`;
+  if (!/^[A-Za-z0-9][A-Za-z0-9:_-]{0,100}$/.test(id)) return null;
   if (typeof note.title !== 'string') return null;
   const title = note.title.trim();
   if (!title || title.length > 120) return null;
@@ -117,7 +149,7 @@ export function parsePushNote(value: unknown): PushNote | null {
   if (typeof note.url !== 'string') return null;
   const url = notificationPath(note.url);
   if (!url) return null;
-  return { id: note.id, title, body, url };
+  return { id, title, body, url, topic: parsePushTopic(note.topic) };
 }
 
 export function pushAuthorized(header: string | null, token: string) {
@@ -161,7 +193,7 @@ async function mapPool<T>(items: T[], limit: number, run: (item: T) => Promise<v
 export async function publishPush(
   note: PushNote,
   store: PushStore,
-  options: { vapidPrivateKey: string; vapidPublicKey?: string; fetchImpl?: typeof fetch },
+  options: { vapidPrivateKey: string; vapidPublicKey?: string; vapidSubject?: string; fetchImpl?: typeof fetch },
 ): Promise<PublishResult> {
   const parsed = parsePushNote(note);
   if (!parsed) return { ok: false, error: 'note' };
@@ -182,6 +214,7 @@ export async function publishPush(
       removed += 1;
       return;
     }
+    if (!subscriptionWantsTopic(subscription, parsed.topic)) return;
     try {
       const payload = await buildPushPayload(
         {
@@ -189,7 +222,7 @@ export async function publishPush(
           options: { ttl: TTL_SECONDS, urgency: 'normal' },
         },
         { ...subscription, expirationTime: subscription.expirationTime },
-        { subject: vapidSubject, publicKey, privateKey },
+        { subject: (options.vapidSubject || fallbackSubject).trim(), publicKey, privateKey },
       );
       const response = await fetchImpl(subscription.endpoint, {
         method: 'POST',
@@ -259,14 +292,30 @@ export async function handleUnsubscribe(request: Request, store: PushStore | und
   return json({ ok: true });
 }
 
-export async function handleSend(request: Request, store: PushStore | undefined, token: string, vapidPrivateKey: string) {
-  if (!pushAuthorized(request.headers.get('authorization'), token)) return json({ ok: false, error: 'auth' }, 401);
+export function pushSendAuthorized(header: string | null, tokens: string[]) {
+  return tokens.some((token) => token && pushAuthorized(header, token));
+}
+
+export async function handleSend(
+  request: Request,
+  store: PushStore | undefined,
+  token: string | string[],
+  vapidPrivateKey: string,
+  vapidPublicKeyValue?: string,
+  vapidSubjectValue?: string,
+) {
+  const tokens = Array.isArray(token) ? token : [token];
+  if (!pushSendAuthorized(request.headers.get('authorization'), tokens)) return json({ ok: false, error: 'auth' }, 401);
   if (!store || !vapidPrivateKey.trim()) return json({ ok: false, error: 'config' }, 503);
   const body = await readJson(request);
   if (body.error) return body.error;
   const note = parsePushNote(body.value);
   if (!note) return json({ ok: false, error: 'note' }, 400);
-  const result = await publishPush(note, store, { vapidPrivateKey });
+  const result = await publishPush(note, store, {
+    vapidPrivateKey,
+    vapidPublicKey: vapidPublicKeyValue,
+    vapidSubject: vapidSubjectValue,
+  });
   if (!result.ok) return json({ ok: false, error: result.error }, result.error === 'config' ? 503 : 400);
   return json(result);
 }

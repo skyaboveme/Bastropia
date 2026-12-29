@@ -41,6 +41,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/press-release', label: 'Submit a press release', note: 'Organizations can send a release for Bastrop, Elgin, Smithville, and rural Bastrop County. The newsroom reviews it. It is not published automatically.' },
   { path: '/memories', label: 'Bastrop County Memories', note: 'Old-photo contest for Bastrop County residents 18 and older. Entries open Jan. 4, 2027 through Jan. 17, 2027 CT. Official rules are at /memories/rules.' },
   { path: '/memories/rules', label: 'Bastrop County Memories official rules', note: 'Eligibility, entry period, photo rights, judging, prizes, and the Facebook release for the Memories contest.' },
+  { path: '/memories/gallery', label: 'Bastrop County Then and Now', note: 'Public gallery of desk-approved Memories contest photos. First name, town, year, place, and story only. Opens after judging in January 2027.' },
   { path: '/newsletter', label: 'Newsletter', note: 'One free email: Bastrop County news, weather, and events' },
   { path: '/rss.xml', label: 'County RSS', note: 'Bastrop County news from this desk, county papers, and Austin newsrooms that name the county' },
   { path: '/events.xml', label: 'Events RSS', note: 'Feed of upcoming listings' },

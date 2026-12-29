@@ -52,6 +52,7 @@ export type MemoriesEntry = {
   permission: number;
   rules: number;
   newsletter: number;
+  gallery_approved?: number;
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -48,6 +48,7 @@ const rows = allowed ? await listMemoriesEntries().catch(() => []) : [];
         <p class="cluster">
           <a class="button" href="/api/memories/export">Download CSV</a>
           <a class="button button-ghost" href="/memories?preview=open">Preview the open form</a>
+          <a class="button button-ghost" href="/memories/gallery">Public gallery</a>
           <a class="button button-ghost" href="/desk">Back to the desk</a>
         </p>
         {!rows.length && <p>No entries yet.</p>}
@@ -68,6 +69,17 @@ const rows = allowed ? await listMemoriesEntries().catch(() => []) : [];
             <p>{row.story}</p>
             <p class="meta">{row.photo_name} · {row.photo_type} · {row.photo_bytes.toLocaleString('en-US')} bytes · newsletter {row.newsletter ? 'yes' : 'no'}</p>
             <p><a href={`/api/memories/photo/${row.id}`}>Open the photo</a></p>
+            <form class="cluster" action="/api/memories/gallery" method="post">
+              <input type="hidden" name="id" value={row.id} />
+              {Number(row.gallery_approved) === 1 ? (
+                <>
+                  <p class="meta">On the public gallery.</p>
+                  <button class="button button-ghost" name="approved" value="0">Remove from gallery</button>
+                </>
+              ) : (
+                <button class="button" name="approved" value="1">Approve for gallery</button>
+              )}
+            </form>
           </article>
         ))}
       </>

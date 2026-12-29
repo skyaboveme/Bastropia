@@ -89,7 +89,9 @@ test('a subscription must be an https endpoint with the right key sizes', () => 
     title: 'Hello',
     body: 'There',
     url: '/news/ok?x=1',
+    topic: 'breaking',
   });
+  assert.equal(parsePushNote({ title: 'Morning', body: 'Daily is up.', url: '/tv', topic: 'morning' })?.topic, 'morning');
 });
 
 test('subscribe stores the endpoint, unsubscribe removes it, and send requires the bearer token', async () => {

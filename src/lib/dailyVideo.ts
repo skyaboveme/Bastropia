@@ -64,6 +64,7 @@ export async function refreshDailyVideo(): Promise<DailyVideoRecord | null> {
           title: 'Bastropia Daily',
           body: record.title,
           url: '/',
+          topic: 'morning',
         });
       } catch (error) {
         console.error('daily video push failed', error);

@@ -5,6 +5,8 @@ import ArticleVideo from '../../components/ArticleVideo.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import StoryTipForm from '../../components/StoryTipForm.astro';
+import FormError from '../../components/FormError.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
@@ -194,6 +196,8 @@ const videoTitle = clip?.title || story.data.title;
     <p class="story-youtube">
       Watch Bastrop County news on YouTube: <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>{youtubeChannel}</a>
     </p>
+    <FormError />
+    <StoryTipForm storySlug={story.id} from={`/news/${story.id}`} />
     <FaqList faqs={visibleFaqs} />
     {showSources && (
       <section class="story-source-list" aria-labelledby="story-sources-heading">

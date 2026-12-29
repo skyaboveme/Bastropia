@@ -1,0 +1,83 @@
+---
+import { turnstileKeys } from '../lib/turnstileKeys';
+import { storyTipThanks } from '../lib/storyTips';
+
+interface Props {
+  storySlug?: string;
+  from: string;
+  heading?: string;
+}
+
+const { storySlug = '', from, heading = 'Tip or fix this' } = Astro.props;
+const siteKey = turnstileKeys().site;
+const thanks = Astro.url.searchParams.get('tip') === 'thanks';
+const kind = Astro.url.searchParams.get('kind') === 'correction' ? 'correction' : 'tip';
+---
+
+<section class="story-tip" id="tip" data-story-tip>
+  <h2>{heading}</h2>
+  <p class="story-tip-thanks" data-tip-thanks hidden={!thanks}>{storyTipThanks(kind)}</p>
+  <p class="form-error" data-tip-error hidden></p>
+  <form class="form story-tip-form" action="/api/story-tip" method="post" hidden={thanks} data-tip-form>
+      <input type="hidden" name="from" value={from} />
+      {storySlug && <input type="hidden" name="story" value={storySlug} />}
+      <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <fieldset class="story-tip-kinds">
+        <legend>What is this?</legend>
+        <label><input type="radio" name="kind" value="tip" checked /> News tip</label>
+        <label><input type="radio" name="kind" value="correction" /> Correction</label>
+      </fieldset>
+      <label class="field wide">
+        <span>Message</span>
+        <textarea name="message" rows="4" required minlength="12" maxlength="1500" placeholder="A short note the desk can use."></textarea>
+      </label>
+      <label class="field">
+        <span>Name <em>optional</em></span>
+        <input name="name" autocomplete="name" maxlength="80" />
+      </label>
+      <label class="field">
+        <span>Email <em>optional</em></span>
+        <input name="email" type="email" autocomplete="email" maxlength="160" />
+      </label>
+      {siteKey ? (
+        <div class="cf-turnstile" data-sitekey={siteKey} data-theme="light"></div>
+      ) : (
+        <p class="meta">A hidden spam check and a limit on repeat sends protect this form.</p>
+      )}
+      <button class="button" type="submit">Send to the desk</button>
+    </form>
+</section>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-story-tip]');
+    if (!root) return;
+    var params = new URLSearchParams(location.search);
+    var thanks = root.querySelector('[data-tip-thanks]');
+    var form = root.querySelector('[data-tip-form]');
+    var error = root.querySelector('[data-tip-error]');
+    if (params.get('tip') === 'thanks') {
+      if (thanks) {
+        thanks.hidden = false;
+        thanks.textContent = params.get('kind') === 'correction'
+          ? 'Thank you. The desk will read this correction and fix the story if it needs a change.'
+          : 'Thank you. The desk reads every tip. A strong one can become a story for your neighbors.';
+      }
+      if (form) form.hidden = true;
+    }
+    var code = params.get('error');
+    var messages = {
+      kind: 'Choose News tip or Correction.',
+      details: 'Add a short message the desk can use.',
+      email: 'That email does not look right. Leave it blank or fix it.',
+      turnstile: 'The check did not pass. Try it again.',
+      rate: 'That is too many tries from this connection. Wait a little while and try again.',
+      table: 'Tips are not saved yet. The tips table still needs to be added to the database.',
+      form: 'That form could not be read. Try it again.',
+    };
+    if (code && messages[code] && error) {
+      error.hidden = false;
+      error.textContent = messages[code];
+    }
+  })();
+</script>

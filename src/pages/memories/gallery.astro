@@ -1,0 +1,80 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FaqList from '../../components/FaqList.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
+import { faqPage } from '../../lib/schema';
+import { memoriesGalleryCards } from '../../lib/memoriesGallery';
+import { listApprovedMemories } from '../../lib/memoriesStore';
+
+const cards = memoriesGalleryCards(await listApprovedMemories().catch(() => []));
+const faqs = [
+  {
+    q: 'What is the Bastrop County Then and Now gallery?',
+    a: 'It is a public gallery of approved photos and short stories from the Bastrop County Memories contest. Each card shows the photo, the neighbor’s first name and town, an approximate year, the place, and the story.',
+  },
+  {
+    q: 'When does the gallery open?',
+    a: 'The gallery opens after judging in January 2027. Until the desk approves photos, this page stays in a waiting state and points back to the contest.',
+  },
+];
+const answer =
+  'Bastrop County Then and Now is the public Memories gallery on Bastropia. It shows only desk-approved contest photos, with a first name, town, approximate year, place, and story. Email addresses and unapproved entries stay private. The gallery opens after judging in January 2027.';
+---
+
+<BaseLayout
+  title="Bastrop County Then and Now"
+  description="Approved old photos and stories from the Bastrop County Memories contest."
+  canonicalPath="/memories/gallery"
+  extra={[faqPage('/memories/gallery', faqs)]}
+>
+  <PageHead
+    kicker="Memories"
+    title="Bastrop County Then and Now"
+    lede="Approved contest photos from neighbors, with a first name, town, and the story that goes with the picture."
+  />
+  <div class="wrap memories-page">
+    {!cards.length && (
+      <section class="memories-card">
+        <h2>Gallery opens after judging, Jan 2027</h2>
+        <p>The desk is still collecting and judging contest photos. When a memory is approved, it will show here with the photo, first name, town, year, place, and story.</p>
+        <p><a class="button" href="/memories">Go to the Memories contest</a></p>
+      </section>
+    )}
+    {cards.map((card) => (
+      <article class="memories-card">
+        <img class="memories-thumb" src={card.photoPath} alt={`${card.place}, ${card.year}`} width="640" height="480" loading="lazy" />
+        <p class="kicker">{card.town} · {card.year}</p>
+        <h2>{card.place}</h2>
+        <p>{card.story}</p>
+        <p class="meta">{card.firstName} · {card.town}</p>
+      </article>
+    ))}
+
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="direct-answer">{answer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .memories-page { display: grid; gap: 1.4rem; padding-bottom: 2.4rem; }
+  .memories-card {
+    padding: 1.25rem 1.3rem 1.35rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .memories-card h2 { margin: 0.35rem 0 0.5rem; }
+  .memories-card p { margin: 0.45rem 0 0; }
+  .memories-thumb {
+    display: block;
+    width: min(100%, 36rem);
+    height: auto;
+    border-radius: 14px;
+    background: var(--paper-2);
+  }
+</style>
