@@ -118,7 +118,7 @@ const description =
                 required
                 accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
               />
-              <span class="meta">{memoriesFields.photo.help} JPEG, PNG, HEIC, or WebP, under 15 MB.</span>
+              <span class="meta">{memoriesFields.photo.help}</span>
             </label>
             <label class="field">
               <span>{memoriesFields.year.label}</span>
@@ -142,11 +142,10 @@ const description =
           </label>
           <label class="memories-check">
             <input type="checkbox" name="rules" value="yes" required />
-            <span>
-              {memoriesFields.rules}
-              {' '}
-              <a href="/memories/rules">official rules</a>
-            </span>
+            <span set:html={memoriesFields.rules.replace(
+              'https://bastropia.com/memories/rules',
+              '<a href="/memories/rules">https://bastropia.com/memories/rules</a>',
+            )} />
           </label>
           <label class="memories-check">
             <input type="checkbox" name="newsletter" value="yes" />

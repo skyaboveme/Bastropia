@@ -58,7 +58,7 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
   if (!memoriesAccepting(new Date(), preview, deskOk)) return bounce('/memories?error=closed');
 
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > MEMORIES_FORM_MAX_BYTES) return bounce('/memories?error=photo');
+  if (length > MEMORIES_FORM_MAX_BYTES) return bounce('/memories?error=contestPhoto');
 
   let form: FormData;
   try {
@@ -77,15 +77,15 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
 
   const photo = form.get('photo');
   if (!photo || typeof photo === 'string' || !('arrayBuffer' in photo) || photo.size <= 0) {
-    return bounce(`/memories?error=photo${preview === 'open' && deskOk ? '&preview=open' : ''}`);
+    return bounce(`/memories?error=contestPhoto${preview === 'open' && deskOk ? '&preview=open' : ''}`);
   }
   if (photo.size > MEMORIES_PHOTO_MAX_BYTES) {
-    return bounce(`/memories?error=photo${preview === 'open' && deskOk ? '&preview=open' : ''}`);
+    return bounce(`/memories?error=contestPhoto${preview === 'open' && deskOk ? '&preview=open' : ''}`);
   }
 
   const bytes = await photo.arrayBuffer();
   const kind = sniffMemoriesPhoto(new Uint8Array(bytes));
-  if (!kind) return bounce(`/memories?error=photo${preview === 'open' && deskOk ? '&preview=open' : ''}`);
+  if (!kind) return bounce(`/memories?error=contestPhoto${preview === 'open' && deskOk ? '&preview=open' : ''}`);
 
   const keys = turnstileKeys();
   if (keys.secret) {

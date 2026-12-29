@@ -5,11 +5,24 @@ import FaqList from '../../components/FaqList.astro';
 import SummaryBox from '../../components/SummaryBox.astro';
 import {
   memoriesRulesAnswer,
-  memoriesRulesDraft,
   memoriesRulesFaqs,
+  memoriesRulesLede,
   memoriesRulesSections,
 } from '../../data/memoriesCopy';
 import { faqPage } from '../../lib/schema';
+
+function linked(text: string) {
+  return text
+    .replace(
+      'https://bastropia.com/privacy',
+      '<a href="/privacy">https://bastropia.com/privacy</a>',
+    )
+    .replace(
+      'https://bastropia.com/memories',
+      '<a href="/memories">https://bastropia.com/memories</a>',
+    )
+    .replace(/howdy@bastropia\.com/g, '<a href="mailto:howdy@bastropia.com">howdy@bastropia.com</a>');
+}
 
 const description =
   'Official rules for the Bastrop County Memories photo contest. Open to Bastrop County residents 18 and older.';
@@ -24,7 +37,7 @@ const description =
   <PageHead
     kicker="Contest"
     title="Bastrop County Memories Photo Contest — Official Rules"
-    lede={memoriesRulesDraft}
+    lede={memoriesRulesLede}
   />
   <div class="wrap memories-page">
     <p><a href="/memories">Back to the entry page</a></p>
@@ -32,7 +45,7 @@ const description =
       <section class="memories-card">
         <h2>{section.title}</h2>
         {section.paragraphs.map((paragraph) => (
-          <p>{paragraph}</p>
+          <p set:html={linked(paragraph)} />
         ))}
       </section>
     ))}
