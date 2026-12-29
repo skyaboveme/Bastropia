@@ -22,6 +22,7 @@ import { filterEvents } from '../../lib/events';
 import { imageSize } from '../../lib/imageSize';
 import { relatedStories } from '../../lib/relatedStories';
 import { articleImage, faqPage, newsNode } from '../../lib/schema';
+import { storyCorrection } from '../../lib/storyCorrection';
 import { storyBlurb } from '../../lib/storySummary';
 import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
@@ -90,6 +91,7 @@ const showAtAGlance = glanceItems.length >= 2;
 const hasThread = facebookStory.href !== 'https://www.facebook.com/bastropia';
 const clip = story.data.video;
 const videoTitle = clip?.title || story.data.title;
+const correction = storyCorrection(story.data);
 ---
 
 <BaseLayout
@@ -112,6 +114,13 @@ const videoTitle = clip?.title || story.data.title;
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
       {story.data.status && <span class="story-status">{story.data.status}</span>}
     </p>
+    {correction && (
+      <aside class="story-correction" role="note">
+        <p>
+          <strong>Correction ({formatLong(correction.date)}):</strong> {correction.note}
+        </p>
+      </aside>
+    )}
     <div class="story-facebook">
       <FacebookAction href={shareHref} label="Share on Facebook" />
       <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
@@ -191,6 +200,11 @@ const videoTitle = clip?.title || story.data.title;
         {story.data.updated && (
           <> · <time datetime={story.data.updated.toISOString()}>Updated {formatLong(story.data.updated)}</time></>
         )}
+      </p>
+      <p class="story-standards meta">
+        <a href="/editorial-policy">Our standards</a>
+        {' | '}
+        <a href="/corrections-policy">Corrections</a>
       </p>
     </footer>
     <p class="story-youtube">

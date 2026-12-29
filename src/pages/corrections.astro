@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { newsroomEmail } from '../data/site';
 ---
 
@@ -41,5 +42,8 @@ import { newsroomEmail } from '../data/site';
     <p>
       Bastropia is a community site. It is not the county, a city, or an emergency service. Confirm bans, closures, and meeting times on the official pages linked from the story.
     </p>
+    <SummaryBox>
+      <p class="direct-answer">Bastropia corrects a wrong fact in place. Email {newsroomEmail} or use the tip form. The story keeps its original publication date and shows an updated date. Sponsored placements are labeled and are not news.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>

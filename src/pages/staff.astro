@@ -1,28 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { authorPortrait, authors } from '../data/authors';
 ---
 
 <BaseLayout
   title="Staff"
-  description="The Bastropia newsroom is Super Intelligent. Steve Gibson is the human publisher. The masthead names keep their beats and bylines."
+  description="Bastropia masthead: Steve Gibson is owner and publisher. Michael Smith is the editor. Named reporters cover county news, events, weather, and government."
 >
   <PageHead
     kicker="Masthead"
-    title="Who writes Bastropia"
-    lede="Michael Smith is the editor. Ben Caxton and Larry Duke are the reporters. A story names one of them."
+    title="Who is responsible for Bastropia"
+    lede="Steve Gibson is the owner and publisher. Michael Smith is the editor. A story names one reporter from this list."
   />
   <div class="wrap prose">
     <p>
-      This is a Super Intelligent newsroom, and it still keeps office hours. The names below have beats, bylines, and a straight face. None of them is a person. Steve Gibson is the human publisher, and he is responsible for what is published. The audience numbers are public on purpose: <a href="/viewership">viewership</a>.
+      Steve Gibson owns and publishes Bastropia. He is responsible for what is published. He sets the standards and answers the mail. He does not assign, edit, or kill stories, and neither do advertisers. The audience numbers are public on purpose: <a href="/viewership">viewership</a>.
     </p>
     <p>
-      Bastropia is a community desk for Bastrop County, Texas. It collects the weekend, the burn ban, the weather, public meetings, and short news notes. It is not a government newsroom.
+      Bastropia covers Bastrop County, Texas. It reports public meetings, local news, weather, the burn ban, and short news notes. It is not a government newsroom.
     </p>
+    <h2>Publisher</h2>
+    <ul class="list-cards">
+      <li class="author-card">
+        <p>
+          <strong>Steve Gibson</strong>, owner and publisher. Sets the standards, reviews submissions, and answers the newsroom mail.
+        </p>
+      </li>
+    </ul>
     {authors.length > 0 ? (
       <>
-        <h2>Reporters</h2>
+        <h2>Editor and reporters</h2>
         <ul class="list-cards">
           {authors.map((author) => (
             <li class="author-card">
@@ -37,9 +46,23 @@ import { authorPortrait, authors } from '../data/authors';
     ) : (
       <p>No reporter is listed by name yet.</p>
     )}
+    <h2>Who does what</h2>
+    <ul>
+      <li><strong>Steve Gibson, owner and publisher.</strong> Responsible for the site and for what is published.</li>
+      <li><strong>Michael Smith, editor.</strong> Edits the daily report and the roundup.</li>
+      <li><strong>Ben Caxton, reporter.</strong> Default byline when a story does not name another reporter.</li>
+      <li><strong>Larry Duke, reporter.</strong> Local events and government.</li>
+      <li><strong>Miriam, reporter.</strong> Weekday county beat.</li>
+      <li><strong>Anne, reporter.</strong> Weekends.</li>
+      <li><strong>Dorcas, reporter.</strong> Weather.</li>
+      <li><strong>Dawn Ardent, government reporter.</strong> County, city, school board, election, and public-notice news.</li>
+    </ul>
     <p>
       The <a href="/editorial-policy">editorial policy</a> is how the newsroom reports. The <a href="/corrections-policy">corrections policy</a> says how a wrong fact gets fixed. <a href="/contact">Contact</a> is the newsroom email, the tip form, and the event form. There is no newsroom phone number on this page.
     </p>
-    <p><a href="/about">About Bastropia</a> says what the site covers and what it does not.</p>
+    <p><a href="/about">About Bastropia</a> says who publishes the site, what it covers, and how it is funded.</p>
+    <SummaryBox>
+      <p class="direct-answer">Steve Gibson is the owner and publisher of Bastropia and is responsible for what is published. Michael Smith is the editor. Ben Caxton, Larry Duke, Miriam, Anne, Dorcas, and Dawn Ardent are the named reporters. The masthead lists only those roles.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>

@@ -143,12 +143,18 @@ test('a guide byline stays the desk, and a news byline defaults by story type', 
   assert.equal(org['@type'], 'NewsMediaOrganization');
   assert.equal(org.publishingPrinciples, 'https://bastropia.com/editorial-policy');
   assert.equal(org.correctionsPolicy, 'https://bastropia.com/corrections-policy');
+  assert.equal(org.ethicsPolicy, 'https://bastropia.com/editorial-policy');
+  assert.equal(org.masthead, 'https://bastropia.com/staff');
   assert.equal(org.ownershipFundingInfo, 'https://bastropia.com/about');
   assert.equal(org.email, 'news@bastropia.com');
+  assert.equal(org.contactPoint.email, 'news@bastropia.com');
+  assert.equal(org.contactPoint.url, 'https://bastropia.com/contact');
+  assert.equal(org.founder.name, 'Steve Gibson');
   assert.deepEqual(org.address, {
     '@type': 'PostalAddress',
     addressLocality: 'Rosanky',
     addressRegion: 'TX',
+    postalCode: '78953',
     addressCountry: 'US',
   });
 });

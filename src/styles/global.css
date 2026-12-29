@@ -2316,6 +2316,15 @@ body.bar-page { --sticky-offset: 60px; }
   padding-top: 0.15rem;
 }
 .story-follow + .story-end { margin-top: 0.85rem; }
+.story-correction {
+  max-width: 68ch;
+  margin: 0.85rem 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--pine, #1f4d3a);
+  background: color-mix(in srgb, var(--pine, #1f4d3a) 8%, transparent);
+}
+.story-correction p { margin: 0; }
+.story-standards { margin: 0.55rem 0 0; }
 
 .preferred-source {
   display: inline-flex;
