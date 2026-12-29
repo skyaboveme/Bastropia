@@ -788,7 +788,7 @@ html.banner-js [data-sponsor]:not([data-picked]) .home-banner-slide {
 
 .daily-feature { min-width: 0; margin-bottom: 0.3rem; }
 .col-lead .daily-feature { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--ink); }
-.daily-feature .daily-title { font-size: clamp(1.7rem, 2.6vw, 2.35rem); line-height: 1.05; margin-top: 0.35rem; letter-spacing: -0.03em; }
+.daily-feature .daily-title { font-size: clamp(1.7rem, 2.6vw, 2.35rem); line-height: 1.05; margin-top: 0.35rem; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .daily-feature .dek { margin-top: 0.4rem; max-width: 40rem; }
 .daily-player {
   position: relative;

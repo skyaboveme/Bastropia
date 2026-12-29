@@ -837,6 +837,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
     type Playing,
     type TvScheduleFile,
   } from '../lib/tvGrid';
+  import { dailySourceLabel } from '../lib/dailyEdition';
   import { chicagoDateKey, filterTodayNews, isVerticalVideo, publishedStoryVideos, todayNewsVideos, upNextForPlayer, upNextWhen, type NewsVideo } from '../lib/tvNews';
   import { councilPlaylist, isCityCouncilFilter, latestCouncilRecording, type CityCouncilFilter, type CityCouncilVideo } from '../lib/tvCityCouncil';
   import {
@@ -1107,7 +1108,7 @@ const tabLabel = { live: 'Live', guide: 'Guide', library: 'Library' } as const;
           const title = document.createElement('strong');
           title.textContent = item.title;
           const meta = document.createElement('span');
-          meta.textContent = `${item.story ? 'Story video' : 'Bastropia Daily'}${isVerticalVideo(item) ? ' · Vertical' : ''}`;
+          meta.textContent = `${item.story ? 'Story video' : dailySourceLabel(item.title)}${isVerticalVideo(item) ? ' · Vertical' : ''}`;
           copy.append(title, meta);
           a.append(thumb, copy);
           li.append(a);

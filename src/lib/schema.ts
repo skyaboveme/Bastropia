@@ -1,6 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { aiTag, authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../data/authors.ts';
 import { facebookPage, newsroomEmail, siteDescription, siteName, siteUrl, spotifyShow, youtubeChannel } from '../data/site.ts';
+import { dailyFeatureDek } from './dailyEdition.ts';
 import { isVideoId, videoEmbed } from './dailyVideoFeed.ts';
 import { phoneLinks, type Church } from '../data/churches.ts';
 import { mapsSearchUrl } from './maps.ts';
@@ -453,7 +454,7 @@ export function dailyVideoNode(video: { videoId: string; title: string; publishe
   return {
     '@type': 'VideoObject',
     name: title,
-    description: `${title}. The newest full episode from the Bastropia YouTube channel.`,
+    description: `${title}. ${dailyFeatureDek(title)}`,
     thumbnailUrl: [`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`],
     ...(published ? { uploadDate: published } : {}),
     embedUrl: videoEmbed(video.videoId),

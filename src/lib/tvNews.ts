@@ -74,7 +74,7 @@ export function isNewsVideo(video: NewsVideo) {
   if (video.r2) return false;
   if (video.story) return true;
   const title = video.title ?? '';
-  return /bastropia daily/i.test(title) || /week ahead/i.test(title) || /conditions/i.test(title) || /#shorts\b/i.test(title);
+  return /bastropia daily/i.test(title) || /evening edition/i.test(title) || /week ahead/i.test(title) || /conditions/i.test(title) || /#shorts\b/i.test(title);
 }
 
 function publishedDay(video: NewsVideo) {

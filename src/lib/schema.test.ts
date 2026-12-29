@@ -318,6 +318,7 @@ test('a daily video uses the YouTube fields already on the record', () => {
     published: '2026-11-21T13:44:53+00:00',
   });
   assert.equal(node?.name, 'Bastropia Daily | Saturday');
+  assert.equal(node?.description, "Bastropia Daily | Saturday. This morning's newest episode from the Bastropia YouTube channel.");
   assert.equal(node?.uploadDate, '2026-11-21T13:44:53+00:00');
   assert.equal(node?.embedUrl, 'https://www.youtube-nocookie.com/embed/abcdefghijk?rel=0');
   assert.equal(node?.contentUrl, 'https://www.youtube.com/watch?v=abcdefghijk');
