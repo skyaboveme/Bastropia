@@ -242,3 +242,29 @@ test('homeStoryVideos still lists the saved Daily and stories when the feed is e
 test('homeStoryVideos returns an empty list when the feed, saved clips, and Daily are all missing', () => {
   assert.deepEqual(homeStoryVideos({ feed: [], saved: [], featured: null, storyIds: [] }), []);
 });
+
+test('an Evening Edition stays the featured Daily and is not listed as a story', () => {
+  const evening: DailyVideoRecord = {
+    videoId: 'eveningvid1',
+    title: 'Evening Edition: TCEQ Deadline Tonight | Bastropia Daily',
+    published: '2026-12-30T00:05:00.000Z',
+    checkedAt: '2026-12-30T00:10:00.000Z',
+  };
+  const items = homeStoryVideos({
+    feed: [
+      {
+        videoId: 'eveningvid1',
+        title: evening.title,
+        published: evening.published,
+        link: 'https://www.youtube.com/watch?v=eveningvid1',
+      },
+      ...feed,
+    ],
+    saved: savedStories,
+    featured: evening,
+    storyIds: ['qrhLhiW4k4c'],
+  });
+  assert.equal(items[0]?.videoId, 'eveningvid1');
+  assert.equal(items[0]?.kind, 'daily');
+  assert.equal(items.filter((item) => item.videoId === 'eveningvid1').length, 1);
+});

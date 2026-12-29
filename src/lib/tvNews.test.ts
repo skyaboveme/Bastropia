@@ -40,6 +40,7 @@ test('Chicago calendar date uses America/Chicago, including the midnight boundar
 
 test('Daily broadcasts and story videos count as news; classics do not', () => {
   assert.equal(isNewsVideo(yt('daily', 'Bastropia Daily | Monday, Dec. 21, 2026', '2026-12-21T06:30:00-06:00')), true);
+  assert.equal(isNewsVideo(yt('evening', 'Evening Edition: TCEQ Deadline Tonight | Bastropia Daily', '2026-12-29T18:05:00-06:00')), true);
   assert.equal(isNewsVideo(yt('short', 'Bastropia Daily in 30 seconds | Dec. 21, 2026 #Shorts', '2026-12-21T06:40:00-06:00', { short: true })), true);
   assert.equal(isNewsVideo(yt('story', 'How Bastrop County Worships #Shorts', '2026-12-21T12:00:00-06:00', { short: true, story: true })), true);
   assert.equal(isNewsVideo(yt('week', 'Week Ahead in Bastrop County | Dec. 21–27, 2026 #Shorts', '2026-12-21T09:00:00-06:00', { short: true })), true);

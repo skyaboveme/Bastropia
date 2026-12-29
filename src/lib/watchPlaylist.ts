@@ -1,5 +1,6 @@
 import { youtubeChannel } from '../data/site.ts';
 import { watchUrl } from '../data/videos.ts';
+import { dailySourceLabel } from './dailyEdition.ts';
 import { isShortEntry, type DailyVideoRecord, type FeedEntry } from './dailyVideoFeed.ts';
 import type { LatestVideo } from './youtubeLatest.ts';
 
@@ -60,7 +61,7 @@ function dailyItem(videoId: string, title: string, published: string, now: numbe
   return {
     videoId,
     title: title.trim() || DAILY_SOURCE,
-    source: DAILY_SOURCE,
+    source: dailySourceLabel(title),
     group: 'daily',
     when: relativeWhen(published, now),
     href: watchUrl(videoId),

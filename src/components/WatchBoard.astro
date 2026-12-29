@@ -205,7 +205,7 @@ const featured = items[0];
         link.dataset.watchItem = '';
         link.dataset.group = 'daily';
         link.dataset.title = data.title || 'Bastropia Daily';
-        link.dataset.source = 'Bastropia Daily';
+        link.dataset.source = /evening edition/i.test(link.dataset.title) ? 'Bastropia Daily · Evening Edition' : 'Bastropia Daily · Morning Edition';
         link.dataset.when = ago(data.published);
         link.dataset.channelHref = 'https://www.youtube.com/@Bastropia';
         link.dataset.youtube = id;
@@ -220,7 +220,7 @@ const featured = items[0];
         const em = document.createElement('em');
         const badge = document.createElement('span');
         badge.className = 'watch-badge';
-        badge.textContent = 'Bastropia Daily';
+        badge.textContent = link.dataset.source;
         em.append(badge);
         if (link.dataset.when) em.append(' · ' + link.dataset.when);
         text.append(strong, em);
@@ -238,8 +238,13 @@ const featured = items[0];
         if (row && row.parentElement === list) list.prepend(row);
         if (data.title) item.dataset.title = data.title;
         if (data.published) item.dataset.when = ago(data.published) || item.dataset.when;
+        if (item.dataset.group === 'daily') {
+          item.dataset.source = /evening edition/i.test(item.dataset.title || '') ? 'Bastropia Daily · Evening Edition' : 'Bastropia Daily · Morning Edition';
+        }
         const strong = item.querySelector('strong');
         if (strong && data.title) strong.textContent = data.title;
+        const badge = item.querySelector('.watch-badge');
+        if (badge && item.dataset.source) badge.textContent = item.dataset.source;
       }
       const firstDaily = root.querySelector('[data-watch-filter][aria-pressed="true"]');
       const filter = firstDaily?.dataset.watchFilter || 'all';

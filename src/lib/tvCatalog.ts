@@ -8,6 +8,7 @@
  *   seed (src/data/tvYoutubeSeed.json) > previous snapshot > uploads RSS >
  *   uploads playlist page. New ids found by RSS or the playlist join the list.
  */
+import { isEveningEditionTitle } from './dailyEdition.ts';
 import { isShortEntry, isVideoId, type FeedEntry } from './dailyVideoFeed.ts';
 import { DEFAULT_VIDEO_SECONDS } from './tvSchedule.ts';
 import type { TvHostedVideo } from '../data/tvHostedVideos.ts';
@@ -252,7 +253,12 @@ export function buildCatalogDetailed(input: CatalogInput): { catalog: TvCatalog;
     playlistOnly += 1;
     // The playlist page has no dates. A video RSS missed is new: stamp it when first seen.
     const length = lengthFor(p.videoId, p.durationSeconds);
-    put(p.videoId, { title: p.title.slice(0, 180), published: checkedAt }, length, /#shorts\b/i.test(p.title) || (length !== undefined && length <= SHORT_MAX_SECONDS));
+    put(
+      p.videoId,
+      { title: p.title.slice(0, 180), published: checkedAt },
+      length,
+      !isEveningEditionTitle(p.title) && (/#shorts\b/i.test(p.title) || (length !== undefined && length <= SHORT_MAX_SECONDS)),
+    );
   }
   // A late-known length (watch page lookup) beats a default, never a seeded length.
   for (const v of youtube.values()) {

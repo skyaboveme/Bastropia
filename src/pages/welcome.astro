@@ -10,6 +10,7 @@ import { facebookPage, youtubeChannel } from '../data/site';
 import { pinnedLeadHref } from '../lib/frontPage';
 import { imageSize } from '../lib/imageSize';
 import { offsiteAttrs } from '../lib/links';
+import { dailyFeatureHeading } from '../lib/dailyEdition';
 import { currentDailyVideo, videoEmbed } from '../lib/dailyVideo';
 import { formatMedium } from '../lib/time';
 
@@ -44,7 +45,7 @@ const sections = [
     {video ? (
       <section class="home-block confirm-feature" aria-label="Bastropia Daily">
         <p class="kicker">Today</p>
-        <h2>Bastropia Daily</h2>
+        <h2>{dailyFeatureHeading(video.title)}</h2>
         <div class="daily-player">
           <iframe
             src={videoEmbed(video.videoId)}

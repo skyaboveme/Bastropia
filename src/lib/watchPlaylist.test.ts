@@ -58,9 +58,34 @@ test('dailyItems drops Shorts and keeps the newest full episode first', () => {
     items.map((item) => item.videoId),
     ['newerfull01', 'olderfull01', 'stalekv0001'],
   );
-  assert.equal(items[0]?.source, 'Bastropia Daily');
+  assert.equal(items[0]?.source, 'Bastropia Daily · Morning Edition');
   assert.equal(items[0]?.group, 'daily');
   assert.equal(items[0]?.when, '4 hours ago');
+});
+
+test('dailyItems labels an Evening Edition and still drops Shorts', () => {
+  const items = dailyItems(
+    [
+      {
+        videoId: 'shortshort1',
+        title: 'Evening recap #Shorts',
+        published: '2026-12-30T00:10:00.000Z',
+        link: 'https://www.youtube.com/shorts/shortshort1',
+      },
+      {
+        videoId: 'eveningvid1',
+        title: 'Evening Edition: TCEQ Deadline Tonight | Bastropia Daily',
+        published: '2026-12-30T00:05:00.000Z',
+        link: 'https://www.youtube.com/watch?v=eveningvid1',
+      },
+      ...entries,
+    ],
+    featured,
+    now,
+  );
+  assert.equal(items[0]?.videoId, 'eveningvid1');
+  assert.equal(items[0]?.source, 'Bastropia Daily · Evening Edition');
+  assert.equal(items.some((item) => item.videoId === 'shortshort1'), false);
 });
 
 test('dailyItems still lists the saved episode when the feed is empty', () => {

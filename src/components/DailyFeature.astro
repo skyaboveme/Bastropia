@@ -1,5 +1,6 @@
 ---
 import { youtubeChannel } from '../data/site';
+import { dailyFeatureBadge, dailyFeatureDek, dailyFeatureHeading } from '../lib/dailyEdition';
 import { currentDailyVideo, playlistEmbed, videoEmbed, type DailyVideoRecord } from '../lib/dailyVideo';
 import type { HomeStoryVideo } from '../lib/homeStoryVideos';
 import { offsiteAttrs } from '../lib/links';
@@ -32,6 +33,9 @@ const embedSrc = video
   ? `${videoEmbed(video.videoId)}${picker.length ? '&enablejsapi=1' : ''}`
   : playlistEmbed;
 const frameTitle = video?.title || 'Latest Bastropia Daily episode';
+const heading = dailyFeatureHeading(video?.title);
+const dek = dailyFeatureDek(video?.title);
+const badge = dailyFeatureBadge(video?.title, kicker);
 const subscribeHref = `${youtubeChannel}?sub_confirmation=1`;
 const episodesHref = `${youtubeChannel}/videos`;
 ---
@@ -39,14 +43,14 @@ const episodesHref = `${youtubeChannel}/videos`;
 <section class:list={['daily-feature', compact && 'is-compact']} aria-labelledby="daily-heading" data-daily-feature>
   {compact ? (
     <div class="daily-head">
-      <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
-      <span class="daily-badge">{kicker}</span>
+      <Title id="daily-heading" class="daily-title" data-daily-heading>{heading}</Title>
+      <span class="daily-badge" data-daily-badge>{badge}</span>
     </div>
   ) : (
     <>
       <p class="kicker"><ChristmasMark />{kicker}</p>
-      <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
-      <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
+      <Title id="daily-heading" class="daily-title" data-daily-heading>{heading}</Title>
+      <p class="dek" data-daily-dek>{dek}</p>
     </>
   )}
   <div class="daily-player" data-daily-stage>
@@ -113,6 +117,11 @@ const episodesHref = `${youtubeChannel}/videos`;
     </div>
   )}
   <script>
+    import {
+      dailyFeatureBadge,
+      dailyFeatureDek,
+      dailyFeatureHeading,
+    } from '../lib/dailyEdition';
     import {
       AD_SKIP_AFTER_MS,
       createPlayerQueue,
@@ -196,6 +205,15 @@ const episodesHref = `${youtubeChannel}/videos`;
 
       const titleFor = (id: string) =>
         buttons.find((button) => button.dataset.youtube === id)?.dataset.title || frame.title || 'Bastropia story';
+
+      const applyEdition = (title: string) => {
+        const heading = root.querySelector<HTMLElement>('[data-daily-heading]');
+        const dek = root.querySelector<HTMLElement>('[data-daily-dek]');
+        const badge = root.querySelector<HTMLElement>('[data-daily-badge]');
+        if (heading) heading.textContent = dailyFeatureHeading(title);
+        if (dek) dek.textContent = dailyFeatureDek(title);
+        if (badge) badge.textContent = dailyFeatureBadge(title, badge.textContent || 'Latest episode');
+      };
 
       const showFrame = () => {
         frame.hidden = false;
@@ -325,6 +343,7 @@ const episodesHref = `${youtubeChannel}/videos`;
               }
             }
           }
+          if (data.title) applyEdition(data.title);
           if (userPicked) return;
           if (id === frame.dataset.video) {
             if (data.title) frame.title = data.title;

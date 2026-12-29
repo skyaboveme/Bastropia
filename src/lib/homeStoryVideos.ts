@@ -5,6 +5,7 @@
  */
 import seedFile from '../data/tvYoutubeSeed.json' with { type: 'json' };
 import { thumbnail } from '../data/videos.ts';
+import { isEveningEditionTitle } from './dailyEdition.ts';
 import {
   fetchChannelFeed,
   isShortEntry,
@@ -17,6 +18,10 @@ const FEED_TTL_MS = 5 * 60 * 1000;
 const SMALL_TOWNS = /small towns of bastrop county/i;
 const DAILY_RECAP = /(?:bastropia daily in 30 seconds|week ahead in bastrop county)/i;
 const DAILY_SHOW = /bastropia daily/i;
+
+function isDailyShowTitle(title: string) {
+  return DAILY_SHOW.test(title) || isEveningEditionTitle(title);
+}
 
 export type HomeStoryKind = 'daily' | 'story' | 'town';
 
@@ -123,7 +128,7 @@ export function isSmallTownShort(entry: Pick<FeedEntry, 'title'>) {
 export function isDailyRecapShort(entry: FeedEntry, dailyTitles: string[] = []) {
   if (!isShortEntry(entry) && !/#shorts\b/i.test(entry.title)) return false;
   if (DAILY_RECAP.test(entry.title)) return true;
-  if (DAILY_SHOW.test(entry.title) && isShortEntry(entry)) return true;
+  if (isDailyShowTitle(entry.title) && isShortEntry(entry)) return true;
   return dailyTitles.some((title) => titlesMatch(entry.title, title));
 }
 
@@ -178,7 +183,7 @@ function storyItem(entry: FeedEntry, kind: HomeStoryKind): HomeStoryVideo {
 
 function dailyTitlesFrom(clips: FeedEntry[], featured: DailyVideoRecord | null) {
   const titles = clips
-    .filter((entry) => DAILY_SHOW.test(entry.title) && !isShortEntry(entry))
+    .filter((entry) => isDailyShowTitle(entry.title) && !isShortEntry(entry))
     .map((entry) => entry.title);
   if (featured?.title) titles.push(featured.title);
   return titles;
@@ -188,7 +193,7 @@ function kindOf(entry: FeedEntry, storyIds: Set<string>, dailyTitles: string[]):
   if (storyIds.has(entry.videoId)) return 'story';
   if (isSmallTownShort(entry)) return 'town';
   if (isDailyRecapShort(entry, dailyTitles)) return null;
-  if (!isShortEntry(entry) && DAILY_SHOW.test(entry.title)) return null;
+  if (!isShortEntry(entry) && isDailyShowTitle(entry.title)) return null;
   if (isShortEntry(entry) || /#shorts\b/i.test(entry.title)) return 'story';
   return null;
 }

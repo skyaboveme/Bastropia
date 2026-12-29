@@ -4,7 +4,11 @@
  * /shorts/ link (and, on this channel, a #Shorts title). A normal watch URL
  * is checked with a HEAD to /shorts/{id}: YouTube redirects a full edition
  * back to /watch, and answers 200 when the id is a Short.
+ * An Evening Edition title is always a full Daily, even if YouTube lists it
+ * as a Short.
  */
+
+import { isEveningEditionTitle } from './dailyEdition.ts';
 
 export const BASTROPIA_CHANNEL_ID = 'UCdxOffp6asSKV6aPNT1vkdA';
 export const UPLOADS_PLAYLIST_ID = 'UUdxOffp6asSKV6aPNT1vkdA';
@@ -86,8 +90,9 @@ export function parseChannelFeed(xml: string): FeedEntry[] {
   return entries.sort((a, b) => publishedTime(b.published) - publishedTime(a.published));
 }
 
-/** True when the feed itself says this upload is a Short. */
+/** True when the feed itself says this upload is a Short. Evening Edition is a full Daily. */
 export function isShortEntry(entry: FeedEntry) {
+  if (isEveningEditionTitle(entry.title)) return false;
   if (/\/shorts\//i.test(entry.link)) return true;
   if (SHORTS_HASHTAG.test(entry.title)) return true;
   return false;
@@ -198,6 +203,8 @@ export async function chooseNewestFullEdition(
   let probes = 0;
   for (const entry of newest) {
     if (isShortEntry(entry)) continue;
+    // Evening Edition is a full Daily even when YouTube lists it as a Short.
+    if (isEveningEditionTitle(entry.title)) return entry;
     if (probes < 4) {
       probes += 1;
       const verdict = await confirm(entry.videoId);

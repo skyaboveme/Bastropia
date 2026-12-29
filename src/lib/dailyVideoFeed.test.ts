@@ -142,6 +142,55 @@ test('parseDailyVideo keeps a real id and drops garbage', () => {
   });
 });
 
+test('an Evening Edition is a full episode even when a newer Short is listed', async () => {
+  const xml = `<feed>
+    <entry>
+      <yt:videoId>shortshort1</yt:videoId>
+      <title>TCEQ Deadline Tonight #Shorts</title>
+      <link rel="alternate" href="https://www.youtube.com/shorts/shortshort1"/>
+      <published>2026-12-30T00:10:00+00:00</published>
+    </entry>
+    <entry>
+      <yt:videoId>eveningvid1</yt:videoId>
+      <title>Evening Edition: TCEQ Deadline Tonight | Bastropia Daily</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=eveningvid1"/>
+      <published>2026-12-30T00:05:00+00:00</published>
+    </entry>
+    <entry>
+      <yt:videoId>morningvid1</yt:videoId>
+      <title>TCEQ Power Plant Deadline &amp; Smithville SH 95 | Bastropia Daily</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=morningvid1"/>
+      <published>2026-12-29T12:00:00+00:00</published>
+    </entry>
+  </feed>`;
+  const entries = parseChannelFeed(xml);
+  assert.equal(isShortEntry(entries.find((entry) => entry.videoId === 'eveningvid1')!), false);
+  assert.equal(selectFullEdition(entries)?.videoId, 'eveningvid1');
+  const chosen = await chooseNewestFullEdition(entries, async () => 'full');
+  assert.equal(chosen?.videoId, 'eveningvid1');
+});
+
+test('an Evening Edition listed as a Short is still chosen as the full Daily', async () => {
+  const entries = parseChannelFeed(`<feed>
+    <entry>
+      <yt:videoId>eveningvid1</yt:videoId>
+      <title>Evening Edition: TCEQ Deadline Tonight | Bastropia Daily</title>
+      <link rel="alternate" href="https://www.youtube.com/shorts/eveningvid1"/>
+      <published>2026-12-30T00:05:00+00:00</published>
+    </entry>
+    <entry>
+      <yt:videoId>morningvid1</yt:videoId>
+      <title>Morning story | Bastropia Daily</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=morningvid1"/>
+      <published>2026-12-29T12:00:00+00:00</published>
+    </entry>
+  </feed>`);
+  assert.equal(isShortEntry(entries[0]!), false);
+  assert.equal(selectFullEdition(entries)?.videoId, 'eveningvid1');
+  const chosen = await chooseNewestFullEdition(entries, async () => 'short');
+  assert.equal(chosen?.videoId, 'eveningvid1');
+});
+
 test('isFresh is a 15 minute window', () => {
   const now = Date.parse('2026-11-21T14:00:00.000Z');
   const record = {
