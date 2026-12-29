@@ -3,6 +3,7 @@ import { sessionKv, type SessionKv } from './sessionKv';
 import {
   fetchNewestFullEdition,
   isFresh,
+  isShortDailyTitle,
   parseDailyVideo,
   playlistEmbed,
   videoEmbed,
@@ -42,7 +43,7 @@ export async function refreshDailyVideo(): Promise<DailyVideoRecord | null> {
   const previous = kv ? await readStored(kv) : null;
   try {
     const chosen = await fetchNewestFullEdition();
-    if (!chosen) return previous;
+    if (!chosen) return previous && !isShortDailyTitle(previous.title) ? previous : null;
     const record: DailyVideoRecord = {
       videoId: chosen.videoId,
       title: chosen.title.slice(0, 180),
@@ -71,7 +72,7 @@ export async function refreshDailyVideo(): Promise<DailyVideoRecord | null> {
     return record;
   } catch (error) {
     console.error('daily video refresh failed', error);
-    return previous;
+    return previous && !isShortDailyTitle(previous.title) ? previous : null;
   }
 }
 
@@ -89,7 +90,7 @@ export async function readDailyVideo(): Promise<DailyVideoRecord | null> {
 export async function currentDailyVideo(): Promise<DailyVideoRecord | null> {
   try {
     const cached = await readDailyVideo();
-    if (cached) return cached;
+    if (cached && !isShortDailyTitle(cached.title)) return cached;
     return await refreshDailyVideo();
   } catch (error) {
     console.error('daily video lookup failed', error);
@@ -101,9 +102,10 @@ export async function currentDailyVideo(): Promise<DailyVideoRecord | null> {
 export async function resolveDailyVideo(): Promise<DailyVideoRecord | null> {
   try {
     const cached = await readDailyVideo();
-    if (cached && isFresh(cached)) return cached;
+    if (cached && isFresh(cached) && !isShortDailyTitle(cached.title)) return cached;
     const fresh = await refreshDailyVideo();
-    return fresh ?? cached;
+    if (fresh) return fresh;
+    return cached && !isShortDailyTitle(cached.title) ? cached : null;
   } catch (error) {
     console.error('daily video resolve failed', error);
     return null;

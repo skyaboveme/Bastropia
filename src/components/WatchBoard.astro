@@ -256,7 +256,8 @@ const featured = items[0];
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         const current = root.querySelector('[data-watch-item][data-group="daily"]');
-        if (!data || !data.videoId || (current && current.dataset.youtube === data.videoId && list.firstElementChild?.contains(current))) return;
+        if (!data || !data.videoId || /(?:^|\s)#shorts\b/i.test(data.title || '')) return;
+        if (current && current.dataset.youtube === data.videoId && list.firstElementChild?.contains(current)) return;
         promoteDaily(data);
       })
       .catch(() => {});

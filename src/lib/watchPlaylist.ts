@@ -110,7 +110,14 @@ export function dailyItems(entries: FeedEntry[], featured: DailyVideoRecord | nu
     if (isShortEntry(entry)) continue;
     add(entry.videoId, entry.title, entry.published);
   }
-  if (featured) add(featured.videoId, featured.title, featured.published);
+  if (featured && !isShortEntry({
+    videoId: featured.videoId,
+    title: featured.title,
+    published: featured.published,
+    link: '',
+  })) {
+    add(featured.videoId, featured.title, featured.published);
+  }
   rows.sort((a, b) => publishedTime(b.published) - publishedTime(a.published));
   return rows.slice(0, DAILY_PLAYLIST_LIMIT).map((row) => dailyItem(row.videoId, row.title, row.published, now));
 }

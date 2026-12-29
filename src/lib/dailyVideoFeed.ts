@@ -4,11 +4,8 @@
  * /shorts/ link (and, on this channel, a #Shorts title). A normal watch URL
  * is checked with a HEAD to /shorts/{id}: YouTube redirects a full edition
  * back to /watch, and answers 200 when the id is a Short.
- * An Evening Edition title is always a full Daily, even if YouTube lists it
- * as a Short.
+ * Morning and Evening Edition labels come from the chosen full episode title.
  */
-
-import { isEveningEditionTitle } from './dailyEdition.ts';
 
 export const BASTROPIA_CHANNEL_ID = 'UCdxOffp6asSKV6aPNT1vkdA';
 export const UPLOADS_PLAYLIST_ID = 'UUdxOffp6asSKV6aPNT1vkdA';
@@ -25,6 +22,10 @@ export type FeedEntry = {
   title: string;
   published: string;
   link: string;
+  /** Seconds, when the feed includes a duration. */
+  durationSeconds?: number;
+  width?: number;
+  height?: number;
 };
 
 export type DailyVideoRecord = {
@@ -73,6 +74,23 @@ function entryLink(block: string) {
   return decodeXml(href);
 }
 
+function attrNumber(tag: string, name: string) {
+  const match = tag.match(new RegExp(`\\b${name}="([^"]*)"`));
+  if (!match) return undefined;
+  const value = Number(match[1]);
+  return Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+/** Duration and frame size, when the feed actually includes them. */
+function entryMedia(block: string) {
+  const ytDuration = block.match(/<yt:duration\b[^>]*>/)?.[0] ?? '';
+  const media = block.match(/<media:content\b[^>]*>/)?.[0] ?? '';
+  const durationSeconds = attrNumber(ytDuration, 'seconds') ?? attrNumber(media, 'duration');
+  const width = attrNumber(media, 'width');
+  const height = attrNumber(media, 'height');
+  return { durationSeconds, width, height };
+}
+
 /** Newest first. Entries without an 11-character video id are dropped. */
 export function parseChannelFeed(xml: string): FeedEntry[] {
   const entries: FeedEntry[] = [];
@@ -80,21 +98,35 @@ export function parseChannelFeed(xml: string): FeedEntry[] {
     const block = match[1];
     const videoId = tagText(block, 'yt:videoId');
     if (!isVideoId(videoId)) continue;
+    const media = entryMedia(block);
     entries.push({
       videoId,
       title: tagText(block, 'title'),
       published: tagText(block, 'published'),
       link: entryLink(block),
+      ...(media.durationSeconds ? { durationSeconds: media.durationSeconds } : {}),
+      ...(media.width ? { width: media.width } : {}),
+      ...(media.height ? { height: media.height } : {}),
     });
   }
   return entries.sort((a, b) => publishedTime(b.published) - publishedTime(a.published));
 }
 
-/** True when the feed itself says this upload is a Short. Evening Edition is a full Daily. */
+const SHORT_MAX_SECONDS = 60;
+
+/** True when a saved Daily title is a Short recap. */
+export function isShortDailyTitle(title: string | null | undefined) {
+  return SHORTS_HASHTAG.test(title ?? '');
+}
+
+/** True when the feed itself says this upload is a Short. */
 export function isShortEntry(entry: FeedEntry) {
-  if (isEveningEditionTitle(entry.title)) return false;
   if (/\/shorts\//i.test(entry.link)) return true;
-  if (SHORTS_HASHTAG.test(entry.title)) return true;
+  if (isShortDailyTitle(entry.title)) return true;
+  if (typeof entry.durationSeconds === 'number' && entry.durationSeconds < SHORT_MAX_SECONDS) return true;
+  if (typeof entry.width === 'number' && typeof entry.height === 'number' && entry.height > entry.width) {
+    return true;
+  }
   return false;
 }
 
@@ -203,8 +235,6 @@ export async function chooseNewestFullEdition(
   let probes = 0;
   for (const entry of newest) {
     if (isShortEntry(entry)) continue;
-    // Evening Edition is a full Daily even when YouTube lists it as a Short.
-    if (isEveningEditionTitle(entry.title)) return entry;
     if (probes < 4) {
       probes += 1;
       const verdict = await confirm(entry.videoId);
