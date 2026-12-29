@@ -28,6 +28,7 @@ threadTitle: "This Day in Bastrop County"
 The steps toward statehood began earlier that year. President Anson Jones called the Texas Congress to meet June 16, 1845, and a convention of elected delegates met July 4, 1845. Both voted for annexation. The convention wrote a state constitution, which voters ratified in October 1845.
 
 ![Infographic: On This Day in History, December 29, 1845, Texas joins the United States as the 28th state, with fun facts about Texas.](/images/news/this-day-in-bastrop-county-history-dec-29-2026/texas-statehood-fun-facts-yankee-doodle-dave.jpg)
+
 *Texas statehood and fun facts about Texas. Graphic: Yankee Doodle Dave ([yankeedoodledave.com](https://www.yankeedoodledave.com)).*
 
 ![A black-and-white 1845 newspaper map showing the proposed boundaries of Texas next to the United States, with rivers and labels](/images/news/this-day-in-bastrop-county-history-dec-29-2026/proposed-annexation-of-texas-map-1845.jpg)
