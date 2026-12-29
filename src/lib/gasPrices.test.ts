@@ -652,9 +652,9 @@ test('the Dec. 25 snapshot keeps the unmarked $2.79 on the card', () => {
   assert.equal(station(snapshot, 'B Fuel, 501 SL-230 W').regular, null);
 });
 
-test('the Dec. 28 snapshot is the newest file and the card is the unmarked $2.69', () => {
-  const { date, markdown } = readLatestGas(dir);
-  assert.equal(date, '2026-12-28');
+test('the Dec. 28 snapshot keeps the unmarked $2.69 on the card', () => {
+  const markdown = readFileSync(resolve(dir, '2026-12-28.md'), 'utf8');
+  const date = '2026-12-28';
   const snapshot = parseGasSnapshot(markdown, date);
   assert.equal(snapshot.checkedAt, 'Monday, Dec. 28, 2026, about 3:56 AM CT');
   assert.equal(snapshot.card?.value, '$2.69');
@@ -700,4 +700,21 @@ test('the Dec. 28 snapshot is the newest file and the card is the unmarked $2.69
   assert.equal(smithville.stations.every((item) => item.regular === null), true);
   assert.equal(station(snapshot, 'Shell, 247 SH-71 E, Smithville, TX').regular, null);
   assert.equal(station(snapshot, 'B Fuel, 501 SL-230 W, Smithville, TX').regular, null);
+});
+
+test('the newest gas snapshot is the max dated file and keeps cash off the card when an unmarked price exists', () => {
+  const newest = pickLatestGasName(readdirSync(dir));
+  assert.ok(newest);
+  const { date, markdown } = readLatestGas(dir);
+  assert.equal(date, newest);
+  const snapshot = parseGasSnapshot(markdown, date);
+  assert.equal(snapshot.date, date);
+  assert.ok(snapshot.card);
+  assert.equal(snapshot.card?.label, 'Lowest gas');
+  assert.equal(snapshot.card?.href, '/gas');
+  if (snapshot.lowestUnmarked) {
+    assert.equal(snapshot.card?.value, snapshot.lowestUnmarked.regularText);
+    assert.equal(snapshot.lowestUnmarked.cash, false);
+    assert.equal(snapshot.card?.detail.includes('Cash'), false);
+  }
 });
