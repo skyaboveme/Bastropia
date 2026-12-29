@@ -142,6 +142,28 @@ export async function listMemoriesEntries() {
     const found = await db
       .prepare(
         `SELECT id, created_at, name, email, city, year_approx, place, story,
+                photo_key, photo_type, photo_name, photo_bytes, permission, rules, newsletter,
+                gallery_approved
+         FROM memories_entries
+         ORDER BY created_at DESC`,
+      )
+      .all<MemoriesEntry>();
+    return found.results ?? [];
+  } catch (error) {
+    if (missingStore(error) || /no such column/i.test(error instanceof Error ? error.message : String(error))) {
+      return listMemoriesEntriesLegacy();
+    }
+    throw error;
+  }
+}
+
+async function listMemoriesEntriesLegacy() {
+  const db = database();
+  if (!db) return [];
+  try {
+    const found = await db
+      .prepare(
+        `SELECT id, created_at, name, email, city, year_approx, place, story,
                 photo_key, photo_type, photo_name, photo_bytes, permission, rules, newsletter
          FROM memories_entries
          ORDER BY created_at DESC`,
@@ -154,7 +176,46 @@ export async function listMemoriesEntries() {
   }
 }
 
+export async function listApprovedMemories() {
+  const rows = await listMemoriesEntries();
+  return rows.filter((row) => Number(row.gallery_approved) === 1);
+}
+
+export async function setMemoriesGalleryApproved(id: string, approved: boolean) {
+  const db = database();
+  if (!db) throw new Error('memories store missing');
+  try {
+    await db.prepare('UPDATE memories_entries SET gallery_approved = ? WHERE id = ?').bind(approved ? 1 : 0, id).run();
+  } catch (error) {
+    if (missingStore(error) || /no such column/i.test(error instanceof Error ? error.message : String(error))) {
+      throw new Error('gallery column missing');
+    }
+    throw error;
+  }
+}
+
 export async function getMemoriesEntry(id: string) {
+  const db = database();
+  if (!db) return null;
+  try {
+    return await db
+      .prepare(
+        `SELECT id, created_at, name, email, city, year_approx, place, story,
+                photo_key, photo_type, photo_name, photo_bytes, permission, rules, newsletter,
+                gallery_approved
+         FROM memories_entries WHERE id = ?`,
+      )
+      .bind(id)
+      .first<MemoriesEntry>();
+  } catch (error) {
+    if (missingStore(error) || /no such column/i.test(error instanceof Error ? error.message : String(error))) {
+      return getMemoriesEntryLegacy(id);
+    }
+    throw error;
+  }
+}
+
+async function getMemoriesEntryLegacy(id: string) {
   const db = database();
   if (!db) return null;
   try {

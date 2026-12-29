@@ -1,6 +1,7 @@
 /**
- * Public half of the Web Push VAPID key.
- * VAPID_PRIVATE_KEY and PUSH_ADMIN_TOKEN are Cloudflare secrets, not in this repo.
+ * Fallback public VAPID key for the current Worker.
+ * Prefer Worker secrets VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT.
+ * Generate a new pair with: node scripts/generate-vapid.mjs
  */
 export const vapidPublicKey = "BKKfR2oSaaWspNMowGcD7MQTQ6l_E6rnsVTLWdFDoQ9sUIehMbXIUvANflsIRX1BKsmrx25jV4nuYA-Vt_JFZS4";
 export const vapidSubject = 'mailto:howdy@bastropia.com';

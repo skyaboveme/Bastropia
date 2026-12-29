@@ -4,33 +4,51 @@ export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import FormError from '../components/FormError.astro';
+import StoryTipForm from '../components/StoryTipForm.astro';
+import FaqList from '../components/FaqList.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { cities } from '../data/taxonomy';
 import { facebookGroupReason, facebookPage } from '../data/site';
 import { offsiteAttrs } from '../lib/links';
 import { listPublishedTips } from '../lib/readerTips';
 import { formatMedium } from '../lib/time';
+import { faqPage } from '../lib/schema';
 
 const tips = await listPublishedTips();
+const faqs = [
+  {
+    q: 'How do I send Bastropia a news tip or a correction?',
+    a: 'Use the form on this page or the Tip or fix this button at the bottom of a news story. Pick News tip or Correction, write a short message, and add your name or email if you want a reply.',
+  },
+  {
+    q: 'Do I need to attach a photo?',
+    a: 'No. A photo is optional. The desk can take a tip or a correction with the message alone.',
+  },
+];
 ---
 
 <BaseLayout
-  title="Send a tip or photo"
-  description="Send Bastropia a photo or tip for the site and the Facebook page."
+  title="Send a tip"
+  description="Send Bastropia a news tip or a correction. Name and email are optional."
+  extra={[faqPage('/tips', faqs)]}
 >
   <PageHead
     kicker="Neighbors"
-    title="Send a tip or photo"
-    lede={`A road washout, a new storefront, a sunset over the pines — the desk reads every note. Strong ones land on the site and on the Facebook page. ${facebookGroupReason}`}
+    title="Send a tip or a correction"
+    lede={`A road washout, a wrong date, a new storefront — the desk reads every note. ${facebookGroupReason}`}
   />
   <div class="wrap">
+    <FormError />
+    <StoryTipForm from="/tips" heading="News tip or correction" />
+
     <p>
       <a class="button button-ghost" href={facebookPage} {...offsiteAttrs(facebookPage)}>Send a tip on the Facebook page</a>
     </p>
-    <FormError />
     <form class="form" action="/api/tip" method="post" enctype="multipart/form-data">
       <input type="hidden" name="from" value="/tips" />
       <input class="hp" type="text" name="bastro_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div class="fields">
+        <p class="kicker">Photo tip</p>
         <label class="field wide">
           <span>What’s going on?</span>
           <textarea name="body" rows="5" required minlength="20" maxlength="1500" placeholder="A short tip neighbors would thank you for."></textarea>
@@ -63,7 +81,7 @@ const tips = await listPublishedTips();
           Share it on the <a href={facebookPage} {...offsiteAttrs(facebookPage)}>Bastropia Facebook page</a> — the fastest way to go live. Okay to post it on bastropia.com with my first name.
         </label>
       </div>
-      <button class="button" type="submit">Send to the desk</button>
+      <button class="button" type="submit">Send photo tip to the desk</button>
     </form>
 
     {tips.length > 0 && (
@@ -90,5 +108,9 @@ const tips = await listPublishedTips();
     <p class="disclaimer">
       Do not send emergencies here — call 911. Tips are reviewed before they are public. We may edit for length and clarity.
     </p>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="direct-answer">Bastropia takes news tips and corrections on this page and at the bottom of each story. Pick News tip or Correction, write a short message, and add a name or email only if you want a reply. A photo is optional. The desk reads every note and does not publish a tip until it is checked.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>

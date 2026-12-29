@@ -17,6 +17,8 @@ import SponsorBanner from '../components/SponsorBanner.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import HomeFeatureRow from '../components/HomeFeatureRow.astro';
 import NoticeCard from '../components/NoticeCard.astro';
+import TownPicker from '../components/TownPicker.astro';
+import PushHomeCard from '../components/PushHomeCard.astro';
 import { getExternalNews, latestHeadlines } from '../lib/externalNews';
 import { latestChannelVideos } from '../lib/youtubeLatest';
 import { coveredWire, HERO_FALLBACK_IMAGE, heroLead, pinnedLeadHref } from '../lib/frontPage';
@@ -27,7 +29,7 @@ import { facebookPage, siteDescription, spotifyShow, youtubeChannel } from '../d
 import { electionDay } from '../data/vote';
 import { townByName, townPath } from '../data/towns';
 import { footballSchools, getFridayScores, getSportScores, homepageScoreCards } from '../lib/fridayScores';
-import { chosenTown, legacyTownCookie, townCookie, townFirst } from '../lib/townChoice';
+import { chosenTown, legacyTownCookie, townCookie, townFirstMatch } from '../lib/townChoice';
 import { currentDailyVideo } from '../lib/dailyVideo';
 import { loadHomeStoryVideos } from '../lib/homeStoryVideosLoad';
 import PlaceName from '../components/PlaceName.astro';
@@ -108,7 +110,12 @@ const firstTime = pageHeadlines[0]?.date.getTime() ?? 0;
 if (pinnedLead && pinnedLead.date.getTime() >= firstTime) {
   pageHeadlines = [pinnedLead, ...pageHeadlines.filter((story) => story.href !== leadHref)];
 }
-if (homeTown) pageHeadlines = townFirst(pageHeadlines, homeTown, (story) => story.place);
+if (homeTown) {
+  pageHeadlines = townFirstMatch(pageHeadlines, homeTown, (story) => ({
+    place: story.place,
+    title: story.title,
+  }));
+}
 const lead = heroLead(pageHeadlines);
 if (lead) pageHeadlines = [lead, ...pageHeadlines.filter((story) => story.href !== lead.href)];
 const secondary = pageHeadlines.slice(1, 3);
@@ -184,9 +191,10 @@ const leadSrc = leadPhoto || leadMark?.logo || (lead ? HERO_FALLBACK_IMAGE : '')
 const leadAlt = leadPhoto ? leadItem?.data.imageAlt ?? '' : '';
 const leadSize = leadSrc ? imageSize(leadSrc) : undefined;
 const dailyNode = dailyVideo ? dailyVideoNode(dailyVideo) : undefined;
-const byTown = <T,>(items: T[], place: (item: T) => string) => townFirst(items, homeTown, place);
-const todayShown = byTown(todayEvents, (event) => event.data.city);
-const nextUp = capOrganizer(byTown(upcoming.filter((event) => eventKey(event.data.start) > today), (event) => event.data.city)).slice(0, 4);
+const byTown = <T extends { data: { city: string; title?: string } }>(items: T[]) =>
+  townFirstMatch(items, homeTown, (item) => ({ city: item.data.city, title: item.data.title }));
+const todayShown = byTown(todayEvents);
+const nextUp = capOrganizer(byTown(upcoming.filter((event) => eventKey(event.data.start) > today))).slice(0, 4);
 const weekendDays = weekend
   .map((day) => ({
     day,
@@ -196,7 +204,6 @@ const weekendDays = weekend
           weekendEvents.filter((event) => eventKey(event.data.start) === day),
           tierOf,
         ),
-        (event) => event.data.city,
       ),
     ),
   }))
@@ -215,6 +222,8 @@ const weekendDays = weekend
   {leadSrc && <link slot="head" rel="preload" as="image" href={leadSrc} fetchpriority="high" />}
   <div class="wrap home-stack">
     <NoticeCard />
+    <TownPicker town={homeTown} />
+    <PushHomeCard />
     {lead ? (
       <article class="hero-card" data-published={lead.date.toISOString()}>
         <a href={lead.href} {...offsiteAttrs(lead.href)}>
@@ -286,13 +295,6 @@ const weekendDays = weekend
         <h2>{todayShown.length ? (homeTown ? `Today in ${homeTown}` : 'Today in Bastrop County') : 'Next up'}</h2>
         <a href={homeTown ? townPath(homeTown) : '/events?when=today'}>{homeTown ? `This week in ${homeTown}` : 'Full agenda'} <span aria-hidden="true">&gt;</span></a>
       </div>
-      <label class="city-pick">
-        <span class="sr">Your town</span>
-        <select id="home-town">
-          <option value="">All county</option>
-          {townCounts.map((item) => <option value={item.city} selected={item.city === homeTown}>{item.city}</option>)}
-        </select>
-      </label>
       {(todayShown.length ? todayShown : nextUp).length ? (
         <ScrollRow label="Today's events">
           {(todayShown.length ? todayShown : nextUp).map((event) => <EventSlide event={event} />)}
@@ -343,22 +345,6 @@ const weekendDays = weekend
           )}
         </div>
       ))}
-      <script is:inline>
-        (function () {
-          const key = 'bp_town';
-          const legacy = 'bastropia-city';
-          const homeTown = document.querySelector('#home-town');
-          if (!homeTown) return;
-          homeTown.addEventListener('change', () => {
-            const city = homeTown.value;
-            const maxAge = city ? '; path=/; max-age=31536000; SameSite=Lax' : '; path=/; max-age=0; SameSite=Lax';
-            try { localStorage.setItem(key, city); } catch (error) { /* private browsing */ }
-            document.cookie = key + '=' + encodeURIComponent(city) + maxAge;
-            document.cookie = legacy + '=' + encodeURIComponent(city) + maxAge;
-            location.reload();
-          });
-        })();
-      </script>
     </section>
 
     <HomeFeatureRow

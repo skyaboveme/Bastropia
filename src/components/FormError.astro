@@ -41,6 +41,8 @@ const messages: Record<string, string> = {
   rate: 'That is too many tries from this connection. Wait a little while and try again.',
   closed: 'This contest is not accepting entries right now.',
   table: 'Entries are not saved yet. The contest table still needs to be added to the database.',
+  kind: 'Choose News tip or Correction.',
+  gallery: 'The gallery flag is not on the contest table yet. Apply the gallery migration first.',
 };
 const error = Astro.url.searchParams.get('error');
 ---

@@ -26,14 +26,37 @@ export async function savePushRow(subscription: PushSubscriptionRecord) {
   const db = database();
   if (!db) return;
   const id = await endpointHash(subscription.endpoint);
-  await db
-    .prepare(
-      `INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, expiration_time, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET endpoint = excluded.endpoint, p256dh = excluded.p256dh, auth = excluded.auth, expiration_time = excluded.expiration_time`,
-    )
-    .bind(id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, subscription.expirationTime, new Date().toISOString())
-    .run();
+  const created = new Date().toISOString();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, expiration_time, created_at, morning_daily, breaking)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET endpoint = excluded.endpoint, p256dh = excluded.p256dh, auth = excluded.auth, expiration_time = excluded.expiration_time, morning_daily = excluded.morning_daily, breaking = excluded.breaking`,
+      )
+      .bind(
+        id,
+        subscription.endpoint,
+        subscription.keys.p256dh,
+        subscription.keys.auth,
+        subscription.expirationTime,
+        created,
+        subscription.topics.morningDaily ? 1 : 0,
+        subscription.topics.breaking ? 1 : 0,
+      )
+      .run();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!/no such column/i.test(message)) throw error;
+    await db
+      .prepare(
+        `INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, expiration_time, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET endpoint = excluded.endpoint, p256dh = excluded.p256dh, auth = excluded.auth, expiration_time = excluded.expiration_time`,
+      )
+      .bind(id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, subscription.expirationTime, created)
+      .run();
+  }
 }
 
 export async function deletePushRow(endpoint: string) {
@@ -49,15 +72,42 @@ export type StoredPush = PushSubscriptionRecord & { id: string };
 export async function listPushRows(): Promise<StoredPush[]> {
   const db = database();
   if (!db) return [];
-  const rows = await db
-    .prepare('SELECT id, endpoint, p256dh, auth, expiration_time FROM push_subscriptions')
-    .all<{ id: string; endpoint: string; p256dh: string; auth: string; expiration_time: number | null }>();
-  return (rows.results ?? []).map((row) => ({
-    id: row.id,
-    endpoint: row.endpoint,
-    expirationTime: row.expiration_time,
-    keys: { p256dh: row.p256dh, auth: row.auth },
-  }));
+  try {
+    const rows = await db
+      .prepare('SELECT id, endpoint, p256dh, auth, expiration_time, morning_daily, breaking FROM push_subscriptions')
+      .all<{
+        id: string;
+        endpoint: string;
+        p256dh: string;
+        auth: string;
+        expiration_time: number | null;
+        morning_daily: number | null;
+        breaking: number | null;
+      }>();
+    return (rows.results ?? []).map((row) => ({
+      id: row.id,
+      endpoint: row.endpoint,
+      expirationTime: row.expiration_time,
+      keys: { p256dh: row.p256dh, auth: row.auth },
+      topics: {
+        morningDaily: row.morning_daily !== 0,
+        breaking: row.breaking !== 0,
+      },
+    }));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!/no such column/i.test(message) && !/no such table/i.test(message)) throw error;
+    const rows = await db
+      .prepare('SELECT id, endpoint, p256dh, auth, expiration_time FROM push_subscriptions')
+      .all<{ id: string; endpoint: string; p256dh: string; auth: string; expiration_time: number | null }>();
+    return (rows.results ?? []).map((row) => ({
+      id: row.id,
+      endpoint: row.endpoint,
+      expirationTime: row.expiration_time,
+      keys: { p256dh: row.p256dh, auth: row.auth },
+      topics: { morningDaily: true, breaking: true },
+    }));
+  }
 }
 
 export async function recentSendStamps(subscriptionId: string, sinceIso: string) {
