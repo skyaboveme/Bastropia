@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FaqList from '../../components/FaqList.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
+import {
+  memoriesRulesAnswer,
+  memoriesRulesDraft,
+  memoriesRulesFaqs,
+  memoriesRulesSections,
+} from '../../data/memoriesCopy';
+import { faqPage } from '../../lib/schema';
+
+const description =
+  'Official rules for the Bastrop County Memories photo contest. Open to Bastrop County residents 18 and older.';
+---
+
+<BaseLayout
+  title="Bastrop County Memories official rules"
+  description={description}
+  canonicalPath="/memories/rules"
+  extra={[faqPage('/memories/rules', memoriesRulesFaqs)]}
+>
+  <PageHead
+    kicker="Contest"
+    title="Bastrop County Memories Photo Contest — Official Rules"
+    lede={memoriesRulesDraft}
+  />
+  <div class="wrap memories-page">
+    <p><a href="/memories">Back to the entry page</a></p>
+    {memoriesRulesSections.map((section) => (
+      <section class="memories-card">
+        <h2>{section.title}</h2>
+        {section.paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </section>
+    ))}
+    <FaqList faqs={memoriesRulesFaqs} />
+    <SummaryBox>
+      <p class="direct-answer">{memoriesRulesAnswer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .memories-page { display: grid; gap: 1.4rem; padding-bottom: 2.4rem; }
+  .memories-card {
+    padding: 1.25rem 1.3rem 1.35rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .memories-card h2 { margin: 0 0 0.7rem; }
+  .memories-card p { margin: 0.7rem 0 0; }
+  .memories-card p:first-child { margin-top: 0; }
+</style>

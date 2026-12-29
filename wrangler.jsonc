@@ -42,6 +42,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "bastropia-tv-media"
+    }
+  ],
   "send_email": [
     {
       "name": "PRESS_EMAIL",
