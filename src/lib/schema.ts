@@ -71,7 +71,12 @@ export function organization() {
       '@type': 'PostalAddress',
       addressLocality: 'Rosanky',
       addressRegion: 'TX',
+      postalCode: '78953',
       addressCountry: 'US',
+    },
+    founder: {
+      '@type': 'Person',
+      name: 'Steve Gibson',
     },
     contactPoint: {
       '@type': 'ContactPoint',

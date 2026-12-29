@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { facebookPage, newsroomEmail } from '../data/site';
 import { offsiteAttrs } from '../lib/links';
 ---
 
 <BaseLayout
   title="Contact"
-  description="News tips, corrections, and advertising for Bastropia. Email news@bastropia.com. Mailing address: Rosanky, Texas."
+  description="News tips, corrections, and advertising for Bastropia. Email news@bastropia.com. Mailing location: Bastropia, Rosanky, Texas 78953."
 >
   <PageHead
     kicker="Newsroom"
@@ -15,9 +16,9 @@ import { offsiteAttrs } from '../lib/links';
     lede={`Write ${newsroomEmail}. Bastropia does not publish a newsroom phone number.`}
   />
   <div class="wrap prose">
-    <h2>Mailing address</h2>
+    <h2>Mailing location</h2>
     <p>Mail only, not a walk-in office.</p>
-    <p>Rosanky, Texas</p>
+    <p>Bastropia, Rosanky, Texas 78953</p>
     <h2>News tips</h2>
     <p>
       Email <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or use the <a href="/tips">tip form</a>. Say what you saw, where, and when. A photo can ride along. A person reads every note.
@@ -26,9 +27,9 @@ import { offsiteAttrs } from '../lib/links';
     <p>
       Email <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> with the story link, the sentence that is wrong, and the public record that shows the right fact. The <a href="/corrections-policy">corrections policy</a> says how a fix is labeled.
     </p>
-    <h2>Press releases</h2>
+    <h2>Press releases and events</h2>
     <p>
-      Organizations can <a href="/press-release">submit a press release</a>. The newsroom reviews it. A submission is not published automatically.
+      Organizations can <a href="/press-release">submit a press release</a>. Anyone can <a href="/submit">submit an event</a>. The newsroom reviews each submission. A submission is not published automatically.
     </p>
     <h2>Advertising</h2>
     <p>
@@ -40,5 +41,8 @@ import { offsiteAttrs } from '../lib/links';
     <p>
       Bastropia is not Bastrop County, a city, or an emergency service. For a fire, a crime, or a medical emergency, call 911. Office numbers for the sheriff, the cities, and the schools are on the <a href="/phone-numbers">phone numbers</a> page.
     </p>
+    <SummaryBox>
+      <p class="direct-answer">Write the Bastropia newsroom at {newsroomEmail} for tips, corrections, and advertising. The mailing location is Bastropia, Rosanky, Texas 78953. There is no published newsroom phone number. Events and press releases can also be submitted on the site forms.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>

@@ -1,22 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { newsroomEmail } from '../data/site';
 ---
 
 <BaseLayout
   title="Editorial policy"
-  description="Bastropia standards: accuracy, independence from advertisers, and labeled sponsored content."
+  description="Bastropia standards: accuracy, sourcing, independence from advertisers, labeled sponsored content, and review before publishing."
 >
   <PageHead
     kicker="Editorial"
     title="How Bastropia reports"
-    lede="Accuracy and independence. Steve Gibson runs the site. He does not assign the news."
+    lede="Accuracy and independence. Steve Gibson owns and publishes the site. He does not assign the news."
   />
   <div class="wrap prose">
     <h2>Accuracy</h2>
     <p>
       A story says what happened, where, and when, and it links the public page or document the fact came from. Names, dates, places, and numbers are checked against that source before publishing. A fact that is not in a public record needs a named source. A second source is required when the claim is disputed or cannot be read in a document.
+    </p>
+    <h2>How stories are verified</h2>
+    <p>
+      The newsroom starts with the primary record: the agenda, minutes, filing, official page, or other public document. Dates, dollar amounts, addresses, and public quotes are checked against that record. Another outlet's story is only a tip until those facts are confirmed. A story is reviewed before it is published. A submission from a reader or an organization is not published automatically.
     </p>
     <h2>Using other outlets</h2>
     <p>
@@ -32,7 +37,7 @@ import { newsroomEmail } from '../data/site';
     </p>
     <h2>Independence</h2>
     <p>
-      Bastropia is run by Steve Gibson, a local resident of Rosanky, Texas, and supported by local advertising and directory listings. He does not assign, edit, or kill stories, and neither do advertisers. A business that advertises is covered the same way as one that does not. Staff do not write a story in which they have a financial stake. A conflict is disclosed to the editor, and the person steps off the story.
+      Bastropia is owned and published by Steve Gibson, a local resident of Rosanky, Texas, and supported by local advertising and directory listings. He does not assign, edit, or kill stories, and neither do advertisers. A business that advertises is covered the same way as one that does not. Staff do not write a story in which they have a financial stake. A conflict is disclosed to the editor, and the person steps off the story.
     </p>
     <h2>News and sponsored content</h2>
     <p>
@@ -46,12 +51,15 @@ import { newsroomEmail } from '../data/site';
     <p>
       A news photo is one Bastropia has a license to use: a photo we made, or a freely licensed photo with credit for the photographer and the license. The credit sits under the picture. If the photo is not of the Bastrop County place in the story, the credit says so. If no properly licensed photo exists, the story runs without one. An unlicensed photo is not used.
     </p>
-    <h2>AI assistance</h2>
+    <h2>How we use technology/AI</h2>
     <p>
-      AI tools may help with research and drafting. A fact in a published story is the newsroom's responsibility, not the tool's.
+      AI tools assist with research and drafting. Stories are reviewed before publishing. A fact in a published story is the newsroom's responsibility, not the tool's.
     </p>
     <p>
       Questions about a story go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or the <a href="/contact">contact</a> page.
     </p>
+    <SummaryBox>
+      <p class="direct-answer">Bastropia checks names, dates, places, and numbers against public records before publishing. Advertisers do not assign or kill stories. Sponsored copy is labeled and is not news. AI tools may assist with research and drafting, and stories are reviewed before publishing.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
