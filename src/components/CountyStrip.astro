@@ -125,6 +125,14 @@ if (path === '/') {
       </a>
     </li>
     <li>
+      <a class="now-card now-ercot" href="/grid" data-grid-card>
+        <strong class="now-value is-waiting is-phrase" data-grid="value">Grid</strong>
+        <span class="now-label">Grid</span>
+        <span class="now-detail" data-grid="detail">ERCOT</span>
+        <svg class="now-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.5h15M7 15.5V9.2M12 15.5V6.5M17 15.5v-4.2M5.5 18.5h13"/></svg>
+      </a>
+    </li>
+    <li>
       <a class:list={['now-card', 'now-burn', burn.tone === 'stop' && 'is-alert', burn.tone === 'stale' && 'is-stale']} href="/burn-ban" aria-label={burn.aria}>
         <strong class:list={['now-value', 'is-phrase', 'burn-word', `is-${burn.tone}`]}>{burn.status}</strong>
         <span class="now-label">Burn ban</span>
@@ -276,6 +284,27 @@ if (path === '/') {
     })
     .catch(() => {});
     }
+    function fillGrid() {
+      var card = document.querySelector('[data-grid-card]');
+      if (!card) return;
+      fetch('/api/grid')
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          if (!data || !data.card) return;
+          var value = card.querySelector('[data-grid="value"]');
+          var detail = card.querySelector('[data-grid="detail"]');
+          if (value && data.card.value) {
+            value.textContent = data.card.value;
+            value.classList.remove('is-waiting');
+            value.classList.toggle('is-phrase', data.card.value.length > 8);
+          }
+          if (detail && data.card.detail) detail.textContent = data.card.detail;
+          if (data.card.title) card.title = data.card.title;
+          card.classList.remove('is-ok', 'is-watch', 'is-alert');
+          if (data.card.alert) card.classList.add('is-alert');
+        })
+        .catch(function () {});
+    }
     function fillPollen() {
       var item = document.querySelector('[data-pollen-item]');
       var card = document.querySelector('[data-pollen-card]');
@@ -325,6 +354,7 @@ if (path === '/') {
       window.addEventListener('load', fillNow);
       window.addEventListener('load', fillLottery);
       window.addEventListener('load', fillPollen);
+      window.addEventListener('load', fillGrid);
       window.addEventListener('resize', function () {
         var root = document.querySelector('[data-now-scroll]');
         if (root && root.__sync) root.__sync();
@@ -337,6 +367,7 @@ if (path === '/') {
         fillNow();
         fillLottery();
         fillPollen();
+        fillGrid();
       });
     }
     bindStrip();
@@ -344,6 +375,7 @@ if (path === '/') {
       fillNow();
       fillLottery();
       fillPollen();
+      fillGrid();
     }
   })();
 </script>

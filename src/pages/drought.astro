@@ -1,0 +1,173 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompactHead from '../components/CompactHead.astro';
+import FaqList from '../components/FaqList.astro';
+import PageNote from '../components/PageNote.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { burnBan } from '../data/burnBan';
+import { waterProviders, waterRestrictionsChecked } from '../data/water-restrictions';
+import { burnView } from '../lib/burnBanView';
+import { droughtAnswer, droughtFaqs, KBDI_SOURCE, USDM_SOURCE } from '../lib/drought';
+import { getDrought } from '../lib/droughtStore';
+import { faqPage } from '../lib/schema';
+import { checkedStamp } from '../lib/pageAnswers';
+import { offsiteAttrs } from '../lib/links';
+
+const now = new Date();
+const report = await getDrought().catch(() => null);
+const burn = burnView(now);
+const stamp = checkedStamp(report ? new Date(report.fetchedAt) : now);
+const faqs = droughtFaqs(report, burn.status, stamp);
+const answer = droughtAnswer(report, burn.status, stamp);
+const title = report?.usdm
+  ? `Bastrop County drought: ${report.usdm.label}`
+  : 'Bastrop County drought, water restrictions, and wildfire risk';
+const description = report?.usdm
+  ? `U.S. Drought Monitor category for Bastrop County: ${report.usdm.label}. KBDI, burn ban status, and water-provider links.`
+  : 'Drought, watering rules, and wildfire indicators for Bastrop County. Live categories appear only when the public sources load.';
+---
+
+<BaseLayout title={title} description={description} modified={now} extra={[faqPage('/drought', faqs)]}>
+  <CompactHead title="Drought and wildfire" />
+  <div class="wrap drought-page">
+    <article class:list={['drought-today', report?.usdm ? `is-${report.usdm.category.toLowerCase()}` : 'is-missing']}>
+      <p class="kicker">U.S. Drought Monitor · Bastrop County</p>
+      {report?.usdm ? (
+        <>
+          <strong>{report.usdm.label}</strong>
+          <p>Map date {report.usdm.mapDate}. Valid {report.usdm.validStart} through {report.usdm.validEnd}.</p>
+          <dl class="drought-shares">
+            <div><dt>None</dt><dd>{report.usdm.none.toFixed(1)}%</dd></div>
+            <div><dt>D0+</dt><dd>{report.usdm.d0.toFixed(1)}%</dd></div>
+            <div><dt>D1+</dt><dd>{report.usdm.d1.toFixed(1)}%</dd></div>
+            <div><dt>D2+</dt><dd>{report.usdm.d2.toFixed(1)}%</dd></div>
+            <div><dt>D3+</dt><dd>{report.usdm.d3.toFixed(1)}%</dd></div>
+            <div><dt>D4</dt><dd>{report.usdm.d4.toFixed(1)}%</dd></div>
+          </dl>
+        </>
+      ) : (
+        <>
+          <strong>Drought category unavailable</strong>
+          <p>The Drought Monitor county file did not load. This page does not invent a category.</p>
+        </>
+      )}
+    </article>
+
+    <section class="drought-grid">
+      <article class="drought-card">
+        <p class="kicker">Keetch-Byram Drought Index</p>
+        {report?.kbdi ? (
+          <>
+            <strong>{Math.round(report.kbdi.mean)}</strong>
+            <p>County mean for {report.kbdi.date}. Range {report.kbdi.min}–{report.kbdi.max}. The index runs from 0 to 800.</p>
+          </>
+        ) : (
+          <>
+            <strong>KBDI unavailable</strong>
+            <p>The county KBDI layer did not load. No index number is invented here.</p>
+          </>
+        )}
+        <p><a href={KBDI_SOURCE} {...offsiteAttrs(KBDI_SOURCE)}>Texas A&M KBDI map</a></p>
+      </article>
+      <article class="drought-card">
+        <p class="kicker">Burn ban</p>
+        <strong>{burn.status}</strong>
+        <p>{burn.pageIntro}</p>
+        <p><a href="/burn-ban">Open the burn ban page</a> · <a href={burnBan.sourceUrl} {...offsiteAttrs(burnBan.sourceUrl)}>County order</a></p>
+      </article>
+    </section>
+
+    <section class="drought-water" aria-labelledby="drought-water">
+      <h2 id="drought-water">Water restrictions</h2>
+      <p class="drought-lead">
+        Each provider sets its own stage. A stage is printed only when it was read on the official page.
+        Otherwise the card says to check the current stage. List checked {waterRestrictionsChecked}.
+      </p>
+      <ul>
+        {waterProviders.map((provider) => (
+          <li>
+            <p class="kicker">{provider.area}</p>
+            <h3>{provider.name}</h3>
+            <p class="drought-stage">{provider.stage ?? 'Check current stage'}</p>
+            <p>{provider.note}</p>
+            <p>
+              <a href={provider.href} {...offsiteAttrs(provider.href)}>Official page</a>
+              {' · '}
+              Checked {provider.checked}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <p class="drought-source">
+      Drought Monitor: <a href={USDM_SOURCE} {...offsiteAttrs(USDM_SOURCE)}>U.S. Drought Monitor Texas map</a>
+      {' · '}
+      County statistics from usdmdataservices.unl.edu, FIPS 48021.
+      River level stays on the existing Colorado River reading, not on this page.
+    </p>
+
+    <PageNote>
+      <p>Bastrop County drought category, KBDI, the current burn-ban desk reading, and watering links for the main local providers.</p>
+    </PageNote>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{answer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .drought-page { display: grid; gap: 1.2rem; padding-bottom: 2rem; }
+  .drought-today, .drought-card, .drought-water li {
+    padding: 1.1rem 1.15rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .drought-today { border-top: 4px solid var(--sun-deep); }
+  .drought-today.is-none { border-top-color: var(--ok); }
+  .drought-today.is-d0 { border-top-color: #ca8a04; }
+  .drought-today.is-d1, .drought-today.is-d2 { border-top-color: #c2410c; }
+  .drought-today.is-d3, .drought-today.is-d4 { border-top-color: var(--stop); }
+  .drought-today.is-missing { border-top-color: var(--line); }
+  .drought-today strong, .drought-card strong {
+    display: block;
+    margin-top: 0.35rem;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 560;
+    line-height: 1.1;
+  }
+  .drought-today p, .drought-card p, .drought-lead, .drought-source { color: var(--ink-soft); }
+  .drought-shares {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: 0.55rem;
+    margin: 0.9rem 0 0;
+  }
+  .drought-shares div {
+    padding: 0.55rem 0.6rem;
+    background: var(--paper, #f7f4ee);
+    border-radius: 12px;
+  }
+  .drought-shares dt { font-size: 0.75rem; font-weight: 650; color: var(--ink-soft); }
+  .drought-shares dd { margin: 0.15rem 0 0; font-weight: 650; }
+  .drought-grid { display: grid; gap: 0.8rem; }
+  .drought-water h2 { margin: 0 0 0.5rem; }
+  .drought-water ul {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .drought-water h3 { margin: 0.2rem 0 0; }
+  .drought-stage { margin: 0.45rem 0 0; font-weight: 700; color: var(--ink); }
+  @media (min-width: 800px) {
+    .drought-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
