@@ -88,7 +88,8 @@ test('towns outside the county list become Countywide', () => {
   assert.equal(mapTown('Elgin'), 'Elgin');
   assert.equal(mapTown('cedar creek'), 'Cedar Creek');
   assert.equal(mapTown(''), 'Countywide');
-  assert.equal(mapTown('Red Rock'), 'Countywide');
+  assert.equal(mapTown('Red Rock'), 'Red Rock');
+  assert.equal(mapTown('Austin'), 'Countywide');
 });
 
 test('tier, featured, and pinned map onto Bastropia tiers', () => {
@@ -145,7 +146,7 @@ test('an unknown town and a cancelled row do not become a local listing', () => 
       slug: 'countywide-market',
       url: 'https://bastropcountycalendar.com/events/countywide-market',
       title: 'Countywide Market',
-      town: 'Red Rock',
+      town: 'Austin',
       venue: '',
       categoryKey: 'markets',
       tier: 'featured',

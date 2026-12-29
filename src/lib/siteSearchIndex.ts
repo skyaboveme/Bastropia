@@ -103,6 +103,7 @@ const PAGE_COPY: Record<string, { title: string; snippet: string }> = {
   '/terms': { title: 'Terms', snippet: 'Terms for using Bastropia.' },
   '/accessibility': { title: 'Accessibility', snippet: 'Accessibility on Bastropia.' },
   '/advertise': { title: 'Advertise', snippet: 'Reach Bastrop County readers.' },
+  '/badge': { title: 'Featured on Bastropia badge', snippet: 'Badge HTML for organizations Bastropia has featured.' },
   '/newsletter': { title: 'Newsletter', snippet: 'The Bastropia email.' },
   '/directory': { title: 'Directory', snippet: 'Businesses by town and trade.' },
   '/claim': { title: 'Claim a listing', snippet: 'Claim a directory listing.' },

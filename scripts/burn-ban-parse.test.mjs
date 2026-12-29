@@ -61,7 +61,11 @@ test('patch keeps the rest of burnBan.ts', async () => {
   assert.match(next, /recentOrders:/);
 });
 
-test('notice for the November 21 clear reading matches the file', async () => {
+test('notice for the current clear reading matches the file', async () => {
   const expected = await readFile(join(root, 'src/content/updates/outdoor-burning-status.md'), 'utf8');
-  assert.equal(noticeMarkdown({ inEffect: false, checked: '2026-11-21' }), expected);
+  const checked = expected.match(/as of ([A-Z][a-z]+ \d{1,2}, \d{4})/)?.[1];
+  assert.ok(checked, 'outdoor burning notice is missing its as-of date');
+  const iso = new Date(`${checked} 12:00:00 UTC`);
+  const stamp = `${iso.getUTCFullYear()}-${String(iso.getUTCMonth() + 1).padStart(2, '0')}-${String(iso.getUTCDate()).padStart(2, '0')}`;
+  assert.equal(noticeMarkdown({ inEffect: false, checked: stamp }), expected);
 });

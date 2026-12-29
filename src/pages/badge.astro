@@ -1,0 +1,344 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { newsroomEmail } from '../data/site';
+
+const origin = 'https://bastropia.com';
+const home = `${origin}/`;
+
+type BadgeAsset = {
+  id: string;
+  name: string;
+  note: string;
+  width: number;
+  height: number;
+  svg: string;
+  png: string;
+  png2x: string;
+  darkPreview: boolean;
+};
+
+const badges: BadgeAsset[] = [
+  {
+    id: 'wide',
+    name: 'Wide badge',
+    note: 'About 240 by 80 pixels. Fits a footer, an About page, or a sidebar.',
+    width: 240,
+    height: 80,
+    svg: `${origin}/badge/featured-on-bastropia.svg`,
+    png: `${origin}/badge/featured-on-bastropia.png`,
+    png2x: `${origin}/badge/featured-on-bastropia@2x.png`,
+    darkPreview: false,
+  },
+  {
+    id: 'wide-dark',
+    name: 'Wide badge, dark',
+    note: 'The same wide badge for a dark header, footer, or page background.',
+    width: 240,
+    height: 80,
+    svg: `${origin}/badge/featured-on-bastropia-dark.svg`,
+    png: `${origin}/badge/featured-on-bastropia-dark.png`,
+    png2x: `${origin}/badge/featured-on-bastropia-dark@2x.png`,
+    darkPreview: true,
+  },
+  {
+    id: 'square',
+    name: 'Square badge',
+    note: 'About 125 by 125 pixels. Fits a narrow column or a small logo row.',
+    width: 125,
+    height: 125,
+    svg: `${origin}/badge/featured-on-bastropia-square.svg`,
+    png: `${origin}/badge/featured-on-bastropia-square.png`,
+    png2x: `${origin}/badge/featured-on-bastropia-square@2x.png`,
+    darkPreview: false,
+  },
+  {
+    id: 'square-dark',
+    name: 'Square badge, dark',
+    note: 'The square badge for a dark background.',
+    width: 125,
+    height: 125,
+    svg: `${origin}/badge/featured-on-bastropia-square-dark.svg`,
+    png: `${origin}/badge/featured-on-bastropia-square-dark.png`,
+    png2x: `${origin}/badge/featured-on-bastropia-square-dark@2x.png`,
+    darkPreview: true,
+  },
+];
+
+function pngSnippet(badge: BadgeAsset) {
+  return `<a href="${home}">
+  <img
+    src="${badge.png}"
+    srcset="${badge.png} 1x, ${badge.png2x} 2x"
+    width="${badge.width}"
+    height="${badge.height}"
+    alt="Featured on Bastropia"
+  />
+</a>`;
+}
+
+function svgSnippet(badge: BadgeAsset) {
+  return `<a href="${home}">
+  <img
+    src="${badge.svg}"
+    width="${badge.width}"
+    height="${badge.height}"
+    alt="Featured on Bastropia"
+  />
+</a>`;
+}
+
+const textSnippet = `<a href="${home}">Featured on Bastropia</a>`;
+---
+
+<BaseLayout
+  title="Featured on Bastropia badge"
+  description="Free Featured on Bastropia badges for businesses, nonprofits, and groups covered here. Copy the HTML and keep the followed link."
+  canonicalPath="/badge"
+>
+  <PageHead
+    kicker="For featured organizations"
+    title="Put a Featured on Bastropia badge on your site"
+    lede="If Bastropia has written about your business, nonprofit, or organization, you can show that on your own website and link back to the coverage."
+  />
+  <div class="wrap badge-page">
+    <div class="prose">
+      <p>
+        The badge is free. It is for organizations Bastropia has featured in a story, listing, or other public page.
+        It is not an ad, and it is not a paid endorsement. A paid placement on Bastropia is labeled as sponsored.
+      </p>
+      <p>
+        Each snippet below links to <a href={home}>https://bastropia.com/</a> by default.
+        Swap that address for your own Bastropia story or listing URL when you have one, so a neighbor lands on the page about you.
+        Leave the link as a normal followed link. Do not add <code>rel="nofollow"</code>.
+      </p>
+      <p>
+        The image files live at permanent addresses under <code>https://bastropia.com/badge/</code>.
+        You may hotlink them. There is no hotlink protection.
+      </p>
+    </div>
+
+    <section class="badge-block" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">The badges</h2>
+      <p class="badge-lead">Light badges sit on a pale page. Dark badges sit on a dark page. Each one reads “Featured on Bastropia” and includes the Bastropia mark and bastropia.com.</p>
+      <ul class="badge-grid">
+        {badges.map((badge) => (
+          <li class:list={['badge-card', badge.darkPreview && 'is-dark']}>
+            <p class="badge-card-name">{badge.name}</p>
+            <p class="badge-card-note">{badge.note}</p>
+            <div class="badge-preview">
+              <img
+                src={badge.svg.replace(origin, '')}
+                width={badge.width}
+                height={badge.height}
+                alt="Featured on Bastropia"
+              />
+            </div>
+            <p class="badge-file"><a href={badge.svg.replace(origin, '')}>{badge.svg}</a></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="badge-block" aria-labelledby="html-heading">
+      <h2 id="html-heading">Copy the HTML</h2>
+      <p class="badge-lead">
+        PNG snippets include a retina <code>@2x</code> file. SVG snippets stay sharp at any size.
+        After you paste, change <code>href="https://bastropia.com/"</code> to your Bastropia story or listing if you have one.
+      </p>
+      {badges.map((badge) => (
+        <article class="badge-snippet" id={`${badge.id}-html`}>
+          <h3>{badge.name}</h3>
+          <div class="snippet-block">
+            <div class="snippet-head">
+              <p>PNG, with retina</p>
+              <button type="button" class="button button-ghost snippet-copy" data-copy>Copy PNG HTML</button>
+            </div>
+            <pre><code>{pngSnippet(badge)}</code></pre>
+          </div>
+          <div class="snippet-block">
+            <div class="snippet-head">
+              <p>SVG</p>
+              <button type="button" class="button button-ghost snippet-copy" data-copy>Copy SVG HTML</button>
+            </div>
+            <pre><code>{svgSnippet(badge)}</code></pre>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="badge-block" aria-labelledby="text-heading">
+      <h2 id="text-heading">Plain text link</h2>
+      <p class="badge-lead">If an image does not fit the page, a text link is enough.</p>
+      <div class="snippet-block">
+        <div class="snippet-head">
+          <p>Text link</p>
+          <button type="button" class="button button-ghost snippet-copy" data-copy>Copy text link</button>
+        </div>
+        <pre><code>{textSnippet}</code></pre>
+      </div>
+    </section>
+
+    <div class="prose">
+      <h2>A few rules</h2>
+      <ul>
+        <li>Use the badge only if Bastropia has featured the organization.</li>
+        <li>Keep the image files on bastropia.com. Do not redraw the badge or change the words.</li>
+        <li>Keep the alt text “Featured on Bastropia”.</li>
+        <li>Keep the link followed. Do not add <code>nofollow</code>, <code>sponsored</code>, or <code>ugc</code>.</li>
+      </ul>
+      <p>
+        Questions go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a> or the <a href="/contact">contact</a> page.
+        A directory listing is separate: you can <a href="/claim">claim a listing</a> or <a href="/directory/submit">list a business</a>.
+      </p>
+    </div>
+
+    <SummaryBox>
+      <p class="direct-answer">
+        Bastropia offers a free Featured on Bastropia badge for businesses, nonprofits, and organizations it has covered.
+        The files are at https://bastropia.com/badge/, including a wide badge, a square badge, and light and dark versions.
+        Copy the HTML on this page, keep the followed link to https://bastropia.com/ or to your own Bastropia story or listing, and use the alt text “Featured on Bastropia”.
+      </p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .badge-page { padding-bottom: 1.5rem; }
+  .badge-block { margin-top: 2rem; }
+  .badge-block h2 { font-size: 1.7rem; }
+  .badge-lead {
+    max-width: 42rem;
+    margin: 0.7rem 0 0;
+    color: var(--ink-soft);
+    font-size: 1.04rem;
+    line-height: 1.55;
+  }
+  .badge-grid {
+    display: grid;
+    gap: 1rem;
+    margin: 1.1rem 0 0;
+  }
+  .badge-card {
+    margin: 0;
+    padding: 1rem 1.05rem 1.1rem;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .badge-card.is-dark {
+    background: var(--pine-deep);
+    color: #f4efe6;
+  }
+  .badge-card-name {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 620;
+  }
+  .badge-card-note {
+    margin: 0.35rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .badge-card.is-dark .badge-card-note { color: #c9d7d0; }
+  .badge-preview {
+    display: flex;
+    align-items: center;
+    min-height: 8.5rem;
+    margin-top: 0.9rem;
+  }
+  .badge-preview img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .badge-file {
+    margin: 0.75rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .badge-file a { color: var(--river-deep); }
+  .badge-card.is-dark .badge-file a { color: var(--river); }
+  .badge-snippet { margin-top: 1.35rem; }
+  .badge-snippet h3 { font-size: 1.25rem; }
+  .snippet-block { margin-top: 0.75rem; }
+  .snippet-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.8rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .snippet-head p {
+    margin: 0;
+    font-weight: 650;
+  }
+  .snippet-copy { min-height: 44px; }
+  .snippet-block pre {
+    margin: 0.55rem 0 0;
+    padding: 0.85rem 0.95rem;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: #10281f;
+    color: #f4efe6;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+  .snippet-block code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre;
+  }
+  @media (min-width: 760px) {
+    .badge-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<script>
+  function snippetText(button: HTMLButtonElement) {
+    const block = button.closest('.snippet-block');
+    const code = block?.querySelector('code');
+    return code?.textContent ?? '';
+  }
+
+  async function copySnippet(button: HTMLButtonElement) {
+    const text = snippetText(button);
+    if (!text) return;
+    const original = button.textContent || 'Copy';
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.append(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+      button.textContent = 'Copied';
+    }
+    window.setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  }
+
+  function bindCopy(root: ParentNode) {
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+      if (button.dataset.bound === '1') return;
+      button.dataset.bound = '1';
+      button.addEventListener('click', () => {
+        copySnippet(button).catch(() => {});
+      });
+    });
+  }
+
+  bindCopy(document);
+  document.addEventListener('astro:page-load', () => bindCopy(document));
+</script>

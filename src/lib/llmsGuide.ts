@@ -79,6 +79,7 @@ const pages: { path: string; label: string; note: string }[] = [
   { path: '/privacy', label: 'Privacy', note: 'Draft pending legal review. Newsletter email via Kit, browser alerts, Google Analytics 4, Microsoft Clarity, Stripe checkout, and desk forms. No Facebook pixel in the site code.' },
   { path: '/terms', label: 'Terms', note: 'Draft pending legal review. Community news site, not the county or 911. Ads and upgrades check out through Stripe.' },
   { path: '/accessibility', label: 'Accessibility', note: 'WCAG 2.1 AA is the goal. Report a barrier to news@bastropia.com. Maps, YouTube, and Stripe Checkout are third-party controls.' },
+  { path: '/badge', label: 'Featured on Bastropia badge', note: 'Free badge files and HTML for businesses, nonprofits, and organizations Bastropia has featured. Image files are under /badge/.' },
   { path: '/submit', label: 'Add an event', note: 'Add a county event on Bastropia. The desk reviews it before it is public.' },
   { path: '/llms-full.txt', label: 'Full text for models', note: 'Current listings, stories, and notices in one file' },
 ];
@@ -127,6 +128,7 @@ export async function llmsIndex() {
     '## Local businesses',
     `- [Directory](${link('/directory')}): browse by category and town. A live listing is at /{slug}. /directory/l/{slug} redirects there.`,
     `- [Featured free for 90 days](${link('/featured-special')}): Claim a listing and subscribe to the newsletter for a featured directory listing free for 90 days. The free period covers the featured listing only.`,
+    `- [Featured on Bastropia badge](${link('/badge')}): Free badge and HTML for an organization Bastropia has featured. Link to https://bastropia.com/ or to that organization's story or listing.`,
     `- [List your business free](${link('/directory/submit')})`,
     ...businesses.map((business) => `- [${business.name}](${link(vanityForLegacy(business.slug) || `/${business.slug}`)}): ${business.summary}`),
     '',
