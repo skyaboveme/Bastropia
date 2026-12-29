@@ -12,7 +12,7 @@ import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import FacebookAction from '../../components/FacebookAction.astro';
 import NextdoorAction from '../../components/NextdoorAction.astro';
 import StoryAtAGlance from '../../components/StoryAtAGlance.astro';
-import { aiTag, authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../../data/authors';
+import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
@@ -179,9 +179,8 @@ const videoTitle = clip?.title || story.data.title;
         <img class="author-avatar" src={authorPortrait(writer.slug)} alt="" width="64" height="64" />
         <span>
         By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
-        {aiTag(writer) && <span class="ai-tag">{aiTag(writer)}</span>}
         {editor && writer.slug !== editor.slug && (
-          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a>{aiTag(editor) && <span class="ai-tag">{aiTag(editor)}</span>}</>
+          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
         )}
         </span>
       </p>
