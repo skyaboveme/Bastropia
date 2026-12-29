@@ -1,8 +1,8 @@
 -- Bastrop County Memories contest entries. Photos live in R2, not in this table.
 -- New table only. The site keeps working before this file is applied.
 -- Apply by hand. Deploy does not run this file.
--- npx wrangler d1 execute bastropia-businesses --remote --file migrations/0018_memories_entries.sql
--- Local: npx wrangler d1 execute bastropia-businesses --local --file migrations/0018_memories_entries.sql
+-- npx wrangler d1 execute bastropia-businesses --remote --file migrations/0019_memories_entries.sql
+-- Local: npx wrangler d1 execute bastropia-businesses --local --file migrations/0019_memories_entries.sql
 
 CREATE TABLE IF NOT EXISTS memories_entries (
   id TEXT PRIMARY KEY,

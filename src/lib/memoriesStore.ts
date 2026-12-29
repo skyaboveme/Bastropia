@@ -36,7 +36,7 @@ function database() {
 }
 
 export function memoriesMedia() {
-  return (env as { MEDIA?: MediaBucket }).MEDIA;
+  return (env as { CONTEST_MEDIA?: MediaBucket }).CONTEST_MEDIA;
 }
 
 export function memoriesStoreReady() {

@@ -44,8 +44,8 @@
   ],
   "r2_buckets": [
     {
-      "binding": "MEDIA",
-      "bucket_name": "bastropia-tv-media"
+      "binding": "CONTEST_MEDIA",
+      "bucket_name": "bastropia-contest-private"
     }
   ],
   "send_email": [
