@@ -63,15 +63,6 @@ export const placements = [
     unit: 'month',
   },
   {
-    id: 'anchor',
-    name: 'Anchor mention',
-    page: "That day's news",
-    where: 'In the day’s news',
-    detail: 'A mention in that day’s news.',
-    rate: 55,
-    unit: 'day',
-  },
-  {
     id: 'directory-category',
     name: 'Directory category banner',
     page: 'Directory',

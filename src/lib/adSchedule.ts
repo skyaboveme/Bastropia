@@ -1,4 +1,4 @@
-/** Open and booked months for page sponsors, and days for the anchor mention. */
+/** Open and booked months for page sponsors. */
 
 export const pageSponsorIds = [
   'front-banner',
@@ -10,11 +10,10 @@ export const pageSponsorIds = [
 ] as const;
 
 export type PageSponsorId = (typeof pageSponsorIds)[number];
-export const anchorPlacementId = 'anchor';
 
 export type AdBooking = {
   placement: string;
-  /** YYYY-MM for a page sponsor, YYYY-MM-DD for an anchor mention. */
+  /** YYYY-MM for a page sponsor. */
   slot: string;
 };
 
@@ -32,10 +31,6 @@ export function chicagoParts(date: Date) {
 
 export function monthKey(year: number, month: number) {
   return `${year}-${String(month).padStart(2, '0')}`;
-}
-
-export function dayKey(year: number, month: number, day: number) {
-  return `${monthKey(year, month)}-${String(day).padStart(2, '0')}`;
 }
 
 function shiftMonth(year: number, month: number, delta: number) {
@@ -60,23 +55,6 @@ export function monthLabel(slot: string) {
 
 export function monthStart(slot: string) {
   return `${slot}-01`;
-}
-
-export function upcomingDays(from: Date, count = 42) {
-  const { year, month, day } = chicagoParts(from);
-  const start = new Date(Date.UTC(year, month - 1, day));
-  return Array.from({ length: count }, (_, index) => {
-    const next = new Date(start);
-    next.setUTCDate(start.getUTCDate() + index);
-    return dayKey(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
-  });
-}
-
-export function dayLabel(slot: string) {
-  const [year, month, day] = slot.split('-').map(Number);
-  return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(year, month - 1, day)),
-  );
 }
 
 export function isBooked(bookings: AdBooking[], placement: string, slot: string) {
@@ -138,9 +116,6 @@ export function slotsFromReservation(placement: string, start: string, count: nu
     .map((item) => item.trim())
     .filter((item) => /^\d{4}-\d{2}(-\d{2})?$/.test(item));
   if (listed.length) return listed.map((slot) => ({ placement, slot }));
-  if (placement === anchorPlacementId && /^\d{4}-\d{2}-\d{2}$/.test(start)) {
-    return [{ placement, slot: start }];
-  }
   if (pageSponsorIds.includes(placement as PageSponsorId)) {
     return expandMonthRange(start, count).map((slot) => ({ placement, slot }));
   }

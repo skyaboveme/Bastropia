@@ -9,7 +9,6 @@ export const ownerPlans = [
   { id: 'page-sponsor', name: 'Page sponsor', price: '$60/mo', memberPrice: '$48/mo', href: placementPayUrl['front-banner'], promo: true },
   { id: 'site-banner', name: 'Run of Site banner', price: '$60/mo', memberPrice: '$48/mo', href: siteBannerPayUrl, promo: true },
   { id: 'partner-page', name: 'Partner page', price: '$499/year', memberPrice: '$399.20/year', href: partnerPagePayUrl, promo: true },
-  { id: 'anchor', name: 'Anchor mention', price: '$55', memberPrice: '$44', href: placementPayUrl.anchor, promo: true },
   { id: 'event-spotlight', name: 'Event Spotlight', price: '30 days · $19.95', memberPrice: '30 days · $15.96', href: eventPayUrl.spotlight, promo: true },
   { id: 'event-featured', name: 'Event Featured', price: '30 days · $45', memberPrice: '30 days · $36', href: eventPayUrl.featured, promo: true },
   { id: 'event-lost-pines', name: 'Event Lost Pines', price: '$75/mo', memberPrice: '$60/mo', href: eventPayUrl['lost-pines'], promo: true },

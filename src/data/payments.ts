@@ -12,7 +12,6 @@ export const featuredBusinessPayUrl = 'https://buy.stripe.com/4gMbIU4rw6OP8i92tU
 export const pageSponsorPayUrl = 'https://buy.stripe.com/00weV68HMehhdCtgkK7kc0c';
 export const siteBannerPayUrl = 'https://buy.stripe.com/28E5kw2jo6OPfKB0lM7kc0b';
 export const partnerPagePayUrl = 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04';
-export const anchorPayUrl = 'https://buy.stripe.com/7sYeV62jo5KL8i96Ka7kc0d';
 export const directoryBannerPayUrl = 'https://buy.stripe.com/fZu7sE4rwfllfKB6Ka7kc0a';
 
 /** One checkout for every page. The form still records which page. */
@@ -24,7 +23,6 @@ export const placementPayUrl = {
   'weather-banner': pageSponsorPayUrl,
   'weekend-banner': pageSponsorPayUrl,
   'home-banner': siteBannerPayUrl,
-  anchor: anchorPayUrl,
   'directory-category': directoryBannerPayUrl,
   'directory-town': directoryBannerPayUrl,
 } as const;
@@ -73,13 +71,6 @@ export const legacyPaymentLinks = [
     newPrice: '$60/month',
     url: 'https://buy.stripe.com/6oU8wI5vA2yzfKB5G67kc02',
     priceId: 'price_1Ult6o2Mz6YTi9oqDBxfnbUY',
-  },
-  {
-    product: 'Anchor mention',
-    oldPrice: '$99 one-time',
-    newPrice: '$55 one-time',
-    url: 'https://buy.stripe.com/5kQ00ce26c99eGx8Si7kc05',
-    priceId: 'price_1Ult742Mz6YTi9oq2XEaXrqM',
   },
   {
     product: 'Event Featured',
