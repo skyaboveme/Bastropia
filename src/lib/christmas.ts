@@ -64,10 +64,10 @@ export function christmasCountdown(now = new Date()): string {
 export function newYearCountdown(now = new Date()): string {
   const key = eventKey(now);
   if (key >= NEW_YEAR_DAY) return 'Happy New Year 2027';
-  if (key === NEW_YEAR_EVE) return "New Year's Eve in Bastrop County";
+  if (key === NEW_YEAR_EVE) return "New Year's Eve";
   const days = daysUntil(key, NEW_YEAR_DAY);
-  if (days === 1) return '1 day until 2027';
-  if (days > 1) return `${days} days until 2027`;
+  if (days === 1) return '1 day to go';
+  if (days > 1) return `${days} days to go`;
   return 'Happy New Year 2027';
 }
 

@@ -42,9 +42,12 @@ html:not(.newyear-on) .season-only { display: none !important; }
 }
 
 .christmas-hub {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.95rem 0.9rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.42rem 0.7rem;
   border-radius: 18px;
   background: linear-gradient(180deg, #fffdf8 0%, #f4f7f2 100%);
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -54,26 +57,30 @@ html:not(.newyear-on) .season-only { display: none !important; }
   align-items: center;
   color: #1d5a40;
 }
-.christmas-hub h2 { margin-top: 0.2rem; }
+.christmas-hub h2,
+.christmas-hub-line {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
 .christmas-hub-status {
-  margin-top: 0.35rem;
   color: #8b2942;
   font-weight: 700;
 }
 .christmas-hub-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 .christmas-hub-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.4rem;
-  padding: 0.35rem 0.8rem;
+  min-height: 1.85rem;
+  padding: 0.18rem 0.65rem;
   border-radius: 999px;
   background: #fff;
   color: var(--pine-deep);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 650;
   text-decoration: none;
   box-shadow: 0 1px 0 rgba(16, 24, 20, 0.06), inset 0 0 0 1px rgba(29, 90, 64, 0.16);
@@ -143,5 +150,16 @@ html.newyear-on .quick-join {
 .site-footer .newyear-greeting { color: #1e3a4c; }
 
 @media (max-width: 760px) {
-  .christmas-hub-links a { width: 100%; justify-content: center; }
+  .christmas-hub {
+    align-items: flex-start;
+    padding: 0.45rem 0.65rem 0.5rem;
+  }
+  .christmas-hub-links {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .christmas-hub-links a {
+    flex: none;
+    white-space: nowrap;
+  }
 }

@@ -86,9 +86,10 @@ test('the homepage countdown names the days left, then Christmas Eve and Christm
 });
 
 test('the New Year countdown names the days left, New Year’s Eve, then Happy New Year 2027', () => {
-  assert.equal(newYearCountdown(atChicago('2026-12-27T08:00:00-06:00')), '5 days until 2027');
-  assert.equal(newYearCountdown(atChicago('2026-12-30T08:00:00-06:00')), '2 days until 2027');
-  assert.equal(newYearCountdown(atChicago('2026-12-31T08:00:00-06:00')), "New Year's Eve in Bastrop County");
+  assert.equal(newYearCountdown(atChicago('2026-12-27T08:00:00-06:00')), '5 days to go');
+  assert.equal(newYearCountdown(atChicago('2026-12-29T08:00:00-06:00')), '3 days to go');
+  assert.equal(newYearCountdown(atChicago('2026-12-30T08:00:00-06:00')), '2 days to go');
+  assert.equal(newYearCountdown(atChicago('2026-12-31T08:00:00-06:00')), "New Year's Eve");
   assert.equal(newYearCountdown(atChicago('2027-01-01T08:00:00-06:00')), 'Happy New Year 2027');
   assert.equal(newYearCountdown(atChicago('2027-01-02T08:00:00-06:00')), 'Happy New Year 2027');
 });
@@ -106,12 +107,16 @@ test('the New Year hub is light-only, has no sparkle or snow, and Christmas chro
   const layout = readFileSync(new URL('../layouts/BaseLayout.astro', import.meta.url), 'utf8');
   const header = readFileSync(new URL('../components/Header.astro', import.meta.url), 'utf8');
   assert.match(hub, /Welcome 2027/);
-  assert.match(hub, /New Year's 2027/);
+  assert.match(hub, /data-newyear-countdown/);
   assert.match(hub, /href="\/2026"/);
+  assert.match(hub, /This weekend/);
+  assert.match(hub, /County events/);
   assert.doesNotMatch(hub, /christmas-hub-lights|christmas-hub-flakes|christmas-hub-tree|Christmas in Bastrop/);
   assert.doesNotMatch(css, /newyear-sparkle|christmas-snow|christmas-hub-twinkle|prefers-color-scheme:\s*dark/);
   assert.doesNotMatch(header, /newyear-sparkle|christmas-snow|christmas-holly|masthead-wordmark-lights/);
   assert.match(layout, /Happy New Year 2027/);
+  assert.match(layout, /days to go/);
+  assert.match(layout, /New Year's Eve/);
   assert.doesNotMatch(layout, /Merry Christmas from Bastrop!/);
   assert.doesNotMatch(layout, /bp_newyear_sparkle|bp_christmas_snow/);
 });
