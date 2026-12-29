@@ -4,6 +4,7 @@ description: "Community Impact reported that Bastrop ISD police K-9 Aga retired 
 answerQuestion: "What happened with Bastrop ISD's police K-9 Aga?"
 answer: "Community Impact reported that Aga, a Bastrop ISD police K-9, celebrated her retirement on Dec. 17, 2026, after seven years of service. She will now live as a family pet in the home of her handler, Officer Sasha Judd."
 pubDate: 2026-12-28T05:25:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121064143525900"
 place: Bastrop
 author: larry-duke
 thread: schools
