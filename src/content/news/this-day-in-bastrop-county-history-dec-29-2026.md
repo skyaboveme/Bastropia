@@ -27,6 +27,9 @@ threadTitle: "This Day in Bastrop County"
 
 The steps toward statehood began earlier that year. President Anson Jones called the Texas Congress to meet June 16, 1845, and a convention of elected delegates met July 4, 1845. Both voted for annexation. The convention wrote a state constitution, which voters ratified in October 1845.
 
+![Infographic: On This Day in History, December 29, 1845, Texas joins the United States as the 28th state, with fun facts about Texas.](/images/news/this-day-in-bastrop-county-history-dec-29-2026/texas-statehood-fun-facts-yankee-doodle-dave.jpg)
+*Texas statehood and fun facts about Texas. Graphic: Yankee Doodle Dave ([yankeedoodledave.com](https://www.yankeedoodledave.com)).*
+
 ![A black-and-white 1845 newspaper map showing the proposed boundaries of Texas next to the United States, with rivers and labels](/images/news/this-day-in-bastrop-county-history-dec-29-2026/proposed-annexation-of-texas-map-1845.jpg)
 *A map published in the Newark Daily Advertiser in 1845 while the U.S. Senate weighed a joint resolution to annex Texas. Cornell University Library via Wikimedia Commons (public domain).*
 
@@ -54,3 +57,4 @@ Earlier Bastropia coverage looked at Bastrop's Edward Burleson becoming vice pre
 - Newberry Library, Atlas of Historical County Boundaries, Texas individual county chronologies: https://publications.newberry.org/ahcb/documents/TX_Individual_County_Chronologies.htm
 - Image: Wikimedia Commons, "Proposed Annexation of Texas 1845" (Cornell University Library, PJ Mode Collection): https://commons.wikimedia.org/wiki/File:Proposed_Annexation_of_Texas_1845_Cornell_CUL_PJM_1051_01.jpg
 - Image: Wikimedia Commons, "Bastrop-county-courthouse2016-2.jpg" by Darryl Pearson: https://commons.wikimedia.org/wiki/File:Bastrop-county-courthouse2016-2.jpg
+- Image: Yankee Doodle Dave, Texas statehood fun facts infographic: https://www.yankeedoodledave.com
