@@ -20,7 +20,7 @@ const partnerNames = new Set(
 );
 const reserved = new Set([
   'bastrop', 'elgin', 'smithville', 'cedar-creek', 'mcdade', 'paige', 'rosanky', 'red-rock', 'wyldwood', 'dale', 'camp-swift',
-  'directory', 'eats', 'government', 'news', 'events', 'weather', 'scores', 'videos',
+  'directory', 'eats', 'government', 'news', 'events', 'weather', 'scores', 'videos', 'badge',
   'groups', 'development', 'advertise', 'search', 'about', 'corrections-log', 'desk', 'business', 'businesses',
   'tips', 'thanks', 'alerts', 'now', 'newsletter', 'submit', 'upgrade', 'phone-numbers',
   'new-here', 'schools', 'roads', 'go-vote', 'election-night', 'results', 'calendar',

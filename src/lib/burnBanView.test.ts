@@ -3,7 +3,7 @@ import test from 'node:test';
 import { burnView } from './burnBanView.ts';
 
 test('the burn-ban subtitle is a short line, not the summary paragraph', () => {
-  const burn = burnView(new Date('2026-12-18T18:00:00Z'));
+  const burn = burnView(new Date('2026-12-29T18:00:00Z'));
   assert.equal(burn.stale, false);
   assert.notEqual(burn.pageIntro, burn.pageLede);
   assert.ok(burn.pageIntro.length < 80);
@@ -12,7 +12,7 @@ test('the burn-ban subtitle is a short line, not the summary paragraph', () => {
 });
 
 test('a stale burn-ban subtitle does not repeat the unconfirmed sentence', () => {
-  const burn = burnView(new Date('2026-12-22T18:00:00Z'));
+  const burn = burnView(new Date('2027-01-02T18:00:00Z'));
   assert.equal(burn.stale, true);
   assert.notEqual(burn.pageIntro, burn.pageLede);
   assert.match(burn.pageLede, /Status not confirmed since/);

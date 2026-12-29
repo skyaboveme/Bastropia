@@ -285,14 +285,42 @@ async function devPublicFile(request: Request, env: Env): Promise<Response | nul
   return asset;
 }
 
+/** Badge files are meant to be hotlinked. Keep them cacheable and readable from other origins. */
+function withBadgeAssetHeaders(request: Request, response: Response): Response {
+  const path = new URL(request.url).pathname;
+  if (!path.startsWith('/badge/')) return response;
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=31536000');
+  headers.set('Access-Control-Allow-Origin', '*');
+  headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 async function render(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const path = new URL(request.url).pathname;
+  if (request.method === 'OPTIONS' && path.startsWith('/badge/')) {
+    return withSecurityHeaders(
+      new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Max-Age': '86400',
+        },
+      }),
+    );
+  }
   const localFile = await devPublicFile(request, env);
-  if (localFile) return localFile;
+  if (localFile) return withBadgeAssetHeaders(request, localFile);
   if (request.method === 'GET') {
     const policy = policyFor(request, deployVersion(env));
     if (policy) return cachedPage(request, env, ctx, policy);
   }
 
   const response = await handle(request, env, ctx);
-  return withSecurityHeaders(response);
+  return withBadgeAssetHeaders(request, withSecurityHeaders(response));
 }
