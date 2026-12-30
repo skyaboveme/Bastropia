@@ -3,6 +3,7 @@ import test from 'node:test';
 import snapshot from '../data/homes/2026-12-01.json' with { type: 'json' };
 import snapshotDec14 from '../data/homes/2026-12-14.json' with { type: 'json' };
 import snapshotDec21 from '../data/homes/2026-12-21.json' with { type: 'json' };
+import snapshotDec28 from '../data/homes/2026-12-28.json' with { type: 'json' };
 import { countyHomeSearches, homesMapPoint, listedAgo, newestHomesPath, publicHomes } from './homes.ts';
 
 test('the newest dated snapshot wins', () => {
@@ -50,6 +51,29 @@ test('the Dec. 21 snapshot is the newest file and the public page uses its resid
   assert.equal(homes.medianListPriceResidential, 337990);
   assert.equal(homes.medianPricePerSqft, 198.89);
   assert.equal(homes.listings.length, 69);
+  assert.equal(JSON.stringify(homes).includes('photoUrl'), false);
+  assert.equal(JSON.stringify(homes).includes('zillowstatic'), false);
+  assert.equal(homes.towns.find((town) => town.key === 'Smithville')?.smallSample, true);
+  assert.equal(homes.towns.find((town) => town.key === 'Bastrop')?.smallSample, false);
+  assert.ok(homes.listings.every((item) => item.listingUrl.startsWith('https://')));
+});
+
+test('the Dec. 28 snapshot is the newest file and the public page uses its residential median', () => {
+  const picked = newestHomesPath([
+    '/src/data/homes/2026-12-01.json',
+    '/src/data/homes/2026-12-07.json',
+    '/src/data/homes/2026-12-14.json',
+    '/src/data/homes/2026-12-21.json',
+    '/src/data/homes/2026-12-28.json',
+  ]);
+  assert.equal(picked, '/src/data/homes/2026-12-28.json');
+  const homes = publicHomes(snapshotDec28);
+  assert.equal(homes.asOf, '2026-12-28');
+  assert.equal(homes.asOfLabel, 'December 28, 2026');
+  assert.equal(homes.newListings, 62);
+  assert.equal(homes.medianListPriceResidential, 425990);
+  assert.equal(homes.medianPricePerSqft, 201.15);
+  assert.equal(homes.listings.length, 62);
   assert.equal(JSON.stringify(homes).includes('photoUrl'), false);
   assert.equal(JSON.stringify(homes).includes('zillowstatic'), false);
   assert.equal(homes.towns.find((town) => town.key === 'Smithville')?.smallSample, true);

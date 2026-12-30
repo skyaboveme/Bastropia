@@ -1,0 +1,130 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompactHead from '../components/CompactHead.astro';
+import FaqList from '../components/FaqList.astro';
+import PageNote from '../components/PageNote.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { elections2027, vote2027Checked, vote2027Source, voteLinks } from '../data/vote2027';
+import { faqPage } from '../lib/schema';
+import { formatLong } from '../lib/time';
+import { nextElection, upcomingVoteDeadlines, voteAnswer, voteFaqs } from '../lib/voteHub';
+import { offsiteAttrs } from '../lib/links';
+
+const now = new Date();
+const rows = upcomingVoteDeadlines(now);
+const next = nextElection(now);
+const faqs = voteFaqs();
+const answer = voteAnswer(now);
+const title = 'Voting in Bastrop County: 2027 dates';
+const description =
+  'May 1 and November 2, 2027 election dates, registration deadlines, Texas voter ID, the Am I Registered lookup, and Bastrop County Elections.';
+---
+
+<BaseLayout title={title} description={description} modified={now} extra={[faqPage('/vote', faqs)]}>
+  <CompactHead title="Vote" />
+  <div class="wrap vote-page">
+    <article class="vote-next">
+      <p class="kicker">Next election on the 2027 calendar</p>
+      <strong>{next.name}</strong>
+      <p>{next.kind}. Register by {formatLong(new Date(`${next.registerBy}T12:00:00`))}.</p>
+    </article>
+
+    <section class="vote-elections">
+      {elections2027.map((election) => (
+        <article>
+          <p class="kicker">{election.kind}</p>
+          <h2>{election.name}</h2>
+          <p>{election.note}</p>
+          <ul>
+            <li>Register by {formatLong(new Date(`${election.registerBy}T12:00:00`))}</li>
+            <li>Early voting {formatLong(new Date(`${election.earlyStart}T12:00:00`))} through {formatLong(new Date(`${election.earlyEnd}T12:00:00`))}</li>
+            <li>Mail-ballot application due {formatLong(new Date(`${election.mailApplyBy}T12:00:00`))}</li>
+            <li>Election day {formatLong(new Date(`${election.electionDay}T12:00:00`))}</li>
+          </ul>
+        </article>
+      ))}
+    </section>
+
+    <section aria-labelledby="vote-timeline">
+      <h2 id="vote-timeline">Deadlines</h2>
+      <ol class="vote-timeline">
+        {rows.map((item) => (
+          <li class:list={[{ 'is-next': item.next, 'is-past': item.past }]}>
+            <p class="kicker">{formatLong(new Date(`${item.date}T12:00:00`))}</p>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="vote-copy prose">
+      <h2>Register, ID, and polling places</h2>
+      <p>
+        Register through <a href={voteLinks.register} {...offsiteAttrs(voteLinks.register)}>VoteTexas</a>.
+        Check a registration on the
+        <a href={voteLinks.lookup} {...offsiteAttrs(voteLinks.lookup)}>Texas Am I Registered portal</a>
+        linked from VoteTexas.
+      </p>
+      <p>
+        Texas photo-ID rules are on
+        <a href={voteLinks.id} {...offsiteAttrs(voteLinks.id)}>VoteTexas voter ID</a>.
+        This page does not reprint a substitute list.
+      </p>
+      <p>
+        Polling places, early-voting sites, and sample ballots come from
+        <a href={voteLinks.county} {...offsiteAttrs(voteLinks.county)}>Bastrop County Elections</a>.
+        The current voting schedule page still shows the November 2026 election.
+        This hub does not invent 2027 polling locations.
+      </p>
+      <p>
+        Unofficial results from the November 3, 2026 election stay on <a href="/results">/results</a>.
+      </p>
+    </section>
+
+    <p class="vote-source">
+      Dates checked {vote2027Checked} on
+      <a href={vote2027Source.url} {...offsiteAttrs(vote2027Source.url)}>{vote2027Source.title}</a>.
+      November 2027 dates are listed as subject to the 2027 legislative session.
+    </p>
+
+    <PageNote>
+      <p>The 2027 voting hub for Bastrop County: election dates, registration deadlines, ID, and the county elections office.</p>
+    </PageNote>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{answer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .vote-page { display: grid; gap: 1.2rem; padding-bottom: 2rem; }
+  .vote-next, .vote-elections article, .vote-timeline li {
+    padding: 1.05rem 1.15rem 1.15rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .vote-next { border-top: 4px solid var(--pine); }
+  .vote-next strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    font-weight: 560;
+  }
+  .vote-elections, .vote-timeline {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .vote-timeline { margin: 0.8rem 0 0; padding: 0; list-style: none; }
+  .vote-elections h2, .vote-timeline h3 { margin: 0.2rem 0 0; }
+  .vote-elections ul { margin: 0.6rem 0 0; padding-left: 1.1rem; }
+  .vote-timeline li.is-next { border-top: 4px solid var(--sun-deep); }
+  .vote-timeline li.is-past { opacity: 0.72; }
+  .vote-source { color: var(--ink-soft); }
+</style>

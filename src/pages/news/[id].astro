@@ -4,24 +4,31 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleVideo from '../../components/ArticleVideo.astro';
 import FaqList from '../../components/FaqList.astro';
 import MoreFromBastrop from '../../components/MoreFromBastrop.astro';
+import RelatedStories from '../../components/RelatedStories.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
-import SquareBanner from '../../components/SquareBanner.astro';
+import StoryTipForm from '../../components/StoryTipForm.astro';
+import FormError from '../../components/FormError.astro';
+import HomeBanner from '../../components/HomeBanner.astro';
 import PlaceName from '../../components/PlaceName.astro';
 import StoryGlance from '../../components/StoryGlance.astro';
 import StoryKeyPoints from '../../components/StoryKeyPoints.astro';
 import FacebookAction from '../../components/FacebookAction.astro';
-import { aiTag, authorBySlug, authorPortrait, editorSlug, siDefinition, storyAuthor } from '../../data/authors';
+import NextdoorAction from '../../components/NextdoorAction.astro';
+import StoryAtAGlance from '../../components/StoryAtAGlance.astro';
+import { authorBySlug, authorPortrait, editorSlug, storyAuthor } from '../../data/authors';
 import { townByName } from '../../data/towns';
 import { listEvents } from '../../lib/eventSource';
 import { filterEvents } from '../../lib/events';
 import { imageSize } from '../../lib/imageSize';
 import { relatedStories } from '../../lib/relatedStories';
 import { articleImage, faqPage, newsNode } from '../../lib/schema';
+import { storyCorrection } from '../../lib/storyCorrection';
 import { storyBlurb } from '../../lib/storySummary';
 import { bodyHasSources, topicSlug } from '../../lib/newsThreads';
 import { formatLong } from '../../lib/time';
 import { facebookPage, siteUrl, youtubeChannel } from '../../data/site';
 import { facebookShareHref, facebookStoryLink } from '../../lib/facebookConversation';
+import { nextdoorShareHref } from '../../lib/nextdoorShare';
 import { offsiteAttrs } from '../../lib/links';
 
 export async function getStaticPaths() {
@@ -42,9 +49,13 @@ const related = relatedStories(
     place: item.data.place,
     pubDate: item.data.pubDate,
     tags: item.data.tags,
+    thread: item.data.thread,
+    relatedThreads: item.data.relatedThreads,
+    body: item.body,
     image: item.data.image,
     imageAlt: item.data.imageAlt,
   })),
+  5,
 );
 const upcoming = filterEvents(events, { when: 'upcoming' }).slice(0, 3);
 const photo = story.data.image ? imageSize(story.data.image) : undefined;
@@ -53,9 +64,10 @@ const answerText = story.data.answer?.trim() ?? '';
 const answerQuestion = story.data.answerQuestion?.trim() ?? '';
 const showAnswerBox = Boolean(answerText && answerQuestion);
 const lede = (showAnswerBox ? '' : (story.data.answer || story.data.description || '')).trim();
+const visibleFaqs = story.data.faqs ?? [];
 const faqs = [
   ...(showAnswerBox ? [{ q: answerQuestion, a: answerText }] : []),
-  ...(story.data.faqs ?? []),
+  ...visibleFaqs,
 ];
 const blurb = storyBlurb({
   summary: story.data.summary,
@@ -71,10 +83,15 @@ const threadName = story.data.threadTitle?.trim() || (thread ? thread.replace(/-
 const sourceList = (story.data.sources ?? []).filter((item) => item.name.trim() && item.url.trim());
 const showSources = sourceList.length > 0 && !bodyHasSources(story.body);
 const facebookStory = facebookStoryLink(story.data.facebookPostUrl);
-const shareHref = facebookShareHref(new URL(`/news/${story.id}`, siteUrl).href);
+const pageUrl = new URL(`/news/${story.id}`, siteUrl).href;
+const shareHref = facebookShareHref(pageUrl);
+const nextdoorHref = nextdoorShareHref(pageUrl, story.data.title);
+const glanceItems = story.data.atAGlance ?? [];
+const showAtAGlance = glanceItems.length >= 2;
 const hasThread = facebookStory.href !== 'https://www.facebook.com/bastropia';
 const clip = story.data.video;
 const videoTitle = clip?.title || story.data.title;
+const correction = storyCorrection(story.data);
 ---
 
 <BaseLayout
@@ -89,16 +106,25 @@ const videoTitle = clip?.title || story.data.title;
   section={story.data.place}
   extra={[newsNode(story, photo), ...(faqs.length ? [faqPage(`/news/${story.id}`, faqs)] : [])]}
 >
-  <div class="wrap story-layout">
+  <div class="wrap">
   <article class="story">
     <h1 class="story-name">{story.data.title}</h1>
     <p class="story-place kicker">
       <PlaceName name={story.data.place} />
       {thread && <a class="thread-chip" href={`/news/topic/${thread}`}>{threadName}</a>}
+      {story.data.status && <span class="story-status">{story.data.status}</span>}
     </p>
+    {correction && (
+      <aside class="story-correction" role="note">
+        <p>
+          <strong>Correction ({formatLong(correction.date)}):</strong> {correction.note}
+        </p>
+      </aside>
+    )}
     <div class="story-facebook">
       <FacebookAction href={shareHref} label="Share on Facebook" />
       <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
+      <NextdoorAction href={nextdoorHref} />
     </div>
     {story.data.image && (
       <figure class="story-photo story-hero">
@@ -125,7 +151,9 @@ const videoTitle = clip?.title || story.data.title;
         caption={clip.caption}
       />
     )}
-    <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
+    {showAtAGlance ? <StoryAtAGlance items={glanceItems} /> : (
+      <StoryGlance stats={story.data.stats} keyFacts={blurb.points.length ? undefined : story.data.keyFacts} />
+    )}
     <div class="prose story-body">
       {lede && <p class="story-lede">{lede}</p>}
       {clip && !story.data.image && (
@@ -162,24 +190,29 @@ const videoTitle = clip?.title || story.data.title;
         <img class="author-avatar" src={authorPortrait(writer.slug)} alt="" width="64" height="64" />
         <span>
         By <a href={`/authors/${writer.slug}`}>{writer.name}</a>
-        {aiTag(writer) && <span class="ai-tag">{aiTag(writer)}</span>}
         {editor && writer.slug !== editor.slug && (
-          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a>{aiTag(editor) && <span class="ai-tag">{aiTag(editor)}</span>}</>
+          <> · Edited by <a href={`/authors/${editor.slug}`}>{editor.name}</a></>
         )}
         </span>
       </p>
-      {(aiTag(writer) || (editor && writer.slug !== editor.slug && aiTag(editor))) && <p class="si-note">{siDefinition}</p>}
       <p class="story-dates">
         <time datetime={story.data.pubDate.toISOString()}>Published {formatLong(story.data.pubDate)}</time>
         {story.data.updated && (
           <> · <time datetime={story.data.updated.toISOString()}>Updated {formatLong(story.data.updated)}</time></>
         )}
       </p>
+      <p class="story-standards meta">
+        <a href="/editorial-policy">Our standards</a>
+        {' | '}
+        <a href="/corrections-policy">Corrections</a>
+      </p>
     </footer>
     <p class="story-youtube">
       Watch Bastrop County news on YouTube: <a href={youtubeChannel} {...offsiteAttrs(youtubeChannel)}>{youtubeChannel}</a>
     </p>
-    <FaqList faqs={faqs} />
+    <FormError />
+    <StoryTipForm storySlug={story.id} from={`/news/${story.id}`} />
+    <FaqList faqs={visibleFaqs} />
     {showSources && (
       <section class="story-source-list" aria-labelledby="story-sources-heading">
         <h2 id="story-sources-heading">Sources</h2>
@@ -190,6 +223,7 @@ const videoTitle = clip?.title || story.data.title;
         </ul>
       </section>
     )}
+    <RelatedStories stories={related} />
     {showAnswerBox && (
       <aside class="summary-box story-answer" aria-labelledby="story-answer-q">
         <p class="summary-box-label">Summary</p>
@@ -202,14 +236,15 @@ const videoTitle = clip?.title || story.data.title;
       <span class="story-facebook-actions">
         <FacebookAction href={shareHref} label="Share on Facebook" />
         <FacebookAction href={facebookStory.href} label={facebookStory.label} tone="line" />
+        <NextdoorAction href={nextdoorHref} />
       </span>
     </aside>
-    <MoreFromBastrop stories={related} events={upcoming} />
+    <MoreFromBastrop stories={[]} events={upcoming} eventsOnly />
     <NewsletterSignup />
   </article>
-  <aside class="story-rail" aria-label="Sponsored">
-    <SquareBanner />
-  </aside>
+  <div class="site-banner">
+    <HomeBanner />
+  </div>
   </div>
 </BaseLayout>
 

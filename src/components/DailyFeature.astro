@@ -1,5 +1,6 @@
 ---
 import { youtubeChannel } from '../data/site';
+import { dailyFeatureBadge, dailyFeatureDek, dailyFeatureHeading } from '../lib/dailyEdition';
 import { currentDailyVideo, playlistEmbed, videoEmbed, type DailyVideoRecord } from '../lib/dailyVideo';
 import type { HomeStoryVideo } from '../lib/homeStoryVideos';
 import { offsiteAttrs } from '../lib/links';
@@ -16,9 +17,11 @@ interface Props {
   compact?: boolean;
   /** Homepage picker: Daily first, then recent channel stories. */
   stories?: HomeStoryVideo[];
+  /** Homepage only: compact Get alerts pill beside the Daily heading. */
+  alertsPill?: boolean;
 }
 
-const { level = 'h2', kicker = 'Latest episode', compact = false, stories = [] } = Astro.props;
+const { level = 'h2', kicker = 'Latest episode', compact = false, stories = [], alertsPill = false } = Astro.props;
 const Title = level;
 
 /**
@@ -32,6 +35,9 @@ const embedSrc = video
   ? `${videoEmbed(video.videoId)}${picker.length ? '&enablejsapi=1' : ''}`
   : playlistEmbed;
 const frameTitle = video?.title || 'Latest Bastropia Daily episode';
+const heading = dailyFeatureHeading(video?.title);
+const dek = dailyFeatureDek(video?.title);
+const badge = dailyFeatureBadge(video?.title, kicker);
 const subscribeHref = `${youtubeChannel}?sub_confirmation=1`;
 const episodesHref = `${youtubeChannel}/videos`;
 ---
@@ -39,14 +45,22 @@ const episodesHref = `${youtubeChannel}/videos`;
 <section class:list={['daily-feature', compact && 'is-compact']} aria-labelledby="daily-heading" data-daily-feature>
   {compact ? (
     <div class="daily-head">
-      <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
-      <span class="daily-badge">{kicker}</span>
+      <Title id="daily-heading" class="daily-title" data-daily-heading>{heading}</Title>
+      <span class="daily-badge" data-daily-badge>{badge}</span>
     </div>
   ) : (
     <>
       <p class="kicker"><ChristmasMark />{kicker}</p>
-      <Title id="daily-heading" class="daily-title">Bastropia Daily</Title>
-      <p class="dek">The newest full episode from the Bastropia YouTube channel.</p>
+      <div class="daily-title-row">
+        <Title id="daily-heading" class="daily-title" data-daily-heading>{heading}</Title>
+        {alertsPill && (
+          <button class="push-pill" type="button" data-push-open hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5h12l-1.2-2.1V11a4.8 4.8 0 1 0-9.6 0v3.4L6 16.5Zm4.2 1.6a1.8 1.8 0 0 0 3.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Get alerts
+          </button>
+        )}
+      </div>
+      <p class="dek" data-daily-dek>{dek}</p>
     </>
   )}
   <div class="daily-player" data-daily-stage>
@@ -113,6 +127,12 @@ const episodesHref = `${youtubeChannel}/videos`;
     </div>
   )}
   <script>
+    import {
+      dailyFeatureBadge,
+      dailyFeatureDek,
+      dailyFeatureHeading,
+    } from '../lib/dailyEdition';
+    import { isShortDailyTitle } from '../lib/dailyVideoFeed';
     import {
       AD_SKIP_AFTER_MS,
       createPlayerQueue,
@@ -196,6 +216,15 @@ const episodesHref = `${youtubeChannel}/videos`;
 
       const titleFor = (id: string) =>
         buttons.find((button) => button.dataset.youtube === id)?.dataset.title || frame.title || 'Bastropia story';
+
+      const applyEdition = (title: string) => {
+        const heading = root.querySelector<HTMLElement>('[data-daily-heading]');
+        const dek = root.querySelector<HTMLElement>('[data-daily-dek]');
+        const badge = root.querySelector<HTMLElement>('[data-daily-badge]');
+        if (heading) heading.textContent = dailyFeatureHeading(title);
+        if (dek) dek.textContent = dailyFeatureDek(title);
+        if (badge) badge.textContent = dailyFeatureBadge(title, badge.textContent || 'Latest episode');
+      };
 
       const showFrame = () => {
         frame.hidden = false;
@@ -305,7 +334,7 @@ const episodesHref = `${youtubeChannel}/videos`;
         .then((response) => (response.ok ? response.json() : null))
         .then((data) => {
           const id = data && data.videoId;
-          if (!VIDEO_ID.test(id)) return;
+          if (!VIDEO_ID.test(id) || isShortDailyTitle(data.title)) return;
           const dailyButton = stories && stories.querySelector<HTMLButtonElement>('[data-daily-story][data-daily="1"]');
           if (dailyButton && dailyButton.dataset.youtube !== id) {
             dailyButton.dataset.youtube = id;
@@ -325,6 +354,7 @@ const episodesHref = `${youtubeChannel}/videos`;
               }
             }
           }
+          if (data.title) applyEdition(data.title);
           if (userPicked) return;
           if (id === frame.dataset.video) {
             if (data.title) frame.title = data.title;

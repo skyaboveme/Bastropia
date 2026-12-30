@@ -13,7 +13,6 @@ import TodayStrip from '../components/TodayStrip.astro';
 import ChristmasHub from '../components/ChristmasHub.astro';
 import ChristmasMark from '../components/ChristmasMark.astro';
 import HomeBanner from '../components/HomeBanner.astro';
-import SquareBanner from '../components/SquareBanner.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import HomeFeatureRow from '../components/HomeFeatureRow.astro';
@@ -258,13 +257,13 @@ const weekendDays = weekend
 
     <TodayStrip />
 
-    <DailyFeature level="h2" video={dailyVideo} kicker="Today" stories={dailyStories} />
+    <DailyFeature level="h2" video={dailyVideo} kicker="Today" stories={dailyStories} alertsPill />
 
     {(secondary.length > 0 || briefs.length > 0) && (
       <section class="home-block" aria-label="More headlines">
         <div class="home-block-head">
           <h2>More headlines</h2>
-          <a href="/news">All news <span aria-hidden="true">&gt;</span></a>
+          <a href="/2026">2026 Year in Review <span aria-hidden="true">&gt;</span></a>
         </div>
         <ScrollRow label="More headlines">
           {[...secondary, ...briefs].map((story) => (
@@ -509,8 +508,6 @@ const weekendDays = weekend
     </div>
 
     <CountyFeeds allFeeds row />
-
-    <SquareBanner />
 
     <section class="section home-block desk-tools">
       <div class="home-block-head">

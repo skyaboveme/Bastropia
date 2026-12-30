@@ -19,3 +19,12 @@ export function newsArchivePaths(total: number) {
   for (let page = 2; page <= pages; page += 1) paths.push(`/news/page/${page}`);
   return paths;
 }
+
+export function newsPageTitle(page: number) {
+  return page ? `News, page ${page}` : 'News page not found';
+}
+
+export function newsPageDescription(page: number) {
+  if (!page) return 'That news page is not filed. The story list starts on the news page.';
+  return `Page ${page} of older Bastrop County desk stories, so every story stays a few clicks from the front page.`;
+}

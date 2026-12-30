@@ -1,0 +1,323 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import FaqList from '../components/FaqList.astro';
+import PlaceName from '../components/PlaceName.astro';
+import { storyAuthor } from '../data/authors';
+import {
+  yearInReviewAnswer,
+  yearInReviewChecked,
+  yearInReviewFaqs,
+  yearInReviewLaunch,
+  yearInReviewPath,
+  yearInReviewShareImage,
+  yearInReviewTopStories,
+  yearInReviewTraffic,
+  yearInReviewWatch,
+} from '../data/yearInReview2026';
+import { imageSize } from '../lib/imageSize';
+import { faqPage, linkList } from '../lib/schema';
+import { formatMedium } from '../lib/time';
+
+const news = await getCollection('news');
+const byId = new Map(news.map((story) => [story.id, story]));
+
+function storyOrThrow(slug: string) {
+  const story = byId.get(slug);
+  if (!story) throw new Error(`Year in Review is missing published story ${slug}`);
+  return story;
+}
+
+const topStories = yearInReviewTopStories
+  .map((item) => {
+    const story = storyOrThrow(item.slug);
+    return { ...item, story };
+  })
+  .sort((a, b) => a.story.data.pubDate.getTime() - b.story.data.pubDate.getTime() || a.rank - b.rank);
+
+const decemberStories = topStories.filter((item) => item.story.data.pubDate.getUTCFullYear() === 2026 && item.story.data.pubDate.getUTCMonth() === 11);
+
+const watch = yearInReviewWatch.map((item) => ({
+  ...item,
+  story: storyOrThrow(item.slug),
+  relatedStories: item.related.map((related) => ({ ...related, story: storyOrThrow(related.slug) })),
+}));
+
+const title = 'Bastrop County 2026: Year in Review';
+const description =
+  'The 10 most-read Bastropia stories of 2026, plus 2027 dates for FM 1209, SH 71, TCEQ, and Dock Jackson’s swearing-in.';
+const checked = new Date(`${yearInReviewChecked}T15:30:00-06:00`);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={yearInReviewPath}
+  image={yearInReviewShareImage}
+  imageAlt="Bastrop County 2026 Year in Review from Bastropia, with Whataburger, SH 71, SpaceX on FM 1209, and the Bastrop County courthouse"
+  modified={checked}
+  trail={[
+    { name: 'News', path: '/news' },
+    { name: '2026 Year in Review', path: yearInReviewPath },
+  ]}
+  extra={[
+    linkList(
+      'Most-read Bastropia stories of 2026',
+      topStories.map((item) => ({ name: item.story.data.title, path: `/news/${item.slug}` })),
+    ),
+    faqPage(yearInReviewPath, yearInReviewFaqs),
+  ]}
+>
+  <PageHead
+    kicker="Year in Review"
+    title="Bastrop County 2026"
+    lede="The stories neighbors read most on Bastropia this year, and the 2027 dates already on the record."
+  />
+
+  <div class="wrap year-review">
+    <p class="year-jump">
+      <a href="#most-read">Most-read stories</a>
+      <a href="#watch-2027">What to watch in 2027</a>
+      <a href="/events">2027 calendar</a>
+    </p>
+
+    <section class="year-note" aria-labelledby="launch-heading">
+      <h2 id="launch-heading">A short first year</h2>
+      <p>
+        Bastropia’s first stories ran in October 2026: {yearInReviewLaunch.octoberStories} that month,
+        then {yearInReviewLaunch.novemberStories} in November and {yearInReviewLaunch.decemberStories} in December.
+        Google Analytics recorded {yearInReviewTraffic.november.toLocaleString('en-US')} site views in November
+        and {yearInReviewTraffic.december.toLocaleString('en-US')} in December.
+        January through October 2026 recorded no views. All 10 most-read stories were published in December,
+        so this list is grouped by publish date inside that month.
+      </p>
+    </section>
+
+    <section id="most-read" aria-labelledby="most-read-heading">
+      <h2 id="most-read-heading">The 10 most-read stories of 2026</h2>
+      <p class="meta">View counts are Google Analytics page views for each story, counted through Dec. 28, 2026.</p>
+      <div class="year-month">
+        <h3>December 2026</h3>
+        <p class="meta">{decemberStories.length} stories. Ordered by the day they were published.</p>
+        <div class="year-cards">
+          {topStories.map((item) => {
+            const image = item.story.data.image;
+            const size = image ? imageSize(image) : undefined;
+            const author = storyAuthor(item.story.id, item.story.data.author);
+            return (
+              <article class="year-card">
+                {image && (
+                  <a class="year-card-photo" href={`/news/${item.slug}`}>
+                    <img
+                      src={image}
+                      alt={item.story.data.imageAlt?.trim() || item.story.data.title}
+                      width={size?.width ?? 1200}
+                      height={size?.height ?? 675}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                )}
+                <div class="year-card-copy">
+                  <p class="kicker">
+                    No. {item.rank} · {item.views.toLocaleString('en-US')} views
+                    · <PlaceName name={item.story.data.place} />
+                    · {formatMedium(item.story.data.pubDate)}
+                  </p>
+                  <h4><a href={`/news/${item.slug}`}>{item.story.data.title}</a></h4>
+                  <p class="dek">{item.story.data.description}</p>
+                  <p class="meta">By {author.name}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <section id="watch-2027" aria-labelledby="watch-heading">
+      <h2 id="watch-heading">What to watch in 2027</h2>
+      <p class="meta">
+        These four running stories already have dates in published Bastropia coverage.
+        Open the <a href="/events">events calendar</a> for the days that are listed there.
+      </p>
+      <div class="year-cards">
+        {watch.map((item) => {
+          const image = item.story.data.image;
+          const size = image ? imageSize(image) : undefined;
+          return (
+            <article class="year-card year-watch" id={item.id}>
+              {image && (
+                <a class="year-card-photo" href={`/news/${item.slug}`}>
+                  <img
+                    src={image}
+                    alt={item.story.data.imageAlt?.trim() || item.story.data.title}
+                    width={size?.width ?? 1200}
+                    height={size?.height ?? 675}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
+              <div class="year-card-copy">
+                <p class="kicker">Running story</p>
+                <h3><a href={`/news/${item.slug}`}>{item.title}</a></h3>
+                <p>{item.summary}</p>
+                <p class="meta">
+                  <a href={`/news/${item.slug}`}>{item.story.data.title}</a>
+                </p>
+                {item.relatedStories.length > 0 && (
+                  <p class="meta">
+                    Also:
+                    {item.relatedStories.map((related, index) => (
+                      <>
+                        {index > 0 ? ' · ' : ' '}
+                        <a href={`/news/${related.slug}`}>{related.label}</a>
+                      </>
+                    ))}
+                  </p>
+                )}
+                <ul class="year-dates">
+                  {item.dates.map((date) => (
+                    <li>
+                      <strong>{date.label}</strong>
+                      <span>{date.detail}</span>
+                      <a href={date.href}>{date.href.startsWith('/events') ? 'Calendar' : 'Story'}</a>
+                      {date.href.startsWith('/events') && (
+                        <>
+                          {' · '}
+                          <a href="/events">All events</a>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <FaqList faqs={yearInReviewFaqs} />
+    <SummaryBox>
+      <p class="direct-answer">{yearInReviewAnswer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .year-review {
+    display: grid;
+    gap: 1.6rem;
+    padding-bottom: 2.4rem;
+  }
+  .year-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .year-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+    text-decoration: none;
+    font-weight: 650;
+  }
+  .year-note,
+  .year-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .year-note {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .year-note h2,
+  .year-review > section > h2 {
+    margin-bottom: 0.45rem;
+  }
+  .year-note p,
+  .year-card p {
+    margin-top: 0.45rem;
+  }
+  .year-month h3 {
+    margin: 0.4rem 0 0.2rem;
+  }
+  .year-cards {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 0.85rem;
+  }
+  .year-card {
+    overflow: hidden;
+  }
+  .year-card-photo {
+    display: block;
+    line-height: 0;
+    background: #efebe0;
+  }
+  .year-card-photo img {
+    width: 100%;
+    height: 12.5rem;
+    object-fit: cover;
+  }
+  .year-card-copy {
+    padding: 0.95rem 1.05rem 1.1rem;
+  }
+  .year-card h3,
+  .year-card h4 {
+    margin: 0.2rem 0 0;
+    font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  }
+  .year-card h3 a,
+  .year-card h4 a {
+    text-decoration: none;
+  }
+  .year-card h3 a:hover,
+  .year-card h4 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  .year-dates {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0.85rem 0 0;
+  }
+  .year-dates li {
+    padding: 0.75rem 0.85rem;
+    border-radius: 14px;
+    background: #f4f7f5;
+  }
+  .year-dates strong,
+  .year-dates span,
+  .year-dates a {
+    display: block;
+  }
+  .year-dates span {
+    margin-top: 0.25rem;
+  }
+  .year-dates a {
+    display: inline;
+    margin-top: 0.35rem;
+  }
+  @media (min-width: 760px) {
+    .year-card {
+      display: grid;
+      grid-template-columns: minmax(14rem, 18rem) 1fr;
+    }
+    .year-card-photo img {
+      height: 100%;
+      min-height: 12.5rem;
+    }
+    .year-watch {
+      grid-template-columns: minmax(14rem, 16rem) 1fr;
+    }
+  }
+</style>

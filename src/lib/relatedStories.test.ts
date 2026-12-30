@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
-import { relatedStories, type StoryRef } from './relatedStories.ts';
+import { extractRoads, relatedStories, type StoryRef } from './relatedStories.ts';
 
 const day = (iso: string) => new Date(iso);
 
@@ -63,4 +65,83 @@ test('empty tags do not count as a match', () => {
     relatedStories('current', stories).map((item) => item.id),
     ['newer', 'blank'],
   );
+});
+
+test('road names in titles, slugs, and hashtags normalize to the same corridor', () => {
+  assert.deepEqual([...extractRoads('SH 71 overpass')].sort(), ['SH 71']);
+  assert.deepEqual([...extractRoads('sh-71-bastrop')].sort(), ['SH 71']);
+  assert.deepEqual([...extractRoads('#SH71')].sort(), ['SH 71']);
+  assert.deepEqual([...extractRoads('FM 1209 and Loop 150')].sort(), ['FM 1209', 'LOOP 150']);
+  assert.deepEqual([...extractRoads('SL-230')].sort(), ['LOOP 230']);
+});
+
+function parseNewsFile(file: string, raw: string): StoryRef {
+  const fm = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const front = fm?.[1] ?? '';
+  const body = fm?.[2] ?? raw;
+  const field = (name: string) => {
+    const match = front.match(new RegExp(`^${name}:\\s*(?:"([^"]*)"|'([^']*)'|(.+))$`, 'm'));
+    return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
+  };
+  const list = (name: string) => {
+    const block = front.match(new RegExp(`^${name}:\\n((?:  - .+\\n?)*)`, 'm'));
+    if (!block) return [] as string[];
+    return [...block[1].matchAll(/- "?([^"\n]+)"?/g)].map((item) => item[1].trim());
+  };
+  return {
+    id: file.replace(/\.(md|mdx)$/, ''),
+    title: field('title'),
+    description: field('description'),
+    place: field('place') || 'Bastrop County',
+    pubDate: new Date(field('pubDate') || '2026-01-01'),
+    tags: list('tags'),
+    thread: field('thread'),
+    relatedThreads: list('relatedThreads'),
+    body,
+    image: field('image'),
+    imageAlt: field('imageAlt'),
+  };
+}
+
+function loadNewsStories() {
+  const dir = new URL('../content/news/', import.meta.url);
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.md') || name.endsWith('.mdx'))
+    .map((name) => parseNewsFile(name, readFileSync(join(dir.pathname, name), 'utf8')));
+}
+
+test('a Bastropia Daily story prefers other Daily briefings', () => {
+  const stories = loadNewsStories();
+  const currentId = 'bastropia-daily-2026-12-29';
+  const picked = relatedStories(currentId, stories, 5);
+  assert.equal(picked.length, 5);
+  assert.equal(picked.some((item) => item.id === currentId), false);
+  const daily = picked.filter((item) => item.id.startsWith('bastropia-daily-'));
+  assert.ok(daily.length >= 3, `expected Daily series neighbors, got ${picked.map((item) => item.id).join(', ')}`);
+});
+
+test('a This Day history story prefers other This Day stories', () => {
+  const stories = loadNewsStories();
+  const currentId = 'this-day-in-bastrop-county-history-dec-29-2026';
+  const picked = relatedStories(currentId, stories, 5);
+  assert.equal(picked.length, 5);
+  assert.equal(picked.some((item) => item.id === currentId), false);
+  const series = picked.filter((item) => item.id.startsWith('this-day-in-bastrop-county-history-'));
+  assert.ok(series.length >= 3, `expected This Day series neighbors, got ${picked.map((item) => item.id).join(', ')}`);
+});
+
+test('the SH 71 overpass story picks road stories instead of a gala or TCEQ permits', () => {
+  const stories = loadNewsStories();
+  const currentId = 'sh-71-bastrop-county-overpasses-pope-bend-bids-tucker-hill-fm-1209-dec-21-2026';
+  const picked = relatedStories(currentId, stories, 3);
+  assert.equal(picked.length, 3);
+  assert.equal(picked.some((item) => item.id === currentId), false);
+  const ids = picked.map((item) => item.id);
+  assert.equal(ids.includes('starlight-and-spurs-new-years-eve-gala-bastrop-county-cares-dec-31-2026'), false);
+  assert.equal(ids.includes('tceq-resumes-data-center-permits-what-it-means-for-cedar-creek'), false);
+  for (const item of picked) {
+    const blob = `${item.id} ${item.title} ${item.description} ${item.body ?? ''}`.toLowerCase();
+    assert.match(blob, /sh\s*-?\s*71|sh\s*-?\s*95|fm\s*-?\s*1209|fm\s*-?\s*969|highway|overpass|txdot|road/);
+    assert.equal(item.id.startsWith('bastropia-daily-'), false);
+  }
 });

@@ -29,13 +29,13 @@ test('a booking fixture blocks only the slots it names', () => {
   const bookings = [
     { placement: 'front-banner', slot: '2027-01' },
     { placement: 'scores-banner', slot: '2026-12' },
-    { placement: 'anchor', slot: '2026-12-15' },
+    { placement: 'news-banner', slot: '2027-02' },
   ];
   assert.equal(isBooked(bookings, 'front-banner', '2027-01'), true);
   assert.equal(isBooked(bookings, 'front-banner', '2026-12'), false);
   assert.equal(isBooked(bookings, 'scores-banner', '2026-12'), true);
-  assert.equal(isBooked(bookings, 'anchor', '2026-12-15'), true);
-  assert.equal(isBooked(bookings, 'anchor', '2026-12-16'), false);
+  assert.equal(isBooked(bookings, 'news-banner', '2027-02'), true);
+  assert.equal(isBooked(bookings, 'news-banner', '2027-03'), false);
 });
 
 test('live bookings add to the seed without duplicating a slot', () => {
@@ -62,7 +62,7 @@ test('a reservation records the named slots, or the months implied by the start 
     { placement: 'news-banner', slot: '2027-06' },
   ]);
   assert.deepEqual(expandMonthRange('2027-01-01', 2), ['2027-01', '2027-02']);
-  assert.deepEqual(slotsFromReservation('anchor', '2027-01-15', 1, ''), [
-    { placement: 'anchor', slot: '2027-01-15' },
+  assert.deepEqual(slotsFromReservation('front-banner', '2027-01-01', 1, ''), [
+    { placement: 'front-banner', slot: '2027-01' },
   ]);
 });

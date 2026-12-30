@@ -2,7 +2,6 @@
 title: "Thanksgiving in Bastrop County: what's closed and when your trash will be picked up"
 description: "County and city offices in Bastrop, Elgin and Smithville close Thursday and Friday. Bastrop trash pickup slides a day, the Bastrop library closes at 5 p.m. today, and Smithville offices close at noon."
 pubDate: 2026-11-25T06:00:00-06:00
-lead: true
 place: Bastrop County
 keyFacts:
   - "Bastrop County offices are closed Thursday, Nov. 26, and Friday, Nov. 27, according to the county's posted holiday schedule."

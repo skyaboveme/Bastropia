@@ -15,6 +15,9 @@ description: "Dek. One or two sentences."
 # answer: "Yes. It reopened Tuesday, Dec. 8, 2026, at 11 a.m. The restaurant is at 401 TX-71 in Bastrop."
 pubDate: 2026-11-22T06:00:00-06:00
 # updated: 2026-11-23T09:00:00-06:00 # set when a fact is corrected. The page shows Updated.
+# correction: "The earlier story said the vote was 4-1. The minutes show 3-2."
+# correctionDate: 2026-11-23T09:00:00-06:00 # optional. Falls back to updated, then pubDate.
+# A correction note is optional. When `correction` is set, the story shows a dated note. Do not invent a correction.
 place: Bastrop County
 author: ben-caxton # optional. Omit it and bastropia-daily-* is Michael Smith; every other story is Ben Caxton.
 # author: larry-duke is valid for local event stories and government stories (commissioners court, city council, school board, agendas, elections, taxes, public-body decisions). Daily stays Michael Smith. Weather, sports, business, crime, and the history feature stay Ben Caxton unless the story itself is an event or government story.
@@ -80,6 +83,10 @@ Quote any value that contains `:`, `$`, or `%`.
 A fact with no number can still be a card. Use the short phrase as `value` and the rest as `label`, the way the Musk story uses `Travis County` / `Giga Texas and Neuralink`.
 
 When `stats` is absent, the page reads `keyFacts` and pulls the leading money amount, percent, count, or date out of each sentence. A fact with no number becomes a short chip. That fallback is a backup. Hand-written `stats` are the version to ship.
+
+## `status` and `atAGlance`
+
+Optional on government and civic stories. `status` is a short label already supported by the story, such as `Proposed`, `Approved`, `Adopted`, `Under Review`, or `Bids Open`. `atAGlance` is two to five `{ label, value }` pairs copied from figures already in the story. Do not invent a number or a status.
 
 ## `video`
 

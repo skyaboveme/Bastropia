@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { newsroomEmail } from '../data/site';
 ---
 
 <BaseLayout
   title="Corrections policy"
-  description="How to request a Bastropia correction, how fixes are labeled with a date, and why substantive facts are not edited in silence."
+  description="How to request a Bastropia correction at news@bastropia.com, how a dated note appears on the story, and why facts are not edited in silence."
 >
   <PageHead
     kicker="Editorial"
@@ -23,7 +24,7 @@ import { newsroomEmail } from '../data/site';
     </p>
     <h2>How a fix is labeled</h2>
     <p>
-      A correction, a clarification, and an update are labeled on the story with the date. The page keeps the original publication date and shows an Updated date. The change is not filed as a new story.
+      A correction, a clarification, and an update are labeled on the story with the date. When a story carries a correction note, the note sits on the story and names the date of the fix. The page keeps the original publication date and shows an Updated date. The change is not filed as a new story.
     </p>
     <ul>
       <li><strong>Correction.</strong> A factual error: a wrong name, date, place, or number.</li>
@@ -41,5 +42,8 @@ import { newsroomEmail } from '../data/site';
     <p>
       A story is not taken down because someone dislikes it. A wrong fact is fixed in place. The <a href="/editorial-policy">editorial policy</a> covers sourcing, independence, and the right of reply. <a href="/contact">Contact</a> is the newsroom address.
     </p>
+    <SummaryBox>
+      <p class="direct-answer">Ask for a Bastropia correction at {newsroomEmail}. Name the story, the sentence that is wrong, and the public record that shows the right fact. A confirmed fix stays on the story with the date. The original publication date does not move.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>

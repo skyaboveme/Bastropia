@@ -7,14 +7,13 @@ export const metaPixelId = '244422406417050';
  */
 export const purchasePlans = [
   { slug: 'featured-business', name: 'Bastropia Featured Business', value: 19.95 },
-  { slug: 'directory-spotlight', name: 'Directory Spotlight', value: 99 },
-  { slug: 'page-sponsor', name: 'Page sponsor', value: 100 },
-  { slug: 'site-banner', name: 'Run of Site banner', value: 100 },
+  { slug: 'directory-spotlight', name: 'Directory Spotlight', value: 25 },
+  { slug: 'page-sponsor', name: 'Page sponsor', value: 60 },
+  { slug: 'site-banner', name: 'Run of Site banner', value: 60 },
   { slug: 'partner-page', name: 'Partner page', value: 499 },
-  { slug: 'anchor', name: 'Anchor mention', value: 99 },
   { slug: 'event-spotlight', name: 'Event Spotlight', value: 19.95 },
-  { slug: 'event-featured', name: 'Event Featured', value: 59 },
-  { slug: 'event-lost-pines', name: 'Event Lost Pines', value: 119 },
+  { slug: 'event-featured', name: 'Event Featured', value: 45 },
+  { slug: 'event-lost-pines', name: 'Event Lost Pines', value: 75 },
 ] as const;
 
 export type PurchasePlanSlug = (typeof purchasePlans)[number]['slug'];
@@ -37,7 +36,6 @@ export function purchaseThanks(slug: string) {
     'page-sponsor': 'Thank you for sponsoring a page. We will confirm the page and the dates by email. The receipt comes from Stripe.',
     'site-banner': 'Thank you for the Run of Site banner. We will confirm the dates by email. The receipt comes from Stripe.',
     'partner-page': 'Thank you for the partner page. We will email you to build it. The receipt comes from Stripe.',
-    anchor: "Thank you for the anchor mention. We will place it in that day's news and email you. The receipt comes from Stripe.",
     'event-spotlight': 'Thank you for Event Spotlight. We will apply it to the event and email you. The receipt comes from Stripe.',
     'event-featured': 'Thank you for Event Featured. We will put it up and email you. The receipt comes from Stripe.',
     'event-lost-pines': 'Thank you for Event Lost Pines. We will give it the county-wide push and email you. The receipt comes from Stripe.',

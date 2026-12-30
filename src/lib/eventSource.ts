@@ -4,7 +4,8 @@
  * EVENTS_SOURCE is `local` (default) or `bcc`. The 15-minute cron stores a
  * successful public-feed response in KV under `bcc:events`. A failed fetch
  * leaves that copy in place. When the flag is `bcc` and KV has no usable
- * copy, pages keep the local collection.
+ * copy, pages keep the local collection. Desk listings whose source is a
+ * Bastropia story stay on the calendar when the feed has no match.
  *
  * BCC datetimes are America/Chicago wall times unless they carry an offset.
  * categoryKey uses BCC's normalized vocabulary. Tier mapping:
@@ -426,6 +427,23 @@ function slugMatches(localId: string, slug: string) {
   return new RegExp(`^${escaped}-\\d{4}-\\d{2}-\\d{2}$`).test(localId);
 }
 
+/** Desk listings whose source is a Bastropia story, kept when the BCC feed has no match. */
+export function isDeskStoryEvent(event: { data: { sourceUrl?: string | null } }): boolean {
+  const source = event.data.sourceUrl?.trim() ?? '';
+  if (!source) return false;
+  try {
+    const url = new URL(source);
+    const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+    return host === 'bastropia.com' && url.pathname.startsWith('/news/');
+  } catch {
+    return false;
+  }
+}
+
+export function unmatchedDeskEvents(local: ListedEvent[], bcc: BccPublicEvent[]): ListedEvent[] {
+  return local.filter((event) => isDeskStoryEvent(event) && !findBccMatch(event, bcc));
+}
+
 function findBccMatch(local: ListedEvent, events: BccPublicEvent[]): BccPublicEvent | undefined {
   const bySource = events.find((event) => sameUrl(local.data.sourceUrl, event.url));
   if (bySource) return bySource;
@@ -607,7 +625,11 @@ let listMemo: {
 async function loadListedEvents(): Promise<{ events: ListedEvent[]; source: EventSourceKind }> {
   if (eventsSourceMode() === 'bcc') {
     const stored = await bccEventsFromStore();
-    if (stored) return { events: toListedEvents(stored), source: 'bcc' };
+    if (stored) {
+      const listed = toListedEvents(stored);
+      const extras = unmatchedDeskEvents(await localEvents(), stored);
+      return { events: extras.length ? [...listed, ...extras] : listed, source: 'bcc' };
+    }
   }
   return { events: await localEvents(), source: 'local' };
 }

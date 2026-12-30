@@ -4,6 +4,7 @@ description: "The December full moon, the Cold Moon, reaches its peak at 7:28 p.
 answerQuestion: "When is the full moon in December 2026, and how close is it to Earth?"
 answer: "As of Wednesday, Dec. 23, 2026, the December full moon, called the Cold Moon, reaches its peak at 7:28 p.m. CT tonight, Wednesday, Dec. 23 (1:28 a.m. UTC Thursday, Dec. 24). It is a supermoon about 221,661 miles (356,729 km) from Earth, the closest full moon of 2026 and the closest since January 2018. It will still look nearly full on Christmas Eve, Thursday, Dec. 24, when the U.S. Naval Observatory lists moonrise in Bastrop at 6:27 p.m. and the National Weather Service forecasts a mostly clear night."
 pubDate: 2026-12-23T12:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/reel/1416548620387888/"
 place: Bastrop County
 author: ben-caxton
 keyFacts:

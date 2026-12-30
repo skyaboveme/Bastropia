@@ -1,5 +1,6 @@
 import { youtubeChannel } from '../data/site.ts';
 import { watchUrl } from '../data/videos.ts';
+import { dailySourceLabel } from './dailyEdition.ts';
 import { isShortEntry, type DailyVideoRecord, type FeedEntry } from './dailyVideoFeed.ts';
 import type { LatestVideo } from './youtubeLatest.ts';
 
@@ -60,7 +61,7 @@ function dailyItem(videoId: string, title: string, published: string, now: numbe
   return {
     videoId,
     title: title.trim() || DAILY_SOURCE,
-    source: DAILY_SOURCE,
+    source: dailySourceLabel(title),
     group: 'daily',
     when: relativeWhen(published, now),
     href: watchUrl(videoId),
@@ -109,7 +110,14 @@ export function dailyItems(entries: FeedEntry[], featured: DailyVideoRecord | nu
     if (isShortEntry(entry)) continue;
     add(entry.videoId, entry.title, entry.published);
   }
-  if (featured) add(featured.videoId, featured.title, featured.published);
+  if (featured && !isShortEntry({
+    videoId: featured.videoId,
+    title: featured.title,
+    published: featured.published,
+    link: '',
+  })) {
+    add(featured.videoId, featured.title, featured.published);
+  }
   rows.sort((a, b) => publishedTime(b.published) - publishedTime(a.published));
   return rows.slice(0, DAILY_PLAYLIST_LIMIT).map((row) => dailyItem(row.videoId, row.title, row.published, now));
 }

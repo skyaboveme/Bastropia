@@ -1,0 +1,197 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompactHead from '../components/CompactHead.astro';
+import FaqList from '../components/FaqList.astro';
+import PageNote from '../components/PageNote.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { formatMw, gridAnswer, gridFaqs } from '../lib/grid';
+import { getGrid } from '../lib/gridStore';
+import { faqPage } from '../lib/schema';
+import { TZ } from '../lib/time';
+import { checkedStamp } from '../lib/pageAnswers';
+import { offsiteAttrs } from '../lib/links';
+
+const now = new Date();
+const report = await getGrid().catch(() => null);
+const stamp = checkedStamp(report ? new Date(report.fetchedAt) : now);
+const faqs = gridFaqs(report, stamp);
+const answer = gridAnswer(report, stamp);
+const updated = report
+  ? new Intl.DateTimeFormat('en-US', {
+      timeZone: TZ,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date(report.fetchedAt))
+  : '';
+const title = report ? `Texas grid status: ${report.condition.title}` : 'Texas power grid status';
+const description = report
+  ? `ERCOT lists the Texas grid as ${report.condition.title}. Demand, capacity, and reserves, with local outage maps for Bastrop County.`
+  : 'Texas power grid status from ERCOT, with local outage maps for Bastrop County. The condition is shown only when the ERCOT dashboard loads.';
+
+const outages = [
+  {
+    name: 'Bluebonnet Electric Cooperative',
+    detail: 'Outage map for most of Bastrop County outside the city systems.',
+    href: 'https://outage.bluebonnetelectric.coop/',
+    extra: 'https://www.bluebonnet.coop/outages',
+  },
+  {
+    name: 'Oncor',
+    detail: 'Oncor’s storm center lists Bastrop County among the counties it serves.',
+    href: 'https://stormcenter.oncor.com/',
+  },
+  {
+    name: 'Bastrop Power & Light',
+    detail: 'City of Bastrop electric customers. 24-hour utility line (512) 332-8830. A public outage-map URL did not load from this desk.',
+    href: 'https://www.cityofbastrop.org/page/city.electric_home',
+  },
+  {
+    name: 'Fayette Electric Cooperative',
+    detail: 'Outage map for the small Fayette Electric area.',
+    href: 'https://fayette.outagemap.cloud.coop/',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} modified={now} extra={[faqPage('/grid', faqs)]}>
+  <CompactHead title="Texas grid" />
+  <div class="wrap grid-page">
+    {report ? (
+      <article class:list={['grid-today', `is-${report.condition.tone}`]}>
+        <p class="kicker">ERCOT statewide</p>
+        <strong>{report.condition.title}</strong>
+        <p class="grid-note">{report.condition.note}</p>
+        <dl class="grid-stats">
+          <div>
+            <dt>Demand</dt>
+            <dd>{formatMw(report.demandMw)}</dd>
+          </div>
+          <div>
+            <dt>Available capacity</dt>
+            <dd>{formatMw(report.capacityMw)}</dd>
+          </div>
+          <div>
+            <dt>Reserves</dt>
+            <dd>{formatMw(report.reservesMw)}</dd>
+          </div>
+        </dl>
+        <p class="grid-stamp">ERCOT last updated {report.lastUpdated}. Checked {updated} CT.</p>
+      </article>
+    ) : (
+      <article class="grid-today is-missing">
+        <p class="kicker">ERCOT statewide</p>
+        <strong>Grid data unavailable</strong>
+        <p>The ERCOT dashboard did not load. This page does not invent a condition, demand, or reserve number.</p>
+      </article>
+    )}
+
+    <section class="grid-copy prose">
+      <h2>Statewide grid, local outages</h2>
+      <p>
+        ERCOT reports whether Texas has enough power for current demand, including conservation appeals and Energy Emergency Alert levels.
+        A normal statewide condition does not mean every street in Bastrop County has power.
+      </p>
+      <p>
+        The Colorado River gauge and the county burn ban are separate readings.
+        River height stays on the <a href="https://waterdata.usgs.gov/monitoring-location/08159200/">USGS Bastrop gauge</a>.
+        Outdoor burning stays on the <a href="/burn-ban">burn ban page</a>.
+      </p>
+    </section>
+
+    <section class="grid-outages" aria-labelledby="grid-outages">
+      <h2 id="grid-outages">Local outage maps</h2>
+      <ul>
+        {outages.map((item) => (
+          <li>
+            <a href={item.href} {...offsiteAttrs(item.href)}>{item.name}</a>
+            <p>{item.detail}</p>
+            {item.extra && (
+              <p><a href={item.extra} {...offsiteAttrs(item.extra)}>Bluebonnet outage center</a></p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <p class="grid-source">
+      Source: <a href="https://www.ercot.com/gridmktinfo/dashboards" {...offsiteAttrs('https://www.ercot.com/gridmktinfo/dashboards')}>ERCOT grid and market dashboards</a>.
+      Public JSON: daily PRC and supply-demand.
+    </p>
+
+    <PageNote>
+      <p>Texas grid condition, demand, capacity, and reserves from ERCOT, plus the local outage maps that actually serve Bastrop County.</p>
+    </PageNote>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{answer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .grid-page { display: grid; gap: 1.2rem; padding-bottom: 2rem; }
+  .grid-today {
+    padding: 1.1rem 1.15rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--pine);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07);
+  }
+  .grid-today strong {
+    display: block;
+    margin-top: 0.35rem;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 560;
+    line-height: 1.05;
+  }
+  .grid-today.is-ok { border-top-color: var(--ok); }
+  .grid-today.is-ok strong { color: var(--ok); }
+  .grid-today.is-watch { border-top-color: var(--sun-deep); }
+  .grid-today.is-watch strong { color: var(--sun-deep); }
+  .grid-today.is-alert { border-top-color: var(--stop); }
+  .grid-today.is-alert strong { color: var(--stop); }
+  .grid-today.is-missing { border-top-color: var(--line); }
+  .grid-note, .grid-stamp, .grid-source { margin: 0.45rem 0 0; color: var(--ink-soft); }
+  .grid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.7rem;
+    margin: 1rem 0 0;
+  }
+  .grid-stats div {
+    padding: 0.8rem 0.85rem 0.9rem;
+    background: var(--paper, #f7f4ee);
+    border-radius: 14px;
+  }
+  .grid-stats dt { color: var(--ink-soft); font-size: 0.82rem; font-weight: 650; }
+  .grid-stats dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 560;
+  }
+  .grid-copy h2, .grid-outages h2 { margin: 0 0 0.7rem; }
+  .grid-outages ul {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid-outages li {
+    padding: 0.9rem 1rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.06);
+  }
+  .grid-outages a { font-weight: 650; }
+  .grid-outages p { margin: 0.35rem 0 0; color: var(--ink-soft); }
+</style>

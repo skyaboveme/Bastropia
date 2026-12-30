@@ -10,8 +10,12 @@ test('the page index includes key site pages and town hubs', () => {
   const hrefs = pages.map((page) => page.href);
   assert.ok(hrefs.includes('/weather'));
   assert.ok(hrefs.includes('/guides'));
+  assert.ok(hrefs.includes('/topics'));
   assert.ok(hrefs.includes('/directory'));
   assert.ok(hrefs.includes('/gas'));
+  assert.ok(hrefs.includes('/pollen'));
+  assert.ok(hrefs.includes('/grid'));
+  assert.ok(hrefs.includes('/vote'));
   assert.ok(hrefs.includes('/bastrop'));
   assert.equal(pages.every((page) => page.kind === 'Page'), true);
 });

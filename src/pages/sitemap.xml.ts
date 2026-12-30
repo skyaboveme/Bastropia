@@ -13,6 +13,7 @@ export const GET: APIRoute = async () => {
     { loc: `${siteUrl}/sitemap-pages.xml`, lastmod: indexLastmod(sets.pages) },
     ...(sets.events.length ? [{ loc: `${siteUrl}/sitemap-events.xml`, lastmod: indexLastmod(sets.events) }] : []),
     { loc: `${siteUrl}/news-sitemap.xml` },
+    { loc: `${siteUrl}/video-sitemap.xml` },
   ];
   return new Response(renderSitemapIndex(items, siteUrl), {
     headers: {

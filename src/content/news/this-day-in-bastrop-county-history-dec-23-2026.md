@@ -4,6 +4,7 @@ description: "On Dec. 23, 2011, StateImpact Texas reported on a Bastrop County C
 answerQuestion: "What happened in Bastrop County history on Dec. 23?"
 answer: "On Dec. 23, 2011, StateImpact Texas, an NPR reporting project, published a report on how Bastrop County was spending its first Christmas after the Labor Day weekend wildfire. It described homes lost, a family living in an RV, and early signs of regrowth and rebuilding."
 pubDate: 2026-12-23T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120139717525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:

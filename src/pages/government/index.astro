@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import HomeBanner from '../../components/HomeBanner.astro';
-import SquareBanner from '../../components/SquareBanner.astro';
 import ServiceGroup from '../../components/ServiceGroup.astro';
 import { emergencyLine, serviceGroups } from '../../data/services';
 import { phoneHref } from '../../lib/format';
@@ -73,7 +72,6 @@ const laterGroups = serviceGroups.filter((group) => !leadIds.includes(group.id))
     {laterGroups.map((group) => (
       <ServiceGroup group={group} />
     ))}
-    <SquareBanner />
     <p class="disclaimer">These are published office numbers and links, gathered for convenience. Hours change. If an emergency is happening, call 911 instead of an office line.</p>
   </div>
 </BaseLayout>

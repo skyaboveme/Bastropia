@@ -16,8 +16,18 @@
 /brand/*
   Cache-Control: public, max-age=604800
 
+# Hotlinked "Featured on Bastropia" badges. Other sites embed these files.
+/badge/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+
 /media/*
   Cache-Control: public, max-age=604800
+
+/news/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=600
 
 /apple-touch-icon.png
   Cache-Control: public, max-age=604800

@@ -256,10 +256,11 @@ function newsMapped(source) {
 }
 
 function sitemapCoverage(stories, guides) {
-  // news-sitemap.xml is the 48-hour Google News file. It is not the full sitemap.
+  // news-sitemap.xml is the 48-hour Google News file. video-sitemap.xml lists videos.
+  // Neither is the full sitemap.
   const files = walk(dist).filter((file) => {
     const name = file.split(sep).join('/');
-    if (name.endsWith('news-sitemap.xml')) return false;
+    if (name.endsWith('news-sitemap.xml') || name.endsWith('video-sitemap.xml')) return false;
     return name.endsWith('.xml') || name.endsWith('sitemap.xml');
   });
   const locs = [];
@@ -274,7 +275,7 @@ function sitemapCoverage(stories, guides) {
     for (const story of stories) {
       if (!have.has(story.path)) failures.push(`${story.path} is missing from sitemap.xml`);
     }
-    const mainSitemap = files.filter((file) => /\/sitemap\.xml$/.test(file.split(sep).join('/')) && !file.endsWith('news-sitemap.xml'));
+    const mainSitemap = files.filter((file) => /\/sitemap\.xml$/.test(file.split(sep).join('/')) && !file.endsWith('news-sitemap.xml') && !file.endsWith('video-sitemap.xml'));
     if (mainSitemap.length) {
       const listed = new Set();
       for (const file of mainSitemap) {

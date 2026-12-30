@@ -1,0 +1,107 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FormError from '../../components/FormError.astro';
+import { env } from 'cloudflare:workers';
+import { memoriesDeskAllowed, memoriesDeskConfigured } from '../../lib/memoriesContest';
+import { listMemoriesEntries } from '../../lib/memoriesStore';
+
+function deskBinding() {
+  try {
+    return (env as { BASTROPIA_DESK_KEY?: string }).BASTROPIA_DESK_KEY;
+  } catch {
+    return '';
+  }
+}
+
+const allowed = memoriesDeskAllowed(Astro.url.hostname, Astro.cookies.get('bastropia_desk')?.value, deskBinding());
+const locked = memoriesDeskConfigured(deskBinding());
+const rows = allowed ? await listMemoriesEntries().catch(() => []) : [];
+---
+
+<BaseLayout title="Memories entries" description="Private judging list for the Bastrop County Memories contest." noindex>
+  <PageHead
+    kicker="Desk"
+    title="Memories entries"
+    lede="Contest photos and stories stay off the public site. This list is for judging."
+  />
+  <div class="wrap memories-page">
+    {!allowed && locked && (
+      <form class="form" action="/api/desk" method="post">
+        <FormError />
+        <input type="hidden" name="action" value="login" />
+        <input type="hidden" name="next" value="/memories/entries" />
+        <label class="field" style="max-width:24rem;">
+          <span>Desk password</span>
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="button" type="submit">Unlock</button>
+      </form>
+    )}
+    {!allowed && !locked && (
+      <p>This desk is open on your own computer. Before you put the site on a public server, set <code>BASTROPIA_DESK_KEY</code>.</p>
+    )}
+    {allowed && (
+      <>
+        <p class="cluster">
+          <a class="button" href="/api/memories/export">Download CSV</a>
+          <a class="button button-ghost" href="/memories?preview=open">Preview the open form</a>
+          <a class="button button-ghost" href="/memories/gallery">Public gallery</a>
+          <a class="button button-ghost" href="/desk">Back to the desk</a>
+        </p>
+        {!rows.length && <p>No entries yet.</p>}
+        {rows.map((row) => (
+          <article class="memories-card">
+            <img
+              class="memories-thumb"
+              src={`/api/memories/photo/${row.id}`}
+              alt={`Contest photo from ${row.city}`}
+              width="320"
+              height="240"
+            />
+            <p class="kicker">{row.created_at} · {row.city}</p>
+            <h2>{row.name}</h2>
+            <p>{row.email}</p>
+            <p><strong>Year:</strong> {row.year_approx}</p>
+            <p><strong>Where:</strong> {row.place}</p>
+            <p>{row.story}</p>
+            <p class="meta">{row.photo_name} · {row.photo_type} · {row.photo_bytes.toLocaleString('en-US')} bytes · newsletter {row.newsletter ? 'yes' : 'no'}</p>
+            <p><a href={`/api/memories/photo/${row.id}`}>Open the photo</a></p>
+            <form class="cluster" action="/api/memories/gallery" method="post">
+              <input type="hidden" name="id" value={row.id} />
+              {Number(row.gallery_approved) === 1 ? (
+                <>
+                  <p class="meta">On the public gallery.</p>
+                  <button class="button button-ghost" name="approved" value="0">Remove from gallery</button>
+                </>
+              ) : (
+                <button class="button" name="approved" value="1">Approve for gallery</button>
+              )}
+            </form>
+          </article>
+        ))}
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .memories-page { display: grid; gap: 1.4rem; padding-bottom: 2.4rem; }
+  .memories-card {
+    padding: 1.25rem 1.3rem 1.35rem;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .memories-card h2 { margin: 0.35rem 0 0.5rem; }
+  .memories-card p { margin: 0.45rem 0 0; }
+  .memories-thumb {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    border-radius: 14px;
+    background: var(--paper-2);
+  }
+</style>

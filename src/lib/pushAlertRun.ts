@@ -68,6 +68,7 @@ export async function runWeatherPush(now = Date.now(), fetchImpl: typeof fetch =
     const eligible: { id: string; record: PushSubscriptionRecord }[] = [];
     for (const person of people) {
       if (await alreadySentAlert(note.id, person.id)) continue;
+      if (person.topics && person.topics.breaking === false) continue;
       const stamps = await recentSendStamps(person.id, since);
       if (!underHourlyCap(stamps, now)) continue;
       eligible.push({ id: person.id, record: person });

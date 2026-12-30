@@ -69,6 +69,10 @@ const news = defineCollection({
     pubDate: z.coerce.date(),
     /** Set when the story is corrected. dateModified and the visible Updated line use this only. */
     updated: z.coerce.date().optional(),
+    /** Optional correction note shown on the story. Omit it when the story has not been corrected. */
+    correction: z.string().trim().min(1).optional(),
+    /** Date of the correction note. Falls back to `updated`, then `pubDate`. */
+    correctionDate: z.coerce.date().optional(),
     /** Optional key-points paragraph. When omitted, the page uses keyFacts, then description. */
     summary: z.string().min(1).optional(),
     place: z.string(),
@@ -171,6 +175,22 @@ const news = defineCollection({
       .optional(),
     /** Optional desk tags used to suggest related stories. */
     tags: z.array(z.string().min(1)).optional(),
+    /** Short civic status shown near the story header, such as Proposed or Bids Open. */
+    status: z.string().trim().min(1).max(40).optional(),
+    /**
+     * Two to five key figures or dates already stated in the story.
+     * Shown as an At a glance card near the top of the body.
+     */
+    atAGlance: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1),
+          value: z.string().trim().min(1),
+        }),
+      )
+      .min(2)
+      .max(5)
+      .optional(),
   }),
 });
 

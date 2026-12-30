@@ -184,6 +184,7 @@ const pagePeak = Math.max(0, ...topPages.rows.map((row) => row.value));
       <section class="home-block">
         <h2>{group.name}</h2>
         <p class="period">{group.period}</p>
+        {group.note && <p class="period">{group.note}</p>}
         <div class="audience-board">
           {group.stats.map((stat) => (
             <article class="audience-tile">

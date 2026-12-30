@@ -84,7 +84,7 @@ test('directory prices stay in one list', () => {
   assert.equal(price('featured')?.price, 19.95);
   assert.equal(price('featured')?.name, 'Bastropia Featured Business');
   assert.equal(price('featured')?.foundingPrice, null);
-  assert.equal(price('spotlight')?.price, 99);
+  assert.equal(price('spotlight')?.price, 25);
   assert.equal(price('spotlight')?.foundingPrice, null);
   assert.equal(price('partner')?.price, 499);
   assert.equal(price('partner')?.term, 'year');
@@ -141,7 +141,7 @@ test('spotlight prefers the town and category, and expired slots stay off', () =
   const placeholder = houseDirectoryPromo('spotlight', { town: 'Paige' });
   assert.equal(placeholder.id, 'house-spotlight');
   assert.equal(placeholder.label, 'Advertise');
-  assert.match(placeholder.line, /\$99/);
+  assert.match(placeholder.line, /\$25/);
 });
 
 test('in-feed follows every ten results and a short list still gets one', () => {
@@ -334,8 +334,8 @@ test('a file match can feature a partner before the D1 column exists', () => {
 test('the partner sales page and the advertise slot use the $499 checkout', () => {
   assert.equal(partnerOfferPrice, 499);
   assert.equal(money(partnerOfferPrice / 12), '$41.58');
-  assert.equal(money(standaloneTotal), '$1,638.40');
-  assert.equal(money(partnerOfferSavings), '$1,139.40');
+  assert.equal(money(standaloneTotal), '$1,158.40');
+  assert.equal(money(partnerOfferSavings), '$659.40');
   assert.equal(partnerOfferCta, 'https://buy.stripe.com/fZudR29LQ5KL6a11pQ7kc04');
   assert.equal(partnerOfferCtaLabel, 'Get your Partner Page for $499/year');
   assert.equal(partnerOfferInquiry, '/advertise?product=partner#partner-page');

@@ -19,7 +19,7 @@ const description = receipt
   : 'If this was a real directory claim, it is pending review.';
 ---
 
-<BaseLayout title="Claim received" description={description} crumb={receipt?.name || 'Claim received'} noindex stickyBar>
+<BaseLayout title="Claim received" description={description} crumb={receipt?.name || 'Claim received'} noindex landingHeader>
   <Conversion hit={claimHit} />
   <PageHead
     kicker="Directory"

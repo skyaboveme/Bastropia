@@ -4,6 +4,7 @@ description: "Ridgeway Baptist Church in Paige lists an outdoor Christmas Family
 answerQuestion: "What is happening in Paige, Texas, tonight, Wednesday, Dec. 23, 2026?"
 answer: "Two events are listed in Paige for tonight, Wednesday, Dec. 23, 2026: an outdoor Christmas Family Movie Night with food and s'mores at Ridgeway Baptist Church, 153 Ridgeway Cemetery Rd., and a Ghost Holies Christmas show at The Farmhouse Kitchen, 739 Old Potato Rd., which the organizers moved to tonight after a well leak. Neither listing gives a start time, so check with the organizers before heading out."
 pubDate: 2026-12-23T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122120047917525900"
 place: Paige
 author: larry-duke
 thread: events

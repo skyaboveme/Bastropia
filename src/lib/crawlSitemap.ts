@@ -10,6 +10,12 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/', priority: '1.0' },
   { path: '/events', priority: '0.9' },
   { path: '/news', priority: '0.9' },
+  { path: '/topics', priority: '0.8' },
+  { path: '/topics/sh-71-and-roads', priority: '0.7' },
+  { path: '/topics/fm-1209-spacex-boring', priority: '0.7' },
+  { path: '/topics/property-taxes', priority: '0.7' },
+  { path: '/topics/water-and-power-plants', priority: '0.7' },
+  { path: '/2026', priority: '0.8' },
   { path: '/archive', priority: '0.7' },
   { path: '/guides', priority: '0.8' },
   { path: '/development', priority: '0.9' },
@@ -24,6 +30,9 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/weather', priority: '0.8' },
   { path: '/sky', priority: '0.7' },
   { path: '/rain', priority: '0.8' },
+  { path: '/pollen', priority: '0.8' },
+  { path: '/grid', priority: '0.8' },
+  { path: '/drought', priority: '0.8' },
   { path: '/now', priority: '0.8' },
   { path: '/metrics', priority: '0.8' },
   { path: '/cattle', priority: '0.8' },
@@ -42,6 +51,8 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/traffic', priority: '0.8' },
   { path: '/phone-numbers', priority: '0.8' },
   { path: '/burn-ban', priority: '0.8' },
+  { path: '/property-tax', priority: '0.8' },
+  { path: '/vote', priority: '0.8' },
   { path: '/about', priority: '0.6' },
   { path: '/behind-the-scenes', priority: '0.6' },
   { path: '/viewership', priority: '0.5' },
@@ -56,6 +67,7 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/terms', priority: '0.4' },
   { path: '/accessibility', priority: '0.4' },
   { path: '/advertise', priority: '0.6' },
+  { path: '/badge', priority: '0.5' },
   { path: '/newsletter', priority: '0.7' },
   { path: '/directory', priority: '0.7' },
   { path: '/claim', priority: '0.6' },
@@ -68,6 +80,9 @@ export const pageHubs: SitemapEntry[] = [
   { path: '/submit', priority: '0.6' },
   { path: '/tips', priority: '0.6' },
   { path: '/press-release', priority: '0.6' },
+  { path: '/memories', priority: '0.7' },
+  { path: '/memories/rules', priority: '0.5' },
+  { path: '/memories/gallery', priority: '0.6' },
   { path: '/bastrop', priority: '0.8' },
   { path: '/elgin', priority: '0.8' },
   { path: '/smithville', priority: '0.8' },
@@ -95,6 +110,7 @@ export type CrawlCollections = {
   social: Dated[];
   updates: Dated[];
   eats?: { slug: string; photo?: string | null }[];
+  listings?: string[];
   now?: Date;
 };
 
@@ -168,9 +184,13 @@ export function crawlSitemaps(input: CrawlCollections): CrawlSitemaps {
     ...input.topics.map((slug) => ({ path: `/news/topic/${slug}`, priority: '0.5' })),
     ...guides.map(({ path, lastmod, priority }) => ({ path, lastmod, priority })),
     ...(input.eats ?? []).filter((place) => place.slug).map((place) => ({
-      path: `/eats/${place.slug}`,
+      path: `/eats/${place.slug.toLowerCase()}`,
       priority: '0.6',
       image: place.photo ? `/images/eats/maps/${place.photo}` : undefined,
+    })),
+    ...(input.listings ?? []).filter((path) => path.startsWith('/')).map((path) => ({
+      path,
+      priority: '0.6',
     })),
     ...input.social.map((item) => ({ path: `/social/${item.id}`, lastmod: item.data.pubDate, priority: '0.5' })),
     ...input.updates.map((item) => ({ path: `/government/${item.id}`, lastmod: item.data.pubDate, priority: '0.7' })),

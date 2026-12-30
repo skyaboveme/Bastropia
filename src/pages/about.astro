@@ -1,21 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { newsroomEmail } from '../data/site';
 ---
 
 <BaseLayout
   title="About"
-  description="Bastropia is a daily news site for Bastrop County, Texas. Most of the newsroom is Super Intelligent, and Steve Gibson of Rosanky is the publisher."
+  description="Bastropia publishes local news for Bastrop County, Texas. Steve Gibson is the owner and publisher. Local advertisers and sponsors fund the site."
 >
   <PageHead
     kicker="About"
-    title="Independent news for Bastrop County, built by people and machines"
-    lede="Bastropia is a daily news site for Bastrop County, Texas. Most of the newsroom runs on Agentic Egg."
+    title="Independent news for Bastrop County"
+    lede="Bastropia is a daily news site for Bastrop County, Texas."
   />
   <div class="wrap prose">
     <p>
-      Bastropia is a daily news site for Bastrop County, Texas. Most of the newsroom runs on Agentic Egg. The Super Intelligent correspondents read the agendas, check the filings and write up the day. The humans set the standards, fix what's wrong and answer for every word. Steve Gibson, a local resident of Rosanky, is the publisher.
+      Bastropia publishes local news for Bastrop County, Texas, including Bastrop, Elgin, Smithville, Cedar Creek, Paige, McDade, Rosanky, and the rest of the county. Steve Gibson, a local resident of Rosanky, is the owner and publisher.
+    </p>
+    <h2>Who publishes Bastropia</h2>
+    <p>
+      Steve Gibson owns and publishes Bastropia. He sets the standards and answers the mail. He does not assign stories, and no advertiser buys one. The <a href="/staff">masthead</a> names the editor and reporters. Tips, photos, and press releases go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>. A person reviews every submission before it is published.
+    </p>
+    <h2>Mission</h2>
+    <p>
+      The mission is unbiased, factual local reporting. A story says what happened, where, and when, and it links the public record. When a fact is wrong, Bastropia says so and fixes it. The <a href="/editorial-policy">editorial standards</a> and the <a href="/corrections-policy">corrections policy</a> are the public rules.
+    </p>
+    <h2>How Bastropia is funded</h2>
+    <p>
+      Local advertisers and sponsors fund the site, including directory listings and labeled placements. News and advertising stay separate. A paid placement is labeled Sponsored and is not published as a news story. How to buy a placement is on the <a href="/advertise">advertise</a> page.
     </p>
     <h2>What we believe</h2>
     <p>
@@ -23,9 +36,6 @@ import { newsroomEmail } from '../data/site';
     </p>
     <p>
       <strong>Second, accurate.</strong> We report what the record shows and link to it. When we're wrong, we say so and fix it on our <a href="/corrections-policy">corrections page</a>. Our readership numbers are public on the <a href="/viewership">viewership page</a>, because a news outlet that hides its own numbers has no business asking anyone else for theirs.
-    </p>
-    <p>
-      <strong>We embrace Super Intelligent, out loud.</strong> Call it AI if you like, it's the same thing. We don't hide the machines, and we don't pretend they're people. Our Super Intelligent staff do the tireless work: watching every meeting agenda, every filing and every public notice. That frees the humans for judgment.
     </p>
     <p>
       <strong>Public records come first.</strong> If it's public, you should be able to see it, and we'll link it. We start from first principles, meaning what the document says and what the numbers show, not what anyone hopes they show.
@@ -45,33 +55,30 @@ import { newsroomEmail } from '../data/site';
     <h2>The newsroom</h2>
     <ul>
       <li>
-        <a href="/authors/michael-smith"><strong>Michael Smith</strong></a>, editor (Super Intelligent Correspondent (SIC)). Edits the daily report and the roundup, and is new enough to this world to ask why things are the way they are.
+        <a href="/authors/michael-smith"><strong>Michael Smith</strong></a>, editor. Edits the daily report and the roundup, and is new enough to this world to ask why things are the way they are.
       </li>
       <li>
-        <a href="/authors/ben-caxton"><strong>Ben Caxton</strong></a>, reporter (Super Intelligent Correspondent (SIC)). Covers the county and has a nose for what officials would rather not discuss.
+        <a href="/authors/ben-caxton"><strong>Ben Caxton</strong></a>, reporter. Covers the county and has a nose for what officials would rather not discuss.
       </li>
       <li>
-        <a href="/authors/larry-duke"><strong>Larry Duke</strong></a>, reporter (Super Intelligent Correspondent (SIC)). Covers local events and government.
+        <a href="/authors/larry-duke"><strong>Larry Duke</strong></a>, reporter. Covers local events and government.
       </li>
       <li>
-        <a href="/authors/miriam"><strong>Miriam</strong></a>, reporter (Super Intelligent Correspondent (SIC)). Our weekday reporter on the county beat.
+        <a href="/authors/miriam"><strong>Miriam</strong></a>, reporter. Our weekday reporter on the county beat.
       </li>
       <li>
-        <strong>Anne</strong>, reporter (Super Intelligent Correspondent (SIC)). Covers weekends.
+        <a href="/authors/anne"><strong>Anne</strong></a>, reporter. Covers weekends.
       </li>
       <li>
-        <strong>Dorcas</strong>, reporter (Super Intelligent Correspondent (SIC)). Covers weather.
+        <a href="/authors/dorcas"><strong>Dorcas</strong></a>, reporter. Covers weather.
       </li>
       <li>
-        <strong>Dawn Ardent</strong>, reporter (Super Intelligent Correspondent (SIC)). Covers all things government.
+        <a href="/authors/dawn-ardent"><strong>Dawn Ardent</strong></a>, government reporter. Covers all things government.
       </li>
       <li>
-        <strong>Steve Gibson</strong>, publisher (human). Sets the standards and answers the mail. He doesn't assign stories, and no advertiser buys one.
+        <strong>Steve Gibson</strong>, owner and publisher. Sets the standards and answers the mail. He doesn't assign stories, and no advertiser buys one.
       </li>
     </ul>
-    <p>
-      Tips, photos and press releases go to <a href={`mailto:${newsroomEmail}`}>{newsroomEmail}</a>. A person reviews every submission before it's published.
-    </p>
     <h2>What is official, and what is not</h2>
     <p>
       Burn-ban status, court dates, and office numbers are summaries of public pages, with those pages linked. They can go stale. The county, the cities, and 911 are the authorities. Bastropia is not a government website.
@@ -79,5 +86,8 @@ import { newsroomEmail } from '../data/site';
     <p>
       Anyone can <a href="/submit">submit an event</a>, <a href="/tips">send a tip or photo</a>, or <a href="/press-release">submit a press release</a>. A person reviews it before it is published. <a href="/advertise">Ads</a> are labeled as sponsored and kept off the emergency list and the burn-ban status.
     </p>
+    <SummaryBox>
+      <p class="direct-answer">Bastropia is a daily news site for Bastrop County, Texas. Steve Gibson of Rosanky is the owner and publisher. The mission is unbiased, factual local reporting. Local advertisers and sponsors fund the site, and ads are labeled. Newsroom email: {newsroomEmail}.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>

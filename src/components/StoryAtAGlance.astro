@@ -1,0 +1,21 @@
+---
+interface Props {
+  items?: { label: string; value: string }[];
+}
+
+const items = (Astro.props.items ?? []).filter((item) => item.label.trim() && item.value.trim()).slice(0, 5);
+---
+
+{items.length >= 2 && (
+  <section class="story-at-a-glance" aria-labelledby="story-at-a-glance-title">
+    <h2 id="story-at-a-glance-title">At a glance</h2>
+    <ul class="story-at-a-glance-grid">
+      {items.map((item) => (
+        <li>
+          <p class="story-at-a-glance-value">{item.value}</p>
+          <p class="story-at-a-glance-label">{item.label}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

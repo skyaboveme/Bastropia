@@ -27,18 +27,19 @@ export const partnerOfferPrice = 499;
 /** Stand-alone prices, in cents, so the comparison does not drift. */
 const partnerPageCents = 19900;
 const featuredYearCents = 23940;
-const bannerYearCents = 120000;
+const bannerYearCents = 72000;
 const bundleCents = partnerOfferPrice * 100;
 
 export const partnerPageStandalone = partnerPageCents / 100;
 export const featuredMonthly = 19.95;
 export const featuredYear = featuredYearCents / 100;
-export const bannerMonthly = 100;
+export const bannerMonthly = 60;
 export const bannerYear = bannerYearCents / 100;
 export const spotlightPrice = 19.95;
 
 export const standaloneTotal = (partnerPageCents + featuredYearCents + bannerYearCents) / 100;
 export const partnerOfferSavings = (partnerPageCents + featuredYearCents + bannerYearCents - bundleCents) / 100;
+export const partnerOfferSavingsPercent = Math.round((partnerOfferSavings / standaloneTotal) * 100);
 
 export const partnerOfferRows = [
   {
@@ -55,7 +56,7 @@ export const partnerOfferRows = [
   },
   {
     name: 'Run of Site banner',
-    detail: 'Shared rotation across bastropia.com, 12 months at $100 a month.',
+    detail: 'Shared rotation across bastropia.com, 12 months at $60 a month.',
     alone: bannerYear,
     included: 'Included',
   },

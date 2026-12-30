@@ -1,118 +1,76 @@
 ---
-import { vapidPublicKey } from '../data/push';
 ---
 
-<aside class="push-card" id="push-card" data-vapid={vapidPublicKey} hidden>
-  <button class="push-dismiss" type="button" data-push-dismiss aria-label="Dismiss">×</button>
+<aside class="push-card" id="push-card" hidden>
+  <button class="push-dismiss" type="button" data-push-dismiss aria-label="Close alerts">×</button>
   <p class="kicker">Alerts</p>
-  <h2 id="push-card-title">Get Bastropia alerts</h2>
-  <p data-push-copy>A note when a new story or Bastropia Daily goes up.</p>
-  <p class="push-ios" data-push-ios hidden>On iPhone and iPad, alerts work after you add Bastropia to your Home Screen. In Safari, tap Share, then Add to Home Screen, and open that icon.</p>
-  <button class="button" type="button" data-push-allow>Allow</button>
+  <h2 id="push-card-title">Bastropia alerts</h2>
+  <p data-push-copy>Pick the notes you want. This panel opens only when you tap the bell.</p>
+  <p class="push-ios" data-push-ios hidden>On iPhone, alerts need Bastropia added to the Home Screen. In Safari, tap Share, then Add to Home Screen, and open that icon.</p>
+  <fieldset class="push-topics">
+    <legend class="sr">Alert topics</legend>
+    <label class="push-topic">
+      <input type="checkbox" data-push-topic="morning" checked />
+      <span>
+        <strong>Morning Daily</strong>
+        <em>A note when Bastropia Daily is up.</em>
+      </span>
+    </label>
+    <label class="push-topic">
+      <input type="checkbox" data-push-topic="breaking" checked />
+      <span>
+        <strong>Breaking news</strong>
+        <em>Urgent county news and severe weather.</em>
+      </span>
+    </label>
+  </fieldset>
+  <p class="push-actions">
+    <button class="button" type="button" data-push-allow>Turn on alerts</button>
+    <button class="button button-ghost" type="button" data-push-off hidden>Turn off alerts</button>
+  </p>
   <p class="push-status" data-push-status hidden></p>
 </aside>
 
 <script is:inline>
-  window.addEventListener('load', function () {
   (function () {
     var card = document.getElementById('push-card');
     if (!card) return;
     var storageKey = 'bastropia-push';
-    var quietMs = 30 * 24 * 60 * 60 * 1000;
     var allow = card.querySelector('[data-push-allow]');
+    var off = card.querySelector('[data-push-off]');
     var hint = card.querySelector('[data-push-ios]');
     var status = card.querySelector('[data-push-status]');
-    var vapid = card.getAttribute('data-vapid') || '';
+    var vapid = '';
 
     function read() {
-      try {
-        return JSON.parse(localStorage.getItem(storageKey) || 'null');
-      } catch (error) {
-        return null;
-      }
+      try { return JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (error) { return null; }
     }
-
     function remember(next) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify({ status: next, at: Date.now() }));
-      } catch (error) {
-        /* private browsing */
-      }
+      try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch (error) {}
     }
-
-    function isIos() {
+    function isIosSafari() {
       var ua = navigator.userAgent || '';
-      if (/iphone|ipad|ipod/i.test(ua)) return true;
-      return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var safari = /safari/i.test(ua) && !/crios|fxios|edgios|chrome|android/i.test(ua);
+      return ios && safari;
     }
-
     function isStandalone() {
       return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     }
-
     function pushSupported() {
       return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
     }
-
-    var iosHint = isIos() && !isStandalone();
-    var supported = pushSupported();
-    if (!supported && !iosHint) return;
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    function topics() {
+      return {
+        morningDaily: Boolean(card.querySelector('[data-push-topic="morning"]') && card.querySelector('[data-push-topic="morning"]').checked),
+        breaking: Boolean(card.querySelector('[data-push-topic="breaking"]') && card.querySelector('[data-push-topic="breaking"]').checked),
+      };
     }
-
-    document.querySelectorAll('[data-push-open]').forEach(function (button) {
-      button.hidden = false;
-    });
-
     function setStatus(text) {
       if (!status) return;
       status.hidden = !text;
       status.textContent = text || '';
     }
-
-    function show(force) {
-      var choice = read();
-      if (!force) {
-        if (choice && choice.status === 'subscribed') return;
-        if (choice && choice.status === 'denied') return;
-        if (choice && choice.status === 'dismissed' && choice.at && Date.now() - choice.at < quietMs) return;
-        if (document.querySelector('dialog[open]')) {
-          window.setTimeout(function () { show(false); }, 4000);
-          return;
-        }
-      }
-      if (iosHint) {
-        if (allow) allow.hidden = true;
-        if (hint) hint.hidden = false;
-      } else if (choice && choice.status === 'denied') {
-        if (allow) allow.hidden = true;
-        setStatus('Alerts are blocked in this browser. Allow them in the site settings.');
-      } else if (Notification.permission === 'denied') {
-        if (allow) allow.hidden = true;
-        setStatus('Alerts are blocked in this browser. Allow them in the site settings.');
-      }
-      card.hidden = false;
-    }
-
-    function hide() {
-      card.hidden = true;
-    }
-
-    card.querySelectorAll('[data-push-dismiss]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        remember('dismissed');
-        hide();
-      });
-    });
-
-    document.querySelectorAll('[data-push-open]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        show(true);
-      });
-    });
-
     function urlBase64ToUint8Array(value) {
       var padding = '='.repeat((4 - (value.length % 4)) % 4);
       var base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -121,48 +79,134 @@ import { vapidPublicKey } from '../data/push';
       for (var i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
       return out;
     }
-
-    if (allow) {
-      allow.addEventListener('click', function () {
-        if (!supported || !vapid) return;
-        allow.disabled = true;
-        Notification.requestPermission().then(function (permission) {
-          if (permission !== 'granted') {
-            remember(permission === 'denied' ? 'denied' : 'dismissed');
-            allow.hidden = true;
-            setStatus(permission === 'denied' ? 'Alerts are blocked in this browser. Allow them in the site settings.' : 'Alerts stay off until you allow them.');
-            allow.disabled = false;
-            return;
-          }
-          return navigator.serviceWorker.register('/sw.js').then(function () {
-            return navigator.serviceWorker.ready;
-          }).then(function (registration) {
-            return registration.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(vapid),
-            });
-          }).then(function (subscription) {
-            return fetch('/api/push/subscribe', {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', accept: 'application/json' },
-              body: JSON.stringify(subscription),
-            });
-          }).then(function (response) {
-            if (!response.ok) throw new Error('subscribe');
-            remember('subscribed');
-            setStatus('Alerts are on.');
-            if (allow) allow.hidden = true;
-            window.setTimeout(hide, 1600);
-          }).catch(function () {
-            allow.disabled = false;
-            setStatus('Alerts could not be turned on. Try again in a moment.');
-          });
-        }).catch(function () {
-          allow.disabled = false;
-        });
-      });
+    function hideChrome() {
+      document.querySelectorAll('[data-push-open]').forEach(function (button) { button.hidden = true; });
     }
 
+    fetch('/api/push/vapid', { headers: { accept: 'application/json' } }).then(function (response) {
+      return response.json();
+    }).then(function (data) {
+      if (!data || !data.ok || !data.publicKey) {
+        hideChrome();
+        return;
+      }
+      vapid = data.publicKey;
+      boot();
+    }).catch(function () {
+      hideChrome();
+    });
+
+    function boot() {
+      var iosHint = isIosSafari() && !isStandalone();
+      var supported = pushSupported();
+      if (!supported && !iosHint) {
+        hideChrome();
+        return;
+      }
+
+      document.querySelectorAll('[data-push-open]').forEach(function (button) {
+        button.hidden = false;
+      });
+
+      function paint() {
+        var choice = read();
+        var subscribed = Boolean(choice && choice.status === 'subscribed');
+        if (allow) allow.hidden = subscribed || iosHint;
+        if (off) off.hidden = !subscribed;
+        if (hint) hint.hidden = !iosHint;
+        if (choice && choice.topics) {
+          var morning = card.querySelector('[data-push-topic="morning"]');
+          var breaking = card.querySelector('[data-push-topic="breaking"]');
+          if (morning) morning.checked = choice.topics.morningDaily !== false;
+          if (breaking) breaking.checked = choice.topics.breaking !== false;
+        }
+      }
+
+      function show() {
+        paint();
+        if (!iosHint && Notification.permission === 'denied') {
+          if (allow) allow.hidden = true;
+          setStatus('Alerts are blocked in this browser. Allow them in the site settings.');
+        }
+        card.hidden = false;
+      }
+      function hide() { card.hidden = true; }
+
+      card.querySelectorAll('[data-push-dismiss]').forEach(function (button) {
+        button.addEventListener('click', hide);
+      });
+      document.querySelectorAll('[data-push-open]').forEach(function (button) {
+        button.addEventListener('click', show);
+      });
+
+      if (allow) {
+        allow.addEventListener('click', function () {
+          if (!supported || !vapid) return;
+          var picked = topics();
+          if (!picked.morningDaily && !picked.breaking) {
+            setStatus('Pick Morning Daily, Breaking news, or both.');
+            return;
+          }
+          allow.disabled = true;
+          Notification.requestPermission().then(function (permission) {
+            if (permission !== 'granted') {
+              remember({ status: permission === 'denied' ? 'denied' : 'dismissed', at: Date.now() });
+              allow.hidden = true;
+              setStatus(permission === 'denied' ? 'Alerts are blocked in this browser. Allow them in the site settings.' : 'Alerts stay off until you allow them.');
+              allow.disabled = false;
+              return;
+            }
+            return navigator.serviceWorker.register('/sw.js').then(function () {
+              return navigator.serviceWorker.ready;
+            }).then(function (registration) {
+              return registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapid),
+              });
+            }).then(function (subscription) {
+              var payload = subscription.toJSON();
+              payload.topics = picked;
+              return fetch('/api/push/subscribe', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', accept: 'application/json' },
+                body: JSON.stringify(payload),
+              });
+            }).then(function (response) {
+              if (!response.ok) throw new Error('subscribe');
+              remember({ status: 'subscribed', at: Date.now(), topics: picked });
+              setStatus('Alerts are on.');
+              paint();
+            }).catch(function () {
+              allow.disabled = false;
+              setStatus('Alerts could not be turned on. Try again in a moment.');
+            });
+          }).catch(function () {
+            allow.disabled = false;
+          });
+        });
+      }
+
+      if (off) {
+        off.addEventListener('click', function () {
+          navigator.serviceWorker.getRegistration().then(function (registration) {
+            if (!registration) return null;
+            return registration.pushManager.getSubscription();
+          }).then(function (subscription) {
+            if (!subscription) return;
+            return fetch('/api/push/unsubscribe', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(subscription),
+            }).then(function () { return subscription.unsubscribe(); });
+          }).then(function () {
+            remember({ status: 'dismissed', at: Date.now() });
+            setStatus('Alerts are off.');
+            paint();
+          }).catch(function () {
+            setStatus('Alerts could not be turned off. Try again in a moment.');
+          });
+        });
+      }
+    }
   })();
-  });
 </script>

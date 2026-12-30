@@ -2,9 +2,18 @@
 title: "Elgin council approves a $3.1 million downtown land deal with its EDC and a business park sale tied to 30 jobs"
 description: "In a wrap-up posted Dec. 7, the City of Elgin says its council voted Dec. 1 to buy two downtown tracts from the Elgin EDC for $3.1 million and approved an EDC land sale in Elgin Business Park III to Ember STIC, which plans at least 30 jobs. The city also renewed its visitor center contract with the Chamber and reported on the Burleson homestead."
 pubDate: 2026-12-08T05:30:00-06:00
+status: "Approved"
+atAGlance:
+  - label: "City purchase from EDC"
+    value: "$3.1 million"
+  - label: "Jobs planned"
+    value: "30"
+  - label: "Business park lot"
+    value: "5.88 acres"
+  - label: "Visitor center, up to"
+    value: "$58,000"
 place: Elgin
 author: larry-duke
-lead: true
 keyFacts:
   - "The City of Elgin posted a wrap-up on Dec. 7, 2026, of its City Council meeting on Tuesday, Dec. 1."
   - "The council unanimously approved a purchase and sale agreement to buy two of three downtown tracts owned by the Elgin Economic Development Corporation, about eight acres, for $3.1 million."

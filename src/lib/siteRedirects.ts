@@ -13,6 +13,7 @@ const aliases: Record<string, string> = {
   '/go-vote': '/results',
   '/about-bastropia': '/about',
   '/calendar': '/events',
+  '/zmvhdhvyzw': '/featured-special',
 };
 
 function slashless(pathname: string) {

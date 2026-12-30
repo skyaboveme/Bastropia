@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import SummaryBox from '../components/SummaryBox.astro';
 import { correctionDate, corrections } from '../data/corrections';
 ---
 
@@ -30,6 +31,9 @@ import { correctionDate, corrections } from '../data/corrections';
         ))}
       </ul>
     )}
+    <SummaryBox>
+      <p class="direct-answer">This is Bastropia's public corrections log. Each row is the date a fix was published, a link to the story, and what changed. How to ask for a correction is on the corrections policy.</p>
+    </SummaryBox>
   </div>
 </BaseLayout>
 

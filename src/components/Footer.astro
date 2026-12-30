@@ -16,22 +16,26 @@ const { slim = false } = Astro.props;
   <footer class="site-footer slim-footer">
     <div class="footer-grid">
       <p class="legal">Bastropia</p>
-      <p class="christmas-greeting christmas-only">Merry Christmas, Bastrop County</p>
-      <p class="christmas-greeting newyear-greeting newyear-only">Happy New Year, Bastrop County</p>
+      <p class="christmas-greeting newyear-greeting newyear-only">Happy New Year 2027</p>
       <nav class="slim-footer-links" aria-label="Footer">
         <a href="/">Front page</a>
         <a href="/news">News</a>
+        <a href="/topics">Topic Hubs</a>
         <a href="/archive">Archive</a>
         <a href="/events">Events</a>
         <a href="/directory">Directory</a>
         <a href="/claim">Claim a listing</a>
         <a href="/directory/submit">List a business</a>
         <a href="/press-release">Submit a press release</a>
+        <a href="/about">About</a>
+        <a href="/staff">Staff</a>
+        <a href="/editorial-policy">Editorial policy</a>
+        <a href="/corrections-policy">Corrections</a>
         <a href="/contact">Contact</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/accessibility">Accessibility</a>
-        <button type="button" class="push-footer" data-push-open hidden>Get alerts</button>
+        <button type="button" class="push-footer" data-push-open hidden>Alerts</button>
       </nav>
     </div>
   </footer>
@@ -53,8 +57,7 @@ const { slim = false } = Astro.props;
         </picture>
       </a>
       <p class="legal">Everything in Bastrop County.</p>
-      <p class="christmas-greeting christmas-only">Merry Christmas, Bastrop County</p>
-      <p class="christmas-greeting newyear-greeting newyear-only">Happy New Year, Bastrop County</p>
+      <p class="christmas-greeting newyear-greeting newyear-only">Happy New Year 2027</p>
       <p class="legal">Rosanky, Texas</p>
       <EventCredit content="footer" />
       <SocialIcons class="footer-social" />
@@ -68,6 +71,8 @@ const { slim = false } = Astro.props;
       <h3>Sections</h3>
       <p><a href="/scores">Scores</a></p>
       <p><a href="/news">News</a></p>
+      <p><a href="/topics">Topic Hubs</a></p>
+      <p><a href="/2026">2026 Year in Review</a></p>
       <p><a href="/archive">Archive</a></p>
       <p><a href="/development">Development</a></p>
       <p><a href="/coming-to-bastrop">Coming to Bastrop</a></p>
@@ -78,11 +83,16 @@ const { slim = false } = Astro.props;
       <p><a href="/tv">Bastropia TV</a></p>
       <p><a href="/spotify">Spotify</a></p>
       <p><a href="/weather">Weather</a></p>
+      <p><a href="/pollen">Pollen</a></p>
+      <p><a href="/grid">Texas grid</a></p>
+      <p><a href="/drought">Drought</a></p>
       <p><a href="/sky">Night sky</a></p>
       <p><a href="/now">Right now</a></p>
       <p><a href="/metrics">County metrics</a></p>
       <p><a href="/cattle">Beef and cattle</a></p>
       <p><a href="/burn-ban">Burn ban</a></p>
+      <p><a href="/property-tax">Property tax</a></p>
+      <p><a href="/vote">Vote</a></p>
       <p><a href="/government">Government</a></p>
       <p><a href="/new-here">New here</a></p>
       <p><a href="/bastrop-county-facts">County facts</a></p>
@@ -100,11 +110,13 @@ const { slim = false } = Astro.props;
       <h3>Take part</h3>
       <p><a href="/submit">Add an event</a></p>
       <p><a href="/newsletter">Newsletter</a></p>
-      <p><button type="button" class="push-footer" data-push-open hidden>Get alerts</button></p>
-      <p><a href="/tips">Send a tip or photo</a></p>
+      <p><button type="button" class="push-footer" data-push-open hidden>Alerts</button></p>
+      <p><a href="/tips">Send a tip</a></p>
+      <p><a href="/memories/gallery">Then and Now gallery</a></p>
       <p><a href="/press-release">Submit a press release</a></p>
       <p><a href="/upgrade">Upgrade a listing</a></p>
       <p><a href="/advertise">Advertise</a></p>
+      <p><a href="/badge">Featured on Bastropia</a></p>
       <p><a href="/directory">Directory</a></p>
       <p><a href="/claim">Claim your listing</a></p>
       <p><a href="/directory/submit">List your business</a></p>

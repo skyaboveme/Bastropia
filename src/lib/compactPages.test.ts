@@ -5,6 +5,7 @@ import test from 'node:test';
 const pages = [
   'weather',
   'rain',
+  'pollen',
   'sky',
   'burn-ban',
   'gas',

@@ -1,0 +1,164 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompactHead from '../components/CompactHead.astro';
+import FaqList from '../components/FaqList.astro';
+import PageNote from '../components/PageNote.astro';
+import SummaryBox from '../components/SummaryBox.astro';
+import { formatPollenIndex, pollenAnswer, pollenFaqs, topAllergen } from '../lib/pollen';
+import { getPollen } from '../lib/pollenStore';
+import { faqPage } from '../lib/schema';
+import { TZ, labelFromKey } from '../lib/time';
+import { checkedStamp } from '../lib/pageAnswers';
+import { offsiteAttrs } from '../lib/links';
+
+const now = new Date();
+const report = await getPollen().catch(() => null);
+const stamp = checkedStamp(report ? new Date(report.fetchedAt) : now);
+const faqs = pollenFaqs(report, stamp);
+const answer = pollenAnswer(report, stamp);
+const allergen = topAllergen(report?.today);
+const updated = report
+  ? new Intl.DateTimeFormat('en-US', {
+      timeZone: TZ,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date(report.fetchedAt))
+  : '';
+const title = report
+  ? `Pollen count in Bastrop County today: ${report.today.level}`
+  : 'Pollen count in Bastrop County today';
+const description = report
+  ? `Today’s pollen level for Bastrop County is ${report.today.level}${allergen ? `, with ${allergen.toLowerCase()} as the top allergen` : ''}. Five-day outlook and cedar fever notes.`
+  : 'Today’s pollen level for Bastrop County, a short outlook, and cedar fever notes. The count is shown only when the forecast source loads.';
+---
+
+<BaseLayout title={title} description={description} modified={now} extra={[faqPage('/pollen', faqs)]}>
+  <CompactHead title="Pollen" />
+  <div class="wrap pollen-page">
+    {report ? (
+      <>
+        <article class:list={['pollen-today', `is-${report.today.tone}`]}>
+          <p class="kicker">Today in Bastrop County</p>
+          <strong>{report.today.level}</strong>
+          <p class="pollen-index">{formatPollenIndex(report.today.index)} on the {report.indexScale} index</p>
+          {allergen && <p class="pollen-top">Top allergen: {allergen}</p>}
+          {report.today.triggers.length > 1 && (
+            <p class="pollen-more">
+              Also listed: {report.today.triggers.slice(1).map((item) => item.label).join(', ')}
+            </p>
+          )}
+        </article>
+
+        <section class="pollen-outlook" aria-labelledby="pollen-outlook">
+          <h2 id="pollen-outlook">Outlook</h2>
+          <ol>
+            {report.outlook.map((day, index) => (
+              <li class:list={[`is-${day.tone}`]}>
+                <span>{index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : labelFromKey(day.date)}</span>
+                <strong>{day.level}</strong>
+                <em>{formatPollenIndex(day.index)}</em>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </>
+    ) : (
+      <article class="pollen-today is-missing">
+        <p class="kicker">Today in Bastrop County</p>
+        <strong>Pollen data unavailable</strong>
+        <p>The forecast source did not load. This page does not invent a count.</p>
+      </article>
+    )}
+
+    <section class="pollen-copy prose">
+      <h2>Cedar fever season</h2>
+      <p>
+        In Central Texas, winter allergies are usually mountain cedar, the pollen from Ashe juniper.
+        People here call that season cedar fever. It typically runs from December through February,
+        with the worst days often in January. A dry, windy afternoon can push the count up. Rain can
+        wash pollen down for a while, then a dry day can lift it again.
+      </p>
+      <p>
+        This page is a forecast for Bastrop, ZIP 78602, not a grain count from a pollen trap and not
+        medical advice. If symptoms are hard to manage, talk with a clinician.
+      </p>
+    </section>
+
+    <p class="pollen-source">
+      {report ? (
+        <>
+          Source: <a href={report.sourceHref} {...offsiteAttrs(report.sourceHref)}>{report.sourceLabel}</a>
+          {' '}for {report.place}, ZIP {report.zip}. Updated {updated} CT.
+        </>
+      ) : (
+        <>Source check failed. No last-updated reading is on file.</>
+      )}
+    </p>
+
+    <PageNote>
+      <p>Today’s pollen level for Bastrop County, the top allergen, and a short outlook. Cedar fever notes sit under the numbers.</p>
+    </PageNote>
+    <FaqList faqs={faqs} />
+    <SummaryBox>
+      <p class="story-lede">{answer}</p>
+    </SummaryBox>
+  </div>
+</BaseLayout>
+
+<style>
+  .pollen-page { display: grid; gap: 1.2rem; padding-bottom: 2rem; }
+  .pollen-today {
+    padding: 1.1rem 1.15rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--pine);
+    border-radius: 16px;
+  }
+  .pollen-today strong {
+    display: block;
+    margin-top: 0.35rem;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 560;
+    line-height: 1.05;
+  }
+  .pollen-today.is-low { border-top-color: var(--ok); }
+  .pollen-today.is-low strong { color: var(--ok); }
+  .pollen-today.is-moderate { border-top-color: var(--sun-deep); }
+  .pollen-today.is-moderate strong { color: var(--sun-deep); }
+  .pollen-today.is-high { border-top-color: #c2410c; }
+  .pollen-today.is-high strong { color: #c2410c; }
+  .pollen-today.is-very-high { border-top-color: var(--stop); }
+  .pollen-today.is-very-high strong { color: var(--stop); }
+  .pollen-today.is-missing { border-top-color: var(--line); }
+  .pollen-index, .pollen-top, .pollen-more, .pollen-source { margin: 0.4rem 0 0; color: var(--ink-soft); }
+  .pollen-top { color: var(--ink); font-weight: 650; }
+  .pollen-outlook h2, .pollen-copy h2 { margin: 0 0 0.7rem; }
+  .pollen-outlook ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.7rem;
+  }
+  .pollen-outlook li {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.8rem 0.85rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--pine);
+    border-radius: 14px;
+  }
+  .pollen-outlook li.is-low { border-top-color: var(--ok); }
+  .pollen-outlook li.is-moderate { border-top-color: var(--sun-deep); }
+  .pollen-outlook li.is-high { border-top-color: #c2410c; }
+  .pollen-outlook li.is-very-high { border-top-color: var(--stop); }
+  .pollen-outlook span { color: var(--ink-soft); font-size: 0.82rem; font-weight: 650; }
+  .pollen-outlook strong { font-family: var(--serif); font-size: 1.25rem; font-weight: 560; }
+  .pollen-outlook em { font-style: normal; color: var(--ink-soft); }
+  .pollen-copy p + p { margin-top: 0.7rem; }
+</style>

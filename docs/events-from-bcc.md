@@ -7,7 +7,7 @@ Bastropia is the home for event submissions, sales, upgrades, and detail pages. 
 `EVENTS_SOURCE` in `wrangler.jsonc` is `local` or `bcc`. The default is `local`, so this can ship before `GET /api/public/events` is live.
 
 - `local` reads `src/content/events`.
-- `bcc` reads KV key `bcc:events`. The 15-minute cron in `src/worker.ts` fetches `https://bastropcountycalendar.com/api/public/events?from=&to=&since=` and stores a successful response. A failed fetch, or a body that is not an `events` array, leaves the last good copy in place. When the flag is `bcc` and KV has no usable copy, pages use the local collection.
+- `bcc` reads KV key `bcc:events`. The 15-minute cron in `src/worker.ts` fetches `https://bastropcountycalendar.com/api/public/events?from=&to=&since=` and stores a successful response. A failed fetch, or a body that is not an `events` array, leaves the last good copy in place. When the flag is `bcc` and KV has no usable copy, pages use the local collection. Desk listings whose `sourceUrl` is a Bastropia `/news/` story are added when the feed has no matching event, so a verified date from a published story can appear before the county calendar lists it.
 
 Server-rendered pages read the worker variable on each request. Static story pages bake the calendar at build time. `npm run build` compiles `EVENTS_SOURCE` into the build and, when `BCC_EVENTS_FIXTURE` is set, inlines that JSON so the prerender sandbox can read it. Otherwise the build uses `wrangler.jsonc`. A `bcc` build with no fixture fetches the public feed once while rendering static pages, because KV is empty in that sandbox. If that fetch fails, those pages keep the local calendar. Do not set `BCC_EVENTS_FIXTURE` on a production deploy. Server-rendered pages still read the worker variable on each request, and an empty KV there falls back to the local collection without calling the feed.
 
@@ -34,7 +34,7 @@ To switch back, set the variable to `local` and deploy again. The KV copy can st
 - Event cards, search, the RSS feed, and `llms-full.txt` link to `/events/{id}` on Bastropia. The calendar stays the feed.
 - Detail pages, ItemList schema, and Event schema use those Bastropia URLs. The canonical is the Bastropia path.
 - Indexable upcoming event URLs are in `sitemap-events.xml` and the HTML sitemap.
-- `/submit` posts to `/api/intake`. `/upgrade` keeps the listing picker and the prices in `src/data/commerce.ts`: Spotlight $19.95, Featured $59, Lost Pines $119, each for 30 days. Pay links send `client_reference_id` for the selected event.
+- `/submit` posts to `/api/intake`. `/upgrade` keeps the listing picker and the prices in `src/data/commerce.ts`: Spotlight $19.95 / 30 days, Featured $45 / 30 days, Lost Pines $75/month. Pay links send `client_reference_id` for the selected event.
 
 `categoryKey` maps onto `src/data/taxonomy.ts`. `civic` becomes `government`. `faith` and any other unknown key become `community`. An unknown town becomes `Countywide`. A tier of `sponsored` or `premium`, the featured flag, or pinned becomes `featured`. A tier named `featured` with neither flag becomes `spotlight`. `free` and anything else becomes `community`.
 

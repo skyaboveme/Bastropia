@@ -3,7 +3,6 @@ title: "Prescribed fire is back at Bastrop State Park after nearly five years; m
 description: "Texas Parks and Wildlife burned prairie-restoration ground near the Bastrop State Park entrance on Dec. 1, the first planned fire there since the 2022 Rolling Pines Fire. More burns at Bastrop and Buescher are planned through February. Text BastropRX to 888777 for burn-day alerts."
 pubDate: 2026-12-07T05:30:00-06:00
 place: Bastrop
-lead: true
 keyFacts:
   - "Texas Parks and Wildlife (TPWD) planned a prescribed burn on prairie-restoration areas near the Bastrop State Park entrance for Tuesday, Dec. 1, 2026, and KVUE aired video of the burn that day."
   - "It is the first prescribed fire at the park since the Jan. 18, 2022, burn that escaped and became the Rolling Pines Fire, which burned 812 acres before it was contained Jan. 24, 2022."
