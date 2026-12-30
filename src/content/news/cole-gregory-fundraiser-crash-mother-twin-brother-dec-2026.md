@@ -4,6 +4,7 @@ description: "A GoFundMe organized by Madison Lyons of Smithville is raising mon
 answerQuestion: "What does the fundraiser for Cole Gregory say?"
 answer: "As of 8:03 p.m. CT on Dec. 29, 2026, a GoFundMe organized by Madison Lyons of Smithville says that on Dec. 28, Mikayla Gregory, 30, and her 18-month-old twins, Stephen and Cole, were in a car accident. It says Mikayla and Stephen died, and that Cole survived, was airlifted to a hospital, has serious burns and faces skin graft surgery. As of that time, Texas DPS and the Bastrop County Sheriff's Office had not publicly released details of the crash."
 pubDate: 2026-12-29T20:15:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121294669525900"
 place: "Smithville"
 author: "dawn-ardent"
 thread: "public-safety"
