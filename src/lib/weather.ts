@@ -178,7 +178,7 @@ function chicagoHour(at = new Date()) {
   );
 }
 
-type NwsPeriod = {
+export type NwsPeriod = {
   startTime: string;
   isDaytime: boolean;
   temperature: number;
@@ -188,6 +188,91 @@ type NwsPeriod = {
   probabilityOfPrecipitation?: { value?: number | null };
   dewpoint?: { value?: number | null };
 };
+
+type GridLayer = {
+  uom?: string;
+  values?: { validTime?: string; value?: number | null }[];
+};
+
+function gridTempF(value: number, uom?: string) {
+  if (uom && /degF|fahrenheit/i.test(uom)) return Math.round(value);
+  return Math.round((value * 9) / 5 + 32);
+}
+
+function gridTempsByDay(layer: GridLayer | undefined) {
+  const byDay = new Map<string, number>();
+  for (const item of layer?.values ?? []) {
+    const start = item.validTime?.split('/')[0];
+    if (!start || item.value == null || !Number.isFinite(item.value)) continue;
+    byDay.set(chicagoDate(start), gridTempF(item.value, layer?.uom));
+  }
+  return byDay;
+}
+
+/** Daily rows from the NWS 12-hour period list. Evening lists often start with Tonight, so today can lack a high. */
+export function dailyFromNwsPeriods(
+  periods: NwsPeriod[],
+  amounts: Map<string, number>,
+): DailyForecast[] {
+  const byDay = new Map<string, DailyForecast>();
+  for (const period of periods) {
+    const date = chicagoDate(period.startTime);
+    const rain = period.probabilityOfPrecipitation?.value ?? 0;
+    const existing = byDay.get(date);
+    if (!existing) {
+      byDay.set(date, {
+        date,
+        high: period.temperature,
+        low: period.temperature,
+        hasHigh: Boolean(period.isDaytime),
+        hasLow: !period.isDaytime,
+        code: codeFromPhrase(period.shortForecast),
+        rain,
+        inches: amounts.get(date) ?? 0,
+      });
+      continue;
+    }
+    if (period.isDaytime) {
+      existing.high = existing.hasHigh ? Math.max(existing.high, period.temperature) : period.temperature;
+      existing.hasHigh = true;
+      existing.code = codeFromPhrase(period.shortForecast);
+      existing.rain = Math.max(existing.rain, rain);
+    } else {
+      existing.low = existing.hasLow ? Math.min(existing.low, period.temperature) : period.temperature;
+      existing.hasLow = true;
+      existing.rain = Math.max(existing.rain, rain);
+    }
+  }
+  return [...byDay.values()];
+}
+
+/** Fill a missing daytime high or overnight low from the NWS grid, which still holds today's max after This Afternoon drops off. */
+export function applyGridDayTemps(
+  daily: DailyForecast[],
+  maxTemperature?: GridLayer,
+  minTemperature?: GridLayer,
+): DailyForecast[] {
+  const highs = gridTempsByDay(maxTemperature);
+  const lows = gridTempsByDay(minTemperature);
+  return daily.map((day) => {
+    const next = { ...day };
+    if (next.hasHigh === false) {
+      const high = highs.get(day.date);
+      if (high != null) {
+        next.high = high;
+        next.hasHigh = true;
+      }
+    }
+    if (next.hasLow === false) {
+      const low = lows.get(day.date);
+      if (low != null) {
+        next.low = low;
+        next.hasLow = true;
+      }
+    }
+    return next;
+  });
+}
 
 const NWS_CACHE_SECONDS = 600;
 
@@ -256,44 +341,20 @@ async function forecastFromNws(town: TownName): Promise<Forecast> {
 
   let amounts = new Map<string, number>();
   let fell = 0;
+  let maxTemperature: GridLayer | undefined;
+  let minTemperature: GridLayer | undefined;
   try {
     const gridPayload = await nwsJson(`https://api.weather.gov/gridpoints/${grid}`);
     const amountsRaw = gridPayload.properties?.quantitativePrecipitation?.values ?? [];
     amounts = inchesByDay(amountsRaw);
     fell = recentInches(amountsRaw);
+    maxTemperature = gridPayload.properties?.maxTemperature;
+    minTemperature = gridPayload.properties?.minTemperature;
   } catch {
     /* The chance of rain still stands when the amount is missing. */
   }
 
-  const byDay = new Map<string, DailyForecast>();
-  for (const period of periods) {
-    const date = chicagoDate(period.startTime);
-    const rain = period.probabilityOfPrecipitation?.value ?? 0;
-    const existing = byDay.get(date);
-    if (!existing) {
-      byDay.set(date, {
-        date,
-        high: period.temperature,
-        low: period.temperature,
-        hasHigh: Boolean(period.isDaytime),
-        hasLow: !period.isDaytime,
-        code: codeFromPhrase(period.shortForecast),
-        rain,
-        inches: amounts.get(date) ?? 0,
-      });
-      continue;
-    }
-    if (period.isDaytime) {
-      existing.high = existing.hasHigh ? Math.max(existing.high, period.temperature) : period.temperature;
-      existing.hasHigh = true;
-      existing.code = codeFromPhrase(period.shortForecast);
-      existing.rain = Math.max(existing.rain, rain);
-    } else {
-      existing.low = existing.hasLow ? Math.min(existing.low, period.temperature) : period.temperature;
-      existing.hasLow = true;
-      existing.rain = Math.max(existing.rain, rain);
-    }
-  }
+  const daily = applyGridDayTemps(dailyFromNwsPeriods(periods, amounts), maxTemperature, minTemperature);
 
   const humidity = Math.round(now.relativeHumidity?.value ?? 0);
   const dewC = now.dewpoint?.value;
@@ -314,7 +375,7 @@ async function forecastFromNws(town: TownName): Promise<Forecast> {
     code,
     isDay: typeof now.isDaytime === 'boolean' ? now.isDaytime : hour >= 7 && hour < 19,
     scene: weatherScene(code, phrase, fell >= 0.02),
-    daily: [...byDay.values()].slice(0, 7),
+    daily: daily.slice(0, 7),
   };
 }
 
