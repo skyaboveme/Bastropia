@@ -4,6 +4,7 @@ description: "A guide to early closures Dec. 31 and holiday closures Jan. 1 for 
 answerQuestion: "What is closed in Bastrop County for New Year's Day 2027?"
 answer: "Friday, Jan. 1, 2027, is New Year's Day, and Bastrop County observes the holiday. Elgin and Smithville city offices and all post offices are closed. Some places close early Thursday, Dec. 31. Reopening dates vary, so check each listing."
 pubDate: 2026-12-29T05:26:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121240393525900"
 place: "Bastrop County"
 author: "dawn-ardent"
 thread: "county-government"
