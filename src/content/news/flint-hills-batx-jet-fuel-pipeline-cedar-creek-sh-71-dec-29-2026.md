@@ -4,6 +4,7 @@ description: "Flint Hills Resources' BATX pipeline from Cedar Creek to Austin-Be
 answerQuestion: "Is the BATX jet fuel pipeline running yet?"
 answer: "No. As of Dec. 29, 2026, the pipeline from Cedar Creek to Austin-Bergstrom International Airport is installed but not operating. Community Impact reported Dec. 28 that service is expected in the second half of 2027, with no exact day given."
 pubDate: 2026-12-29T05:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121198363525900"
 place: "Cedar Creek"
 lead: true
 thread: "roads-and-utilities"

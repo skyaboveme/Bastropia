@@ -4,6 +4,7 @@ description: "On Dec. 29, 1845, Congress accepted the Texas constitution, and Ba
 answerQuestion: "What happened on Dec. 29 in Bastrop County history?"
 answer: "On Dec. 29, 1845, the U.S. Congress accepted the Texas state constitution, and Bastrop County became a county of the newly established State of Texas. The Texas State Historical Association calls that date Texas's legal entry into the Union. The formal handover from the Republic to the state came later, on Feb. 19, 1846."
 pubDate: 2026-12-29T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121265875525900"
 place: Bastrop County
 author: ben-caxton
 keyFacts:

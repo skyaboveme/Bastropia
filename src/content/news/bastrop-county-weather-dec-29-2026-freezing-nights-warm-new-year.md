@@ -4,6 +4,7 @@ description: "Another freeze is likely tonight, then highs climb to the mid-70s 
 answerQuestion: "What is the Bastrop County weather this week?"
 answer: "Tonight's low is forecast near 32, then temperatures climb to highs near 75 on Thursday and 77 on New Year's Day. Rain chances return Saturday night into Sunday, according to the National Weather Service."
 pubDate: 2026-12-29T05:24:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121251091525900"
 place: "Bastrop County"
 author: "dorcas"
 thread: "weather-and-hazards"

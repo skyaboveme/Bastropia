@@ -4,6 +4,7 @@ description: "The City of Bastrop says the FM 969 wastewater line serving SpaceX
 answerQuestion: "Is Bastrop's SpaceX wastewater line in service?"
 answer: "As of Dec. 29, 2026, the documents we reviewed do not give an activation date. The City of Bastrop's Dec. 8 staff report said the line was complete and would go into service soon."
 pubDate: 2026-12-29T05:28:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121229815525900"
 place: "Bastrop"
 author: "dawn-ardent"
 thread: "roads-and-utilities"
