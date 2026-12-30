@@ -3200,15 +3200,31 @@ a.feature-card { color: inherit; text-decoration: none; }
   gap: 0.75rem;
   margin-bottom: 0.65rem;
 }
-.home-block-head h2,
-.info-card-head h2 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
+.home-block-head h2 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); }
+.info-card-head {
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.info-card-head h2 { font-size: 1.15rem; }
+.info-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: none;
+}
+.home-stack .info-card-head a.button {
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: #1a1406;
+}
 .home-sub { margin-top: 1rem; }
 .home-sub-title { font-size: 1.2rem; margin-bottom: 0.55rem; }
 .home-info,
 .home-split { display: grid; gap: 0.9rem; min-width: 0; }
 .home-info > *,
 .home-split > * { min-width: 0; }
-.info-card { padding: 0.95rem 0.8rem 0.75rem; }
+.info-card { padding: 0.5rem 0.65rem 0.52rem; }
 .confirm-home { padding-top: 1.2rem; }
 .confirm-home h1 {
   font-family: var(--serif);
@@ -3686,7 +3702,25 @@ a.feature-card { color: inherit; text-decoration: none; }
   text-decoration: none;
 }
 .wx-slide.is-main { width: min(80vw, 16.5rem); background: #eef6f2; }
+.wx-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.wx-tile {
+  display: grid;
+  justify-items: start;
+  gap: 0.04rem;
+  min-width: 0;
+  padding: 0.38rem 0.42rem 0.4rem;
+  border-radius: 12px;
+  background: #f4f7f5;
+  color: inherit;
+  text-decoration: none;
+}
+.wx-tile.is-main { background: #eef6f2; }
 .wx-icon { width: 1.85rem; height: 1.85rem; color: var(--sun-deep); }
+.wx-tile .wx-icon { width: 1.05rem; height: 1.05rem; }
 .wx-icon svg { width: 100%; height: 100%; display: block; }
 .wx-temp {
   font-family: var(--serif);
@@ -3695,9 +3729,64 @@ a.feature-card { color: inherit; text-decoration: none; }
   letter-spacing: -0.04em;
   font-weight: 620;
 }
+.wx-tile .wx-temp { font-size: 1.35rem; line-height: 1; }
 .wx-place { font-weight: 700; }
+.wx-tile .wx-place {
+  font-size: 0.78rem;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.home-info .wx-tiles { align-content: center; }
 .wx-sky,
 .wx-range { color: var(--ink-soft); font-size: 0.92rem; }
+.wx-tile .wx-range { font-size: 0.68rem; line-height: 1.2; }
+.up-list { display: grid; gap: 0.28rem; }
+.up-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.18rem 0.38rem;
+  border-radius: 12px;
+  background: #f4f7f5;
+  color: inherit;
+  text-decoration: none;
+}
+.up-row .date-badge {
+  width: 2.2rem;
+  height: 2.25rem;
+  border-radius: 8px;
+}
+.up-row .date-badge strong { font-size: 0.98rem; }
+.up-row-copy { display: grid; gap: 0.04rem; min-width: 0; }
+.up-row-copy .badge-featured {
+  justify-self: start;
+  margin-top: 0;
+  padding: 0.02rem 0.32rem;
+  font-size: 0.62rem;
+  font-style: normal;
+}
+.up-row-copy strong {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.up-row-copy span { color: var(--ink-soft); font-size: 0.72rem; }
+@media (max-width: 520px) {
+  .wx-tile { padding: 0.32rem 0.28rem 0.34rem; }
+  .wx-tile .wx-temp { font-size: 1.2rem; }
+  .wx-tile .wx-place { font-size: 0.7rem; }
+  .wx-tile .wx-range { font-size: 0.62rem; }
+  .info-card-head { flex-wrap: wrap; row-gap: 0.35rem; }
+}
 .home-stack a.video-slide {
   display: grid;
   grid-template-columns: 1fr;
@@ -4124,15 +4213,13 @@ body.no-metrics { --metrics: 0rem; }
   }
   .home-split .h-track > .notice-slide,
   .home-split .h-track > .stream-slide,
-  .home-info .h-track > .wx-slide,
-  .home-info .h-track > .event-slide {
+  .home-info .wx-tiles {
     align-self: stretch;
-    height: auto;
+    flex: 1 1 auto;
   }
   .home-split .h-track > .event-card,
   .home-split .h-track > .notice-slide,
-  .home-split .h-track > .stream-slide,
-  .home-info .h-track > .event-slide {
+  .home-split .h-track > .stream-slide {
     background: #f4f7f5;
     border-radius: 14px;
   }

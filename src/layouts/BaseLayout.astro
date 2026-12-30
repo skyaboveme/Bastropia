@@ -557,11 +557,17 @@ const robots = noindex
         function refreshCountdowns() {
           var key = chicagoKey();
           document.querySelectorAll('[data-newyear-countdown]').forEach(function (node) {
-            if (key >= '2027-01-01') node.textContent = 'Happy New Year 2027';
-            else if (key === '2026-12-31') node.textContent = "New Year's Eve in Bastrop County";
-            else {
-              var left = daysUntil(key, '2027-01-01');
-              node.textContent = left === 1 ? '1 day until 2027' : left + ' days until 2027';
+            var welcome = node.parentElement && node.parentElement.querySelector('[data-newyear-welcome]');
+            if (key >= '2027-01-01') {
+              node.textContent = 'Happy New Year 2027';
+              if (welcome) welcome.hidden = true;
+            } else {
+              if (welcome) welcome.hidden = false;
+              if (key === '2026-12-31') node.textContent = "New Year's Eve";
+              else {
+                var left = daysUntil(key, '2027-01-01');
+                node.textContent = left === 1 ? '1 day to go' : left + ' days to go';
+              }
             }
           });
         }

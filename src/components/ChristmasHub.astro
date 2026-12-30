@@ -1,19 +1,15 @@
 ---
-import ChristmasMark from './ChristmasMark.astro';
 import { newYearCountdown } from '../lib/christmas';
 
 const newYearStatus = newYearCountdown();
+const afterNewYear = newYearStatus.startsWith('Happy New Year');
 ---
 
 <section class="christmas-hub newyear-hub newyear-only" aria-labelledby="newyear-hub-heading">
-  <div class="christmas-hub-copy">
-    <p class="kicker">
-      <ChristmasMark />
-      New Year's 2027
-    </p>
-    <h2 id="newyear-hub-heading">Welcome 2027</h2>
-    <p class="christmas-hub-status" data-newyear-countdown>{newYearStatus}</p>
-  </div>
+  <h2 id="newyear-hub-heading" class="christmas-hub-line">
+    <span data-newyear-welcome hidden={afterNewYear}>Welcome 2027 · </span>
+    <span class="christmas-hub-status" data-newyear-countdown>{newYearStatus}</span>
+  </h2>
   <nav class="christmas-hub-links" aria-label="New Year's 2027 in Bastrop">
     <a href="/2026">2026 Year in Review</a>
     <a href="/this-weekend">This weekend</a>
