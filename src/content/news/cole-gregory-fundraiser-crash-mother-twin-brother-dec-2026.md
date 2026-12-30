@@ -40,8 +40,8 @@ faqs:
   - q: "Have officials released details of the crash?"
     a: "As of 8:03 p.m. CT on Dec. 29, 2026, Texas DPS and the Bastrop County Sheriff's Office had not publicly released details of the crash. Bastropia will update this story when officials do."
 image: "/images/news/cole-gregory-fundraiser-crash-mother-twin-brother-dec-2026.jpg"
-imageAlt: "A white Victorian-style gazebo with a red roof standing in a green park in downtown Smithville, with trees and a clear blue sky behind it. File photo."
-imageCredit: "File photo: Gazebo at James H. Long Railroad Park in downtown Smithville, 2026. The photo does not show the Gregory family or the accident. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0)."
+imageAlt: "Cole Gregory, 18 months old, wearing a neck brace in a hospital room, held by a bearded man."
+imageCredit: "Photo from the GoFundMe organized by Madison Lyons of Smithville for the Gregory family."
 tags:
   - "Smithville"
   - "Cole Gregory"
