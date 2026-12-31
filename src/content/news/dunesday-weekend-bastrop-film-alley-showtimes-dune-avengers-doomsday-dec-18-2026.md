@@ -56,7 +56,7 @@ faq:
     a: "Film Alley Bastrop is at 1600 Chestnut St., Bastrop, TX 78602. Phone: (512) 321-0123."
 image: /images/news/dunesday-weekend-bastrop-film-alley-showtimes-dune-avengers-doomsday-dec-18-2026.jpg
 imageAlt: "The Film Alley Theatre, Bowling, Bar & Grille, Arcade building in Bastrop, a beige commercial facade with a peaked sign, two marquees and cars in a parking lot under a blue sky with white clouds."
-imageCredit: "Film Alley at Burleson Crossing, Bastrop, 2026. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image recompressed from the original."
+imageCredit: "Film Alley on Chestnut Street, Bastrop, 2026. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image recompressed from the original."
 tags:
   - bastrop
   - film-alley

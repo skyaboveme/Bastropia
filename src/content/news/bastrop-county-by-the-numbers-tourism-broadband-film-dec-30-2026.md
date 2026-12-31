@@ -80,9 +80,9 @@ Bastrop County's tourism spending topped $200 million in 2025, and a state broad
 
 That spending figure was nearly 4% higher than in the previous year. The Courier also reported nearly 12,000 small businesses, a 3.8% unemployment rate and a population near 119,000, up more than 20% in five years. No reference dates were given for the unemployment and population figures.
 
-![A sunny view down Main Street in downtown Bastrop, with historic one- and two-story storefronts, parked pickup trucks and cars, and a traffic signal at an intersection. File photo.](/images/news/bastrop-county-by-the-numbers-tourism-broadband-film-dec-30-2026/downtown-bastrop.jpg)
+![The 1891 Kesselus Building in downtown Bastrop, an orange brick storefront with The Painted Porch Bookshop sign, historical markers, a tree-lined sidewalk and parked cars. File photo.](/images/news/this-day-in-bastrop-county-history-dec-30-2026/kesselus-building-2024.jpg)
 
-*File photo: Downtown Bastrop. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0).*
+*File photo: The 1891 Kesselus Building, downtown Bastrop, 2024. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0).*
 
 ## Broadband: two grant figures
 
@@ -101,7 +101,7 @@ The county holds a media production zone designation. The Courier named three pr
 
 ![The Film Alley Theatre, Bowling, Bar & Grille, Arcade building in Bastrop, a beige commercial facade with a peaked sign, two marquees and cars in a parking lot under a blue sky with white clouds. File photo.](/images/news/bastrop-county-by-the-numbers-tourism-broadband-film-dec-30-2026/film-alley-bastrop.jpg)
 
-*File photo: Film Alley at Burleson Crossing in Bastrop. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0).*
+*File photo: Film Alley on Chestnut Street in Bastrop. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0).*
 
 The department also cited countywide approval of mixed-beverage sales. Earlier on Bastropia, [November 2026 coverage](https://bastropia.com/news/county-alcohol-sales-measures-pass) reported that voters approved mixed-drink sales on Nov. 3, 2026, and said businesses still need Texas Alcoholic Beverage Commission licenses.
 
