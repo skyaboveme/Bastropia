@@ -18,7 +18,7 @@ faqs:
     a: "No. Bastropia's latest weather coverage says there is no burn ban heading into a warm New Year. Storms are in the forecast for Sunday."
   - q: "Where can I see fireworks on New Year's Eve?"
     a: "Hyatt Regency Lost Pines is holding NYE fireworks and a grand buffet starting at 6 PM. Check with the Hyatt for details and availability."
-image: /images/news/bastrop-county-new-years-weekend-nye-first-day-hikes-polar-plunge-dec-31-2026-jan-3-2027.jpg
+image: /images/news/bastrop-county-new-years-weekend-nye-first-day-hikes-polar-plunge-dec-31-2026-jan-3-2027-fireworks.jpg
 imageAlt: "Red, gold and green fireworks burst against a dark night sky. File photo from a Fourth of July show in Texas."
 imageCredit: "Photo by Shiva Shenoy via Wikimedia Commons (CC BY 4.0)"
 tags:
