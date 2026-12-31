@@ -4,6 +4,7 @@ description: "From live music and champagne toasts tonight to state park hikes a
 answerQuestion: "What's happening in Bastrop County for New Year's weekend, Dec. 31 to Jan. 3?"
 answer: "Bastrop County has more than a dozen New Year's Eve events tonight, including family-friendly early celebrations in Smithville, DJ parties on Main Street in Bastrop, and fireworks with a buffet at Hyatt Regency Lost Pines. Bastrop and Buescher state parks hold First Day Hikes on New Year's Day, and Elgin hosts a free Polar Bear Plunge on Saturday. There is no burn ban, and storms are possible Sunday."
 pubDate: 2026-12-31T13:30:00-06:00
+facebookPostUrl: "https://www.facebook.com/bastropia/posts/pfbid02wZc19yUUu7Adg3dskm2KMpb6furQSMuKgkfr6Tmsz4Ko79tsUSf7Fege4kqMtdTbl"
 place: Bastrop County
 author: larry-duke
 thread: community-events
@@ -18,8 +19,8 @@ faqs:
   - q: "Where can I see fireworks on New Year's Eve?"
     a: "Hyatt Regency Lost Pines is holding NYE fireworks and a grand buffet starting at 6 PM. Check with the Hyatt for details and availability."
 image: /images/news/bastrop-county-new-years-weekend-nye-first-day-hikes-polar-plunge-dec-31-2026-jan-3-2027.jpg
-imageAlt: "Bastropia events graphic for Bastrop County New Year's weekend, Dec. 31 to Jan. 3"
-imageCredit: "Graphic: Bastropia"
+imageAlt: "Red, gold and green fireworks burst against a dark night sky. File photo from a Fourth of July show in Texas."
+imageCredit: "Photo by Shiva Shenoy via Wikimedia Commons (CC BY 4.0)"
 tags:
   - New Year's Eve
   - First Day Hikes
