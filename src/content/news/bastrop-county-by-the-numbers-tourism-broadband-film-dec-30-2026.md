@@ -4,6 +4,7 @@ description: A county update put 2025 tourism spending above $200 million, and a
 answerQuestion: "What did Bastrop County report about tourism, broadband and film?"
 answer: County staff told commissioners on Dec. 14, 2026 that 2025 tourism spending topped $200 million, according to the Elgin Courier. The broadband project has a reported state deadline of Dec. 31, 2026, and reports of its grant size differ by $22.9 million. Bastrop County is fifth in Texas for film productions that receive state incentives, according to the Texas Film Commission, as reported by the Elgin Courier.
 pubDate: 2026-12-30T05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121400323525900"
 place: Bastrop County
 author: dawn-ardent
 lead: true

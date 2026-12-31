@@ -4,6 +4,7 @@ description: Volunteers laid more than 750 wreaths on veterans' graves in Bastro
 answerQuestion: "How many wreaths were placed at Fairview Cemetery in Bastrop?"
 answer: Volunteers placed more than 750 wreaths on veterans' graves at Fairview Cemetery on Saturday, Dec. 19, 2026, the Elgin Courier reported on Dec. 29. Bastropia reported on Dec. 10 that cleanup was set for Jan. 9, 2027. Next year's ceremony is listed for Dec. 18, 2027, at 11 a.m.
 pubDate: 2026-12-30T05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121472185525900"
 place: Bastrop
 author: larry-duke
 thread: community-events
