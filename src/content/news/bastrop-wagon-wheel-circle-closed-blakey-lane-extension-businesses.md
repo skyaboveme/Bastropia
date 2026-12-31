@@ -58,8 +58,8 @@ faqs:
   - q: "How can I share my view with the city?"
     a: "Speak during citizen comments at a council meeting, with three minutes per speaker. Submit the form at cityofbastrop.org/citizencomment at least two hours before the meeting."
 image: /images/news/bastrop-wagon-wheel-circle-closed-blakey-lane-extension-businesses.jpg
-imageAlt: "The Film Alley theater, bowling and arcade building at Burleson Crossing in Bastrop, a beige commercial facade with a peaked sign and two marquees, cars in the parking lot and white clouds overhead. File photo."
-imageCredit: "File photo: Film Alley at Burleson Crossing, Bastrop, 2026, in the nearby shopping area, not Wagon Wheel Circle itself. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
+imageAlt: "The Film Alley theater, bowling and arcade building on Chestnut Street in Bastrop, a beige commercial facade with a peaked sign and two marquees, cars in the parking lot and white clouds overhead. File photo."
+imageCredit: "File photo: Film Alley on Chestnut Street, Bastrop, 2026, in the nearby shopping area, not Wagon Wheel Circle itself. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
 tags:
   - bastrop
   - roads
