@@ -4,6 +4,7 @@ description: January 2027 in Bastrop County brings a museum exhibit, trail races
 answerQuestion: "What events are happening in Bastrop County in January 2027?"
 answer: Community Impact listed eight January 2027 events on Dec. 29, 2026, running from a Jan. 8 museum exhibit to a Jan. 31 marathon. Two events fall on Saturday, Jan. 23. Check each organizer's page for tickets, prices and any changes.
 pubDate: 2026-12-30T05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121427509525900"
 place: Bastrop County
 author: larry-duke
 thread: community-events

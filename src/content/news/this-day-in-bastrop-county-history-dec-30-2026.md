@@ -4,6 +4,7 @@ description: "On Dec. 30, 1937, the Bastrop Advertiser announced a Jan. 8 Trade 
 answerQuestion: "What happened on Dec. 30 in Bastrop County history?"
 answer: "On Dec. 30, 1937, the Bastrop Advertiser announced what organizers called Bastrop's biggest Trade Day, set for Saturday, Jan. 8, 1938. The program included a free band concert, shoe and pig races, and a giveaway of merchandise and $50 in cash. Organizers expected more than 5,000 people."
 pubDate: 2026-12-30T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121491331525900"
 place: Bastrop
 author: ben-caxton
 keyFacts:

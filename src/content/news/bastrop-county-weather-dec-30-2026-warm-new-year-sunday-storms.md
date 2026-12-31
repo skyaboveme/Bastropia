@@ -4,6 +4,7 @@ description: Highs reach the upper 70s through New Year's weekend, with showers 
 answerQuestion: "What is the Bastrop weather for New Year's weekend?"
 answer: "The National Weather Service forecast for Bastrop, updated early Wednesday, Dec. 30, 2026, shows highs near 75 to 79 from Thursday through Saturday. Showers and thunderstorms are likely Sunday, Jan. 3, with a 70% chance of precipitation. No active alerts or burn ban were listed when checked early Wednesday."
 pubDate: 2026-12-30T05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121461301525900"
 place: Bastrop County
 author: dorcas
 thread: weather-and-hazards
