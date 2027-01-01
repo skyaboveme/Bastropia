@@ -4,6 +4,7 @@ description: The City of Bastrop posted two Water and Wastewater Department cont
 answerQuestion: "What is Bastrop asking contractors to do, and when is it due?"
 answer: "On Thursday, Dec. 31, 2026, the City of Bastrop posted notices seeking contractors for SCADA maintenance and for mowing and landscaping at water and wastewater sites. SCADA proposals are due Wednesday, Jan. 27, 2027, at 2:00 p.m., and mowing bids are due that day at 2:30 p.m. Both go to the City Secretary's office at City Hall, and no contractor has been selected."
 pubDate: 2026-12-31 05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121704571525900"
 place: Bastrop
 author: dawn-ardent
 lead: true

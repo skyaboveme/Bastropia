@@ -4,6 +4,7 @@ description: Wild Hare Weekend at Powell Ranch in Cedar Creek opens camping Dec.
 answerQuestion: "When and where is Wild Hare Weekend, and what does it cost?"
 answer: Wild Hare Weekend runs Thursday, Dec. 31, 2026, through Sunday, Jan. 3, 2027, at Powell Ranch, 573 High Grove Road, Cedar Creek. Camping opens at 3 p.m. Thursday, open riding is Friday and Saturday, and racing is Sunday. Recreational riding is $40 per day, and race registration is $50 per rider.
 pubDate: 2026-12-31 05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121722025525900"
 place: Cedar Creek
 author: larry-duke
 thread: community-events
