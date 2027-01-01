@@ -1,7 +1,8 @@
 /**
- * Homepage Daily player picker. Daily stays first, then every site story
- * video, then Small Towns Shorts. News articles, the TV seed, KV, and the
- * live RSS are merged so older stories do not fall off the 15-item feed.
+ * Homepage Daily player picker. Newest videos first: full Dailies, Evening
+ * Editions, story Reels, and Small Towns Shorts. A Daily and its own Short
+ * are not listed together. News articles, the TV seed, KV, and the live RSS
+ * are merged so older stories do not fall off the 15-item feed.
  */
 import seedFile from '../data/tvYoutubeSeed.json' with { type: 'json' };
 import { thumbnail } from '../data/videos.ts';
@@ -10,11 +11,24 @@ import {
   fetchChannelFeed,
   isShortEntry,
   isVideoId,
+  UPLOADS_PLAYLIST_ID,
   type DailyVideoRecord,
   type FeedEntry,
 } from './dailyVideoFeed.ts';
 
 const FEED_TTL_MS = 5 * 60 * 1000;
+const PLAYLIST_BROWSE_URL = 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false';
+const MAX_PLAYLIST_BYTES = 2_000_000;
+const PLAYLIST_USER_AGENT = 'Mozilla/5.0 (compatible; Bastropia/1.0; +https://bastropia.com)';
+const AGO_UNITS: { pattern: RegExp; minutes: number }[] = [
+  { pattern: /^(\d+)\s*(?:seconds?|s)\b/i, minutes: 1 / 60 },
+  { pattern: /^(\d+)\s*(?:minutes?|min|m)\b/i, minutes: 1 },
+  { pattern: /^(\d+)\s*(?:hours?|h)\b/i, minutes: 60 },
+  { pattern: /^(\d+)\s*(?:days?|d)\b/i, minutes: 1440 },
+  { pattern: /^(\d+)\s*(?:weeks?|w)\b/i, minutes: 10080 },
+  { pattern: /^(\d+)\s*(?:months?|mo)\b/i, minutes: 43200 },
+  { pattern: /^(\d+)\s*(?:years?|y)\b/i, minutes: 525600 },
+];
 const SMALL_TOWNS = /small towns of bastrop county/i;
 const DAILY_RECAP = /(?:bastropia daily in 30 seconds|week ahead in bastrop county)/i;
 const DAILY_SHOW = /bastropia daily/i;
@@ -155,12 +169,20 @@ export function seedStoryClips(videos: SeedVideo[] = seedFile.videos as SeedVide
 /** Later lists fill gaps; the first copy of an id wins so live RSS titles stay current. */
 export function mergeStoryClips(...groups: FeedEntry[][]): FeedEntry[] {
   const merged: FeedEntry[] = [];
-  const seen = new Set<string>();
+  const index = new Map<string, number>();
   for (const group of groups) {
     for (const entry of group) {
-      if (!isVideoId(entry.videoId) || seen.has(entry.videoId)) continue;
-      seen.add(entry.videoId);
-      merged.push(entry);
+      if (!isVideoId(entry.videoId)) continue;
+      const existingAt = index.get(entry.videoId);
+      if (existingAt === undefined) {
+        index.set(entry.videoId, merged.length);
+        merged.push(entry);
+        continue;
+      }
+      const existing = merged[existingAt]!;
+      if (!publishedTime(existing.published) && publishedTime(entry.published)) {
+        merged[existingAt] = { ...existing, published: entry.published };
+      }
     }
   }
   return merged;
@@ -193,13 +215,24 @@ function kindOf(entry: FeedEntry, storyIds: Set<string>, dailyTitles: string[]):
   if (storyIds.has(entry.videoId)) return 'story';
   if (isSmallTownShort(entry)) return 'town';
   if (isDailyRecapShort(entry, dailyTitles)) return null;
-  if (!isShortEntry(entry) && isDailyShowTitle(entry.title)) return null;
+  if (!isShortEntry(entry) && isDailyShowTitle(entry.title)) return 'daily';
   if (isShortEntry(entry) || /#shorts\b/i.test(entry.title)) return 'story';
   return null;
 }
 
+function dropDuplicateDailyShorts(items: HomeStoryVideo[]) {
+  const dailyTitles = items.filter((item) => item.kind === 'daily').map((item) => item.title);
+  return items.filter((item) => {
+    if (item.kind === 'daily' || !item.short) return true;
+    return !isDailyRecapShort(
+      clip(item.videoId, item.title, item.published, true),
+      dailyTitles,
+    );
+  });
+}
+
 /**
- * Daily first, then every story newest first, then Small Towns Shorts.
+ * Newest videos first, including full Dailies and Evening Editions.
  * A missing feed still returns the saved Daily and any persisted stories.
  */
 export function homeStoryVideos({
@@ -216,26 +249,11 @@ export function homeStoryVideos({
   const clips = mergeStoryClips(feed, saved);
   const ids = new Set(storyIds.filter((id) => isVideoId(id)));
   const dailyTitles = dailyTitlesFrom(clips, featured);
-  const stories: HomeStoryVideo[] = [];
-  const towns: HomeStoryVideo[] = [];
+  const items: HomeStoryVideo[] = [];
   const seen = new Set<string>();
 
   if (featured && isVideoId(featured.videoId)) {
     seen.add(featured.videoId);
-  }
-
-  const newest = [...clips].sort((a, b) => publishedTime(b.published) - publishedTime(a.published));
-  for (const entry of newest) {
-    if (seen.has(entry.videoId)) continue;
-    const kind = kindOf(entry, ids, dailyTitles);
-    if (!kind) continue;
-    seen.add(entry.videoId);
-    if (kind === 'town') towns.push(storyItem(entry, 'town'));
-    else stories.push(storyItem(entry, 'story'));
-  }
-
-  const items: HomeStoryVideo[] = [];
-  if (featured && isVideoId(featured.videoId)) {
     items.push(
       storyItem(
         clip(featured.videoId, featured.title, featured.published, false),
@@ -243,20 +261,156 @@ export function homeStoryVideos({
       ),
     );
   }
-  return [...items, ...stories, ...towns];
+
+  for (const entry of clips) {
+    if (seen.has(entry.videoId)) continue;
+    const kind = kindOf(entry, ids, dailyTitles);
+    if (!kind) continue;
+    seen.add(entry.videoId);
+    items.push(storyItem(entry, kind));
+  }
+
+  return dropDuplicateDailyShorts(items).sort(
+    (a, b) => publishedTime(b.published) - publishedTime(a.published),
+  );
+}
+
+function agoMinutes(when: string) {
+  const text = when.trim().replace(/^(?:streamed|premiered)\s+/i, '');
+  for (const unit of AGO_UNITS) {
+    const match = text.match(unit.pattern);
+    if (!match) continue;
+    return Number(match[1]) * unit.minutes;
+  }
+  return Number.NaN;
+}
+
+function lockupAgo(lockup: Record<string, unknown>) {
+  const metadata = lockup.metadata;
+  if (!metadata || typeof metadata !== 'object') return '';
+  const view = (metadata as Record<string, unknown>).lockupMetadataViewModel;
+  if (!view || typeof view !== 'object') return '';
+  const nested = (view as Record<string, unknown>).metadata;
+  if (!nested || typeof nested !== 'object') return '';
+  const rows = (nested as Record<string, unknown>).contentMetadataViewModel;
+  if (!rows || typeof rows !== 'object') return '';
+  const metadataRows = (rows as Record<string, unknown>).metadataRows;
+  if (!Array.isArray(metadataRows)) return '';
+  for (const row of metadataRows) {
+    if (!row || typeof row !== 'object') continue;
+    const parts = (row as Record<string, unknown>).metadataParts;
+    if (!Array.isArray(parts)) continue;
+    for (const part of parts) {
+      if (!part || typeof part !== 'object') continue;
+      const text = (part as Record<string, unknown>).text;
+      const content = text && typeof text === 'object' ? (text as Record<string, unknown>).content : '';
+      if (typeof content === 'string' && /\bago\b/i.test(content)) return content;
+    }
+  }
+  return '';
+}
+
+function lockupTitle(lockup: Record<string, unknown>) {
+  const metadata = lockup.metadata;
+  if (!metadata || typeof metadata !== 'object') return '';
+  const view = (metadata as Record<string, unknown>).lockupMetadataViewModel;
+  if (!view || typeof view !== 'object') return '';
+  const title = (view as Record<string, unknown>).title;
+  if (!title || typeof title !== 'object') return '';
+  const content = (title as Record<string, unknown>).content;
+  return typeof content === 'string' ? content : '';
+}
+
+/** Uploads playlist items beyond the 15-video RSS window. Relative times keep newest-first order. */
+export function parseUploadsPlaylist(payload: unknown, now = Date.now()): FeedEntry[] {
+  const found: FeedEntry[] = [];
+  const seen = new Set<string>();
+
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    const record = node as Record<string, unknown>;
+    const lockup = record.lockupViewModel;
+    if (lockup && typeof lockup === 'object') {
+      const view = lockup as Record<string, unknown>;
+      const videoId = typeof view.contentId === 'string' ? view.contentId : '';
+      if (isVideoId(videoId) && !seen.has(videoId)) {
+        seen.add(videoId);
+        const title = lockupTitle(view);
+        const short = /(?:^|\s)#shorts\b/i.test(title);
+        const age = agoMinutes(lockupAgo(view));
+        const published = Number.isFinite(age)
+          ? new Date(now - age * 60_000 - found.length * 1000).toISOString()
+          : '';
+        found.push(clip(videoId, title, published, short));
+      }
+    }
+    for (const value of Object.values(record)) walk(value);
+  };
+
+  walk(payload);
+  return found;
+}
+
+async function readBoundedJson(response: Response, max = MAX_PLAYLIST_BYTES) {
+  const advertised = Number(response.headers.get('content-length') || 0);
+  if (advertised > max) throw new Error('playlist too large');
+  const text = await response.text();
+  if (text.length > max) throw new Error('playlist too large');
+  return JSON.parse(text) as unknown;
+}
+
+/** Longer uploads list so videos that fell off the 15-item RSS still appear. */
+export async function fetchUploadsPlaylist(
+  fetchImpl: typeof fetch = fetch,
+  now = Date.now(),
+): Promise<FeedEntry[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetchImpl(PLAYLIST_BROWSE_URL, {
+      method: 'POST',
+      signal: controller.signal,
+      cache: 'no-store',
+      headers: {
+        'content-type': 'application/json',
+        'user-agent': PLAYLIST_USER_AGENT,
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        context: { client: { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'en', gl: 'US' } },
+        browseId: `VL${UPLOADS_PLAYLIST_ID}`,
+      }),
+    });
+    if (!response.ok) throw new Error(`playlist status ${response.status}`);
+    return parseUploadsPlaylist(await readBoundedJson(response), now);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Channel feed for the homepage picker. A failed read keeps the last good list. */
 export async function loadHomeStoryFeed(fetchImpl: typeof fetch = fetch): Promise<FeedEntry[]> {
   if (feedCache && Date.now() - feedCache.at < FEED_TTL_MS) return feedCache.entries;
-  try {
-    const entries = await fetchChannelFeed(fetchImpl);
+  const [rss, playlist] = await Promise.all([
+    fetchChannelFeed(fetchImpl).catch((error) => {
+      console.error('home story feed failed', error);
+      return [] as FeedEntry[];
+    }),
+    fetchUploadsPlaylist(fetchImpl).catch((error) => {
+      console.error('home story playlist failed', error);
+      return [] as FeedEntry[];
+    }),
+  ]);
+  const entries = mergeStoryClips(rss, playlist);
+  if (entries.length) {
     feedCache = { at: Date.now(), entries };
     return entries;
-  } catch (error) {
-    console.error('home story feed failed', error);
-    return feedCache?.entries ?? [];
   }
+  return feedCache?.entries ?? [];
 }
 
 export function archiveStoryClips(
@@ -270,6 +424,6 @@ export function archiveStoryClips(
   const dailyTitles = dailyTitlesFrom(clips, featured);
   return clips.filter((entry) => {
     const kind = kindOf(entry, ids, dailyTitles);
-    return kind === 'story' || kind === 'town';
+    return kind === 'story' || kind === 'town' || kind === 'daily';
   });
 }
