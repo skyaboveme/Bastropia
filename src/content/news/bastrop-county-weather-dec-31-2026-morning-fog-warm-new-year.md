@@ -4,6 +4,7 @@ description: "Bastrop County can expect a mostly sunny New Year's Eve near 73, a
 answerQuestion: "What is the weather in Bastrop County on Thursday, Dec. 31, 2026?"
 answer: "Bastrop County is forecast to be mostly sunny on New Year's Eve, Thursday, Dec. 31, 2026, with a high near 73, followed by highs near 79 on Friday and Saturday. Showers and thunderstorms are likely Sunday, Jan. 3, 2027, with a 90% chance of precipitation. Bastrop County listed no burn ban when checked early Thursday."
 pubDate: 2026-12-31 05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121733485525900"
 place: Bastrop County
 author: dorcas
 thread: weather-and-hazards

@@ -4,6 +4,7 @@ description: "The Elgin Courier reported on Dec. 31, 1959, that the Elgin Chambe
 answerQuestion: "What happened on Dec. 31 in Bastrop County history?"
 answer: "The Elgin Courier and Four County News reported on Dec. 31, 1959, that the Elgin Chamber of Commerce had elected Heine Neidig, manager of Barnes-Jones Lumber Company, as its next president. The paper also listed the chamber's 1959 accomplishments, including 2,000 printed brochures about Elgin and support for the Summer Youth Program."
 pubDate: 2026-12-31T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121769245525900"
 place: Elgin
 author: ben-caxton
 keyFacts:
