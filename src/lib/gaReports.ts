@@ -169,42 +169,42 @@ function websiteFallback() {
 }
 
 export function staticTownLine() {
-  return 'Bastrop 136, Smithville 24, Elgin 23, Cedar Creek 18, Camp Swift 9. Town counts are approximate.';
+  return 'Bastrop 202, Smithville 35, Elgin 38, Cedar Creek 32, Camp Swift 12. Town counts are approximate.';
 }
 
 export const staticViewershipFaqs: ViewershipFaq[] = [
   {
     q: 'How many people used the Bastropia website?',
-    a: 'From Nov. 4, 2026 through Dec. 20, 2026, Google Analytics recorded 13,529 page views, 6,750 sessions, 5,927 users, and 34,924 events. In the last 30 days through Dec. 19, 2026, the site had 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions.',
+    a: 'From Nov. 4, 2026 through Jan. 1, 2027, as of 9:04 a.m. CT on Jan. 1, Google Analytics recorded 21,340 page views, 11,983 sessions, 10,843 users, and 55,514 events. In the last 30 days, Dec. 2 through Dec. 31, 2026, the site had 15,337 page views, 9,298 sessions, 8,636 users, and 2,075 engaged sessions.',
   },
   {
     q: 'How many Bastropia visitors came from Texas and from Bastrop County towns?',
-    a: 'In the last 30 days through Dec. 19, 2026, 794 visitors came from Texas, accounting for 1,369 visits. About 210 visitors came from Bastrop County towns: Bastrop 136, Smithville 24, Elgin 23, Cedar Creek 18, and Camp Swift 9. Those town counts are approximate.',
+    a: 'In the last 30 days, Dec. 2 through Dec. 31, 2026, 3,383 visitors came from Texas, accounting for 4,012 visits. The five Bastrop County towns had 319 visitors in total: Bastrop 202, Smithville 35, Elgin 38, Cedar Creek 32, and Camp Swift 12. Those town counts are approximate.',
   },
   {
     q: 'Where do Bastropia visits come from?',
-    a: 'In the last 30 days through Dec. 19, 2026, sessions were Direct 3,963, Organic Social 752, Email 745, Paid Social 235, Organic Search 145, AI Assistant 81, Unassigned 52, Referral 35, Paid Search 5, and Organic Video 1.',
+    a: 'In the last 30 days, Dec. 2 through Dec. 31, 2026, sessions were Direct 6,268, Email 1,266, Organic Social 1,114, Paid Social 280, AI Assistant 136, Organic Search 132, Unassigned 64, Referral 36, Paid Search 6, and Organic Video 1.',
   },
   {
     q: 'Which Bastropia pages were viewed most?',
-    a: 'In the last 30 days through Dec. 19, 2026, the most-viewed pages were /events (2,408 page views), the homepage (1,849), /directory (908), the Whataburger comeback story (193), /news (188), /weather (137), /jobs (126), and the Dec. 12–14 weekend weather story (113).',
+    a: 'In the last 30 days, Dec. 2 through Dec. 31, 2026, the most-viewed pages were the homepage (1,744 page views), /events (1,488), the Cole Gregory fundraiser story (244), /news (222), /directory (216), the Whataburger comeback story (195), /newsletter (174), and the SH 71 overpasses story (168).',
   },
   {
     q: 'How many people subscribe to the Bastropia newsletter?',
-    a: 'As of Dec. 20, 2026, Kit reported 448 newsletter subscribers. The Dec. 20 email went to 452 recipients; 140 opened it, a 30.97% open rate, and the click rate was 10.18%. You can join at https://bastropia.com/newsletter.',
+    a: 'As of Jan. 1, 2027, 9:04 a.m. CT, Kit reported 480 newsletter subscribers. The Jan. 1 email went to 480 recipients; 93 opened it, a 19.38% open rate, and the click rate was 6.88%. You can join at https://bastropia.com/newsletter.',
   },
   {
     q: 'What are the Bastropia YouTube and Facebook figures?',
-    a: 'As of Dec. 23, 2026, the public YouTube channel @Bastropia showed 24 subscribers and 78 videos. Lifetime YouTube Studio figures for Nov. 10 to Dec. 22, 2026 are about 1,800 views (Studio shows 1.8K) and 12.7 hours of watch time. In the last 28 days, Nov. 25 to Dec. 22, the channel had 1.7K views and 10.8 hours of watch time. The Facebook Page "Bastropia" had 234 followers as of Dec. 23, 2026. In the last 30 days, Nov. 23 to Dec. 22, 2026, Meta Business Suite reported 44.9K views, 19,618 viewers, 505 content interactions, 469 link clicks, and 161 follows. Meta now reports Views and Viewers instead of impressions and reach. In the last 28 days, Nov. 25 to Dec. 22, the page had 41,950 views, of which 33,925 were organic and 8,025 came from ads. You can subscribe at https://www.youtube.com/@Bastropia?sub_confirmation=1 and follow the Facebook Page at https://www.facebook.com/bastropia.',
+    a: 'As of Jan. 1, 2027, the public YouTube channel @Bastropia showed 26 subscribers and 102 videos. Lifetime YouTube Studio figures for Nov. 10 to Dec. 31, 2026 are about 2,700 views (Studio shows 2.7K) and 16.5 hours of watch time. In the last 28 days, Dec. 4 to Dec. 31, the channel had 2.4K views and 12.8 hours of watch time. The Facebook Page "Bastropia" had 394 followers as of Jan. 1, 2027. In the last 30 days, Dec. 2 to Dec. 31, 2026, Meta Business Suite reported 109.8K views, 58,618 viewers, 1.3K content interactions, 871 link clicks, and 334 follows. Meta now reports Views and Viewers instead of impressions and reach. In the last 28 days, Dec. 4 to Dec. 31, the page had 108,971 views, of which 96,482 were organic and 12,489 came from ads. You can subscribe at https://www.youtube.com/@Bastropia?sub_confirmation=1 and follow the Facebook Page at https://www.facebook.com/bastropia.',
   },
 ];
 
 /** Shared social close for the fallback summary and the live GA summary. */
 export const socialViewershipSummary =
-  'The newsletter had 448 subscribers on Dec. 20. YouTube had 24 subscribers and 78 videos on Dec. 23; lifetime figures from Nov. 10 to Dec. 22 are about 1,800 views and 12.7 hours of watch time. Facebook had 234 followers on Dec. 23. In the last 30 days, Nov. 23 to Dec. 22, the Facebook Page had 44.9K views, 19,618 viewers, 469 link clicks, 505 content interactions, and 161 follows. Some Facebook views in the last 28 days came from ads.';
+  'The newsletter had 480 subscribers on Jan. 1. YouTube had 26 subscribers and 102 videos on Jan. 1. YouTube lifetime figures from Nov. 10 to Dec. 31 are about 2,700 views and 16.5 hours of watch time. Facebook had 394 followers on Jan. 1. In the last 30 days, Dec. 2 to Dec. 31, the Facebook Page had 109.8K views, 58,618 viewers, 871 link clicks, 1.3K content interactions, and 334 follows. Some Facebook views in the last 28 days came from ads.';
 
 export const staticViewershipSummary =
-  `Bastropia viewership, checked Dec. 20, 2026: Google Analytics recorded 13,529 page views from Nov. 4 through Dec. 20, and 11,080 page views, 5,955 sessions, 5,304 users, and 1,589 engaged sessions in the last 30 days through Dec. 19. In that same 30-day window, 794 visitors came from Texas and about 210 came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift. Direct traffic led with 3,963 sessions, and /events was the most-viewed page with 2,408 page views. ${socialViewershipSummary}`;
+  `Bastropia viewership, checked Jan. 1, 2027: Google Analytics recorded 21,340 page views from Nov. 4, 2026 through Jan. 1, 2027, as of 9:04 a.m. CT that day, and 15,337 page views, 9,298 sessions, 8,636 users, and 2,075 engaged sessions in the last 30 days, Dec. 2 through Dec. 31, 2026. In that same 30-day window, 3,383 visitors came from Texas and 319 came from Bastrop, Smithville, Elgin, Cedar Creek, and Camp Swift. Direct traffic led with 6,268 sessions, and the homepage was the most-viewed page with 1,744 page views. ${socialViewershipSummary}`;
 
 export function staticViewershipSnapshot(): ViewershipSnapshot {
   return {

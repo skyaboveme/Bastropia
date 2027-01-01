@@ -144,28 +144,28 @@ test('a live snapshot fills FAQ and summary copy from the same figures', () => {
   assert.doesNotMatch(JSON.stringify(snapshot), /TikTok|Instagram/i);
 });
 
-test('missing credentials keep the static Dec. 20 figures', async () => {
+test('missing credentials keep the static Jan. 1 figures', async () => {
   resetViewershipMemory();
   const snapshot = await loadViewership({ serviceAccountJson: '' });
   assert.equal(snapshot.live, false);
-  assert.equal(snapshot.analyticsGroups[0]?.stats[0]?.value, '13,529');
+  assert.equal(snapshot.analyticsGroups[0]?.stats[0]?.value, '21,340');
   assert.equal(snapshot.faqs[0]?.a, staticViewershipSnapshot().faqs[0]?.a);
 });
 
-test('YouTube and Facebook copy uses the Dec. 23 figures on fallback and live summaries', () => {
+test('YouTube and Facebook copy uses the Jan. 1 figures on fallback and live summaries', () => {
   const fallback = staticViewershipSnapshot();
   const socialFaq = fallback.faqs.find((faq) => faq.q === 'What are the Bastropia YouTube and Facebook figures?');
-  assert.match(socialFaq?.a ?? '', /24 subscribers and 78 videos/);
-  assert.match(socialFaq?.a ?? '', /about 1,800 views/);
-  assert.match(socialFaq?.a ?? '', /234 followers/);
-  assert.match(socialFaq?.a ?? '', /44\.9K views/);
-  assert.match(socialFaq?.a ?? '', /8,025 came from ads/);
+  assert.match(socialFaq?.a ?? '', /26 subscribers and 102 videos/);
+  assert.match(socialFaq?.a ?? '', /about 2,700 views/);
+  assert.match(socialFaq?.a ?? '', /394 followers/);
+  assert.match(socialFaq?.a ?? '', /109\.8K views/);
+  assert.match(socialFaq?.a ?? '', /12,489 came from ads/);
   assert.match(socialFaq?.a ?? '', /https:\/\/www\.facebook\.com\/bastropia/);
   assert.match(socialFaq?.a ?? '', /https:\/\/www\.youtube\.com\/@Bastropia\?sub_confirmation=1/);
-  assert.doesNotMatch(socialFaq?.a ?? '', /9,459|556|23 subscribers|62 videos|impressions, 847/);
-  assert.match(fallback.summary, /234 followers/);
-  assert.match(fallback.summary, /about 1,800 views/);
-  assert.doesNotMatch(fallback.summary, /Nov\. 9 to Dec\. 8|556 total views/);
+  assert.doesNotMatch(socialFaq?.a ?? '', /9,459|556|23 subscribers|62 videos|impressions, 847|24 subscribers and 78 videos|234 followers|44\.9K views/);
+  assert.match(fallback.summary, /394 followers/);
+  assert.match(fallback.summary, /about 2,700 views/);
+  assert.doesNotMatch(fallback.summary, /Nov\. 9 to Dec\. 8|556 total views|234 followers|about 1,800 views/);
 
   const live = buildLiveSnapshot({
     now: new Date('2026-12-23T20:42:00Z'),
@@ -184,9 +184,9 @@ test('YouTube and Facebook copy uses the Dec. 23 figures on fallback and live su
   });
   const liveFaq = live.faqs.find((faq) => faq.q === 'What are the Bastropia YouTube and Facebook figures?');
   assert.equal(liveFaq?.a, socialFaq?.a);
-  assert.match(live.summary, /234 followers/);
-  assert.match(live.summary, /44\.9K views/);
-  assert.doesNotMatch(live.summary, /Nov\. 9 to Dec\. 8|556 total views/);
+  assert.match(live.summary, /394 followers/);
+  assert.match(live.summary, /109\.8K views/);
+  assert.doesNotMatch(live.summary, /Nov\. 9 to Dec\. 8|556 total views|234 followers|44\.9K views/);
   assert.doesNotMatch(JSON.stringify({ fallback, live }), /TikTok|Instagram/i);
 });
 
@@ -202,7 +202,7 @@ test('a failed Analytics call falls back to the static figures', async () => {
     cache: null,
   });
   assert.equal(snapshot.live, false);
-  assert.equal(snapshot.topPages.rows[0]?.value, 2408);
+  assert.equal(snapshot.topPages.rows[0]?.value, 1744);
 });
 
 test('a successful Analytics load is cached and reused', async () => {
