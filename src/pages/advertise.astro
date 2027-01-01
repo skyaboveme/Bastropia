@@ -194,21 +194,15 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
           <h3>Page Sponsor</h3>
           <p class="plan-price">{money(pageRate)}<span> / month</span></p>
           <p>The large banner on one section page, with a custom looping video included. One checkout covers every page.</p>
-          <div class="page-picks">
-            {pageSponsors.map((placement) => (
-              <label>
-                <input type="radio" name="pagePick" value={placement.id} checked={!directoryPick && (selected === placement.id || (!selected && placement.id === 'front-banner'))} />
-                <span>
-                  <strong>{placement.name}</strong>
-                  <small>{placement.where}</small>
-                </span>
-              </label>
-            ))}
-          </div>
-          <div class="ad-schedule" data-ad-months>
-            <p class="ad-schedule-label">Open months for <span data-month-page>Front page</span></p>
-            <div class="ad-month-grid" data-month-grid></div>
-          </div>
+          <label class="page-pick-field">
+            <span>Page</span>
+            <select id="page-sponsor-page" name="pagePick">
+              {pageSponsors.map((placement) => (
+                <option value={placement.id} selected={!directoryPick && (selected === placement.id || (!selected && placement.id === 'front-banner'))}>{placement.name}</option>
+              ))}
+            </select>
+          </label>
+          <p class="page-availability" data-page-availability>Choose a page to see which months are open.</p>
           <p class="ad-pay">
             <a class="button" id="page-sponsor-pay" data-pay-base={pageSponsorPayUrl} href={pageSponsorPayUrl} rel={payRel()}>Pay {money(pageRate)}/mo</a>
           </p>
@@ -325,6 +319,12 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
               <option value="directory-partner" selected={invoicePlacement === 'directory-partner'}>Partner Page · {money(partnerOfferPrice)}/year</option>
             </select>
           </label>
+
+          <div class="ad-schedule" data-ad-months hidden>
+            <p class="ad-schedule-label">Open months for <span data-month-page>Front page</span></p>
+            <p class="ad-form-note">Pick the open months for this page. The desk confirms the dates before sending the invoice.</p>
+            <div class="ad-month-grid" data-month-grid></div>
+          </div>
 
           <div class="ad-checkout">
             <div class="ad-details">
@@ -641,48 +641,33 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
     line-height: 1.45;
   }
 
-  .page-picks {
+  .page-pick-field {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.7rem;
-    margin-top: 1rem;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
   }
-  .page-picks label {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.6rem;
-    align-items: start;
-    margin: 0;
-    padding: 0.7rem 0.75rem;
-    border-radius: 14px;
+  .page-pick-field span {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    font-weight: 650;
+  }
+  .page-pick-field select {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 0.8rem 0.9rem;
     background: #fff;
-    cursor: pointer;
+    color: var(--ink);
     box-shadow: var(--ad-bevel);
   }
-  .page-picks input {
-    width: 1.15rem;
-    height: 1.15rem;
-    margin: 0.15rem 0 0;
-    accent-color: var(--pine);
-  }
-  .page-picks strong {
-    display: block;
-    font-size: 0.98rem;
-    line-height: 1.3;
-  }
-  .page-picks small {
-    display: block;
-    margin-top: 0.15rem;
+  .page-availability {
+    margin: 0.65rem 0 0;
     color: var(--ink-soft);
-    font-size: 0.88rem;
-    line-height: 1.4;
-  }
-  .page-picks label:has(input:checked) { box-shadow: var(--ad-bevel), 0 0 0 3px var(--sun); }
-  .page-picks label:has(input:focus-visible) {
-    outline: 2px solid var(--pine);
-    outline-offset: 3px;
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
   .ad-schedule { margin-top: 1rem; }
+  .ad-schedule[hidden] { display: none; }
   .ad-schedule-label {
     margin: 0 0 0.55rem;
     color: var(--ink-soft);
@@ -888,10 +873,9 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
 
   @media (min-width: 700px) {
     .ad-month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .page-picks { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 760px) {
-    .price-grid { grid-template-columns: 1fr 1fr; }
+    .price-grid { grid-template-columns: 1fr 1fr; align-items: start; }
   }
   @media (min-width: 900px) {
     .ad-hero {
@@ -999,6 +983,9 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
   const booked = new Set((bookings || []).map((item) => `${item.placement}:${item.slot}`));
   const monthGrid = document.querySelector('[data-month-grid]');
   const monthPage = document.querySelector('[data-month-page]');
+  const monthPanel = document.querySelector('[data-ad-months]');
+  const pageSelect = document.querySelector('#page-sponsor-page');
+  const availability = document.querySelector('[data-page-availability]');
   const slotsInput = document.querySelector('#ad-slots');
   const startInput = form?.querySelector('input[name="start"]');
   const countInputEl = form?.querySelector('input[name="count"]');
@@ -1031,8 +1018,19 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
   })();
   const monthName = (slot) => new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${slot}-01T00:00:00Z`));
   const checkedPage = () => {
-    const picked = document.querySelector('input[name="pagePick"]:checked');
-    return picked instanceof HTMLInputElement && pageIds.includes(picked.value) ? picked.value : 'front-banner';
+    if (pageSelect instanceof HTMLSelectElement && pageIds.includes(pageSelect.value)) return pageSelect.value;
+    return 'front-banner';
+  };
+  const paintAvailability = (placement) => {
+    if (!availability) return;
+    const open = months.filter((slot) => !booked.has(`${placement}:${slot}`));
+    const pageName = pageNames[placement] || 'this page';
+    availability.textContent = open.length
+      ? `${open.length} of the next 12 months are open for ${pageName}. Open Prefer an invoice? to reserve specific months.`
+      : `No open months are listed for ${pageName} right now.`;
+  };
+  const showMonthPanel = (placement) => {
+    if (monthPanel instanceof HTMLElement) monthPanel.hidden = !pageIds.includes(placement);
   };
   const paintPay = (id, slots) => {
     const link = document.getElementById(id);
@@ -1059,6 +1057,8 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
     if (!(monthGrid instanceof HTMLElement)) return;
     const placement = checkedPage();
     if (monthPage) monthPage.textContent = pageNames[placement] || 'this page';
+    paintAvailability(placement);
+    showMonthPanel(invoicePlacement instanceof HTMLSelectElement ? invoicePlacement.value : placement);
     monthGrid.replaceChildren();
     months.forEach((slot) => {
       const taken = booked.has(`${placement}:${slot}`);
@@ -1083,18 +1083,17 @@ const invoicePlacement = directoryPick?.placement || selected || 'directory-feat
       monthGrid.append(button);
     });
   };
-  document.querySelectorAll('input[name="pagePick"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      selectedMonths.clear();
-      if (invoicePlacement instanceof HTMLSelectElement) invoicePlacement.value = checkedPage();
-      renderMonths();
-      writeMonths();
-    });
+  pageSelect?.addEventListener('change', () => {
+    selectedMonths.clear();
+    if (invoicePlacement instanceof HTMLSelectElement) invoicePlacement.value = checkedPage();
+    renderMonths();
+    writeMonths();
   });
   invoicePlacement?.addEventListener('change', () => {
-    if (!(invoicePlacement instanceof HTMLSelectElement) || !pageIds.includes(invoicePlacement.value)) return;
-    const radio = document.querySelector(`input[name="pagePick"][value="${invoicePlacement.value}"]`);
-    if (radio instanceof HTMLInputElement) radio.checked = true;
+    if (!(invoicePlacement instanceof HTMLSelectElement)) return;
+    showMonthPanel(invoicePlacement.value);
+    if (!pageIds.includes(invoicePlacement.value)) return;
+    if (pageSelect instanceof HTMLSelectElement) pageSelect.value = invoicePlacement.value;
     selectedMonths.clear();
     renderMonths();
   });
