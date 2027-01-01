@@ -43,8 +43,8 @@ faq:
   - q: "Will it freeze in Bastrop County before Christmas 2026?"
     a: "The National Weather Service forecasts lows around 27 early Thursday, Dec. 24, and around 24 early Christmas Day."
 image: /images/news/bastropia-daily-2026-12-23.jpg
-imageAlt: "A steel truss pedestrian bridge with arched spans crossing the Colorado River at Bastrop, with a park and trees on the near bank under a blue sky. File photo."
-imageCredit: "File photo: the Old Iron Bridge over the Colorado River at Bastrop, February 2020. Photo by Toniklemm via Wikimedia Commons (CC BY-SA 4.0)."
+imageAlt: "A paved park road and picnic tables under large oak trees at Lake Bastrop South Shore Park, with patches of sunlight on the grass. File photo."
+imageCredit: "File photo: Lake Bastrop South Shore Park, 2026. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
 tags:
   - bastropia-daily
   - bastrop

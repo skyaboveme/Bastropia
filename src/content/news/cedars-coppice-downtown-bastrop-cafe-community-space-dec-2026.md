@@ -42,8 +42,8 @@ faq:
   - q: "What does Cedar's Coppice serve and sell?"
     a: "Coffee, loose-leaf tea, beer, wine, sandwiches, charcuterie, family-recipe pastries and gluten-free options, plus local art, plants and handmade wares."
 image: /images/news/cedars-coppice-downtown-bastrop-cafe-community-space-dec-2026.jpg
-imageAlt: "A sunny view down Main Street in downtown Bastrop, with historic one- and two-story storefronts, parked pickup trucks and cars, and a traffic signal at an intersection. File photo."
-imageCredit: "File photo: Downtown Bastrop. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0)."
+imageAlt: "A downtown Bastrop storefront with a large Lock Drug Store sign, a yellow awning, double doors numbered 1003, and windows for an ice cream shop, on a sidewalk with a picnic table. File photo."
+imageCredit: "File photo: Lock Drug Store storefront in downtown Bastrop, 2024. Not Cedar's Coppice. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
 tags:
   - bastrop
   - local-business

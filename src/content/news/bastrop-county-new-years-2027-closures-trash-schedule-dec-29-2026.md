@@ -60,8 +60,8 @@ faqs:
   - q: "Will mail be delivered Jan. 1?"
     a: "No. USPS says post offices are closed with no retail service, delivery or blue collection box service. Regular service resumes Saturday, Jan. 2."
 image: "/images/news/bastrop-county-new-years-2027-closures-trash-schedule-dec-29-2026.jpg"
-imageAlt: "Bastrop City Hall, a long cream-colored one-story building with a central gabled entrance, a small cupola and a city hall sign, seen across a lawn. File photo."
-imageCredit: "File photo: Bastrop City Hall. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0)."
+imageAlt: "A red brick Bastrop County building with two tall white arches, a row of white stars and a red roof under a blue sky, with a bare-leaved tree at left. File photo."
+imageCredit: "File photo: Bastrop County building on Mill Street in Bastrop. Photo by Steve Gibson for Bastropia. Image resized from the original."
 tags:
   - "Bastrop County"
   - "New Year's Day"

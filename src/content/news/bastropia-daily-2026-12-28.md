@@ -43,8 +43,8 @@ faqs:
   - q: "Is there a burn ban?"
     a: "No. Bastrop County OEM lists no burn ban in effect."
 image: /images/news/bastropia-daily-2026-12-28.jpg
-imageAlt: "The historic Bastrop County Courthouse, a two-story light brick building with a central clock tower and arched windows, seen from the front lawn. File photo."
-imageCredit: "File photo: Bastrop County Courthouse. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0)."
+imageAlt: "A three-quarter view of the Bastrop County Courthouse, a light masonry building with a clock tower, seen across a green lawn and trees on a sunny day. File photo."
+imageCredit: "File photo: Bastrop County Courthouse, May 2009. Photo by Billy Hathorn via Wikimedia Commons (CC BY-SA 3.0). Image resized from the original."
 tags:
   - Bastropia Daily
   - Commissioners Court

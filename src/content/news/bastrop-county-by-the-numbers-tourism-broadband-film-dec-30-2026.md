@@ -62,8 +62,8 @@ faqs:
 - q: "How can I check whether Highline serves my address?"
   a: Highline says residents can check availability by address on its website.
 image: /images/news/bastrop-county-by-the-numbers-tourism-broadband-film-dec-30-2026.jpg
-imageAlt: "A green Bastrop Feed & Supply sign with a Purina message board stands to the right of a large tree, trailers and the store building under a blue sky. File photo."
-imageCredit: "File photo: Bastrop Feed and Supply in Bastrop. Photo by Steve Gibson for Bastropia."
+imageAlt: "The Bastrop Opera House, a two-story historic brick building with arched second-story windows, a canopy over the sidewalk and a sign reading Opera House. File photo."
+imageCredit: "File photo: Bastrop Opera House, downtown Bastrop, 2016. Photo by Darryl Pearson via Wikimedia Commons (CC BY-SA 4.0). Image resized from the original."
 tags:
 - Bastrop County
 - economy
