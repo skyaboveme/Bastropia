@@ -73,8 +73,8 @@ faqs:
   - q: "Do the First Day Hikes cost money?"
     a: "The state park hikes carry regular park entrance fees. The Lake Bastrop hike lists $5 for ages 13 and older, $2 for seniors and military, and free for ages 12 and younger."
 image: /images/news/bastrop-county-new-years-week-events-fireworks-first-day-hikes-polar-plunge-dec-28-2026.jpg
-imageAlt: "A row of historic two-story brick storefronts with awnings and parked cars along a downtown Bastrop street under a clear blue sky. File photo."
-imageCredit: "File photo: Downtown Bastrop commercial district. Photo by Rene Gomez (Renelibrary) via Wikimedia Commons (CC BY-SA 4.0)."
+imageAlt: "A rustic native-sandstone entrance portal built by the Civilian Conservation Corps, with a curved masonry wall and opening, at the entrance to Bastrop State Park. File photo."
+imageCredit: "File photo: Bastrop State Park entrance. Photo by Nicolas Henderson via Wikimedia Commons (CC BY 2.0). Image resized from the original."
 tags:
   - New Year's Eve
   - First Day Hikes

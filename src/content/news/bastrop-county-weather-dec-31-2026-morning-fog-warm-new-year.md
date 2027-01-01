@@ -49,8 +49,8 @@ faqs:
 - q: "What is the forecast for Sunday, Jan. 3?"
   a: "The National Weather Service lists showers and thunderstorms with a 90% chance of precipitation and a high near 77. Sunday night is clear with a low around 48."
 image: /images/news/bastrop-county-weather-dec-31-2026-morning-fog-warm-new-year.jpg
-imageAlt: Bright blue sky and thin clouds over a gray restaurant building and parking lot in Bastrop. File photo.
-imageCredit: "File photo: Sky over Bastrop on an earlier day. The photo does not show today's weather. Photo by Steve Gibson for Bastropia."
+imageAlt: "Red and tan dirt bluffs rise above a line of trees with yellow and green autumn leaves, under a partly cloudy sky in Bastrop County, Texas. File photo."
+imageCredit: "File photo: Red Bluffs on the Colorado River in Bastrop County. The photo does not show today's weather. Photo by Larry D. Moore via Wikimedia Commons (CC BY 4.0). Image resized from the original."
 tags:
 - bastrop-county
 - weather
