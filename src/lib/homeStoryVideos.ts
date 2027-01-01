@@ -392,6 +392,39 @@ export async function fetchUploadsPlaylist(
   }
 }
 
+/**
+ * RSS dates win. Playlist-only videos keep playlist order so a rough
+ * "3 days ago" stamp cannot jump ahead of a dated neighbor.
+ */
+export function mergeChannelUploads(rss: FeedEntry[], playlist: FeedEntry[]): FeedEntry[] {
+  if (!playlist.length) return rss;
+  const live = new Map(rss.map((entry) => [entry.videoId, entry]));
+  const seen = new Set<string>();
+  const ordered: FeedEntry[] = [];
+  let previous = Number.POSITIVE_INFINITY;
+
+  for (const entry of playlist) {
+    const current = live.get(entry.videoId) ?? entry;
+    seen.add(current.videoId);
+    if (live.has(current.videoId)) {
+      ordered.push(current);
+      const time = publishedTime(current.published);
+      if (time) previous = time;
+      continue;
+    }
+    let time = publishedTime(current.published);
+    if (!time) time = Number.isFinite(previous) ? previous - 60_000 : Date.now();
+    if (time >= previous) time = previous - 1000;
+    previous = time;
+    ordered.push({ ...current, published: new Date(time).toISOString() });
+  }
+
+  for (const entry of rss) {
+    if (!seen.has(entry.videoId)) ordered.push(entry);
+  }
+  return ordered;
+}
+
 /** Channel feed for the homepage picker. A failed read keeps the last good list. */
 export async function loadHomeStoryFeed(fetchImpl: typeof fetch = fetch): Promise<FeedEntry[]> {
   if (feedCache && Date.now() - feedCache.at < FEED_TTL_MS) return feedCache.entries;
@@ -405,7 +438,7 @@ export async function loadHomeStoryFeed(fetchImpl: typeof fetch = fetch): Promis
       return [] as FeedEntry[];
     }),
   ]);
-  const entries = mergeStoryClips(rss, playlist);
+  const entries = mergeChannelUploads(rss, playlist);
   if (entries.length) {
     feedCache = { at: Date.now(), entries };
     return entries;

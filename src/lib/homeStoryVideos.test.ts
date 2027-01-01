@@ -7,6 +7,7 @@ import {
   isDailyRecapShort,
   isSmallTownShort,
   displayStoryTitle,
+  mergeChannelUploads,
   mergeStoryClips,
   parseUploadsPlaylist,
   shortStoryTitle,
@@ -411,6 +412,37 @@ test('parseUploadsPlaylist keeps videos past the RSS window and marks Shorts', (
   assert.equal(entries[1]?.videoId, 'I89oyt6Jorw');
   assert.equal(entries[1]?.link, 'https://www.youtube.com/shorts/I89oyt6Jorw');
   assert.ok(Date.parse(entries[0]!.published) > Date.parse(entries[1]!.published));
+});
+
+test('mergeChannelUploads keeps playlist order when a relative date would jump ahead', () => {
+  const merged = mergeChannelUploads(
+    [
+      {
+        videoId: 'JNG8CkJbFYU',
+        title: "Bastrop County New Year's Closures & Trash Changes | Bastropia Daily",
+        published: '2026-12-29T12:33:15.000Z',
+        link: 'https://www.youtube.com/watch?v=JNG8CkJbFYU',
+      },
+    ],
+    [
+      {
+        videoId: 'JNG8CkJbFYU',
+        title: "Bastrop County New Year's Closures & Trash Changes | Bastropia Daily",
+        published: '2026-12-29T21:55:00.000Z',
+        link: 'https://www.youtube.com/watch?v=JNG8CkJbFYU',
+      },
+      {
+        videoId: 'UkGP9rzobKQ',
+        title: 'Evening Edition: TCEQ Deadline Tonight | Bastropia Daily',
+        published: '2026-12-29T21:55:04.000Z',
+        link: 'https://www.youtube.com/watch?v=UkGP9rzobKQ',
+      },
+    ],
+  );
+  assert.equal(merged[0]?.videoId, 'JNG8CkJbFYU');
+  assert.equal(merged[0]?.published, '2026-12-29T12:33:15.000Z');
+  assert.equal(merged[1]?.videoId, 'UkGP9rzobKQ');
+  assert.ok(Date.parse(merged[1]!.published) < Date.parse(merged[0]!.published));
 });
 
 test('mergeStoryClips fills a missing publish date from a later copy', () => {
