@@ -15,7 +15,7 @@ interface Props {
   kicker?: string;
   /** One tight row: title with an inline badge, no dek. Used on /news. */
   compact?: boolean;
-  /** Homepage picker: Daily first, then recent channel stories. */
+  /** Homepage picker: newest Dailies, Evening Editions, and story Reels. */
   stories?: HomeStoryVideo[];
   /** Homepage only: compact Get alerts pill beside the Daily heading. */
   alertsPill?: boolean;
@@ -94,7 +94,7 @@ const episodesHref = `${youtubeChannel}/videos`;
     <div class="daily-stories" data-daily-stories>
       <p class="daily-stories-label" id="daily-stories-label">More stories</p>
       <ScrollRow label="More stories">
-        {picker.map((item, index) => (
+        {picker.map((item) => (
           <button
             type="button"
             class:list={['daily-story', item.short && 'is-short', item.daily && 'is-daily', item.kind === 'town' && 'is-town']}
@@ -103,7 +103,7 @@ const episodesHref = `${youtubeChannel}/videos`;
             data-title={item.shortTitle}
             data-short={item.short ? '1' : undefined}
             data-daily={item.daily ? '1' : undefined}
-            aria-current={index === 0 ? 'true' : undefined}
+            aria-current={item.videoId === video?.videoId ? 'true' : undefined}
             aria-label={item.daily ? `Play Daily: ${item.shortTitle}` : `Play story: ${item.shortTitle}`}
           >
             <span class="daily-story-thumb">
@@ -335,7 +335,12 @@ const episodesHref = `${youtubeChannel}/videos`;
         .then((data) => {
           const id = data && data.videoId;
           if (!VIDEO_ID.test(id) || isShortDailyTitle(data.title)) return;
-          const dailyButton = stories && stories.querySelector<HTMLButtonElement>('[data-daily-story][data-daily="1"]');
+          const playingId = frame.dataset.video || '';
+          const dailyButtons = stories
+            ? [...stories.querySelectorAll<HTMLButtonElement>('[data-daily-story][data-daily="1"]')]
+            : [];
+          const dailyButton =
+            dailyButtons.find((button) => button.dataset.youtube === playingId) || dailyButtons[0];
           if (dailyButton && dailyButton.dataset.youtube !== id) {
             dailyButton.dataset.youtube = id;
             queue = createPlayerQueue(

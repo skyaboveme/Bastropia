@@ -7,7 +7,9 @@ import {
   isDailyRecapShort,
   isSmallTownShort,
   displayStoryTitle,
+  mergeChannelUploads,
   mergeStoryClips,
+  parseUploadsPlaylist,
   shortStoryTitle,
   storyClipsFromNews,
 } from './homeStoryVideos.ts';
@@ -184,25 +186,32 @@ test('mergeStoryClips keeps a saved story after it falls off the live feed', () 
   assert.equal(merged.filter((clip) => clip.videoId === 'Teuiv_d6hm8').length, 1);
 });
 
-test('homeStoryVideos lists Daily, then every story, then Small Towns, with no short cap', () => {
+test('homeStoryVideos lists the newest videos first, including earlier Dailies, with no short cap', () => {
   const items = homeStoryVideos({
     feed,
     saved: savedStories,
     featured: daily,
     storyIds: ['qrhLhiW4k4c', 'UHV04qPmHH4', 'Teuiv_d6hm8', 'bRQ-_tmOLAA', 'XCsHftZZp_M', '53_5rTa2QL0'],
   });
-  assert.equal(items[0]?.videoId, 'bEjVzkcaWQ8');
-  assert.equal(items[0]?.kind, 'daily');
   assert.deepEqual(
-    items.filter((item) => item.kind === 'story').map((item) => item.videoId),
-    ['bRQ-_tmOLAA', 'XCsHftZZp_M', '53_5rTa2QL0', 'UHV04qPmHH4', 'Teuiv_d6hm8', 'qrhLhiW4k4c'],
+    items.map((item) => item.videoId),
+    [
+      'B7MZvFJOOho',
+      '70EjhvHYJMY',
+      'bEjVzkcaWQ8',
+      'bRQ-_tmOLAA',
+      'XCsHftZZp_M',
+      '53_5rTa2QL0',
+      'UHV04qPmHH4',
+      'Teuiv_d6hm8',
+      'cXK8Wovd8Mw',
+      'ooSK_AF7JVY',
+      'qrhLhiW4k4c',
+    ],
   );
-  assert.deepEqual(
-    items.filter((item) => item.kind === 'town').map((item) => item.videoId),
-    ['B7MZvFJOOho', '70EjhvHYJMY', 'cXK8Wovd8Mw'],
-  );
+  assert.equal(items.find((item) => item.videoId === 'bEjVzkcaWQ8')?.kind, 'daily');
+  assert.equal(items.find((item) => item.videoId === 'ooSK_AF7JVY')?.kind, 'daily');
   assert.equal(items.some((item) => item.videoId === 'no7jeA0NS20'), false);
-  assert.equal(items.some((item) => item.videoId === 'ooSK_AF7JVY'), false);
   assert.ok(items.length > 8);
 });
 
@@ -221,8 +230,8 @@ test('a new RSS story Short appears without being in the saved list', () => {
     featured: daily,
     storyIds: ['qrhLhiW4k4c'],
   });
-  assert.equal(items[1]?.videoId, 'newstory001');
-  assert.equal(items[1]?.kind, 'story');
+  assert.equal(items[0]?.videoId, 'newstory001');
+  assert.equal(items[0]?.kind, 'story');
 });
 
 test('homeStoryVideos still lists the saved Daily and stories when the feed is empty', () => {
@@ -235,7 +244,7 @@ test('homeStoryVideos still lists the saved Daily and stories when the feed is e
   assert.equal(items[0]?.videoId, 'bEjVzkcaWQ8');
   assert.deepEqual(
     items.slice(1).map((item) => item.videoId),
-    ['XCsHftZZp_M', '53_5rTa2QL0', 'UHV04qPmHH4', 'qrhLhiW4k4c', 'cXK8Wovd8Mw'],
+    ['XCsHftZZp_M', '53_5rTa2QL0', 'UHV04qPmHH4', 'cXK8Wovd8Mw', 'qrhLhiW4k4c'],
   );
 });
 
@@ -267,6 +276,7 @@ test('an Evening Edition stays the featured Daily and is not listed as a story',
   assert.equal(items[0]?.videoId, 'eveningvid1');
   assert.equal(items[0]?.kind, 'daily');
   assert.equal(items.filter((item) => item.videoId === 'eveningvid1').length, 1);
+  assert.equal(items.some((item) => item.videoId === 'bEjVzkcaWQ8' && item.kind === 'daily'), true);
 });
 
 test('story Shorts stay in the homepage row beside an Evening Edition Daily', () => {
@@ -305,4 +315,155 @@ test('story Shorts stay in the homepage row beside an Evening Edition Daily', ()
   assert.equal(items[0]?.kind, 'daily');
   assert.equal(items.some((item) => item.videoId === 'Teuiv_d6hm8' && item.kind === 'story'), true);
   assert.equal(items.some((item) => item.videoId === '44RnLaEeah4'), false);
+});
+
+test('the newest Daily and Evening Edition lead the row, without their Shorts', () => {
+  const featured: DailyVideoRecord = {
+    videoId: 'fozvjxmm9-w',
+    title: "Bastrop's Colorado River Jam Set for March 11–14 | Bastropia Daily",
+    published: '2027-01-01T12:36:43.000Z',
+    checkedAt: '2027-01-01T13:00:00.000Z',
+  };
+  const items = homeStoryVideos({
+    feed: [
+      {
+        videoId: 'fozvjxmm9-w',
+        title: featured.title,
+        published: featured.published,
+        link: 'https://www.youtube.com/watch?v=fozvjxmm9-w',
+      },
+      {
+        videoId: 'f3MY1b4rDQI',
+        title: "Bastrop's Colorado River Jam Set for March 11–14 #Shorts",
+        published: '2027-01-01T12:35:56.000Z',
+        link: 'https://www.youtube.com/shorts/f3MY1b4rDQI',
+      },
+      {
+        videoId: 'mE6W7ikzLWc',
+        title: 'Evening Edition: Bastrop County Rings In 2027 | Bastropia Daily',
+        published: '2027-01-01T00:32:40.000Z',
+        link: 'https://www.youtube.com/watch?v=mE6W7ikzLWc',
+      },
+      {
+        videoId: 'ynbjLlpDU-I',
+        title: 'Bastrop County Rings In 2027: Evening Edition #Shorts',
+        published: '2027-01-01T00:28:26.000Z',
+        link: 'https://www.youtube.com/shorts/ynbjLlpDU-I',
+      },
+      {
+        videoId: 'I89oyt6Jorw',
+        title: 'Merry Christmas, Bastrop County #Shorts',
+        published: '2026-12-25T18:00:00.000Z',
+        link: 'https://www.youtube.com/shorts/I89oyt6Jorw',
+      },
+    ],
+    saved: [],
+    featured,
+    storyIds: [],
+  });
+  assert.deepEqual(
+    items.map((item) => item.videoId),
+    ['fozvjxmm9-w', 'mE6W7ikzLWc', 'I89oyt6Jorw'],
+  );
+  assert.equal(items[0]?.kind, 'daily');
+  assert.equal(items[1]?.kind, 'daily');
+  assert.equal(items[1]?.short, false);
+});
+
+test('parseUploadsPlaylist keeps videos past the RSS window and marks Shorts', () => {
+  const now = Date.parse('2027-01-01T22:00:00.000Z');
+  const entries = parseUploadsPlaylist(
+    {
+      contents: {
+        lockupViewModel: {
+          contentId: '0hKxRG-OZVM',
+          metadata: {
+            lockupMetadataViewModel: {
+              title: { content: 'TCEQ Power Plant Deadline & Smithville SH 95 | Bastropia Daily' },
+              metadata: {
+                contentMetadataViewModel: {
+                  metadataRows: [{ metadataParts: [{ text: { content: '4 days ago' } }] }],
+                },
+              },
+            },
+          },
+        },
+      },
+      next: {
+        lockupViewModel: {
+          contentId: 'I89oyt6Jorw',
+          metadata: {
+            lockupMetadataViewModel: {
+              title: { content: 'Merry Christmas, Bastrop County #Shorts' },
+              metadata: {
+                contentMetadataViewModel: {
+                  metadataRows: [{ metadataParts: [{ text: { content: '7 days ago' } }] }],
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    now,
+  );
+  assert.equal(entries[0]?.videoId, '0hKxRG-OZVM');
+  assert.equal(entries[0]?.link, 'https://www.youtube.com/watch?v=0hKxRG-OZVM');
+  assert.equal(entries[1]?.videoId, 'I89oyt6Jorw');
+  assert.equal(entries[1]?.link, 'https://www.youtube.com/shorts/I89oyt6Jorw');
+  assert.ok(Date.parse(entries[0]!.published) > Date.parse(entries[1]!.published));
+});
+
+test('mergeChannelUploads keeps playlist order when a relative date would jump ahead', () => {
+  const merged = mergeChannelUploads(
+    [
+      {
+        videoId: 'JNG8CkJbFYU',
+        title: "Bastrop County New Year's Closures & Trash Changes | Bastropia Daily",
+        published: '2026-12-29T12:33:15.000Z',
+        link: 'https://www.youtube.com/watch?v=JNG8CkJbFYU',
+      },
+    ],
+    [
+      {
+        videoId: 'JNG8CkJbFYU',
+        title: "Bastrop County New Year's Closures & Trash Changes | Bastropia Daily",
+        published: '2026-12-29T21:55:00.000Z',
+        link: 'https://www.youtube.com/watch?v=JNG8CkJbFYU',
+      },
+      {
+        videoId: 'UkGP9rzobKQ',
+        title: 'Evening Edition: TCEQ Deadline Tonight | Bastropia Daily',
+        published: '2026-12-29T21:55:04.000Z',
+        link: 'https://www.youtube.com/watch?v=UkGP9rzobKQ',
+      },
+    ],
+  );
+  assert.equal(merged[0]?.videoId, 'JNG8CkJbFYU');
+  assert.equal(merged[0]?.published, '2026-12-29T12:33:15.000Z');
+  assert.equal(merged[1]?.videoId, 'UkGP9rzobKQ');
+  assert.ok(Date.parse(merged[1]!.published) < Date.parse(merged[0]!.published));
+});
+
+test('mergeStoryClips fills a missing publish date from a later copy', () => {
+  const merged = mergeStoryClips(
+    [
+      {
+        videoId: 'wrPwh7JsiE4',
+        title: 'Bastrop County Commissioners Court Dec. 28 Agenda',
+        published: '',
+        link: 'https://www.youtube.com/shorts/wrPwh7JsiE4',
+      },
+    ],
+    [
+      {
+        videoId: 'wrPwh7JsiE4',
+        title: 'Bastrop County Commissioners Court Dec. 28 Agenda #Shorts',
+        published: '2026-12-21T21:18:00.000Z',
+        link: 'https://www.youtube.com/shorts/wrPwh7JsiE4',
+      },
+    ],
+  );
+  assert.equal(merged[0]?.published, '2026-12-21T21:18:00.000Z');
+  assert.equal(merged[0]?.title, 'Bastrop County Commissioners Court Dec. 28 Agenda');
 });

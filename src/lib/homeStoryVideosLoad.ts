@@ -1,6 +1,6 @@
 /**
  * Homepage story picker loader. Reads the live RSS, the news-article clips,
- * the TV seed, and the KV archive, then writes newly seen story Shorts back.
+ * the TV seed, and the KV archive, then writes newly seen videos back.
  */
 import { sessionKv, type SessionKv } from './sessionKv';
 import { isVideoId, type DailyVideoRecord, type FeedEntry } from './dailyVideoFeed';
@@ -33,12 +33,19 @@ function parseArchive(value: unknown): FeedEntry[] {
     const item = row as Record<string, unknown>;
     if (typeof item.videoId !== 'string' || !isVideoId(item.videoId)) return [];
     const videoId = item.videoId;
+    const title = typeof item.title === 'string' ? item.title : '';
+    const link = typeof item.link === 'string' ? item.link : '';
+    const short =
+      item.short === true ||
+      /\/shorts\//i.test(link) ||
+      /(?:^|\s)#shorts\b/i.test(title) ||
+      (item.short !== false && !/\/watch\?v=/i.test(link));
     return [
       {
         videoId,
-        title: typeof item.title === 'string' ? item.title : '',
+        title,
         published: typeof item.published === 'string' ? item.published : '',
-        link: `https://www.youtube.com/shorts/${videoId}`,
+        link: short ? `https://www.youtube.com/shorts/${videoId}` : `https://www.youtube.com/watch?v=${videoId}`,
       },
     ];
   });
@@ -66,7 +73,8 @@ export async function writeStoryArchive(clips: FeedEntry[]) {
           videoId: entry.videoId,
           title: entry.title,
           published: entry.published,
-          short: true,
+          link: entry.link,
+          short: /\/shorts\//i.test(entry.link) || /(?:^|\s)#shorts\b/i.test(entry.title),
         })),
       ),
     );
@@ -85,7 +93,8 @@ export async function loadHomeStoryVideos(
     loadHomeStoryFeed().catch(() => [] as FeedEntry[]),
     readStoryArchive(),
   ]);
-  const saved = mergeStoryClips(newsClips, archive, seedStoryClips());
+  // Archive dates come from YouTube. News pubDate is only a fallback.
+  const saved = mergeStoryClips(archive, newsClips, seedStoryClips());
   const items = homeStoryVideos({ feed, saved, featured, storyIds });
   await writeStoryArchive(archiveStoryClips(feed, saved, featured, storyIds));
   return items;
