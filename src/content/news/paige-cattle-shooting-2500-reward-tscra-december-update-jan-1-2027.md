@@ -4,6 +4,7 @@ description: "TSCRA says five cattle were shot and killed on Graysville Road. A 
 answerQuestion: "Is there still a reward in the Bastrop County cattle shooting?"
 answer: "Yes. The Texas & Southwestern Cattle Raisers Association offers a $2,500 reward for information leading to an arrest in the killing of five cattle on Graysville Road between Paige and Smithville. FOX 7 Austin reported on Dec. 27, 2026, that no suspects had been identified."
 pubDate: 2027-01-01T05:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121920553525900"
 place: "Paige"
 thread: "public-safety"
 threadTitle: "Public safety"

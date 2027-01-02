@@ -4,6 +4,7 @@ description: "On Jan. 1, 1808, blacksmith, ranger and memoirist Noah Smithwick w
 answerQuestion: "What happened on Jan. 1 in Bastrop County history?"
 answer: "Noah Smithwick was born on Jan. 1, 1808, in Martin County, North Carolina. He later lived in Bastrop as a blacksmith and volunteer ranger. His memoir of early Texas, The Evolution of a State, was published in 1900."
 pubDate: 2027-01-01T04:00:00-06:00
+facebookPostUrl: "https://www.facebook.com/122110733901525900/posts/122121958317525900"
 place: Bastrop
 author: ben-caxton
 keyFacts:
