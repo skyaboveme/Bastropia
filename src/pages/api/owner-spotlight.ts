@@ -19,7 +19,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const listings = await listingsForEmail(email);
   const purchaseRows = await Promise.all(listings.map((item) => purchasesFor(item.slug)));
   const purchases = purchaseRows.flat();
-  const member = listings.some((item) => isMember(item.tier, purchases));
+  const member = listings.some((item) => isMember(item.tier, purchases, Boolean(item.complimentaryFeatured)));
   if (!member) return back('spotlight=member');
   const result = await useIncludedSpotlight(email, eventId);
   if (!result.ok) return back(`spotlight=${result.reason}`);

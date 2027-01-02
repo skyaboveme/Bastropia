@@ -8,6 +8,7 @@ import DirectoryAll from '../components/DirectoryAll.astro';
 import DirectoryCard from '../components/DirectoryCard.astro';
 import DirectorySlotBanner from '../components/DirectorySlotBanner.astro';
 import DirectoryPromo from '../components/DirectoryPromo.astro';
+import FeaturedCompOffer from '../components/FeaturedCompOffer.astro';
 import SponsorBanner from '../components/SponsorBanner.astro';
 import SquareBanner from '../components/SquareBanner.astro';
 import { directoryTowns } from '../data/taxonomy';
@@ -129,6 +130,7 @@ const towns = directoryTowns.filter((name) => rows.some((row) => row.t === name)
       <h1>Bastrop County business directory</h1>
       <p>{facts ? `${facts.headline}. ${facts.summary}` : `${rows.length} businesses across Bastrop County`}</p>
     </header>
+    <FeaturedCompOffer />
     <div class="dir-wide-banner">
       <SponsorBanner placement="home-banner" size="strip" house trackPlacement="directory-wide" />
     </div>

@@ -36,6 +36,7 @@ import {
   verifyStoredClaim,
 } from './directoryVerify.ts';
 import { claimResultRows } from '../scripts/claimSearch.ts';
+import './featuredCompOffer.test.ts';
 
 const listing: ClaimListing = {
   id: 'bizabc123',

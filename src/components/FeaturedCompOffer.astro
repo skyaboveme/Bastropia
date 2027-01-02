@@ -1,0 +1,40 @@
+---
+import { featuredCompOfferCopy } from '../lib/featuredCompOffer';
+---
+
+<aside class="featured-comp-offer" aria-labelledby="featured-comp-offer-title">
+  <h2 id="featured-comp-offer-title">{featuredCompOfferCopy.heading}</h2>
+  <p>{featuredCompOfferCopy.lede}</p>
+  <p class="featured-comp-qualify-label">To qualify:</p>
+  <ul>
+    {featuredCompOfferCopy.qualify.map((line) => <li>{line}</li>)}
+  </ul>
+  <p>{featuredCompOfferCopy.terms}</p>
+</aside>
+
+<style>
+  .featured-comp-offer {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0.9rem 1rem 1rem;
+    margin: 0.85rem 0 1rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -1px 0 rgba(16, 40, 31, 0.06),
+      0 2px 8px rgba(16, 40, 31, 0.06);
+  }
+  .featured-comp-offer h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+  .featured-comp-offer p { margin: 0 0 0.55rem; line-height: 1.4; }
+  .featured-comp-qualify-label { font-weight: 700; margin-bottom: 0.25rem; }
+  .featured-comp-offer ul {
+    margin: 0 0 0.65rem;
+    padding: 0 0 0 1.15rem;
+    list-style: disc;
+  }
+  .featured-comp-offer li { margin: 0.15rem 0; line-height: 1.35; }
+</style>

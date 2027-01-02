@@ -33,6 +33,7 @@ export type OwnerListing = {
   photoUrl: string;
   tier: string;
   source: 'business' | 'claim';
+  complimentaryFeatured?: boolean;
 };
 
 type BusinessRow = {
@@ -49,6 +50,8 @@ type BusinessRow = {
   website: string;
   banner_url: string;
   tier: string;
+  featured_comp_started_at?: string;
+  featured_comp_until?: string;
 };
 
 type ClaimRow = {
@@ -79,14 +82,28 @@ export async function listingsForEmail(email: string): Promise<OwnerListing[]> {
   const want = email.trim().toLowerCase();
   const listings: OwnerListing[] = [];
   try {
-    const businesses = await db
-      .prepare(
-        `SELECT id, slug, name, city, email, owner_email, phone, address, hours, details, website, banner_url, tier
-         FROM businesses
-         WHERE claim_status = 'verified' AND (lower(owner_email) = ? OR lower(email) = ?)`,
-      )
-      .bind(want, want)
-      .all<BusinessRow>();
+    let businesses: { results?: BusinessRow[] };
+    try {
+      businesses = await db
+        .prepare(
+          `SELECT id, slug, name, city, email, owner_email, phone, address, hours, details, website, banner_url, tier, featured_comp_started_at, featured_comp_until
+           FROM businesses
+           WHERE claim_status = 'verified' AND (lower(owner_email) = ? OR lower(email) = ?)`,
+        )
+        .bind(want, want)
+        .all<BusinessRow>();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/no such column/i.test(message)) throw error;
+      businesses = await db
+        .prepare(
+          `SELECT id, slug, name, city, email, owner_email, phone, address, hours, details, website, banner_url, tier
+           FROM businesses
+           WHERE claim_status = 'verified' AND (lower(owner_email) = ? OR lower(email) = ?)`,
+        )
+        .bind(want, want)
+        .all<BusinessRow>();
+    }
     for (const row of businesses.results || []) {
       listings.push({
         id: row.id,
@@ -102,6 +119,7 @@ export async function listingsForEmail(email: string): Promise<OwnerListing[]> {
         website: row.website || '',
         photoUrl: row.banner_url || '',
         tier: row.tier || '',
+        complimentaryFeatured: Boolean(row.featured_comp_started_at && row.featured_comp_until && new Date().toISOString() < row.featured_comp_until),
         source: 'business',
       });
     }

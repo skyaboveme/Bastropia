@@ -383,6 +383,7 @@ export type ClaimParse =
       fixes: { phone: string; website: string; hours: string; category: string };
       owner: { name: string; email: string; phone: string };
       claimKit: '' | 'no';
+      newsletter: boolean;
       attribution: ClaimAttribution;
     };
 
@@ -412,6 +413,7 @@ export function parseClaimSubmission(input: Record<string, string>): ClaimParse 
     fixes: { phone: fixPhone, website: fixWebsite, hours: fixHours, category: oneLine(input.fix_category, 80) },
     owner: { name: ownerName, email: ownerEmail, phone: ownerPhone },
     claimKit: (input.claim_kit || '').trim().toLowerCase() === 'no' ? 'no' : '',
+    newsletter: (input.newsletter || '').trim().toLowerCase() === 'yes',
     attribution: sanitizeClaimAttribution(input),
   };
 }
